@@ -180,6 +180,6 @@
     "Snapshot craft table uses stale input costs (e.g. Demonsage 1.46g vs live 1.76g, Death Lotus 2.44g vs 0.83g, Fel Crystal 18.03g vs 23.39g). Always recalculate from live AH before buying."
   ],
   "cached_note": "Preserved prior Gemini brief; live charts and tables updated.",
-  "checked_at_utc": "2026-12-21T21:02:44Z",
-  "checked_at_ct": "2026-12-21 15:02 CST"
+  "checked_at_utc": "2026-12-21T21:23:48Z",
+  "checked_at_ct": "2026-12-21 15:23 CST"
 }
