@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Secrets / local env
+.env
+*.env
+secrets*.json
+
+# Never commit game client data
+WTF/
+SavedVariables/
+*.lua
+*.lua.bak
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Local logs
+*.log

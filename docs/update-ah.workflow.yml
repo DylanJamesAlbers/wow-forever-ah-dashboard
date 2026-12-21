@@ -1,0 +1,50 @@
+name: Update AH data
+
+on:
+  schedule:
+    - cron: "0 14,23 * * *" # 8:00 AM CT & 5:00 PM CT (CST; an hour later during CDT)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-ah
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch Forever AH data
+        run: python3 scripts/fetch_ah_data.py
+
+      - name: Gemini strategy brief
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python3 scripts/analyze_with_gemini.py
+
+      - name: Build dashboard
+        run: python3 scripts/build_dashboard.py
+
+      - name: Verify
+        run: python3 scripts/verify.py
+
+      - name: Commit & push if changed
+        run: |
+          if [ -n "$(git status --porcelain -- data/ index.html)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+            git add -- data/ index.html
+            git commit -m "Update AH data ($(TZ=America/Chicago date '+%Y-%m-%d %H:%M') CT)"
+            git push origin HEAD:main
+          else
+            echo "No changes."
+          fi
