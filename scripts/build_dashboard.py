@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Render index.html (v2 deep-analysis dashboard) from data/latest.json,
+"""Render index.html (v3 hybrid full-AH dashboard) from data/latest.json,
 data/gemini_analysis.json, and data/scorecard.json.
 
-Handles both v1 and v2 snapshots gracefully. Server-renders core strategy,
-audit, cycle playbook, and scorecard sections so content is visible even
-without JavaScript; charts and interactive filterable tables run client-side.
+Handles v1, v2, and v3 snapshots gracefully. Server-renders core strategy,
+audit, cycle playbook, Full-AH scanner summary, and scorecard sections so
+content is visible even without JavaScript; charts and interactive filterable
+tables run client-side.
 
 Pure Python 3.12 standard library.
 """
@@ -24,7 +25,7 @@ SCORECARD_PATH = ROOT / "data" / "scorecard.json"
 OUT_PATH = ROOT / "index.html"
 
 CHART_JS = "https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"
-TITLE = "WoW: Forever Gold Dashboard v2 · US PvE Alliance (us-111)"
+TITLE = "WoW: Forever Gold Dashboard v3 · US PvE Alliance (us-111)"
 
 SERIES = ["#3987e5", "#d95926", "#199e70", "#c98500", "#d55181", "#008300"]
 
@@ -163,6 +164,36 @@ def sparkline(values: list, color: str = "#e2b552") -> str:
 # --------------------------------------------------------------------------- sections
 
 
+SIGNAL_META = {
+    "underpriced_snipe": ("⚡ Snipe", "good"),
+    "thin_supply_reset": ("◈ Thin Reset", "info"),
+    "high_velocity_flip": ("⇄ Liquid Flip", "warning"),
+    "buyout_wall_trap": ("⚠ Wall Trap", "critical"),
+}
+
+
+def render_source_badge(d: dict) -> str:
+    fah = d.get("full_ah") or {}
+    if isinstance(fah, dict) and fah.get("enabled"):
+        u = int(fah.get("total_unique_items") or 0)
+        aucs = int(fah.get("total_live_auctions") or 0)
+        reg = int(fah.get("regular_auctions") or 0)
+        comm = int(fah.get("commodity_auctions") or 0)
+        days = int(fah.get("history_days_count") or 0)
+        tip = (
+            f"Ruleset {fah.get('ruleset_id')} ({fah.get('ruleset_name')}) · "
+            f"House {fah.get('house_id')} · regular={reg:,}, commodities={comm:,} · "
+            f"{days}d rolling history"
+        )
+        return (
+            f'<span class="badge good src-badge" title="{esc(tip)}">● Battle.net 100% Full-AH + Forever AH</span>'
+            f'<div class="engine small">{u:,} unique items · {aucs:,} live auctions scanned</div>'
+        )
+    return (
+        '<span class="badge warning src-badge">◆ Forever AH 240-item scan (Battle.net Full-AH ready)</span>'
+    )
+
+
 def render_header(d: dict, a: dict) -> str:
     status = (a.get("status") or "fallback").lower()
     label = {"live": "Live", "cached": "Cached", "fallback": "Fallback"}.get(status, status.title())
@@ -176,14 +207,17 @@ def render_header(d: dict, a: dict) -> str:
     brief_time = a.get("generated_at_ct") or "—"
 
     scan = d.get("market_scan_stats") or {}
-    scanned_n = scan.get("total_unique_items_scanned") or len(d.get("expanded_market") or d.get("tracked_items") or [])
+    fah = d.get("full_ah") or {}
     hist_n = scan.get("history_items_count") or len(d.get("cycle_metrics") or d.get("history") or {})
     hourly_n = scan.get("hourly_history_items_count") or 0
     dur = scan.get("fetch_duration_s")
-    scan_badge = f'<span class="badge info">{scanned_n:,} items scanned</span>'
+    extra = f"{hourly_n} hourly" if hourly_n else "daily"
+    dur_txt = f" · {dur:.0f}s" if isinstance(dur, (int, float)) else ""
+    scan_badge = render_source_badge(d)
     if hist_n:
-        extra = f"{hourly_n} hourly" if hourly_n else "daily"
-        scan_badge += f' <span class="engine">{hist_n} cycle histories ({extra}){f" · {dur:.0f}s" if isinstance(dur, (int, float)) else ""}</span>'
+        scan_badge += f'<div class="engine small">{hist_n} cycle histories ({extra}){dur_txt}</div>'
+    elif isinstance(fah, dict) and fah.get("enabled"):
+        scan_badge += f'<div class="engine small">{dur_txt.lstrip(" · ")}</div>' if dur_txt else ""
 
     if p1 or p2:
         tp_cls = "good" if two_pass else "warning"
@@ -207,14 +241,14 @@ def render_header(d: dict, a: dict) -> str:
   <div class="brand">
     <div class="coin" aria-hidden="true">g</div>
     <div>
-      <h1>WoW: Forever Gold Dashboard <span class="vpill">v2</span> <span class="realm">· US PvE Alliance (us-111)</span></h1>
-      <p class="tag">Two-pass AI strategy · 14–30d cycle timing · self-grading scorecard · all profits after 5% AH cut</p>
+      <h1>WoW: Forever Gold Dashboard <span class="vpill">v3</span> <span class="realm">· US PvE Alliance (us-111)</span></h1>
+      <p class="tag">Hybrid Battle.net 100% Full-AH + Forever AH · two-pass AI strategy · 14–30d cycle timing · self-grading scorecard</p>
     </div>
   </div>
   <dl class="meta">
     <div><dt>Last Updated</dt><dd>{esc(d.get("generated_at_ct") or "—")}</dd></div>
     <div><dt>AH Snapshot</dt><dd>{esc(d.get("as_of_ct") or d.get("as_of") or "—")}</dd></div>
-    <div><dt>Market Scan</dt><dd>{scan_badge}</dd></div>
+    <div><dt>Data Source Mode</dt><dd>{scan_badge}</dd></div>
     <div><dt>Gemini Pipeline</dt><dd>{model_html}</dd></div>
   </dl>
   {stale_html}
@@ -225,6 +259,7 @@ def render_nav() -> str:
     return """<nav class="quicknav" aria-label="Jump to section">
   <a href="#plays">Top Plays</a>
   <a href="#audit">Audit Traps</a>
+  <a href="#full-ah">Full-AH Scanner</a>
   <a href="#capital">Capital Plan</a>
   <a href="#cycles">Cycle Timing</a>
   <a href="#scorecard">Scorecard</a>
@@ -235,16 +270,18 @@ def render_nav() -> str:
 </nav>"""
 
 
-def render_hero(a: dict) -> str:
+def render_hero(d: dict, a: dict) -> str:
     mv = a.get("market_verdict") or {}
     sentiment = (mv.get("sentiment") or "neutral").lower()
     icon, cls = SENTIMENT_META.get(sentiment, SENTIMENT_META["neutral"])
     cached = f'<p class="cached-note">{esc(a.get("cached_note"))} (brief from {esc(a.get("generated_at_ct"))})</p>' if a.get("cached_note") else ""
+    src_line = render_source_badge(d)
     return f"""
 <section class="hero" aria-labelledby="hero-h">
   <div class="hero-play">
     <p class="eyebrow">★ Highest-conviction play right now</p>
     <p class="hero-top" id="hero-h">{esc(mv.get("top_play_now") or "No play available — check back after the next snapshot.")}</p>
+    <div class="hero-src">{src_line}</div>
   </div>
   <div class="hero-verdict">
     <div class="verdict-head"><span class="badge {cls}">{icon} {esc(sentiment.title())}</span><h2>{esc(mv.get("headline") or "Market verdict")}</h2></div>
@@ -298,13 +335,20 @@ def render_kpis(d: dict, sc: dict) -> str:
     s = (sc.get("summary") or {}) if isinstance(sc, dict) else {}
     wr = s.get("win_rate_pct")
     wr_txt = f"{wr:.1f}%" if isinstance(wr, (int, float)) else "Grading…"
+    fah = d.get("full_ah") or {}
+    fah_on = bool(isinstance(fah, dict) and fah.get("enabled"))
     scan = d.get("market_scan_stats") or {}
-    scanned_n = scan.get("total_unique_items_scanned") or len(d.get("expanded_market") or d.get("tracked_items") or [])
+    scanned_n = (
+        int(fah.get("total_unique_items") or 0)
+        if fah_on
+        else (scan.get("total_unique_items_scanned") or len(d.get("expanded_market") or d.get("tracked_items") or []))
+    )
+    scope_lbl = "100% Full-AH" if fah_on else "Forever AH scan"
     tiles.append(
         f"""<div class="kpi kpi-accent">
   <p class="kpi-label">Scan &amp; Scorecard</p>
   <p class="kpi-value info-txt">{scanned_n:,} <span class="unit">items</span></p>
-  <p class="kpi-item">Win rate: {esc(wr_txt)}</p>
+  <p class="kpi-item">{esc(scope_lbl)} · Win rate: {esc(wr_txt)}</p>
   <p class="kpi-sub"><span>{s.get("hits", 0)} hits · {s.get("misses", 0)} misses · {s.get("open_calls", 0)} open</span>
   <span>{len(d.get("cycle_metrics") or {})} items with cycle metrics</span></p>
 </div>"""
@@ -353,6 +397,83 @@ def render_actions(a: dict) -> str:
 <section id="plays" aria-labelledby="plays-h">
   <div class="sec-head"><h2 id="plays-h">Two-Pass High-Conviction Plays</h2><p>Pass 1 screens the full market; Pass 2 stress-tests liquidity, trends, and 5% AH cut. NA reset: Tue 9:00 AM CT · peak 7 PM – 1 AM CT.</p></div>
   <div class="actions">{body}</div>
+</section>"""
+
+
+def render_full_ah_scanner(d: dict) -> str:
+    fah = d.get("full_ah") or {}
+    if not isinstance(fah, dict) or not fah.get("enabled"):
+        reason = fah.get("fallback_reason") if isinstance(fah, dict) else None
+        fb_note = (
+            f'<p class="muted small" style="margin-top:8px">Last Battle.net attempt fell back cleanly to Forever AH v2 ({esc(reason)}).</p>'
+            if reason
+            else ""
+        )
+        return f"""
+<section id="full-ah" aria-labelledby="full-ah-h">
+  <div class="sec-head"><h2 id="full-ah-h">Full-AH Opportunity Scanner</h2><p>Blizzard Battle.net ruleset-based bulk scan (regular auctions + commodities) for US PvE Alliance (us-111).</p></div>
+  <div class="card full-ah-ready">
+    <div class="ready-row">
+      <span class="badge warning">◆ Standby · Battle.net Full-AH Ready</span>
+      <p>Adding <code>BNET_CLIENT_ID</code> and <code>BNET_CLIENT_SECRET</code> repository secrets activates <b>100% full-AH coverage</b> across all ~5,000–10,000+ listed items — unlocking underpriced snipes, thin-supply resets, high-velocity commodity flips, buyout-wall trap detection, and rolling 30-day gzipped history alongside Forever AH's 7-profession crafts and 14-day hourly cycles.</p>
+    </div>
+    {fb_note}
+  </div>
+</section>"""
+
+    counts = fah.get("opportunity_counts") or {}
+    stats = [
+        ("Unique Items", f"{int(fah.get('total_unique_items') or 0):,}", "info-txt"),
+        ("Live Auctions", f"{int(fah.get('total_live_auctions') or 0):,}", ""),
+        ("Units Listed", f"{int(fah.get('total_units_listed') or 0):,}", ""),
+        ("Reg / Comm", f"{int(fah.get('regular_auctions') or 0):,} / {int(fah.get('commodity_auctions') or 0):,}", ""),
+        ("Snipes", str(counts.get("underpriced_snipes", 0)), "pos"),
+        ("Resets / Flips", f"{counts.get('thin_supply_resets', 0)} / {counts.get('high_velocity_flips', 0)}", ""),
+        ("Wall Traps", str(counts.get("buyout_wall_traps", 0)), "neg" if counts.get("buyout_wall_traps", 0) else ""),
+        ("History Days", f"{int(fah.get('history_days_count') or 0)}d / 30d", ""),
+    ]
+    stat_html = "".join(
+        f'<div class="sc-stat"><span class="sc-lbl">{esc(lbl)}</span><b class="sc-val sc-val-sm {cls}">{esc(val)}</b></div>'
+        for lbl, val, cls in stats
+    )
+    meta_line = (
+        f"Ruleset {fah.get('ruleset_id')} ({fah.get('ruleset_name')}) · "
+        f"House {fah.get('house_id')} ({fah.get('house_name')}) · "
+        f"Last-Modified: {fah.get('last_modified') or 'n/a'} · "
+        f"Catalog: {int(fah.get('catalog_items_count') or 0):,} items"
+    )
+    return f"""
+<section id="full-ah" aria-labelledby="full-ah-h">
+  <div class="sec-head"><h2 id="full-ah-h">Full-AH Opportunity Scanner</h2><p>100% live Blizzard Battle.net AH scan (regular + commodities) · {esc(meta_line)}</p></div>
+  <div class="card">
+    <div class="fah-grid">{stat_html}</div>
+    <div class="toolbar">
+      <div class="seg-toggle" role="tablist" id="fah-tabs">
+        <button type="button" class="active" data-sig="all">All Signals</button>
+        <button type="button" data-sig="underpriced_snipe">Underpriced Snipes</button>
+        <button type="button" data-sig="thin_supply_reset">Thin-Supply Resets</button>
+        <button type="button" data-sig="high_velocity_flip">High-Velocity Flips</button>
+        <button type="button" data-sig="buyout_wall_trap">Buyout-Wall Traps</button>
+      </div>
+      <input type="search" id="fah-search" placeholder="Search full-AH signals or #item_id…" aria-label="Search full-AH scanner">
+      <span id="fah-count" class="muted"></span>
+    </div>
+    <div class="tbl-wrap tall">
+      <table class="data sortable" id="fah-table">
+        <thead><tr>
+          <th data-key="name">Item</th>
+          <th data-key="signal">Signal</th>
+          <th data-key="min_buyout" class="num">Min Buyout</th>
+          <th data-key="ref_price" class="num">Median / 14d Base</th>
+          <th data-key="spread_pct" class="num sorted desc">Spread / Disc %</th>
+          <th data-key="wall_ratio_5pct" class="num">Wall Depth (5% / 15%)</th>
+          <th data-key="total_qty" class="num">Total Qty</th>
+          <th data-key="net_unit_profit" class="num">Est. Net / Unit</th>
+        </tr></thead>
+        <tbody><tr><td colspan="8" class="empty">Enable JavaScript to browse Full-AH scanner rows ({counts.get("underpriced_snipes", 0)} snipes, {counts.get("thin_supply_resets", 0)} resets, {counts.get("buyout_wall_traps", 0)} traps).</td></tr></tbody>
+      </table>
+    </div>
+  </div>
 </section>"""
 
 
@@ -880,6 +1001,38 @@ def build_payload(d: dict) -> dict:
         return {side: [{k: r.get(k) for k in keep} for r in (m or {}).get(side) or []] for side in ("risers", "fallers")}
 
     movers = d.get("movers") or {}
+    fah = d.get("full_ah") or {}
+    fah_rows = []
+    if isinstance(fah, dict) and fah.get("enabled"):
+        for bucket in ("underpriced_snipes", "thin_supply_resets", "high_velocity_flips", "buyout_wall_traps"):
+            for r in fah.get(bucket) or []:
+                sig = r.get("signal") or bucket.rstrip("s")
+                sig_lbl, sig_cls = SIGNAL_META.get(sig, (sig.replace("_", " ").title(), "neutral"))
+                fah_rows.append(
+                    {
+                        "item_id": r.get("item_id"),
+                        "name": r.get("name") or f"Item #{r.get('item_id')}",
+                        "cat_label": MARKET_CAT_LABEL.get(r.get("category") or "other", "Other"),
+                        "signal": sig,
+                        "sig_label": sig_lbl,
+                        "sig_cls": sig_cls,
+                        "min_buyout": r.get("min_buyout"),
+                        "ref_price": r.get("ref_price"),
+                        "ref_source": r.get("ref_source"),
+                        "spread_pct": r.get("discount_pct"),
+                        "spread_ratio": r.get("spread_ratio"),
+                        "net_unit_profit": r.get("net_unit_profit"),
+                        "net_roi_pct": r.get("net_roi_pct"),
+                        "qty_within_5pct": r.get("qty_within_5pct"),
+                        "qty_within_15pct": r.get("qty_within_15pct"),
+                        "wall_ratio_5pct": r.get("wall_ratio_5pct"),
+                        "total_qty": r.get("total_qty"),
+                        "auction_count": r.get("auction_count"),
+                        "reason": r.get("reason") or "",
+                        "anomaly_score": r.get("anomaly_score") or 0,
+                    }
+                )
+
     return {
         "colors": SERIES,
         "cd": cd_payload,
@@ -887,6 +1040,7 @@ def build_payload(d: dict) -> dict:
         "crafts": crafts,
         "deals": deals,
         "opp": opp_rows,
+        "full_ah": fah_rows,
         "cycles": cycle_rows,
         "movers": {"h24": slim_movers(movers.get("h24")), "d7": slim_movers(movers.get("d7"))},
     }
@@ -995,6 +1149,17 @@ h1{font-size:21px;letter-spacing:-.01em}
 .facts dd{margin:0;font-size:13px;color:var(--ink)}
 .roi{margin:6px 0 0;padding-top:8px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-2)}
 
+.hero-src{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.src-badge{font-size:11px}
+
+/* full-AH opportunity scanner */
+.fah-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;margin-bottom:14px}
+.sc-val-sm{font-size:16px}
+.full-ah-ready{border-color:#5a4a1c;background:linear-gradient(135deg,#211c10,#1a1a19)}
+.ready-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.ready-row p{margin:0;flex:1;min-width:260px;font-size:13px;color:var(--ink-2)}
+.ready-row code{background:rgba(255,255,255,.08);padding:1px 5px;border-radius:4px;font-size:12px;color:var(--gold-2)}
+
 /* adversarial audit traps */
 .audit-card{border-color:#5a2626;background:linear-gradient(180deg,#211414,#1a1a19)}
 .traps{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
@@ -1099,7 +1264,7 @@ footer p{margin:6px 0}
 
 @media (max-width:1100px){
   .kpis{grid-template-columns:repeat(3,1fr)}
-  .sc-grid{grid-template-columns:repeat(4,1fr)}
+  .sc-grid,.fah-grid{grid-template-columns:repeat(4,1fr)}
   .charts,.capital-grid,.hero{grid-template-columns:1fr}
   .hero-play{border-right:0;border-bottom:1px solid rgba(226,181,82,.22)}
   .tiers{grid-template-columns:1fr}
@@ -1112,7 +1277,7 @@ footer p{margin:6px 0}
   .hero-top{font-size:17px}
   .kpis{grid-template-columns:1fr 1fr;gap:10px}
   .kpi-value{font-size:21px}
-  .sc-grid{grid-template-columns:repeat(2,1fr)}
+  .sc-grid,.fah-grid{grid-template-columns:repeat(2,1fr)}
   .movers{grid-template-columns:1fr}
   .facts{grid-template-columns:1fr}
   .chart-box{height:280px}
@@ -1257,6 +1422,46 @@ JS = r"""
       else r = String(x || "").localeCompare(String(y || ""));
       return dir === "asc" ? r : -r;
     };
+  }
+
+  /* ---------------- full-AH opportunity scanner ---------------- */
+  const fahTable = document.getElementById("fah-table");
+  if (fahTable && P.full_ah && P.full_ah.length) {
+    const fahState = {key: "spread_pct", dir: "desc", sig: "all", q: ""};
+    const fahBody = fahTable.querySelector("tbody");
+    function renderFah(){
+      const q = fahState.q.toLowerCase();
+      const rows = P.full_ah.filter(r =>
+        (fahState.sig === "all" || r.signal === fahState.sig) &&
+        (!q || (r.name + " " + r.cat_label + " #" + r.item_id + " " + r.reason).toLowerCase().includes(q))
+      ).sort(cmp(fahState.key, fahState.dir));
+      fahBody.innerHTML = rows.length ? rows.map(r => {
+        const refLbl = r.ref_source === "14d_median" ? "14d med" : "AH med";
+        const w5p = num(r.wall_ratio_5pct) !== null ? (r.wall_ratio_5pct * 100).toFixed(0) + "%" : "—";
+        const wallCls = (num(r.wall_ratio_5pct) >= 0.55) ? "neg" : (num(r.wall_ratio_5pct) <= 0.2 ? "pos" : "");
+        return "<tr><td><b>" + esc(r.name) + '</b> <span class="muted small">#' + esc(r.item_id) + '</span>' +
+          '<div class="reag">' + esc(r.cat_label) + " · " + esc(r.reason) + "</div></td>" +
+          '<td><span class="badge ' + esc(r.sig_cls) + '">' + esc(r.sig_label) + "</span></td>" +
+          '<td class="num">' + gold(r.min_buyout) + "</td>" +
+          '<td class="num">' + gold(r.ref_price) + '<div class="reag">' + esc(refLbl) + "</div></td>" +
+          '<td class="num ' + (num(r.spread_pct) >= 15 ? "pos" : "") + '">' + pct(r.spread_pct) + '<div class="reag">' + (num(r.spread_ratio) !== null ? r.spread_ratio.toFixed(2) + "x" : "") + "</div></td>" +
+          '<td class="num ' + wallCls + '">' + esc(r.qty_within_5pct) + " / " + esc(r.qty_within_15pct) + '<div class="reag">' + esc(w5p) + " within 5%</div></td>" +
+          '<td class="num">' + (num(r.total_qty) !== null ? r.total_qty.toLocaleString("en-US") : "—") + '<div class="reag">' + esc(r.auction_count) + " auc</div></td>" +
+          '<td class="num ' + tone(r.net_unit_profit) + '"><b>' + gold(r.net_unit_profit, true) + '</b><div class="reag">' + pct(r.net_roi_pct) + "</div></td></tr>";
+      }).join("") : '<tr><td colspan="8" class="empty">No Full-AH signals match this filter.</td></tr>';
+      const cnt = document.getElementById("fah-count");
+      if (cnt) cnt.textContent = rows.length + " signals";
+    }
+    sortable(fahTable, fahState, renderFah);
+    const ftabs = document.getElementById("fah-tabs");
+    if (ftabs) ftabs.addEventListener("click", e => {
+      const btn = e.target.closest("button"); if (!btn) return;
+      ftabs.querySelectorAll("button").forEach(b => b.classList.toggle("active", b === btn));
+      fahState.sig = btn.dataset.sig; renderFah();
+    });
+    const fs = document.getElementById("fah-search");
+    if (fs) fs.addEventListener("input", e => { fahState.q = e.target.value.trim(); renderFah(); });
+    renderFah();
   }
 
   /* ---------------- cycle timing table ---------------- */
@@ -1406,7 +1611,7 @@ JS = r"""
 
 def build_html(d: dict, a: dict, sc: dict) -> str:
     payload = embed_json(build_payload(d))
-    desc = "WoW: Forever v2 gold dashboard for US PvE Alliance (us-111): two-pass Gemini audit, 200+ item scan, 14-30d cycle timing, and self-grading scorecard."
+    desc = "WoW: Forever v3 hybrid gold dashboard for US PvE Alliance (us-111): Battle.net 100% Full-AH + Forever AH, two-pass Gemini audit, 14-30d cycle timing, and self-grading scorecard."
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -1424,10 +1629,11 @@ def build_html(d: dict, a: dict, sc: dict) -> str:
 {render_header(d, a)}
 {render_nav()}
 <main>
-{render_hero(a)}
+{render_hero(d, a)}
 {render_kpis(d, sc)}
 {render_actions(a)}
 {render_audit_traps(a)}
+{render_full_ah_scanner(d)}
 {render_capital(a)}
 {render_cycle_timing(d, a)}
 {render_scorecard(sc, a)}

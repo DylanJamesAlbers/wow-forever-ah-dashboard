@@ -1,20 +1,28 @@
 #!/usr/bin/env python3
-"""Fetch WoW: Forever auction-house data (v2 deep-scan pipeline) for US PvE Alliance (us-111).
+"""Fetch WoW: Forever auction-house data (v3 hybrid full-AH pipeline) for US PvE Alliance (us-111).
 
-Pure Python 3.12 standard library. All requests go to the Forever AH REST API
-sequentially, with >= 1.25s spacing, a 35s timeout, exponential backoff on
-429/5xx/transient network errors, and a hard wall-clock budget guard so GitHub
-Actions finishes well under the 30-minute timeout (target ~6-12 minutes).
+Pure Python 3.12 standard library.
+  - When BNET_CLIENT_ID and BNET_CLIENT_SECRET are set: runs Blizzard Battle.net
+    ruleset-based 100% full-AH bulk scan (regular + commodities), updates rolling
+    30-day gzipped history (data/full_ah_history.json.gz) and incremental item
+    catalog (data/item_catalog.json), and combines with Forever AH's fast bulk
+    endpoints (7-profession crafting, deals, movers, 14d hourly cycle histories).
+  - When credentials are absent or Battle.net fails transiently: falls back cleanly
+    to the v2 Forever AH 240-item deep-scan pipeline.
+
+Never prints, logs, or stores BNET_CLIENT_ID, BNET_CLIENT_SECRET, or OAuth tokens.
 
 Outputs:
-  - data/latest.json (backward-compatible v1 keys + v2 expanded_market,
-    market_scan_stats, cycle_metrics, and multi-profession crafting)
+  - data/latest.json (v1/v2 backward-compatible keys + v3 data_source_mode & full_ah)
   - data/item_ids_cache.json
+  - data/full_ah_history.json.gz (when Battle.net full-AH runs)
+  - data/item_catalog.json (when Battle.net full-AH runs)
 """
 
 from __future__ import annotations
 
 import json
+import os
 import socket
 import sys
 import time
@@ -25,10 +33,13 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bnet_ah  # noqa: E402
+
 BASE_URL = "https://forever-ah.com/v1"
 HOUSE_KEY = 3
 REALM_LABEL = "US PvE Alliance (us-111)"
-USER_AGENT = "wow-forever-ah-dashboard/2.0"
+USER_AGENT = "wow-forever-ah-dashboard/3.0"
 TIMEOUT_S = 35
 MIN_INTERVAL_S = 1.25
 MAX_RETRIES = 4
@@ -41,6 +52,7 @@ HISTORY_BUDGET_S = 540  # stop fetching extra histories after 9 min elapsed
 TOTAL_SCAN_BUDGET_S = 660  # hard cap for non-critical optional requests (11 min)
 MAX_EXPANDED_ITEMS = 240
 MAX_HOURLY_CYCLE_ITEMS = 32  # 16 core tracked + up to 16 top liquid expanded items
+HYBRID_MAX_HOURLY_CYCLE_ITEMS = 22  # leaner cap when Battle.net full-AH covers whole AH
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
@@ -1072,6 +1084,127 @@ def main() -> int:
     expanded_market, category_counts = build_expanded_market(tracked_items, bulk_items, movers, deals, crafting)
     log(f"expanded_market: {len(expanded_market)} unique items {category_counts}")
 
+    # 4b. Optional v3 Hybrid 100% Full-AH Blizzard Battle.net bulk scan
+    bnet_client_id = os.environ.get("BNET_CLIENT_ID", "").strip()
+    bnet_client_secret = os.environ.get("BNET_CLIENT_SECRET", "").strip()
+    data_source_mode = "forever_ah_v2"
+    full_ah_summary: dict = {
+        "enabled": False,
+        "mode": "forever_ah_v2",
+        "note": "Set BNET_CLIENT_ID and BNET_CLIENT_SECRET to enable 100% full-AH Blizzard Battle.net bulk scanning.",
+    }
+    bnet_agg: dict[int, dict] = {}
+    if bnet_client_id and bnet_client_secret:
+        try:
+            log("starting Blizzard Battle.net 100% full-AH bulk scan (us-111)...")
+            bnet_res = bnet_ah.fetch_full_ah(bnet_client_id, bnet_client_secret, house_id=111, region="us")
+            reg_aucs = bnet_res.pop("regular_auctions", [])
+            comm_aucs = bnet_res.pop("commodity_auctions", [])
+            bnet_agg = bnet_ah.aggregate_auctions(reg_aucs, comm_aucs)
+            bnet_stats = bnet_ah.summarize_auction_counts(reg_aucs, comm_aucs, bnet_agg)
+            del reg_aucs, comm_aucs
+
+            # Rolling 30-day gzipped full-AH history
+            full_hist = bnet_ah.load_full_ah_history()
+            full_hist = bnet_ah.update_full_ah_history(
+                full_hist,
+                bnet_agg,
+                snapshot_date=now.strftime("%Y-%m-%d"),
+                house_id=bnet_res.get("house_id", 111),
+                region=bnet_res.get("region", "us"),
+            )
+            gz_bytes = bnet_ah.save_full_ah_history(full_hist)
+            log(
+                f"full_ah_history.json.gz saved: {gz_bytes // 1024} KB "
+                f"({len(full_hist.get('dates') or [])}d, {len(full_hist.get('items') or {}):,} items)"
+            )
+
+            # Enrich core tracked & expanded_market rows with live Battle.net stats
+            for grp in (tracked_items, expanded_market):
+                for it in grp:
+                    iid = it.get("item_id")
+                    agg = bnet_agg.get(iid) if isinstance(iid, int) else None
+                    if not agg:
+                        continue
+                    it["bnet_min_buyout"] = agg["min_buyout"]
+                    it["bnet_median"] = agg["median"]
+                    it["bnet_qty"] = agg["total_qty"]
+                    it["bnet_auctions"] = agg["auction_count"]
+                    it["bnet_qty_within_5pct"] = agg["qty_within_5pct"]
+                    it["bnet_spread_ratio"] = agg["spread_ratio"]
+                    it["bnet_anomaly_score"] = agg["anomaly_score"]
+
+            # Seed incremental item catalog from TRACKED, item_ids_cache, and Forever AH run data
+            catalog = bnet_ah.load_item_catalog()
+            id_cache = load_json(CACHE_PATH, {})
+            seeded = bnet_ah.seed_item_catalog(
+                catalog,
+                tracked=TRACKED,
+                item_ids_cache=id_cache if isinstance(id_cache, dict) else {},
+                forever_ah_items=tracked_items + expanded_market,
+                crafting=crafting,
+                deals=deals,
+                movers=movers,
+            )
+
+            forever_ah_by_id = {
+                it["item_id"]: it for it in expanded_market if isinstance(it.get("item_id"), int)
+            }
+            full_ah_summary = bnet_ah.scan_full_ah_opportunities(
+                bnet_agg,
+                full_hist,
+                catalog,
+                meta=bnet_res,
+                ah_stats=bnet_stats,
+                forever_ah_by_id=forever_ah_by_id,
+            )
+
+            # Enrich top newly-flagged unknown items (capped at 40 lookups/run)
+            unknown_ids = bnet_ah.collect_priority_unknown_ids(
+                full_ah_summary, catalog, limit=bnet_ah.MAX_CATALOG_LOOKUPS
+            )
+
+            def _fah_item_lookup(item_id: int) -> dict | None:
+                res = safe_get(f"/items/{item_id}", default=None)
+                return res if isinstance(res, dict) else None
+
+            lookups_done = bnet_ah.enrich_item_catalog(
+                catalog,
+                unknown_ids,
+                client_id=bnet_client_id,
+                client_secret=bnet_client_secret,
+                region="us",
+                max_lookups=bnet_ah.MAX_CATALOG_LOOKUPS,
+                forever_ah_lookup=_fah_item_lookup,
+            )
+            full_ah_summary["catalog_lookups_performed"] = lookups_done
+            bnet_ah.attach_catalog_metadata(full_ah_summary, catalog)
+            bnet_ah.save_item_catalog(catalog)
+
+            data_source_mode = "bnet_full_ah_hybrid"
+            scan_sources.insert(
+                0,
+                f"bnet_full_ah:{bnet_stats['total_unique_items']}items/{bnet_stats['total_live_auctions']}aucs",
+            )
+            log(
+                f"full-AH hybrid OK: {bnet_stats['total_unique_items']:,} unique items, "
+                f"{bnet_stats['total_live_auctions']:,} live auctions, "
+                f"catalog seeded={seeded} lookups={lookups_done}, "
+                f"opps={full_ah_summary['opportunity_counts']}"
+            )
+        except Exception as e:  # noqa: BLE001
+            reason = bnet_ah.sanitize_error(e, (bnet_client_id, bnet_client_secret))
+            log(f"WARN Battle.net full-AH failed ({reason}); falling back to Forever AH v2 scan")
+            data_source_mode = "forever_ah_v2"
+            full_ah_summary = {
+                "enabled": False,
+                "mode": "forever_ah_v2",
+                "fallback_reason": reason,
+            }
+            stale.append("bnet_full_ah")
+    else:
+        log("BNET_CLIENT_ID/BNET_CLIENT_SECRET not set; running Forever AH v2 240-item scan")
+
     # 5. History + 14-30d cycle metrics (respecting HISTORY_BUDGET_S)
     history: dict[str, dict] = {}
     cycle_metrics: dict[str, dict] = {}
@@ -1131,16 +1264,17 @@ def main() -> int:
         and it["sold_per_day"] >= 20
         and it["category"] in ("consumables", "enchanting", "elementals", "metals", "cloth_leather", "herbs")
     ]
-    # Pick diverse top liquid items (max 3 per category first, then overall by sold_per_day)
+    extra_cap = HYBRID_MAX_HOURLY_CYCLE_ITEMS if data_source_mode == "bnet_full_ah_hybrid" else MAX_HOURLY_CYCLE_ITEMS
+    extra_slots = max(0, extra_cap - len(tracked_id_set))
+    per_cat_extra = 1 if data_source_mode == "bnet_full_ah_hybrid" else 3
     picked_extras: list[dict] = []
     seen_extra: set[int] = set()
     for cat in ("consumables", "enchanting", "elementals", "metals", "cloth_leather", "herbs"):
         cat_rows = sorted([x for x in extra_candidates if x["category"] == cat], key=lambda x: x["sold_per_day"], reverse=True)
-        for r in cat_rows[:3]:
+        for r in cat_rows[:per_cat_extra]:
             if r["item_id"] not in seen_extra:
                 picked_extras.append(r)
                 seen_extra.add(r["item_id"])
-    extra_slots = max(0, MAX_HOURLY_CYCLE_ITEMS - len(tracked_id_set))
     for r in picked_extras[:extra_slots]:
         if time.monotonic() - run_start > HISTORY_BUDGET_S:
             log("history budget reached; stopping extra hourly cycle fetches")
@@ -1168,8 +1302,19 @@ def main() -> int:
     fetch_duration_s = round(time.monotonic() - run_start, 1)
     hourly_count = sum(1 for c in cycle_metrics.values() if c.get("resolution") == "hour")
 
+    bnet_enabled = bool(full_ah_summary.get("enabled"))
+    total_scanned_display = (
+        int(full_ah_summary.get("total_unique_items") or len(expanded_market))
+        if bnet_enabled
+        else len(expanded_market)
+    )
     market_scan_stats = {
-        "total_unique_items_scanned": len(expanded_market),
+        "data_source_mode": data_source_mode,
+        "bnet_full_ah_enabled": bnet_enabled,
+        "total_unique_items_scanned": total_scanned_display,
+        "expanded_market_count": len(expanded_market),
+        "bnet_unique_items": full_ah_summary.get("total_unique_items") if bnet_enabled else 0,
+        "bnet_live_auctions": full_ah_summary.get("total_live_auctions") if bnet_enabled else 0,
         "category_counts": category_counts,
         "history_items_count": len(cycle_metrics),
         "hourly_history_items_count": hourly_count,
@@ -1185,6 +1330,8 @@ def main() -> int:
         "house": market_raw.get("house") or {"house_key": HOUSE_KEY},
         "as_of": market_raw.get("as_of"),
         "ah_cut": 0.05,
+        "data_source_mode": data_source_mode,
+        "full_ah": full_ah_summary,
         "extra_item_ids": extras,
         "market_scan_stats": market_scan_stats,
         "tracked_items": tracked_items,

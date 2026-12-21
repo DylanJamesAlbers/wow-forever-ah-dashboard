@@ -110,8 +110,8 @@ EXCLUDED_MODEL_TERMS = (
 )
 
 AGY_MODEL = "Gemini Helium (Medium)"
-PASS1_SUMMARY_MAX_BYTES = 18000
-PASS2_SUMMARY_MAX_BYTES = 11000
+PASS1_SUMMARY_MAX_BYTES = 24000
+PASS2_SUMMARY_MAX_BYTES = 16000
 
 ANALYSIS_KEYS = [
     "market_verdict",
@@ -136,12 +136,14 @@ def log(msg: str) -> None:
 
 
 def sanitize(text, limit: int = 260) -> str:
-    """Single-line, truncated message with any API key redacted."""
+    """Single-line, truncated message with any API keys or secrets redacted."""
     s = str(text)
-    key = os.environ.get("GEMINI_API_KEY", "").strip()
-    if key:
-        s = s.replace(key, "[REDACTED]")
+    for env_name in ("GEMINI_API_KEY", "BNET_CLIENT_ID", "BNET_CLIENT_SECRET"):
+        val = os.environ.get(env_name, "").strip()
+        if val and len(val) >= 4:
+            s = s.replace(val, "[REDACTED]")
     s = re.sub(r"AIza[0-9A-Za-z_\-]{20,}", "[REDACTED]", s)
+    s = re.sub(r"(?i)(Bearer\s+)[A-Za-z0-9._\-]+", r"\1[REDACTED]", s)
     s = re.sub(r"(?i)(key=)[^&\s\"']+", r"\1[REDACTED]", s)
     s = " ".join(s.split())
     return s if len(s) <= limit else s[:limit] + "..."
@@ -207,11 +209,70 @@ def _trim_lines(lines: list[str], max_bytes: int) -> str:
     return text
 
 
-def build_summary(d: dict, max_bytes: int = PASS1_SUMMARY_MAX_BYTES, include_expanded: bool = True) -> str:
+def format_full_ah_digest(full_ah: dict | None, bucket_limits: dict[str, int] | None = None) -> list[str]:
+    """Render compact Battle.net 100% Full-AH Opportunity Scanner digest for Gemini."""
+    if not isinstance(full_ah, dict) or not full_ah.get("enabled"):
+        mode = (full_ah or {}).get("mode") or "forever_ah_v2"
+        return [f"Data source mode: {mode} (240-item Forever AH scan; Battle.net Full-AH disabled this run)"]
+
+    limits = bucket_limits or {
+        "underpriced_snipes": 10,
+        "thin_supply_resets": 8,
+        "high_velocity_flips": 8,
+        "buyout_wall_traps": 8,
+    }
+    counts = full_ah.get("opportunity_counts") or {}
+    lines = [
+        "\n## Battle.net 100% Full-AH Scanner (US PvE Alliance)",
+        (
+            f"Coverage: {full_ah.get('total_unique_items', 0):,} unique items | "
+            f"{full_ah.get('total_live_auctions', 0):,} live auctions "
+            f"(reg={full_ah.get('regular_auctions', 0):,}, comm={full_ah.get('commodity_auctions', 0):,}, "
+            f"bid_only={full_ah.get('bid_only_auctions', 0):,}) | "
+            f"{full_ah.get('total_units_listed', 0):,} units listed | "
+            f"ruleset={full_ah.get('ruleset_id')} house={full_ah.get('house_id')} | "
+            f"history={full_ah.get('history_days_count', 0)}d | "
+            f"signals: snipes={counts.get('underpriced_snipes', 0)} resets={counts.get('thin_supply_resets', 0)} "
+            f"flips={counts.get('high_velocity_flips', 0)} traps={counts.get('buyout_wall_traps', 0)}"
+        ),
+    ]
+
+    def _fmt_bucket(title: str, key: str) -> None:
+        rows = (full_ah.get(key) or [])[: limits.get(key, 8)]
+        if not rows:
+            return
+        lines.append(f"### {title}")
+        for r in rows:
+            wall_pct = (r.get("wall_ratio_5pct") or 0) * 100.0
+            spd_txt = f" | {spd(r.get('sold_per_day'))}" if isinstance(r.get("sold_per_day"), (int, float)) else ""
+            ref_lbl = "14d" if r.get("ref_source") == "14d_median" else "med"
+            lines.append(
+                f"- {r.get('name')} (#{r.get('item_id')}, {r.get('category')}): "
+                f"min {g(r.get('min_buyout'))} vs {ref_lbl} {g(r.get('ref_price'))} "
+                f"(disc {r.get('discount_pct')}%, net {g(r.get('net_unit_profit'))} / {pct(r.get('net_roi_pct'))}) | "
+                f"qty {r.get('total_qty')} (w5={r.get('qty_within_5pct')}/{wall_pct:.0f}%, w15={r.get('qty_within_15pct')}, auc={r.get('auction_count')})"
+                f"{spd_txt} | {r.get('reason')}"
+            )
+
+    _fmt_bucket("Full-AH Underpriced Snipes (potential buys — verify walls & velocity!)", "underpriced_snipes")
+    _fmt_bucket("Full-AH Thin-Supply Resets (potential squeeze/reset targets)", "thin_supply_resets")
+    _fmt_bucket("Full-AH High-Velocity Flips (liquid commodities/markets)", "high_velocity_flips")
+    _fmt_bucket("Full-AH Buyout-Wall Traps (AVOID / DO NOT CHASE)", "buyout_wall_traps")
+    return lines
+
+
+def build_summary(
+    d: dict,
+    max_bytes: int = PASS1_SUMMARY_MAX_BYTES,
+    include_expanded: bool = True,
+    include_full_ah: bool = True,
+    full_ah_limits: dict[str, int] | None = None,
+) -> str:
     lines: list[str] = []
     scan = d.get("market_scan_stats") or {}
+    mode = d.get("data_source_mode") or ("bnet_full_ah_hybrid" if (d.get("full_ah") or {}).get("enabled") else "forever_ah_v2")
     lines.append(
-        f"Snapshot: {d.get('as_of_ct') or d.get('as_of')} | realm {d.get('realm')} | prices in gold (p10 unit unless noted)"
+        f"Snapshot: {d.get('as_of_ct') or d.get('as_of')} | realm {d.get('realm')} | mode={mode} | prices in gold (p10 unit unless noted)"
     )
     if scan:
         cats = ", ".join(f"{k}:{v}" for k, v in (scan.get("category_counts") or {}).items())
@@ -231,6 +292,9 @@ def build_summary(d: dict, max_bytes: int = PASS1_SUMMARY_MAX_BYTES, include_exp
     for cd in (d.get("cooldown_margins") or {}).values():
         series = ", ".join(f"{s['net'] / 10000:.1f}" for s in cd.get("series", []))
         lines.append(f"- {cd.get('label')} [{cd.get('formula')}]: now {g(cd.get('current_net'))}; 7d: {series}")
+
+    if include_full_ah:
+        lines.extend(format_full_ah_digest(d.get("full_ah"), bucket_limits=full_ah_limits))
 
     lines.append("\n## 7-day daily p10 series (oldest->newest, gold)")
     for key, h in (d.get("history") or {}).items():
@@ -1188,7 +1252,18 @@ def main() -> int:
     key = os.environ.get("GEMINI_API_KEY", "").strip()
     candidates = api_candidates(key) if key else []
 
-    p1_summary = build_summary(data, max_bytes=PASS1_SUMMARY_MAX_BYTES, include_expanded=True)
+    p1_summary = build_summary(
+        data,
+        max_bytes=PASS1_SUMMARY_MAX_BYTES,
+        include_expanded=True,
+        include_full_ah=True,
+        full_ah_limits={
+            "underpriced_snipes": 10,
+            "thin_supply_resets": 8,
+            "high_velocity_flips": 8,
+            "buyout_wall_traps": 8,
+        },
+    )
     p1_prompt = PASS1_PROMPT_TEMPLATE.format(rules=FOREVER_RULES, scorecard=sc_summary, summary=p1_summary)
     log(f"Pass 1 prompt {len(p1_prompt.encode('utf-8'))} bytes")
 
@@ -1204,7 +1279,18 @@ def main() -> int:
 
     if p1_result:
         candidates_screened = len(p1_result["candidates"])
-        p2_summary = build_summary(data, max_bytes=PASS2_SUMMARY_MAX_BYTES, include_expanded=False)
+        p2_summary = build_summary(
+            data,
+            max_bytes=PASS2_SUMMARY_MAX_BYTES,
+            include_expanded=False,
+            include_full_ah=True,
+            full_ah_limits={
+                "underpriced_snipes": 8,
+                "thin_supply_resets": 6,
+                "high_velocity_flips": 6,
+                "buyout_wall_traps": 8,
+            },
+        )
         p2_prompt = PASS2_PROMPT_TEMPLATE.format(
             rules=FOREVER_RULES,
             scorecard=sc_summary,

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Sanity-check v2 pipeline artifacts: data/latest.json, data/gemini_analysis.json,
-data/scorecard.json, and index.html.
+"""Sanity-check v3 hybrid pipeline artifacts: data/latest.json,
+data/gemini_analysis.json, data/scorecard.json, index.html, and bnet_ah parser.
 
 Exits 0 when everything passes, 1 otherwise. Stdlib only.
 """
@@ -8,13 +8,19 @@ Exits 0 when everything passes, 1 otherwise. Stdlib only.
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LATEST = ROOT / "data" / "latest.json"
-ANALYSIS = ROOT / "data" / "gemini_analysis.json"
-SCORECARD = ROOT / "data" / "scorecard.json"
+sys.path.insert(0, str(ROOT / "scripts"))
+import bnet_ah  # noqa: E402
+
+DATA_DIR = ROOT / "data"
+LATEST = DATA_DIR / "latest.json"
+ANALYSIS = DATA_DIR / "gemini_analysis.json"
+SCORECARD = DATA_DIR / "scorecard.json"
+FULL_AH_HIST = DATA_DIR / "full_ah_history.json.gz"
 INDEX = ROOT / "index.html"
 
 CHART_JS = "https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"
@@ -28,9 +34,14 @@ REQUIRED_HTML = [
     "Rejected Traps",
     "Cycle Timing",
     "Opportunity Radar",
+    "Full-AH Opportunity Scanner",
+    "Data Source Mode",
 ]
-FORBIDDEN = ["SavedVariables", "WTF\\Account", "Account\\"]
+FORBIDDEN = ["SavedVariables", "WTF\\Account", "Account\\", "Authorization: Bearer", "BNET_CLIENT_SECRET="]
+SECRET_REGEXES = [re.compile(r"AIza[0-9A-Za-z_\-]{25,}")]
 MIN_HTML_BYTES = 12 * 1024
+MAX_HISTORY_GZ_BYTES = 3 * 1024 * 1024
+MAX_DATA_DIR_BYTES = 10 * 1024 * 1024
 
 errors: list[str] = []
 passes: list[str] = []
@@ -50,8 +61,32 @@ def load(path: Path):
     return None
 
 
+def verify_bnet_fixture() -> None:
+    """Quick in-process sanity check of bnet_ah parser, aggregator & scanner."""
+    reg = [
+        {"id": 1, "item": {"id": 9001}, "buyout": 200000, "quantity": 1},
+        {"id": 2, "item": {"id": 9001}, "buyout": 400000, "quantity": 1},
+        {"id": 3, "item": {"id": 9001}, "buyout": 420000, "quantity": 1},
+        {"id": 4, "item": {"id": 9001}, "buyout": 440000, "quantity": 1},
+        {"id": 5, "item": {"id": 9001}, "buyout": 450000, "quantity": 1},
+        {"id": 6, "item": {"id": 9001}, "bid": 150000, "quantity": 1},
+    ]
+    comm = [
+        {"id": 10, "item": {"id": 13468}, "quantity": 5, "unit_price": 100000},
+        {"id": 11, "item": {"id": 13468}, "quantity": 15, "unit_price": 120000},
+    ]
+    agg = bnet_ah.aggregate_auctions(reg, comm)
+    stats = bnet_ah.summarize_auction_counts(reg, comm, agg)
+    check(9001 in agg and 13468 in agg, "bnet_ah.aggregate_auctions parses regular + commodity fixtures")
+    check(agg[9001]["bid_only_count"] == 1 and stats["bid_only_auctions"] == 1, "bnet_ah skips bid-only from price stats while counting totals")
+    check(agg[13468]["p25"] == 100000 and agg[13468]["median"] == 120000, "bnet_ah computes quantity-weighted percentiles")
+    hist = bnet_ah.update_full_ah_history({}, agg, snapshot_date="2026-12-21")
+    scan = bnet_ah.scan_full_ah_opportunities(agg, hist, {"9001": {"name": "Fixture Item", "category": "other"}}, ah_stats=stats)
+    check(scan.get("enabled") is True and len(scan.get("underpriced_snipes") or []) == 1, "bnet_ah scanner classifies fixture snipe")
+
+
 def main() -> int:
-    # 1. data/latest.json (v1 backward-compat + v2 scan & cycle metrics)
+    # 1. data/latest.json (v1/v2 backward-compat + v3 full_ah fields)
     latest = load(LATEST)
     if isinstance(latest, dict):
         check(bool(latest.get("tracked_items")), "latest.tracked_items non-empty")
@@ -73,6 +108,31 @@ def main() -> int:
 
         check(isinstance(latest.get("expanded_market"), list) and bool(latest.get("expanded_market")), "latest.expanded_market non-empty")
         check(isinstance(latest.get("cycle_metrics"), dict) and bool(latest.get("cycle_metrics")), "latest.cycle_metrics non-empty")
+
+        # v3 optional hybrid fields (gracefully tolerate pre-v3 snapshots too)
+        if "data_source_mode" in latest:
+            check(
+                latest.get("data_source_mode") in ("bnet_full_ah_hybrid", "forever_ah_v2"),
+                f"latest.data_source_mode valid ({latest.get('data_source_mode')})",
+            )
+        if "full_ah" in latest:
+            fah = latest.get("full_ah")
+            check(isinstance(fah, dict) and isinstance(fah.get("enabled"), bool), "latest.full_ah has boolean enabled")
+            if isinstance(fah, dict) and fah.get("enabled"):
+                for k in (
+                    "total_unique_items",
+                    "total_live_auctions",
+                    "total_units_listed",
+                    "regular_auctions",
+                    "commodity_auctions",
+                    "ruleset_id",
+                    "house_id",
+                    "underpriced_snipes",
+                    "thin_supply_resets",
+                    "buyout_wall_traps",
+                    "high_velocity_flips",
+                ):
+                    check(k in fah, f"latest.full_ah.{k} present")
     elif latest is not None:
         errors.append("latest.json is not an object")
 
@@ -84,8 +144,6 @@ def main() -> int:
         check(bool(cp) and bool(cp.get("allocations")), "analysis.capital_plan non-empty")
         check(bool(analysis.get("top_actions")), "analysis.top_actions non-empty")
         check(bool((analysis.get("market_verdict") or {}).get("top_play_now")), "analysis.market_verdict.top_play_now present")
-
-        # v2 two-pass audit schema
         check(isinstance(analysis.get("rejected_traps"), list), "analysis.rejected_traps is a list")
         has_models = bool(analysis.get("pass1_model") or analysis.get("pass2_model") or analysis.get("engine"))
         check(has_models, "analysis has pass1_model/pass2_model or engine")
@@ -105,22 +163,43 @@ def main() -> int:
     elif sc is not None:
         errors.append("scorecard.json is not an object")
 
-    # 4. index.html checks
+    # 4. index.html checks (including v3 badge & Full-AH section)
     if INDEX.exists():
         text = INDEX.read_text(encoding="utf-8")
         size = len(text.encode("utf-8"))
         check(size > MIN_HTML_BYTES, f"index.html size {size // 1024} KB > {MIN_HTML_BYTES // 1024} KB")
         for needle in REQUIRED_HTML:
             check(needle in text, f"index.html contains {needle!r}")
+        fah_enabled = bool(isinstance(latest, dict) and (latest.get("full_ah") or {}).get("enabled"))
+        expected_badge = (
+            "Battle.net 100% Full-AH + Forever AH"
+            if fah_enabled
+            else "Forever AH 240-item scan (Battle.net Full-AH ready)"
+        )
+        check(expected_badge in text, f"index.html displays mode badge {expected_badge!r}")
     else:
         errors.append("index.html missing")
 
-    # 5. Privacy check: zero personal/private strings in published files
+    # 5. Data footprint check
+    if DATA_DIR.exists():
+        total_bytes = sum(p.stat().st_size for p in DATA_DIR.iterdir() if p.is_file())
+        check(total_bytes <= MAX_DATA_DIR_BYTES, f"data/ size {total_bytes // 1024} KB <= {MAX_DATA_DIR_BYTES // 1024} KB")
+    if FULL_AH_HIST.exists():
+        gz_bytes = FULL_AH_HIST.stat().st_size
+        check(gz_bytes <= MAX_HISTORY_GZ_BYTES, f"full_ah_history.json.gz size {gz_bytes // 1024} KB <= {MAX_HISTORY_GZ_BYTES // 1024} KB")
+
+    # 6. Privacy & secret check
     for path in (LATEST, ANALYSIS, SCORECARD, INDEX):
         if path.exists():
             body = path.read_text(encoding="utf-8", errors="replace")
             hits = [f for f in FORBIDDEN if f in body]
-            check(not hits, f"{path.relative_to(ROOT)} free of private strings" + (f" (found {hits})" if hits else ""))
+            for rx in SECRET_REGEXES:
+                if rx.search(body):
+                    hits.append(f"regex:{rx.pattern}")
+            check(not hits, f"{path.relative_to(ROOT)} free of private/secret strings" + (f" (found {hits})" if hits else ""))
+
+    # 7. In-process bnet_ah fixture check
+    verify_bnet_fixture()
 
     if errors:
         print(f"verify: FAIL ({len(errors)} problem(s), {len(passes)} checks passed)")
@@ -128,8 +207,9 @@ def main() -> int:
             print(f"  ✗ {e}")
         return 1
     status = analysis.get("status") if isinstance(analysis, dict) else "?"
+    mode = (latest or {}).get("data_source_mode") or ("bnet_full_ah_hybrid" if ((latest or {}).get("full_ah") or {}).get("enabled") else "forever_ah_v2")
     scanned = ((latest or {}).get("market_scan_stats") or {}).get("total_unique_items_scanned", "?")
-    print(f"verify: PASS ({len(passes)} checks) · brief={status} · scanned={scanned} · index.html {INDEX.stat().st_size // 1024} KB")
+    print(f"verify: PASS ({len(passes)} checks) · mode={mode} · brief={status} · scanned={scanned} · index.html {INDEX.stat().st_size // 1024} KB")
     return 0
 
 
