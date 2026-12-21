@@ -1,5 +1,5 @@
 {
-  "status": "live",
+  "status": "cached",
   "engine": "agy · Gemini Helium (Medium)",
   "generated_at_utc": "2026-12-21T18:54:41Z",
   "generated_at_ct": "2026-12-21 12:54 CST",
@@ -178,5 +178,8 @@
     "Felcloth jumped +62.5% 7d (0.61g to 1.03g) while Mooncloth slipped -15.1%; Mooncloth CD is still ~35.94g net/95h, so lock in Felcloth dips early.",
     "Natural Swiftness swung 45.05g to 30.00g p10 overnight (thin 39 listed); live craft cost ~30.66g makes it negative at p10—do not touch unless >= 37g.",
     "Snapshot craft table uses stale input costs (e.g. Demonsage 1.46g vs live 1.76g, Death Lotus 2.44g vs 0.83g, Fel Crystal 18.03g vs 23.39g). Always recalculate from live AH before buying."
-  ]
+  ],
+  "cached_note": "Preserved prior Gemini brief; live charts and tables updated.",
+  "checked_at_utc": "2026-12-21T21:02:44Z",
+  "checked_at_ct": "2026-12-21 15:02 CST"
 }

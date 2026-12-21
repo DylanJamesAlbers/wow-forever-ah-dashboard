@@ -1,6 +1,6 @@
 {
- "generated_at_utc": "2026-12-21T18:48:10Z",
- "generated_at_ct": "2026-12-21 12:48 CST",
+ "generated_at_utc": "2026-12-21T20:56:01Z",
+ "generated_at_ct": "2026-12-21 14:56 CST",
  "realm": "US PvE Alliance (us-111)",
  "house": {
   "house_key": 3,
@@ -8,10 +8,10 @@
   "ruleset_id": 2,
   "house_id": 111,
   "name": "Alliance Auction House",
-  "last_snapshot": "2026-12-21T17:32:22Z",
+  "last_snapshot": "2026-12-21T19:32:23Z",
   "house_type": "real"
  },
- "as_of": "2026-12-21T17:32:22Z",
+ "as_of": "2026-12-21T19:32:23Z",
  "ah_cut": 0.05,
  "extra_item_ids": {
   "Death Lotus": 248822,
@@ -28,24 +28,24 @@
    "item_class": "Trade Goods",
    "item_subclass": "Other",
    "vendor_sell": 2000,
-   "ts": "2026-12-21T17:32:21Z",
-   "min_unit": 141000,
-   "p10_unit": 141988,
-   "median_unit": 143499,
-   "mean_unit": 154733,
-   "quantity": 252,
-   "listings": 72,
-   "price": 141988,
-   "prev_median_unit": 129700,
-   "prev_min_unit": 123999,
-   "median_change_pct": 10.639167309175019,
-   "min_change_pct": 13.710594440277744,
+   "ts": "2026-12-21T19:32:23Z",
+   "min_unit": 138699,
+   "p10_unit": 138700,
+   "median_unit": 141558,
+   "mean_unit": 151607,
+   "quantity": 259,
+   "listings": 99,
+   "price": 138700,
+   "prev_median_unit": 123975,
+   "prev_min_unit": 117032,
+   "median_change_pct": 14.182698124621899,
+   "min_change_pct": 18.513739831840866,
    "market_value": 110511,
    "historical_value": 124727,
    "trend_pct": -8.922331137817261,
    "days_seen": 14,
    "sold_per_day": 954.0489103530215,
-   "change_7d_pct": 8.39
+   "change_7d_pct": 10.31
   },
   {
    "key": "arcanite_bar",
@@ -55,24 +55,24 @@
    "item_class": "Trade Goods",
    "item_subclass": "Metal & Stone",
    "vendor_sell": 5000,
-   "ts": "2026-12-21T17:32:21Z",
-   "min_unit": 245097,
-   "p10_unit": 249498,
-   "median_unit": 249997,
-   "mean_unit": 258961,
-   "quantity": 126,
-   "listings": 110,
-   "price": 249498,
-   "prev_median_unit": 251300,
-   "prev_min_unit": 249900,
-   "median_change_pct": -0.5185037803422204,
-   "min_change_pct": -1.921968787515006,
+   "ts": "2026-12-21T19:32:23Z",
+   "min_unit": 248811,
+   "p10_unit": 249895,
+   "median_unit": 255098,
+   "mean_unit": 258115,
+   "quantity": 257,
+   "listings": 153,
+   "price": 249895,
+   "prev_median_unit": 249499,
+   "prev_min_unit": 249398,
+   "median_change_pct": 2.2440971707301434,
+   "min_change_pct": -0.235366763165703,
    "market_value": 251039,
    "historical_value": 331248,
    "trend_pct": -10.497609077709917,
    "days_seen": 14,
    "sold_per_day": 1057.6517310040592,
-   "change_7d_pct": -4.71
+   "change_7d_pct": -4.53
   },
   {
    "key": "black_lotus",
@@ -82,24 +82,24 @@
    "item_class": "Trade Goods",
    "item_subclass": "Herb",
    "vendor_sell": 1000,
-   "ts": "2026-12-21T17:32:21Z",
-   "min_unit": 108499,
-   "p10_unit": 108499,
-   "median_unit": 109999,
-   "mean_unit": 114654,
-   "quantity": 503,
-   "listings": 192,
-   "price": 108499,
-   "prev_median_unit": 124996,
-   "prev_min_unit": 102294,
-   "median_change_pct": -11.997983935485935,
-   "min_change_pct": 6.065849414432909,
+   "ts": "2026-12-21T19:32:23Z",
+   "min_unit": 107590,
+   "p10_unit": 108690,
+   "median_unit": 110900,
+   "mean_unit": 115160,
+   "quantity": 381,
+   "listings": 149,
+   "price": 108690,
+   "prev_median_unit": 106632,
+   "prev_min_unit": 102890,
+   "median_change_pct": 4.002550829019431,
+   "min_change_pct": 4.567985226941394,
    "market_value": 134270,
    "historical_value": 114261,
    "trend_pct": 0.04807206270414075,
    "days_seen": 14,
    "sold_per_day": 1769.5646912575219,
-   "change_7d_pct": -27.65
+   "change_7d_pct": -27.79
   },
   {
    "key": "death_lotus",
@@ -109,18 +109,18 @@
    "item_class": "Trade Goods",
    "item_subclass": "Herb",
    "vendor_sell": 1500,
-   "ts": "2026-12-21T17:32:21Z",
-   "min_unit": 8100,
-   "p10_unit": 8301,
-   "median_unit": 8388,
-   "mean_unit": 10083,
-   "quantity": 1132,
-   "listings": 147,
-   "price": 8301,
-   "prev_median_unit": 11999,
-   "prev_min_unit": 7598,
-   "median_change_pct": -30.09417451454288,
-   "min_change_pct": 6.607001842590155,
+   "ts": "2026-12-21T19:32:23Z",
+   "min_unit": 12077,
+   "p10_unit": 12500,
+   "median_unit": 14999,
+   "mean_unit": 17030,
+   "quantity": 1169,
+   "listings": 161,
+   "price": 12500,
+   "prev_median_unit": 12075,
+   "prev_min_unit": 10500,
+   "median_change_pct": 24.215320910973084,
+   "min_change_pct": 15.019047619047619,
    "market_value": 24354,
    "historical_value": 88972,
    "trend_pct": -70.66099911778721,
@@ -135,18 +135,18 @@
    "item_class": "Trade Goods",
    "item_subclass": "Herb",
    "vendor_sell": 225,
-   "ts": "2026-12-21T17:32:21Z",
-   "min_unit": 17649,
-   "p10_unit": 17649,
-   "median_unit": 17813,
-   "mean_unit": 19172,
-   "quantity": 1167,
-   "listings": 92,
-   "price": 17649,
-   "prev_median_unit": 16400,
-   "prev_min_unit": 15998,
-   "median_change_pct": 8.615853658536585,
-   "min_change_pct": 10.320040005000624,
+   "ts": "2026-12-21T19:32:23Z",
+   "min_unit": 17500,
+   "p10_unit": 17589,
+   "median_unit": 19890,
+   "mean_unit": 19808,
+   "quantity": 2333,
+   "listings": 156,
+   "price": 17589,
+   "prev_median_unit": 16000,
+   "prev_min_unit": 15997,
+   "median_change_pct": 24.3125,
+   "min_change_pct": 9.395511658435957,
    "market_value": 14646,
    "historical_value": 7156,
    "trend_pct": 138.76119672163998,
@@ -161,24 +161,24 @@
    "item_class": "Trade Goods",
    "item_subclass": "Herb",
    "vendor_sell": 100,
-   "ts": "2026-12-21T17:32:21Z",
-   "min_unit": 3487,
-   "p10_unit": 3500,
-   "median_unit": 4637,
-   "mean_unit": 4321,
-   "quantity": 13400,
-   "listings": 312,
-   "price": 3500,
-   "prev_median_unit": 3780,
-   "prev_min_unit": 3399,
-   "median_change_pct": 22.67195767195767,
-   "min_change_pct": 2.588996763754045,
+   "ts": "2026-12-21T19:32:23Z",
+   "min_unit": 3440,
+   "p10_unit": 3490,
+   "median_unit": 4642,
+   "mean_unit": 4384,
+   "quantity": 11400,
+   "listings": 262,
+   "price": 3490,
+   "prev_median_unit": 4299,
+   "prev_min_unit": 3395,
+   "median_change_pct": 7.97859967434287,
+   "min_change_pct": 1.3254786450662739,
    "market_value": 5522,
    "historical_value": 3524,
    "trend_pct": -8.792067023240412,
    "days_seen": 14,
    "sold_per_day": 29413.69621896349,
-   "change_7d_pct": -49.28
+   "change_7d_pct": -49.58
   },
   {
    "key": "fel_crystal",
@@ -188,24 +188,24 @@
    "item_class": "Trade Goods",
    "item_subclass": "Other",
    "vendor_sell": 3000,
-   "ts": "2026-12-21T17:32:21Z",
-   "min_unit": 233896,
-   "p10_unit": 233896,
-   "median_unit": 233899,
-   "mean_unit": 238783,
-   "quantity": 52,
-   "listings": 40,
-   "price": 233896,
+   "ts": "2026-12-21T19:32:23Z",
+   "min_unit": 220000,
+   "p10_unit": 220000,
+   "median_unit": 233896,
+   "mean_unit": 236271,
+   "quantity": 48,
+   "listings": 42,
+   "price": 220000,
    "prev_median_unit": 188838,
    "prev_min_unit": 184938,
-   "median_change_pct": 23.86225230091401,
-   "min_change_pct": 26.472655700829467,
+   "median_change_pct": 23.86066363761531,
+   "min_change_pct": 18.95878618780348,
    "market_value": 180282,
    "historical_value": 167372,
    "trend_pct": 3.3510227812456863,
    "days_seen": 14,
    "sold_per_day": 163.0081077215872,
-   "change_7d_pct": 35.83
+   "change_7d_pct": 35.92
   },
   {
    "key": "felcloth",
@@ -215,24 +215,24 @@
    "item_class": "Trade Goods",
    "item_subclass": "Cloth",
    "vendor_sell": 2000,
-   "ts": "2026-12-21T17:32:21Z",
-   "min_unit": 9879,
-   "p10_unit": 10318,
-   "median_unit": 12253,
-   "mean_unit": 12556,
-   "quantity": 1200,
-   "listings": 199,
-   "price": 10318,
-   "prev_median_unit": 8999,
-   "prev_min_unit": 8000,
-   "median_change_pct": 36.15957328592066,
-   "min_change_pct": 23.4875,
+   "ts": "2026-12-21T19:32:23Z",
+   "min_unit": 9999,
+   "p10_unit": 10000,
+   "median_unit": 12153,
+   "mean_unit": 12387,
+   "quantity": 1247,
+   "listings": 198,
+   "price": 10000,
+   "prev_median_unit": 10000,
+   "prev_min_unit": 8400,
+   "median_change_pct": 21.53,
+   "min_change_pct": 19.035714285714285,
    "market_value": 7587,
    "historical_value": 6523,
    "trend_pct": 32.3877732528203,
    "days_seen": 14,
    "sold_per_day": 3160.598893301504,
-   "change_7d_pct": 62.49
+   "change_7d_pct": 62.54
   },
   {
    "key": "flask_distilled_wisdom",
@@ -242,24 +242,24 @@
    "item_class": "Consumable",
    "item_subclass": "Flasks",
    "vendor_sell": 5000,
-   "ts": "2026-12-21T17:32:21Z",
-   "min_unit": 200000,
-   "p10_unit": 200000,
-   "median_unit": 204965,
-   "mean_unit": 211593,
-   "quantity": 417,
-   "listings": 48,
-   "price": 200000,
-   "prev_median_unit": 219950,
-   "prev_min_unit": 198623,
-   "median_change_pct": -6.8129120254603315,
-   "min_change_pct": 0.693273185884817,
+   "ts": "2026-12-21T19:32:23Z",
+   "min_unit": 199898,
+   "p10_unit": 199898,
+   "median_unit": 204999,
+   "mean_unit": 212825,
+   "quantity": 376,
+   "listings": 63,
+   "price": 199898,
+   "prev_median_unit": 215050,
+   "prev_min_unit": 198475,
+   "median_change_pct": -4.67379679144385,
+   "min_change_pct": 0.7169668724020658,
    "market_value": 289616,
    "historical_value": 276553,
    "trend_pct": -17.16889252369426,
    "days_seen": 14,
    "sold_per_day": 538.6871431557408,
-   "change_7d_pct": -38.09
+   "change_7d_pct": -38.53
   },
   {
    "key": "flask_natural_accuracy",
@@ -269,24 +269,24 @@
    "item_class": "Consumable",
    "item_subclass": "Flasks",
    "vendor_sell": 5000,
-   "ts": "2026-12-21T17:32:21Z",
-   "min_unit": 299900,
-   "p10_unit": 299900,
+   "ts": "2026-12-21T19:32:23Z",
+   "min_unit": 279899,
+   "p10_unit": 279899,
    "median_unit": 300000,
-   "mean_unit": 304132,
-   "quantity": 136,
-   "listings": 30,
-   "price": 299900,
-   "prev_median_unit": 250000,
-   "prev_min_unit": 250000,
-   "median_change_pct": 20.0,
-   "min_change_pct": 19.96,
+   "mean_unit": 298155,
+   "quantity": 147,
+   "listings": 34,
+   "price": 279899,
+   "prev_median_unit": 260000,
+   "prev_min_unit": 254900,
+   "median_change_pct": 15.384615384615385,
+   "min_change_pct": 9.80737544134955,
    "market_value": 320911,
    "historical_value": 346527,
    "trend_pct": -23.33761142379071,
    "days_seen": 12,
    "sold_per_day": 112.63242428576143,
-   "change_7d_pct": -5.01
+   "change_7d_pct": -5.98
   },
   {
    "key": "flask_natural_aggression",
@@ -296,24 +296,24 @@
    "item_class": "Consumable",
    "item_subclass": "Flasks",
    "vendor_sell": 5000,
-   "ts": "2026-12-21T17:32:21Z",
-   "min_unit": 400000,
-   "p10_unit": 459900,
-   "median_unit": 490000,
-   "mean_unit": 482264,
-   "quantity": 101,
-   "listings": 22,
-   "price": 459900,
-   "prev_median_unit": 349990,
-   "prev_min_unit": 349990,
-   "median_change_pct": 40.00400011428898,
-   "min_change_pct": 14.28897968513386,
+   "ts": "2026-12-21T19:32:23Z",
+   "min_unit": 399511,
+   "p10_unit": 399511,
+   "median_unit": 399999,
+   "mean_unit": 426077,
+   "quantity": 145,
+   "listings": 39,
+   "price": 399511,
+   "prev_median_unit": 345000,
+   "prev_min_unit": 343000,
+   "median_change_pct": 15.941739130434783,
+   "min_change_pct": 16.475510204081633,
    "market_value": 366555,
    "historical_value": 369197,
    "trend_pct": 7.520760446788673,
    "days_seen": 12,
    "sold_per_day": 135.68167566913453,
-   "change_7d_pct": 10.44
+   "change_7d_pct": 10.98
   },
   {
    "key": "flask_natural_precision",
@@ -323,24 +323,24 @@
    "item_class": "Consumable",
    "item_subclass": "Flasks",
    "vendor_sell": 5000,
-   "ts": "2026-12-21T17:32:21Z",
-   "min_unit": 290050,
-   "p10_unit": 290050,
-   "median_unit": 290050,
-   "mean_unit": 301419,
-   "quantity": 51,
-   "listings": 16,
-   "price": 290050,
-   "prev_median_unit": 306658,
-   "prev_min_unit": 254999,
-   "median_change_pct": -5.415805229278218,
-   "min_change_pct": 13.745544100172943,
+   "ts": "2026-12-21T19:32:23Z",
+   "min_unit": 290029,
+   "p10_unit": 290029,
+   "median_unit": 290030,
+   "mean_unit": 297807,
+   "quantity": 76,
+   "listings": 15,
+   "price": 290029,
+   "prev_median_unit": 244999,
+   "prev_min_unit": 239999,
+   "median_change_pct": 18.38007502071437,
+   "min_change_pct": 20.84592019133413,
    "market_value": 296856,
    "historical_value": 313195,
    "trend_pct": -12.378969591720903,
    "days_seen": 12,
    "sold_per_day": 198.888901112199,
-   "change_7d_pct": 13.42
+   "change_7d_pct": 12.44
   },
   {
    "key": "flask_natural_swiftness",
@@ -350,24 +350,24 @@
    "item_class": "Consumable",
    "item_subclass": "Flasks",
    "vendor_sell": 5000,
-   "ts": "2026-12-21T17:32:21Z",
-   "min_unit": 300000,
-   "p10_unit": 300000,
-   "median_unit": 390000,
-   "mean_unit": 393486,
-   "quantity": 39,
-   "listings": 13,
-   "price": 300000,
-   "prev_median_unit": 279967,
-   "prev_min_unit": 277400,
-   "median_change_pct": 39.30213203699007,
-   "min_change_pct": 8.147080028839222,
+   "ts": "2026-12-21T19:32:23Z",
+   "min_unit": 376969,
+   "p10_unit": 376969,
+   "median_unit": 380000,
+   "mean_unit": 394898,
+   "quantity": 46,
+   "listings": 17,
+   "price": 376969,
+   "prev_median_unit": 275000,
+   "prev_min_unit": 274999,
+   "median_change_pct": 38.18181818181818,
+   "min_change_pct": 37.08013483685395,
    "market_value": 355952,
    "historical_value": 361998,
    "trend_pct": -4.8456902974514025,
    "days_seen": 11,
    "sold_per_day": 100.98898801993377,
-   "change_7d_pct": 35.77
+   "change_7d_pct": 33.06
   },
   {
    "key": "flask_supreme_power",
@@ -377,24 +377,24 @@
    "item_class": "Consumable",
    "item_subclass": "Flasks",
    "vendor_sell": 5000,
-   "ts": "2026-12-21T17:32:21Z",
-   "min_unit": 200000,
-   "p10_unit": 200389,
-   "median_unit": 200498,
-   "mean_unit": 212204,
-   "quantity": 311,
-   "listings": 50,
-   "price": 200389,
-   "prev_median_unit": 219080,
-   "prev_min_unit": 193909,
-   "median_change_pct": -8.481833120321344,
-   "min_change_pct": 3.1411641543198097,
+   "ts": "2026-12-21T19:32:23Z",
+   "min_unit": 199112,
+   "p10_unit": 199115,
+   "median_unit": 200393,
+   "mean_unit": 209777,
+   "quantity": 397,
+   "listings": 101,
+   "price": 199115,
+   "prev_median_unit": 208500,
+   "prev_min_unit": 190900,
+   "median_change_pct": -3.888249400479616,
+   "min_change_pct": 4.301728653745417,
    "market_value": 283243,
    "historical_value": 294542,
    "trend_pct": -15.221481249053166,
    "days_seen": 14,
    "sold_per_day": 708.823885325794,
-   "change_7d_pct": -37.72
+   "change_7d_pct": -37.98
   },
   {
    "key": "heavy_thorium_bar",
@@ -404,18 +404,18 @@
    "item_class": "Trade Goods",
    "item_subclass": "Metal & Stone",
    "vendor_sell": 1500,
-   "ts": "2026-12-21T17:32:21Z",
-   "min_unit": 3119,
-   "p10_unit": 3120,
-   "median_unit": 3121,
-   "mean_unit": 3139,
-   "quantity": 1067,
-   "listings": 33,
-   "price": 3120,
-   "prev_median_unit": 3596,
-   "prev_min_unit": 3595,
-   "median_change_pct": -13.2091212458287,
-   "min_change_pct": -13.240611961057024,
+   "ts": "2026-12-21T19:32:23Z",
+   "min_unit": 3110,
+   "p10_unit": 3110,
+   "median_unit": 3110,
+   "mean_unit": 3113,
+   "quantity": 1479,
+   "listings": 25,
+   "price": 3110,
+   "prev_median_unit": 3299,
+   "prev_min_unit": 3280,
+   "median_change_pct": -5.729008790542589,
+   "min_change_pct": -5.182926829268292,
    "market_value": 2857,
    "historical_value": 3499,
    "trend_pct": -0.46683046683047796,
@@ -430,24 +430,24 @@
    "item_class": "Trade Goods",
    "item_subclass": "Metal & Stone",
    "vendor_sell": 5000,
-   "ts": "2026-12-21T17:32:21Z",
-   "min_unit": 341532,
-   "p10_unit": 341532,
-   "median_unit": 375898,
-   "mean_unit": 366037,
-   "quantity": 81,
-   "listings": 63,
-   "price": 341532,
+   "ts": "2026-12-21T19:32:23Z",
+   "min_unit": 329998,
+   "p10_unit": 338100,
+   "median_unit": 352133,
+   "mean_unit": 358333,
+   "quantity": 88,
+   "listings": 69,
+   "price": 338100,
    "prev_median_unit": 323149,
-   "prev_min_unit": 296988,
-   "median_change_pct": 16.323429749125015,
-   "min_change_pct": 14.998585801446524,
+   "prev_min_unit": 323149,
+   "median_change_pct": 8.969237101151482,
+   "min_change_pct": 2.119455730947643,
    "market_value": 323727,
    "historical_value": 389698,
    "trend_pct": -2.826403568170354,
    "days_seen": 14,
    "sold_per_day": 191.04740321888647,
-   "change_7d_pct": 15.03
+   "change_7d_pct": 14.49
   },
   {
    "key": "marefoil",
@@ -457,18 +457,18 @@
    "item_class": "Trade Goods",
    "item_subclass": "Herb",
    "vendor_sell": 150,
-   "ts": "2026-12-21T17:32:21Z",
-   "min_unit": 14585,
-   "p10_unit": 15800,
-   "median_unit": 15889,
-   "mean_unit": 18346,
-   "quantity": 726,
-   "listings": 82,
-   "price": 15800,
-   "prev_median_unit": 13499,
-   "prev_min_unit": 12874,
-   "median_change_pct": 17.705015186310096,
-   "min_change_pct": 13.290352648749417,
+   "ts": "2026-12-21T19:32:23Z",
+   "min_unit": 15199,
+   "p10_unit": 15200,
+   "median_unit": 15800,
+   "mean_unit": 17780,
+   "quantity": 946,
+   "listings": 116,
+   "price": 15200,
+   "prev_median_unit": 15400,
+   "prev_min_unit": 14500,
+   "median_change_pct": 2.5974025974025974,
+   "min_change_pct": 4.820689655172414,
    "market_value": 11811,
    "historical_value": 10559,
    "trend_pct": 106.09227913554604,
@@ -483,24 +483,24 @@
    "item_class": "Trade Goods",
    "item_subclass": "Cloth",
    "vendor_sell": 4000,
-   "ts": "2026-12-21T17:32:21Z",
-   "min_unit": 399999,
-   "p10_unit": 399999,
-   "median_unit": 407799,
-   "mean_unit": 420012,
-   "quantity": 87,
-   "listings": 64,
-   "price": 399999,
-   "prev_median_unit": 400000,
-   "prev_min_unit": 395300,
-   "median_change_pct": 1.94975,
-   "min_change_pct": 1.1887174298001517,
+   "ts": "2026-12-21T19:32:23Z",
+   "min_unit": 409000,
+   "p10_unit": 409000,
+   "median_unit": 409800,
+   "mean_unit": 423249,
+   "quantity": 89,
+   "listings": 51,
+   "price": 409000,
+   "prev_median_unit": 409895,
+   "prev_min_unit": 399998,
+   "median_change_pct": -0.023176667195257322,
+   "min_change_pct": 2.250511252556263,
    "market_value": 413421,
    "historical_value": 435051,
    "trend_pct": -9.63123007349867,
    "days_seen": 14,
    "sold_per_day": 756.3481149822335,
-   "change_7d_pct": -15.13
+   "change_7d_pct": -14.72
   },
   {
    "key": "mountain_silversage",
@@ -510,24 +510,24 @@
    "item_class": "Trade Goods",
    "item_subclass": "Herb",
    "vendor_sell": 150,
-   "ts": "2026-12-21T17:32:21Z",
-   "min_unit": 382,
-   "p10_unit": 382,
-   "median_unit": 421,
-   "mean_unit": 486,
-   "quantity": 8769,
-   "listings": 223,
-   "price": 382,
-   "prev_median_unit": 400,
-   "prev_min_unit": 387,
-   "median_change_pct": 5.25,
-   "min_change_pct": -1.2919896640826873,
+   "ts": "2026-12-21T19:32:23Z",
+   "min_unit": 428,
+   "p10_unit": 429,
+   "median_unit": 490,
+   "mean_unit": 583,
+   "quantity": 4038,
+   "listings": 90,
+   "price": 429,
+   "prev_median_unit": 451,
+   "prev_min_unit": 397,
+   "median_change_pct": 8.647450110864744,
+   "min_change_pct": 7.8085642317380355,
    "market_value": 945,
    "historical_value": 1326,
    "trend_pct": -40.08590550394565,
    "days_seen": 14,
    "sold_per_day": 36739.080978207065,
-   "change_7d_pct": -71.41
+   "change_7d_pct": -71.61
   },
   {
    "key": "thorium_bar",
@@ -537,24 +537,24 @@
    "item_class": "Trade Goods",
    "item_subclass": "Metal & Stone",
    "vendor_sell": 600,
-   "ts": "2026-12-21T17:32:21Z",
-   "min_unit": 2450,
-   "p10_unit": 2450,
-   "median_unit": 2454,
-   "mean_unit": 2753,
-   "quantity": 2188,
-   "listings": 35,
-   "price": 2450,
-   "prev_median_unit": 2617,
-   "prev_min_unit": 2548,
-   "median_change_pct": -6.2285059228123805,
-   "min_change_pct": -3.8461538461538463,
+   "ts": "2026-12-21T19:32:23Z",
+   "min_unit": 2549,
+   "p10_unit": 2550,
+   "median_unit": 2594,
+   "mean_unit": 2786,
+   "quantity": 3852,
+   "listings": 92,
+   "price": 2550,
+   "prev_median_unit": 2539,
+   "prev_min_unit": 2524,
+   "median_change_pct": 2.1662071681764474,
+   "min_change_pct": 0.9904912836767037,
    "market_value": 2331,
    "historical_value": 2283,
    "trend_pct": 13.732080389601482,
    "days_seen": 14,
    "sold_per_day": 20143.382361030133,
-   "change_7d_pct": 5.2
+   "change_7d_pct": 6.57
   }
  ],
  "history": {
@@ -635,12 +635,12 @@
     {
      "date": "2026-12-21",
      "min_unit": 377500,
-     "p10_unit": 387588,
-     "median_unit": 399556,
-     "mean_unit": 407012,
-     "quantity": 190,
-     "listings": 158,
-     "price": 387588
+     "p10_unit": 389467,
+     "median_unit": 400699,
+     "mean_unit": 408691,
+     "quantity": 179,
+     "listings": 147,
+     "price": 389467
     }
    ]
   },
@@ -721,12 +721,12 @@
     {
      "date": "2026-12-21",
      "min_unit": 7700,
-     "p10_unit": 9969,
-     "median_unit": 10785,
-     "mean_unit": 11704,
-     "quantity": 635,
-     "listings": 116,
-     "price": 9969
+     "p10_unit": 9972,
+     "median_unit": 10937,
+     "mean_unit": 11776,
+     "quantity": 703,
+     "listings": 125,
+     "price": 9972
     }
    ]
   },
@@ -807,12 +807,12 @@
     {
      "date": "2026-12-21",
      "min_unit": 237997,
-     "p10_unit": 248197,
-     "median_unit": 251442,
-     "mean_unit": 256352,
-     "quantity": 207,
-     "listings": 167,
-     "price": 248197
+     "p10_unit": 248672,
+     "median_unit": 251993,
+     "mean_unit": 256699,
+     "quantity": 208,
+     "listings": 162,
+     "price": 248672
     }
    ]
   },
@@ -893,12 +893,12 @@
     {
      "date": "2026-12-21",
      "min_unit": 112500,
-     "p10_unit": 120065,
-     "median_unit": 124366,
-     "mean_unit": 127397,
-     "quantity": 196,
-     "listings": 76,
-     "price": 120065
+     "p10_unit": 122199,
+     "median_unit": 126356,
+     "mean_unit": 130077,
+     "quantity": 205,
+     "listings": 78,
+     "price": 122199
     }
    ]
   },
@@ -979,12 +979,12 @@
     {
      "date": "2026-12-21",
      "min_unit": 2300,
-     "p10_unit": 2450,
-     "median_unit": 2471,
-     "mean_unit": 2589,
-     "quantity": 4609,
-     "listings": 87,
-     "price": 2450
+     "p10_unit": 2482,
+     "median_unit": 2502,
+     "mean_unit": 2653,
+     "quantity": 4365,
+     "listings": 84,
+     "price": 2482
     }
    ]
   },
@@ -1065,12 +1065,12 @@
     {
      "date": "2026-12-21",
      "min_unit": 323028,
-     "p10_unit": 354862,
-     "median_unit": 367528,
-     "mean_unit": 368663,
-     "quantity": 75,
-     "listings": 60,
-     "price": 354862
+     "p10_unit": 353191,
+     "median_unit": 367137,
+     "mean_unit": 367858,
+     "quantity": 76,
+     "listings": 61,
+     "price": 353191
     }
    ]
   },
@@ -1151,12 +1151,12 @@
     {
      "date": "2026-12-21",
      "min_unit": 184838,
-     "p10_unit": 218615,
-     "median_unit": 233441,
-     "mean_unit": 235310,
-     "quantity": 44,
-     "listings": 34,
-     "price": 218615
+     "p10_unit": 218769,
+     "median_unit": 233492,
+     "mean_unit": 235291,
+     "quantity": 45,
+     "listings": 35,
+     "price": 218769
     }
    ]
   },
@@ -1237,12 +1237,12 @@
     {
      "date": "2026-12-21",
      "min_unit": 99900,
-     "p10_unit": 110487,
-     "median_unit": 114837,
-     "mean_unit": 118105,
-     "quantity": 639,
-     "listings": 275,
-     "price": 110487
+     "p10_unit": 110276,
+     "median_unit": 114350,
+     "mean_unit": 117832,
+     "quantity": 614,
+     "listings": 262,
+     "price": 110276
     }
    ]
   },
@@ -1322,13 +1322,13 @@
     },
     {
      "date": "2026-12-21",
-     "min_unit": 3410,
-     "p10_unit": 3709,
-     "median_unit": 4625,
-     "mean_unit": 4549,
-     "quantity": 13626,
-     "listings": 343,
-     "price": 3709
+     "min_unit": 3300,
+     "p10_unit": 3687,
+     "median_unit": 4627,
+     "mean_unit": 4530,
+     "quantity": 13400,
+     "listings": 335,
+     "price": 3687
     }
    ]
   },
@@ -1408,13 +1408,13 @@
     },
     {
      "date": "2026-12-21",
-     "min_unit": 368,
-     "p10_unit": 426,
-     "median_unit": 488,
-     "mean_unit": 552,
-     "quantity": 12725,
-     "listings": 326,
-     "price": 426
+     "min_unit": 325,
+     "p10_unit": 423,
+     "median_unit": 484,
+     "mean_unit": 550,
+     "quantity": 12020,
+     "listings": 308,
+     "price": 423
     }
    ]
   },
@@ -1494,13 +1494,13 @@
     },
     {
      "date": "2026-12-21",
-     "min_unit": 200000,
-     "p10_unit": 207476,
-     "median_unit": 216844,
-     "mean_unit": 221412,
-     "quantity": 299,
-     "listings": 76,
-     "price": 207476
+     "min_unit": 199112,
+     "p10_unit": 206613,
+     "median_unit": 215017,
+     "mean_unit": 220232,
+     "quantity": 307,
+     "listings": 77,
+     "price": 206613
     }
    ]
   },
@@ -1580,13 +1580,13 @@
     },
     {
      "date": "2026-12-21",
-     "min_unit": 199999,
-     "p10_unit": 213578,
-     "median_unit": 223670,
-     "mean_unit": 228204,
-     "quantity": 275,
+     "min_unit": 199898,
+     "p10_unit": 212064,
+     "median_unit": 221595,
+     "mean_unit": 226512,
+     "quantity": 284,
      "listings": 51,
-     "price": 213578
+     "price": 212064
     }
    ]
   },
@@ -1667,12 +1667,12 @@
     {
      "date": "2026-12-21",
      "min_unit": 300000,
-     "p10_unit": 450499,
-     "median_unit": 465000,
-     "mean_unit": 468163,
-     "quantity": 32,
-     "listings": 10,
-     "price": 450499
+     "p10_unit": 441498,
+     "median_unit": 454375,
+     "mean_unit": 459110,
+     "quantity": 34,
+     "listings": 11,
+     "price": 441498
     }
    ]
   },
@@ -1752,13 +1752,13 @@
     },
     {
      "date": "2026-12-21",
-     "min_unit": 290050,
-     "p10_unit": 314352,
-     "median_unit": 329285,
-     "mean_unit": 338337,
-     "quantity": 53,
-     "listings": 12,
-     "price": 314352
+     "min_unit": 290029,
+     "p10_unit": 311650,
+     "median_unit": 324925,
+     "mean_unit": 333892,
+     "quantity": 55,
+     "listings": 13,
+     "price": 311650
     }
    ]
   },
@@ -1839,12 +1839,12 @@
     {
      "date": "2026-12-21",
      "min_unit": 353001,
-     "p10_unit": 382757,
-     "median_unit": 446724,
-     "mean_unit": 441219,
-     "quantity": 72,
-     "listings": 17,
-     "price": 382757
+     "p10_unit": 384646,
+     "median_unit": 441532,
+     "mean_unit": 439691,
+     "quantity": 80,
+     "listings": 19,
+     "price": 384646
     }
    ]
   },
@@ -1925,12 +1925,12 @@
     {
      "date": "2026-12-21",
      "min_unit": 250000,
-     "p10_unit": 313655,
-     "median_unit": 330531,
-     "mean_unit": 332811,
-     "quantity": 103,
-     "listings": 23,
-     "price": 313655
+     "p10_unit": 310460,
+     "median_unit": 327139,
+     "mean_unit": 329174,
+     "quantity": 107,
+     "listings": 24,
+     "price": 310460
     }
    ]
   }
@@ -1991,12 +1991,12 @@
     },
     {
      "date": "2026-12-21",
-     "product": 387588,
-     "cost": 19938,
-     "net": 348271
+     "product": 389467,
+     "cost": 19944,
+     "net": 350050
     }
    ],
-   "current_net": 359363
+   "current_net": 368550
   },
   "arcanite": {
    "label": "Arcanite CD",
@@ -2057,12 +2057,12 @@
     },
     {
      "date": "2026-12-21",
-     "product": 248197,
-     "cost": 122515,
-     "net": 113272
+     "product": 248672,
+     "cost": 124681,
+     "net": 111557
     }
    ],
-   "current_net": 92585
+   "current_net": 96150
   },
   "legionite": {
    "label": "Legionite CD",
@@ -2125,12 +2125,12 @@
     },
     {
      "date": "2026-12-21",
-     "product": 354862,
-     "cost": 221472,
-     "net": 115647
+     "product": 353191,
+     "cost": 221626,
+     "net": 113905
     }
    ],
-   "current_net": 87702,
+   "current_net": 98338,
    "recipe_profit": 124401
   }
  },
@@ -2180,10 +2180,10 @@
      "quality": "UNCOMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 245096,
+    "unit_value": 248810,
     "cost": 112842,
-    "profit": 119999,
-    "daily_profit": 1199990,
+    "profit": 123527,
+    "daily_profit": 1235270,
     "sold_per_day": 1057.6517310040592,
     "reagents": [
      {
@@ -2203,27 +2203,27 @@
     ]
    },
    {
-    "recipe_id": 58410,
-    "recipe_name": "Flask of Natural Accuracy",
+    "recipe_id": 58413,
+    "recipe_name": "Flask of Natural Swiftness",
     "profession": "Alchemy",
     "category": "Flasks",
     "item": {
-     "item_id": 274273,
-     "name": "Flask of Natural Accuracy",
+     "item_id": 274276,
+     "name": "Flask of Natural Swiftness",
      "quality": "UNCOMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 299899,
-    "cost": 220065,
-    "profit": 64839,
-    "daily_profit": 648390,
-    "sold_per_day": 112.63242428576143,
+    "unit_value": 355952,
+    "cost": 250686,
+    "profit": 87468,
+    "daily_profit": 874680,
+    "sold_per_day": 100.98898801993377,
     "reagents": [
      {
-      "item_id": 248821,
-      "name": "Demonsage",
-      "quantity": 12,
-      "unit_price": 14646,
+      "item_id": 248823,
+      "name": "Marefoil",
+      "quantity": 18,
+      "unit_price": 11811,
       "source": "ah"
      },
      {
@@ -2234,10 +2234,10 @@
       "source": "ah"
      },
      {
-      "item_id": 13464,
-      "name": "Golden Sansam",
-      "quantity": 9,
-      "unit_price": 1607,
+      "item_id": 13467,
+      "name": "Icecap",
+      "quantity": 6,
+      "unit_price": 1373,
       "source": "ah"
      },
      {
@@ -2260,10 +2260,10 @@
      "quality": "UNCOMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 290049,
+    "unit_value": 290028,
     "cost": 221280,
-    "profit": 54266,
-    "daily_profit": 542660,
+    "profit": 54246,
+    "daily_profit": 542460,
     "sold_per_day": 198.888901112199,
     "reagents": [
      {
@@ -2344,6 +2344,53 @@
     ]
    },
    {
+    "recipe_id": 58410,
+    "recipe_name": "Flask of Natural Accuracy",
+    "profession": "Alchemy",
+    "category": "Flasks",
+    "item": {
+     "item_id": 274273,
+     "name": "Flask of Natural Accuracy",
+     "quality": "UNCOMMON"
+    },
+    "crafted_quantity": 1.0,
+    "unit_value": 279898,
+    "cost": 220065,
+    "profit": 45838,
+    "daily_profit": 458380,
+    "sold_per_day": 112.63242428576143,
+    "reagents": [
+     {
+      "item_id": 248821,
+      "name": "Demonsage",
+      "quantity": 12,
+      "unit_price": 14646,
+      "source": "ah"
+     },
+     {
+      "item_id": 248822,
+      "name": "Death Lotus",
+      "quantity": 1,
+      "unit_price": 24354,
+      "source": "ah"
+     },
+     {
+      "item_id": 13464,
+      "name": "Golden Sansam",
+      "quantity": 9,
+      "unit_price": 1607,
+      "source": "ah"
+     },
+     {
+      "item_id": 18256,
+      "name": "Imbued Vial",
+      "quantity": 1,
+      "unit_price": 5496,
+      "source": "ah"
+     }
+    ]
+   },
+   {
     "recipe_id": 9947,
     "recipe_name": "Transmute: Undeath to Water",
     "profession": "Alchemy",
@@ -2354,10 +2401,10 @@
      "quality": "UNCOMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 43573,
+    "unit_value": 43847,
     "cost": 4691,
-    "profit": 36703,
-    "daily_profit": 367030,
+    "profit": 36963,
+    "daily_profit": 369630,
     "sold_per_day": 1809.0098018723666,
     "reagents": [
      {
@@ -2396,53 +2443,6 @@
     ]
    },
    {
-    "recipe_id": 58413,
-    "recipe_name": "Flask of Natural Swiftness",
-    "profession": "Alchemy",
-    "category": "Flasks",
-    "item": {
-     "item_id": 274276,
-     "name": "Flask of Natural Swiftness",
-     "quality": "UNCOMMON"
-    },
-    "crafted_quantity": 1.0,
-    "unit_value": 299999,
-    "cost": 250686,
-    "profit": 34313,
-    "daily_profit": 343130,
-    "sold_per_day": 100.98898801993377,
-    "reagents": [
-     {
-      "item_id": 248823,
-      "name": "Marefoil",
-      "quantity": 18,
-      "unit_price": 11811,
-      "source": "ah"
-     },
-     {
-      "item_id": 248822,
-      "name": "Death Lotus",
-      "quantity": 1,
-      "unit_price": 24354,
-      "source": "ah"
-     },
-     {
-      "item_id": 13467,
-      "name": "Icecap",
-      "quantity": 6,
-      "unit_price": 1373,
-      "source": "ah"
-     },
-     {
-      "item_id": 18256,
-      "name": "Imbued Vial",
-      "quantity": 1,
-      "unit_price": 5496,
-      "source": "ah"
-     }
-    ]
-   },
-   {
     "recipe_id": 9944,
     "recipe_name": "Transmute: Earth to Water",
     "profession": "Alchemy",
@@ -2453,10 +2453,10 @@
      "quality": "UNCOMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 43573,
+    "unit_value": 43847,
     "cost": 18820,
-    "profit": 22574,
-    "daily_profit": 225740,
+    "profit": 22834,
+    "daily_profit": 228340,
     "sold_per_day": 1809.0098018723666,
     "reagents": [
      {
@@ -2495,41 +2495,27 @@
     ]
    },
    {
-    "recipe_id": 1932,
-    "recipe_name": "Shadow Oil",
+    "recipe_id": 6021,
+    "recipe_name": "Transmute: Mithril to Truesilver",
     "profession": "Alchemy",
-    "category": "Weapon Oils",
+    "category": "Lesser Transmutations",
     "item": {
-     "item_id": 3824,
-     "name": "Shadow Oil",
-     "quality": "COMMON"
+     "item_id": 6037,
+     "name": "Truesilver Bar",
+     "quality": "UNCOMMON"
     },
-    "crafted_quantity": 2.0,
-    "unit_value": 2688,
-    "cost": 4234,
-    "profit": 873,
-    "daily_profit": 8730,
-    "sold_per_day": 3763.6813676417205,
+    "crafted_quantity": 1.0,
+    "unit_value": 2300,
+    "cost": 1197,
+    "profit": 988,
+    "daily_profit": 9880,
+    "sold_per_day": 3786.0177555802466,
     "reagents": [
      {
-      "item_id": 3369,
-      "name": "Grave Moss",
-      "quantity": 4,
-      "unit_price": 581,
-      "source": "ah"
-     },
-     {
-      "item_id": 3818,
-      "name": "Fadeleaf",
-      "quantity": 4,
-      "unit_price": 465,
-      "source": "ah"
-     },
-     {
-      "item_id": 3372,
-      "name": "Leaded Vial",
+      "item_id": 3860,
+      "name": "Mithril Bar",
       "quantity": 1,
-      "unit_price": 50,
+      "unit_price": 1197,
       "source": "ah"
      }
     ]
@@ -2561,32 +2547,6 @@
     ]
    },
    {
-    "recipe_id": 6021,
-    "recipe_name": "Transmute: Mithril to Truesilver",
-    "profession": "Alchemy",
-    "category": "Lesser Transmutations",
-    "item": {
-     "item_id": 6037,
-     "name": "Truesilver Bar",
-     "quality": "UNCOMMON"
-    },
-    "crafted_quantity": 1.0,
-    "unit_value": 2099,
-    "cost": 1197,
-    "profit": 797,
-    "daily_profit": 7970,
-    "sold_per_day": 3786.0177555802466,
-    "reagents": [
-     {
-      "item_id": 3860,
-      "name": "Mithril Bar",
-      "quantity": 1,
-      "unit_price": 1197,
-      "source": "ah"
-     }
-    ]
-   },
-   {
     "recipe_id": 9942,
     "recipe_name": "Elixir of Brute Force",
     "profession": "Alchemy",
@@ -2597,10 +2557,10 @@
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 15699,
+    "unit_value": 15695,
     "cost": 14215,
-    "profit": 699,
-    "daily_profit": 6990,
+    "profit": 695,
+    "daily_profit": 6950,
     "sold_per_day": 392.5501369621896,
     "reagents": [
      {
@@ -2627,33 +2587,33 @@
     ]
    },
    {
-    "recipe_id": 54658,
-    "recipe_name": "Greater Spellblasting Potion",
+    "recipe_id": 1932,
+    "recipe_name": "Shadow Oil",
     "profession": "Alchemy",
-    "category": "Potions",
+    "category": "Weapon Oils",
     "item": {
-     "item_id": 250935,
-     "name": "Greater Spellblasting Potion",
+     "item_id": 3824,
+     "name": "Shadow Oil",
      "quality": "COMMON"
     },
-    "crafted_quantity": 1.0,
-    "unit_value": 1798,
-    "cost": 1029,
-    "profit": 679,
-    "daily_profit": 6790,
-    "sold_per_day": 1239.9071517365046,
+    "crafted_quantity": 2.0,
+    "unit_value": 2488,
+    "cost": 4234,
+    "profit": 493,
+    "daily_profit": 4930,
+    "sold_per_day": 3763.6813676417205,
     "reagents": [
      {
-      "item_id": 3356,
-      "name": "Kingsblood",
-      "quantity": 2,
-      "unit_price": 257,
+      "item_id": 3369,
+      "name": "Grave Moss",
+      "quantity": 4,
+      "unit_price": 581,
       "source": "ah"
      },
      {
       "item_id": 3818,
       "name": "Fadeleaf",
-      "quantity": 1,
+      "quantity": 4,
       "unit_price": 465,
       "source": "ah"
      },
@@ -2677,10 +2637,10 @@
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 1536,
+    "unit_value": 1535,
     "cost": 978,
-    "profit": 481,
-    "daily_profit": 4810,
+    "profit": 480,
+    "daily_profit": 4800,
     "sold_per_day": 2139.778440281185,
     "reagents": [
      {
@@ -2707,27 +2667,107 @@
     ]
    },
    {
-    "recipe_id": 54541,
-    "recipe_name": "Elixir of Fortitude",
+    "recipe_id": 54658,
+    "recipe_name": "Greater Spellblasting Potion",
     "profession": "Alchemy",
-    "category": "Elixirs",
+    "category": "Potions",
     "item": {
-     "item_id": 250334,
-     "name": "Elixir of Fortitude",
+     "item_id": 250935,
+     "name": "Greater Spellblasting Potion",
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 2549,
-    "cost": 2022,
-    "profit": 399,
-    "daily_profit": 3990,
-    "sold_per_day": 1127.0371063024606,
+    "unit_value": 1499,
+    "cost": 1029,
+    "profit": 395,
+    "daily_profit": 3950,
+    "sold_per_day": 1239.9071517365046,
     "reagents": [
      {
-      "item_id": 3821,
-      "name": "Goldthorn",
-      "quantity": 4,
-      "unit_price": 493,
+      "item_id": 3356,
+      "name": "Kingsblood",
+      "quantity": 2,
+      "unit_price": 257,
+      "source": "ah"
+     },
+     {
+      "item_id": 3818,
+      "name": "Fadeleaf",
+      "quantity": 1,
+      "unit_price": 465,
+      "source": "ah"
+     },
+     {
+      "item_id": 3372,
+      "name": "Leaded Vial",
+      "quantity": 1,
+      "unit_price": 50,
+      "source": "ah"
+     }
+    ]
+   },
+   {
+    "recipe_id": 54455,
+    "recipe_name": "Viridian Dye",
+    "profession": "Alchemy",
+    "category": "Reagents",
+    "item": {
+     "item_id": 249431,
+     "name": "Viridian Dye",
+     "quality": "UNCOMMON"
+    },
+    "crafted_quantity": 1.0,
+    "unit_value": 2162,
+    "cost": 1735,
+    "profit": 318,
+    "daily_profit": 3180,
+    "sold_per_day": 3371.8440941243766,
+    "reagents": [
+     {
+      "item_id": 249274,
+      "name": "Stranglevine",
+      "quantity": 2,
+      "unit_price": 631,
+      "source": "ah"
+     },
+     {
+      "item_id": 8925,
+      "name": "Crystal Vial",
+      "quantity": 1,
+      "unit_price": 473,
+      "source": "ah"
+     }
+    ]
+   },
+   {
+    "recipe_id": 1934,
+    "recipe_name": "Troll's Blood Elixir",
+    "profession": "Alchemy",
+    "category": "Elixirs",
+    "item": {
+     "item_id": 3826,
+     "name": "Troll's Blood Elixir",
+     "quality": "COMMON"
+    },
+    "crafted_quantity": 1.0,
+    "unit_value": 764,
+    "cost": 473,
+    "profit": 252,
+    "daily_profit": 2520,
+    "sold_per_day": 4174.2907118733565,
+    "reagents": [
+     {
+      "item_id": 3357,
+      "name": "Liferoot",
+      "quantity": 1,
+      "unit_price": 347,
+      "source": "ah"
+     },
+     {
+      "item_id": 2453,
+      "name": "Bruiseweed",
+      "quantity": 1,
+      "unit_price": 76,
       "source": "ah"
      },
      {
@@ -2790,10 +2830,10 @@
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 604,
+    "unit_value": 598,
     "cost": 343,
-    "profit": 230,
-    "daily_profit": 2300,
+    "profit": 225,
+    "daily_profit": 2250,
     "sold_per_day": 603.3200954884985,
     "reagents": [
      {
@@ -2815,39 +2855,6 @@
       "name": "Empty Vial",
       "quantity": 1,
       "unit_price": 9,
-      "source": "ah"
-     }
-    ]
-   },
-   {
-    "recipe_id": 54455,
-    "recipe_name": "Viridian Dye",
-    "profession": "Alchemy",
-    "category": "Reagents",
-    "item": {
-     "item_id": 249431,
-     "name": "Viridian Dye",
-     "quality": "UNCOMMON"
-    },
-    "crafted_quantity": 1.0,
-    "unit_value": 2054,
-    "cost": 1735,
-    "profit": 216,
-    "daily_profit": 2160,
-    "sold_per_day": 3371.8440941243766,
-    "reagents": [
-     {
-      "item_id": 249274,
-      "name": "Stranglevine",
-      "quantity": 2,
-      "unit_price": 631,
-      "source": "ah"
-     },
-     {
-      "item_id": 8925,
-      "name": "Crystal Vial",
-      "quantity": 1,
-      "unit_price": 473,
       "source": "ah"
      }
     ]
@@ -2903,10 +2910,10 @@
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 345,
+    "unit_value": 342,
     "cost": 189,
-    "profit": 138,
-    "daily_profit": 1380,
+    "profit": 135,
+    "daily_profit": 1350,
     "sold_per_day": 975.434813698419,
     "reagents": [
      {
@@ -2968,46 +2975,6 @@
       "name": "Leaded Vial",
       "quantity": 1,
       "unit_price": 50,
-      "source": "ah"
-     }
-    ]
-   },
-   {
-    "recipe_id": 54551,
-    "recipe_name": "Elixir of Minor Spirit",
-    "profession": "Alchemy",
-    "category": "Elixirs",
-    "item": {
-     "item_id": 250344,
-     "name": "Elixir of Minor Spirit",
-     "quality": "COMMON"
-    },
-    "crafted_quantity": 1.0,
-    "unit_value": 224,
-    "cost": 120,
-    "profit": 92,
-    "daily_profit": 920,
-    "sold_per_day": 641.8147215102144,
-    "reagents": [
-     {
-      "item_id": 2449,
-      "name": "Earthroot",
-      "quantity": 2,
-      "unit_price": 39,
-      "source": "ah"
-     },
-     {
-      "item_id": 2447,
-      "name": "Peacebloom",
-      "quantity": 1,
-      "unit_price": 33,
-      "source": "ah"
-     },
-     {
-      "item_id": 3371,
-      "name": "Empty Vial",
-      "quantity": 1,
-      "unit_price": 9,
       "source": "ah"
      }
     ]
@@ -3086,6 +3053,86 @@
     ]
    },
    {
+    "recipe_id": 1822,
+    "recipe_name": "Elixir of Ogre Strength",
+    "profession": "Alchemy",
+    "category": "Elixirs",
+    "item": {
+     "item_id": 3391,
+     "name": "Elixir of Ogre Strength",
+     "quality": "COMMON"
+    },
+    "crafted_quantity": 1.0,
+    "unit_value": 447,
+    "cost": 346,
+    "profit": 78,
+    "daily_profit": 780,
+    "sold_per_day": 4305.932828021694,
+    "reagents": [
+     {
+      "item_id": 3356,
+      "name": "Kingsblood",
+      "quantity": 1,
+      "unit_price": 257,
+      "source": "ah"
+     },
+     {
+      "item_id": 3372,
+      "name": "Leaded Vial",
+      "quantity": 1,
+      "unit_price": 50,
+      "source": "ah"
+     },
+     {
+      "item_id": 2449,
+      "name": "Earthroot",
+      "quantity": 1,
+      "unit_price": 39,
+      "source": "ah"
+     }
+    ]
+   },
+   {
+    "recipe_id": 54551,
+    "recipe_name": "Elixir of Minor Spirit",
+    "profession": "Alchemy",
+    "category": "Elixirs",
+    "item": {
+     "item_id": 250344,
+     "name": "Elixir of Minor Spirit",
+     "quality": "COMMON"
+    },
+    "crafted_quantity": 1.0,
+    "unit_value": 206,
+    "cost": 120,
+    "profit": 75,
+    "daily_profit": 750,
+    "sold_per_day": 641.8147215102144,
+    "reagents": [
+     {
+      "item_id": 2449,
+      "name": "Earthroot",
+      "quantity": 2,
+      "unit_price": 39,
+      "source": "ah"
+     },
+     {
+      "item_id": 2447,
+      "name": "Peacebloom",
+      "quantity": 1,
+      "unit_price": 33,
+      "source": "ah"
+     },
+     {
+      "item_id": 3371,
+      "name": "Empty Vial",
+      "quantity": 1,
+      "unit_price": 9,
+      "source": "ah"
+     }
+    ]
+   },
+   {
     "recipe_id": 54456,
     "recipe_name": "Sulfuric Acid",
     "profession": "Alchemy",
@@ -3119,41 +3166,34 @@
     ]
    },
    {
-    "recipe_id": 6010,
-    "recipe_name": "Invisibility Potion",
+    "recipe_id": 54546,
+    "recipe_name": "Minor Mageblood Elixir",
     "profession": "Alchemy",
-    "category": "Potions",
+    "category": "Elixirs",
     "item": {
-     "item_id": 9172,
-     "name": "Invisibility Potion",
+     "item_id": 250339,
+     "name": "Minor Mageblood Elixir",
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 7141,
-    "cost": 6712,
-    "profit": 71,
-    "daily_profit": 710,
-    "sold_per_day": 497.34106335463855,
+    "unit_value": 155,
+    "cost": 97,
+    "profit": 50,
+    "daily_profit": 500,
+    "sold_per_day": 1334.0051264562544,
     "reagents": [
      {
-      "item_id": 8845,
-      "name": "Ghost Mushroom",
-      "quantity": 1,
-      "unit_price": 4677,
+      "item_id": 785,
+      "name": "Mageroyal",
+      "quantity": 2,
+      "unit_price": 44,
       "source": "ah"
      },
      {
-      "item_id": 8838,
-      "name": "Sungrass",
+      "item_id": 3371,
+      "name": "Empty Vial",
       "quantity": 1,
-      "unit_price": 1562,
-      "source": "ah"
-     },
-     {
-      "item_id": 8925,
-      "name": "Crystal Vial",
-      "quantity": 1,
-      "unit_price": 473,
+      "unit_price": 9,
       "source": "ah"
      }
     ]
@@ -3169,10 +3209,10 @@
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 145,
+    "unit_value": 139,
     "cost": 85,
-    "profit": 52,
-    "daily_profit": 520,
+    "profit": 47,
+    "daily_profit": 470,
     "sold_per_day": 958.5637121703832,
     "reagents": [
      {
@@ -3199,39 +3239,6 @@
     ]
    },
    {
-    "recipe_id": 54546,
-    "recipe_name": "Minor Mageblood Elixir",
-    "profession": "Alchemy",
-    "category": "Elixirs",
-    "item": {
-     "item_id": 250339,
-     "name": "Minor Mageblood Elixir",
-     "quality": "COMMON"
-    },
-    "crafted_quantity": 1.0,
-    "unit_value": 152,
-    "cost": 97,
-    "profit": 47,
-    "daily_profit": 470,
-    "sold_per_day": 1334.0051264562544,
-    "reagents": [
-     {
-      "item_id": 785,
-      "name": "Mageroyal",
-      "quantity": 2,
-      "unit_price": 44,
-      "source": "ah"
-     },
-     {
-      "item_id": 3371,
-      "name": "Empty Vial",
-      "quantity": 1,
-      "unit_price": 9,
-      "source": "ah"
-     }
-    ]
-   },
-   {
     "recipe_id": 54537,
     "recipe_name": "Minor Cleric's Elixir",
     "profession": "Alchemy",
@@ -3242,10 +3249,10 @@
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 228,
+    "unit_value": 223,
     "cost": 173,
-    "profit": 43,
-    "daily_profit": 430,
+    "profit": 38,
+    "daily_profit": 380,
     "sold_per_day": 461.2226488157446,
     "reagents": [
      {
@@ -3272,79 +3279,6 @@
     ]
    },
    {
-    "recipe_id": 4393,
-    "recipe_name": "Blackmouth Oil",
-    "profession": "Alchemy",
-    "category": "Reagents",
-    "item": {
-     "item_id": 6370,
-     "name": "Blackmouth Oil",
-     "quality": "COMMON"
-    },
-    "crafted_quantity": 1.0,
-    "unit_value": 285,
-    "cost": 229,
-    "profit": 41,
-    "daily_profit": 410,
-    "sold_per_day": 6887.686604107766,
-    "reagents": [
-     {
-      "item_id": 6358,
-      "name": "Oily Blackmouth",
-      "quantity": 2,
-      "unit_price": 110,
-      "source": "ah"
-     },
-     {
-      "item_id": 3371,
-      "name": "Empty Vial",
-      "quantity": 1,
-      "unit_price": 9,
-      "source": "ah"
-     }
-    ]
-   },
-   {
-    "recipe_id": 1934,
-    "recipe_name": "Troll's Blood Elixir",
-    "profession": "Alchemy",
-    "category": "Elixirs",
-    "item": {
-     "item_id": 3826,
-     "name": "Troll's Blood Elixir",
-     "quality": "COMMON"
-    },
-    "crafted_quantity": 1.0,
-    "unit_value": 539,
-    "cost": 473,
-    "profit": 39,
-    "daily_profit": 390,
-    "sold_per_day": 4174.2907118733565,
-    "reagents": [
-     {
-      "item_id": 3357,
-      "name": "Liferoot",
-      "quantity": 1,
-      "unit_price": 347,
-      "source": "ah"
-     },
-     {
-      "item_id": 2453,
-      "name": "Bruiseweed",
-      "quantity": 1,
-      "unit_price": 76,
-      "source": "ah"
-     },
-     {
-      "item_id": 3372,
-      "name": "Leaded Vial",
-      "quantity": 1,
-      "unit_price": 50,
-      "source": "ah"
-     }
-    ]
-   },
-   {
     "recipe_id": 5996,
     "recipe_name": "Draught of Water Walking",
     "profession": "Alchemy",
@@ -3355,10 +3289,10 @@
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 743,
+    "unit_value": 744,
     "cost": 685,
-    "profit": 20,
-    "daily_profit": 200,
+    "profit": 21,
+    "daily_profit": 210,
     "sold_per_day": 7929.892960473482,
     "reagents": [
      {
@@ -3385,6 +3319,39 @@
     ]
    },
    {
+    "recipe_id": 4393,
+    "recipe_name": "Blackmouth Oil",
+    "profession": "Alchemy",
+    "category": "Reagents",
+    "item": {
+     "item_id": 6370,
+     "name": "Blackmouth Oil",
+     "quality": "COMMON"
+    },
+    "crafted_quantity": 1.0,
+    "unit_value": 257,
+    "cost": 229,
+    "profit": 15,
+    "daily_profit": 150,
+    "sold_per_day": 6887.686604107766,
+    "reagents": [
+     {
+      "item_id": 6358,
+      "name": "Oily Blackmouth",
+      "quantity": 2,
+      "unit_price": 110,
+      "source": "ah"
+     },
+     {
+      "item_id": 3371,
+      "name": "Empty Vial",
+      "quantity": 1,
+      "unit_price": 9,
+      "source": "ah"
+     }
+    ]
+   },
+   {
     "recipe_id": 1378,
     "recipe_name": "Elixir of Minor Strength",
     "profession": "Alchemy",
@@ -3395,10 +3362,10 @@
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 84,
+    "unit_value": 78,
     "cost": 64,
-    "profit": 15,
-    "daily_profit": 150,
+    "profit": 10,
+    "daily_profit": 100,
     "sold_per_day": 2968.1257631929243,
     "reagents": [
      {
@@ -3408,72 +3375,6 @@
       "unit_price": 39,
       "source": "ah"
      },
-     {
-      "item_id": 765,
-      "name": "Silverleaf",
-      "quantity": 1,
-      "unit_price": 16,
-      "source": "ah"
-     },
-     {
-      "item_id": 3371,
-      "name": "Empty Vial",
-      "quantity": 1,
-      "unit_price": 9,
-      "source": "ah"
-     }
-    ]
-   },
-   {
-    "recipe_id": 52646,
-    "recipe_name": "Mana Well",
-    "profession": "Alchemy",
-    "category": "Camping",
-    "item": {
-     "item_id": 279956,
-     "name": "Mana Well",
-     "quality": "COMMON"
-    },
-    "crafted_quantity": 1.0,
-    "unit_value": 58,
-    "cost": 42,
-    "profit": 13,
-    "daily_profit": 130,
-    "sold_per_day": 1861.28645449445,
-    "reagents": [
-     {
-      "item_id": 2447,
-      "name": "Peacebloom",
-      "quantity": 1,
-      "unit_price": 33,
-      "source": "ah"
-     },
-     {
-      "item_id": 3371,
-      "name": "Empty Vial",
-      "quantity": 1,
-      "unit_price": 9,
-      "source": "ah"
-     }
-    ]
-   },
-   {
-    "recipe_id": 54211,
-    "recipe_name": "Elixir of Minor Force",
-    "profession": "Alchemy",
-    "category": "Elixirs",
-    "item": {
-     "item_id": 247755,
-     "name": "Elixir of Minor Force",
-     "quality": "COMMON"
-    },
-    "crafted_quantity": 1.0,
-    "unit_value": 35,
-    "cost": 25,
-    "profit": 8,
-    "daily_profit": 80,
-    "sold_per_day": 2843.6122814930527,
-    "reagents": [
      {
       "item_id": 765,
       "name": "Silverleaf",
@@ -3501,10 +3402,10 @@
      "quality": "COMMON"
     },
     "crafted_quantity": 2.0,
-    "unit_value": 41,
+    "unit_value": 49,
     "cost": 83,
-    "profit": -6,
-    "daily_profit": -60,
+    "profit": 10,
+    "daily_profit": 100,
     "sold_per_day": 9807.100031902839,
     "reagents": [
      {
@@ -3524,34 +3425,27 @@
     ]
    },
    {
-    "recipe_id": 54657,
-    "recipe_name": "Spellblasting Potion",
+    "recipe_id": 54211,
+    "recipe_name": "Elixir of Minor Force",
     "profession": "Alchemy",
-    "category": "Potions",
+    "category": "Elixirs",
     "item": {
-     "item_id": 250934,
-     "name": "Spellblasting Potion",
+     "item_id": 247755,
+     "name": "Elixir of Minor Force",
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 760,
-    "cost": 735,
-    "profit": -13,
-    "daily_profit": -130,
-    "sold_per_day": 348.5902245299832,
+    "unit_value": 33,
+    "cost": 25,
+    "profit": 6,
+    "daily_profit": 60,
+    "sold_per_day": 2843.6122814930527,
     "reagents": [
      {
-      "item_id": 3369,
-      "name": "Grave Moss",
+      "item_id": 765,
+      "name": "Silverleaf",
       "quantity": 1,
-      "unit_price": 581,
-      "source": "ah"
-     },
-     {
-      "item_id": 3355,
-      "name": "Wild Steelbloom",
-      "quantity": 1,
-      "unit_price": 145,
+      "unit_price": 16,
       "source": "ah"
      },
      {
@@ -3564,21 +3458,21 @@
     ]
    },
    {
-    "recipe_id": 54210,
-    "recipe_name": "Minor Arcane Elixir",
+    "recipe_id": 52646,
+    "recipe_name": "Mana Well",
     "profession": "Alchemy",
-    "category": "Elixirs",
+    "category": "Camping",
     "item": {
-     "item_id": 247754,
-     "name": "Minor Arcane Elixir",
+     "item_id": 279956,
+     "name": "Mana Well",
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 27,
+    "unit_value": 49,
     "cost": 42,
-    "profit": -17,
-    "daily_profit": -170,
-    "sold_per_day": 3990.8471853995,
+    "profit": 4,
+    "daily_profit": 40,
+    "sold_per_day": 1861.28645449445,
     "reagents": [
      {
       "item_id": 2447,
@@ -3597,6 +3491,39 @@
     ]
    },
    {
+    "recipe_id": 54454,
+    "recipe_name": "Magenta Dye",
+    "profession": "Alchemy",
+    "category": "Reagents",
+    "item": {
+     "item_id": 249430,
+     "name": "Magenta Dye",
+     "quality": "UNCOMMON"
+    },
+    "crafted_quantity": 1.0,
+    "unit_value": 1471,
+    "cost": 1398,
+    "profit": -1,
+    "daily_profit": -10,
+    "sold_per_day": 2888.047436221824,
+    "reagents": [
+     {
+      "item_id": 249424,
+      "name": "Rosecap",
+      "quantity": 2,
+      "unit_price": 674,
+      "source": "ah"
+     },
+     {
+      "item_id": 3372,
+      "name": "Leaded Vial",
+      "quantity": 1,
+      "unit_price": 50,
+      "source": "ah"
+     }
+    ]
+   },
+   {
     "recipe_id": 9936,
     "recipe_name": "Stonescale Oil",
     "profession": "Alchemy",
@@ -3607,10 +3534,10 @@
      "quality": "COMMON"
     },
     "crafted_quantity": 2.0,
-    "unit_value": 139,
+    "unit_value": 153,
     "cost": 295,
-    "profit": -31,
-    "daily_profit": -310,
+    "profit": -5,
+    "daily_profit": -50,
     "sold_per_day": 13604.998844897193,
     "reagents": [
      {
@@ -3625,6 +3552,39 @@
       "name": "Leaded Vial",
       "quantity": 1,
       "unit_price": 50,
+      "source": "ah"
+     }
+    ]
+   },
+   {
+    "recipe_id": 54210,
+    "recipe_name": "Minor Arcane Elixir",
+    "profession": "Alchemy",
+    "category": "Elixirs",
+    "item": {
+     "item_id": 247754,
+     "name": "Minor Arcane Elixir",
+     "quality": "COMMON"
+    },
+    "crafted_quantity": 1.0,
+    "unit_value": 28,
+    "cost": 42,
+    "profit": -16,
+    "daily_profit": -160,
+    "sold_per_day": 3990.8471853995,
+    "reagents": [
+     {
+      "item_id": 2447,
+      "name": "Peacebloom",
+      "quantity": 1,
+      "unit_price": 33,
+      "source": "ah"
+     },
+     {
+      "item_id": 3371,
+      "name": "Empty Vial",
+      "quantity": 1,
+      "unit_price": 9,
       "source": "ah"
      }
     ]
@@ -3790,126 +3750,6 @@
     ]
    },
    {
-    "recipe_id": 4007,
-    "recipe_name": "Rage Potion",
-    "profession": "Alchemy",
-    "category": "Potions",
-    "item": {
-     "item_id": 5631,
-     "name": "Rage Potion",
-     "quality": "COMMON"
-    },
-    "crafted_quantity": 1.0,
-    "unit_value": 109,
-    "cost": 162,
-    "profit": -59,
-    "daily_profit": -590,
-    "sold_per_day": 1132.7400138612336,
-    "reagents": [
-     {
-      "item_id": 2450,
-      "name": "Briarthorn",
-      "quantity": 1,
-      "unit_price": 102,
-      "source": "ah"
-     },
-     {
-      "item_id": 5635,
-      "name": "Sharp Claw",
-      "quantity": 1,
-      "unit_price": 51,
-      "source": "ah"
-     },
-     {
-      "item_id": 3371,
-      "name": "Empty Vial",
-      "quantity": 1,
-      "unit_price": 9,
-      "source": "ah"
-     }
-    ]
-   },
-   {
-    "recipe_id": 52729,
-    "recipe_name": "Major Discolored Healing Potion",
-    "profession": "Alchemy",
-    "category": "Recovery Potions",
-    "item": {
-     "item_id": 241650,
-     "name": "Major Discolored Healing Potion",
-     "quality": "COMMON"
-    },
-    "crafted_quantity": 1.0,
-    "unit_value": 2499,
-    "cost": 2440,
-    "profit": -66,
-    "daily_profit": -660,
-    "sold_per_day": 1278.4017777582205,
-    "reagents": [
-     {
-      "item_id": 13466,
-      "name": "Plaguebloom",
-      "quantity": 1,
-      "unit_price": 1900,
-      "source": "ah"
-     },
-     {
-      "item_id": 8925,
-      "name": "Crystal Vial",
-      "quantity": 1,
-      "unit_price": 473,
-      "source": "ah"
-     },
-     {
-      "item_id": 730,
-      "name": "Murloc Eye",
-      "quantity": 1,
-      "unit_price": 67,
-      "source": "ah"
-     }
-    ]
-   },
-   {
-    "recipe_id": 2907,
-    "recipe_name": "Minor Discolored Healing Potion",
-    "profession": "Alchemy",
-    "category": "Recovery Potions",
-    "item": {
-     "item_id": 4596,
-     "name": "Minor Discolored Healing Potion",
-     "quality": "COMMON"
-    },
-    "crafted_quantity": 1.0,
-    "unit_value": 36,
-    "cost": 109,
-    "profit": -75,
-    "daily_profit": -750,
-    "sold_per_day": 112.15718198919703,
-    "reagents": [
-     {
-      "item_id": 730,
-      "name": "Murloc Eye",
-      "quantity": 1,
-      "unit_price": 67,
-      "source": "ah"
-     },
-     {
-      "item_id": 2447,
-      "name": "Peacebloom",
-      "quantity": 1,
-      "unit_price": 33,
-      "source": "ah"
-     },
-     {
-      "item_id": 3371,
-      "name": "Empty Vial",
-      "quantity": 1,
-      "unit_price": 9,
-      "source": "ah"
-     }
-    ]
-   },
-   {
     "recipe_id": 1379,
     "recipe_name": "Minor Mana Potion",
     "profession": "Alchemy",
@@ -3920,10 +3760,10 @@
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 11,
+    "unit_value": 10,
     "cost": 86,
-    "profit": -76,
-    "daily_profit": -760,
+    "profit": -77,
+    "daily_profit": -770,
     "sold_per_day": 2310.8656670443675,
     "reagents": [
      {
@@ -3950,6 +3790,86 @@
     ]
    },
    {
+    "recipe_id": 2907,
+    "recipe_name": "Minor Discolored Healing Potion",
+    "profession": "Alchemy",
+    "category": "Recovery Potions",
+    "item": {
+     "item_id": 4596,
+     "name": "Minor Discolored Healing Potion",
+     "quality": "COMMON"
+    },
+    "crafted_quantity": 1.0,
+    "unit_value": 34,
+    "cost": 109,
+    "profit": -77,
+    "daily_profit": -770,
+    "sold_per_day": 112.15718198919703,
+    "reagents": [
+     {
+      "item_id": 730,
+      "name": "Murloc Eye",
+      "quantity": 1,
+      "unit_price": 67,
+      "source": "ah"
+     },
+     {
+      "item_id": 2447,
+      "name": "Peacebloom",
+      "quantity": 1,
+      "unit_price": 33,
+      "source": "ah"
+     },
+     {
+      "item_id": 3371,
+      "name": "Empty Vial",
+      "quantity": 1,
+      "unit_price": 9,
+      "source": "ah"
+     }
+    ]
+   },
+   {
+    "recipe_id": 4007,
+    "recipe_name": "Rage Potion",
+    "profession": "Alchemy",
+    "category": "Potions",
+    "item": {
+     "item_id": 5631,
+     "name": "Rage Potion",
+     "quality": "COMMON"
+    },
+    "crafted_quantity": 1.0,
+    "unit_value": 89,
+    "cost": 162,
+    "profit": -78,
+    "daily_profit": -780,
+    "sold_per_day": 1132.7400138612336,
+    "reagents": [
+     {
+      "item_id": 2450,
+      "name": "Briarthorn",
+      "quantity": 1,
+      "unit_price": 102,
+      "source": "ah"
+     },
+     {
+      "item_id": 5635,
+      "name": "Sharp Claw",
+      "quantity": 1,
+      "unit_price": 51,
+      "source": "ah"
+     },
+     {
+      "item_id": 3371,
+      "name": "Empty Vial",
+      "quantity": 1,
+      "unit_price": 9,
+      "source": "ah"
+     }
+    ]
+   },
+   {
     "recipe_id": 1832,
     "recipe_name": "Minor Troll's Blood Elixir",
     "profession": "Alchemy",
@@ -3960,10 +3880,10 @@
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 38,
+    "unit_value": 37,
     "cost": 120,
-    "profit": -84,
-    "daily_profit": -840,
+    "profit": -85,
+    "daily_profit": -850,
     "sold_per_day": 1028.6619509136312,
     "reagents": [
      {
@@ -4000,10 +3920,10 @@
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 31,
+    "unit_value": 30,
     "cost": 120,
-    "profit": -91,
-    "daily_profit": -910,
+    "profit": -92,
+    "daily_profit": -920,
     "sold_per_day": 8334.32415484978,
     "reagents": [
      {
@@ -4110,41 +4030,41 @@
     ]
    },
    {
-    "recipe_id": 1822,
-    "recipe_name": "Elixir of Ogre Strength",
+    "recipe_id": 52729,
+    "recipe_name": "Major Discolored Healing Potion",
     "profession": "Alchemy",
-    "category": "Elixirs",
+    "category": "Recovery Potions",
     "item": {
-     "item_id": 3391,
-     "name": "Elixir of Ogre Strength",
+     "item_id": 241650,
+     "name": "Major Discolored Healing Potion",
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 246,
-    "cost": 346,
-    "profit": -113,
-    "daily_profit": -1130,
-    "sold_per_day": 4305.932828021694,
+    "unit_value": 2449,
+    "cost": 2440,
+    "profit": -114,
+    "daily_profit": -1140,
+    "sold_per_day": 1278.4017777582205,
     "reagents": [
      {
-      "item_id": 3356,
-      "name": "Kingsblood",
+      "item_id": 13466,
+      "name": "Plaguebloom",
       "quantity": 1,
-      "unit_price": 257,
+      "unit_price": 1900,
       "source": "ah"
      },
      {
-      "item_id": 3372,
-      "name": "Leaded Vial",
+      "item_id": 8925,
+      "name": "Crystal Vial",
       "quantity": 1,
-      "unit_price": 50,
+      "unit_price": 473,
       "source": "ah"
      },
      {
-      "item_id": 2449,
-      "name": "Earthroot",
+      "item_id": 730,
+      "name": "Murloc Eye",
       "quantity": 1,
-      "unit_price": 39,
+      "unit_price": 67,
       "source": "ah"
      }
     ]
@@ -4240,10 +4160,10 @@
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 345,
+    "unit_value": 342,
     "cost": 467,
-    "profit": -140,
-    "daily_profit": -1400,
+    "profit": -143,
+    "daily_profit": -1430,
     "sold_per_day": 3675.761542777307,
     "reagents": [
      {
@@ -4280,10 +4200,10 @@
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 784,
+    "unit_value": 783,
     "cost": 888,
-    "profit": -144,
-    "daily_profit": -1440,
+    "profit": -145,
+    "daily_profit": -1450,
     "sold_per_day": 589.0628265915666,
     "reagents": [
      {
@@ -4297,39 +4217,6 @@
       "item_id": 3356,
       "name": "Kingsblood",
       "quantity": 1,
-      "unit_price": 257,
-      "source": "ah"
-     },
-     {
-      "item_id": 3372,
-      "name": "Leaded Vial",
-      "quantity": 1,
-      "unit_price": 50,
-      "source": "ah"
-     }
-    ]
-   },
-   {
-    "recipe_id": 54559,
-    "recipe_name": "Elixir of Lesser Intellect",
-    "profession": "Alchemy",
-    "category": "Elixirs",
-    "item": {
-     "item_id": 250353,
-     "name": "Elixir of Lesser Intellect",
-     "quality": "COMMON"
-    },
-    "crafted_quantity": 1.0,
-    "unit_value": 694,
-    "cost": 821,
-    "profit": -162,
-    "daily_profit": -1620,
-    "sold_per_day": 484.74714249568206,
-    "reagents": [
-     {
-      "item_id": 3356,
-      "name": "Kingsblood",
-      "quantity": 3,
       "unit_price": 257,
       "source": "ah"
      },
@@ -4383,26 +4270,33 @@
     ]
    },
    {
-    "recipe_id": 54560,
-    "recipe_name": "Elixir of Intellect",
+    "recipe_id": 54659,
+    "recipe_name": "Superior Spellblasting Potion",
     "profession": "Alchemy",
-    "category": "Elixirs",
+    "category": "Potions",
     "item": {
-     "item_id": 250354,
-     "name": "Elixir of Intellect",
+     "item_id": 250936,
+     "name": "Superior Spellblasting Potion",
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 1083,
-    "cost": 1205,
-    "profit": -177,
-    "daily_profit": -1770,
-    "sold_per_day": 637.0622985445704,
+    "unit_value": 4575,
+    "cost": 4510,
+    "profit": -164,
+    "daily_profit": -1640,
+    "sold_per_day": 1050.7607177038756,
     "reagents": [
+     {
+      "item_id": 3819,
+      "name": "Wintersbite",
+      "quantity": 2,
+      "unit_price": 1845,
+      "source": "ah"
+     },
      {
       "item_id": 3358,
       "name": "Khadgar's Whisker",
-      "quantity": 3,
+      "quantity": 2,
       "unit_price": 385,
       "source": "ah"
      },
@@ -4426,10 +4320,10 @@
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 599,
+    "unit_value": 614,
     "cost": 750,
-    "profit": -181,
-    "daily_profit": -1810,
+    "profit": -167,
+    "daily_profit": -1670,
     "sold_per_day": 1876.969450281075,
     "reagents": [
      {
@@ -4456,34 +4350,100 @@
     ]
    },
    {
-    "recipe_id": 54538,
-    "recipe_name": "Lesser Cleric's Elixir",
+    "recipe_id": 6010,
+    "recipe_name": "Invisibility Potion",
     "profession": "Alchemy",
-    "category": "Elixirs",
+    "category": "Potions",
     "item": {
-     "item_id": 250331,
-     "name": "Lesser Cleric's Elixir",
+     "item_id": 9172,
+     "name": "Invisibility Potion",
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 1134,
-    "cost": 1258,
-    "profit": -181,
-    "daily_profit": -1810,
-    "sold_per_day": 1163.630763137919,
+    "unit_value": 6889,
+    "cost": 6712,
+    "profit": -168,
+    "daily_profit": -1680,
+    "sold_per_day": 497.34106335463855,
     "reagents": [
      {
-      "item_id": 3357,
-      "name": "Liferoot",
-      "quantity": 2,
-      "unit_price": 347,
+      "item_id": 8845,
+      "name": "Ghost Mushroom",
+      "quantity": 1,
+      "unit_price": 4677,
       "source": "ah"
      },
      {
+      "item_id": 8838,
+      "name": "Sungrass",
+      "quantity": 1,
+      "unit_price": 1562,
+      "source": "ah"
+     },
+     {
+      "item_id": 8925,
+      "name": "Crystal Vial",
+      "quantity": 1,
+      "unit_price": 473,
+      "source": "ah"
+     }
+    ]
+   },
+   {
+    "recipe_id": 54559,
+    "recipe_name": "Elixir of Lesser Intellect",
+    "profession": "Alchemy",
+    "category": "Elixirs",
+    "item": {
+     "item_id": 250353,
+     "name": "Elixir of Lesser Intellect",
+     "quality": "COMMON"
+    },
+    "crafted_quantity": 1.0,
+    "unit_value": 683,
+    "cost": 821,
+    "profit": -173,
+    "daily_profit": -1730,
+    "sold_per_day": 484.74714249568206,
+    "reagents": [
+     {
       "item_id": 3356,
       "name": "Kingsblood",
-      "quantity": 2,
+      "quantity": 3,
       "unit_price": 257,
+      "source": "ah"
+     },
+     {
+      "item_id": 3372,
+      "name": "Leaded Vial",
+      "quantity": 1,
+      "unit_price": 50,
+      "source": "ah"
+     }
+    ]
+   },
+   {
+    "recipe_id": 54560,
+    "recipe_name": "Elixir of Intellect",
+    "profession": "Alchemy",
+    "category": "Elixirs",
+    "item": {
+     "item_id": 250354,
+     "name": "Elixir of Intellect",
+     "quality": "COMMON"
+    },
+    "crafted_quantity": 1.0,
+    "unit_value": 1084,
+    "cost": 1205,
+    "profit": -176,
+    "daily_profit": -1760,
+    "sold_per_day": 637.0622985445704,
+    "reagents": [
+     {
+      "item_id": 3358,
+      "name": "Khadgar's Whisker",
+      "quantity": 3,
+      "unit_price": 385,
       "source": "ah"
      },
      {
@@ -4536,27 +4496,34 @@
     ]
    },
    {
-    "recipe_id": 54547,
-    "recipe_name": "Lesser Mageblood Elixir",
+    "recipe_id": 1383,
+    "recipe_name": "Swiftness Potion",
     "profession": "Alchemy",
-    "category": "Elixirs",
+    "category": "Potions",
     "item": {
-     "item_id": 250340,
-     "name": "Lesser Mageblood Elixir",
+     "item_id": 2459,
+     "name": "Swiftness Potion",
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 609,
-    "cost": 780,
-    "profit": -202,
-    "daily_profit": -2020,
-    "sold_per_day": 4427.832477090462,
+    "unit_value": 382,
+    "cost": 553,
+    "profit": -191,
+    "daily_profit": -1910,
+    "sold_per_day": 3953.540665119196,
     "reagents": [
      {
-      "item_id": 3356,
-      "name": "Kingsblood",
-      "quantity": 3,
-      "unit_price": 257,
+      "item_id": 2452,
+      "name": "Swiftthistle",
+      "quantity": 1,
+      "unit_price": 442,
+      "source": "ah"
+     },
+     {
+      "item_id": 2450,
+      "name": "Briarthorn",
+      "quantity": 1,
+      "unit_price": 102,
       "source": "ah"
      },
      {
@@ -4579,10 +4546,10 @@
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 454,
+    "unit_value": 466,
     "cost": 637,
-    "profit": -206,
-    "daily_profit": -2060,
+    "profit": -195,
+    "daily_profit": -1950,
     "sold_per_day": 2032.1360601093497,
     "reagents": [
      {
@@ -4619,10 +4586,10 @@
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 500,
+    "unit_value": 497,
     "cost": 688,
-    "profit": -213,
-    "daily_profit": -2130,
+    "profit": -216,
+    "daily_profit": -2160,
     "sold_per_day": 1417.1725283550236,
     "reagents": [
      {
@@ -4659,10 +4626,10 @@
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 67,
+    "unit_value": 66,
     "cost": 286,
-    "profit": -223,
-    "daily_profit": -2230,
+    "profit": -224,
+    "daily_profit": -2240,
     "sold_per_day": 319.1252021429907,
     "reagents": [
      {
@@ -4689,34 +4656,107 @@
     ]
    },
    {
-    "recipe_id": 1383,
-    "recipe_name": "Swiftness Potion",
+    "recipe_id": 1931,
+    "recipe_name": "Lesser Invisibility Potion",
     "profession": "Alchemy",
     "category": "Potions",
     "item": {
-     "item_id": 2459,
-     "name": "Swiftness Potion",
+     "item_id": 3823,
+     "name": "Lesser Invisibility Potion",
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 339,
-    "cost": 553,
+    "unit_value": 452,
+    "cost": 660,
     "profit": -231,
     "daily_profit": -2310,
-    "sold_per_day": 3953.540665119196,
+    "sold_per_day": 1728.6938537529838,
     "reagents": [
      {
-      "item_id": 2452,
-      "name": "Swiftthistle",
+      "item_id": 3818,
+      "name": "Fadeleaf",
       "quantity": 1,
-      "unit_price": 442,
+      "unit_price": 465,
       "source": "ah"
      },
      {
-      "item_id": 2450,
-      "name": "Briarthorn",
+      "item_id": 3355,
+      "name": "Wild Steelbloom",
       "quantity": 1,
-      "unit_price": 102,
+      "unit_price": 145,
+      "source": "ah"
+     },
+     {
+      "item_id": 3372,
+      "name": "Leaded Vial",
+      "quantity": 1,
+      "unit_price": 50,
+      "source": "ah"
+     }
+    ]
+   },
+   {
+    "recipe_id": 54547,
+    "recipe_name": "Lesser Mageblood Elixir",
+    "profession": "Alchemy",
+    "category": "Elixirs",
+    "item": {
+     "item_id": 250340,
+     "name": "Lesser Mageblood Elixir",
+     "quality": "COMMON"
+    },
+    "crafted_quantity": 1.0,
+    "unit_value": 570,
+    "cost": 780,
+    "profit": -239,
+    "daily_profit": -2390,
+    "sold_per_day": 4427.832477090462,
+    "reagents": [
+     {
+      "item_id": 3356,
+      "name": "Kingsblood",
+      "quantity": 3,
+      "unit_price": 257,
+      "source": "ah"
+     },
+     {
+      "item_id": 3371,
+      "name": "Empty Vial",
+      "quantity": 1,
+      "unit_price": 9,
+      "source": "ah"
+     }
+    ]
+   },
+   {
+    "recipe_id": 54657,
+    "recipe_name": "Spellblasting Potion",
+    "profession": "Alchemy",
+    "category": "Potions",
+    "item": {
+     "item_id": 250934,
+     "name": "Spellblasting Potion",
+     "quality": "COMMON"
+    },
+    "crafted_quantity": 1.0,
+    "unit_value": 514,
+    "cost": 735,
+    "profit": -247,
+    "daily_profit": -2470,
+    "sold_per_day": 348.5902245299832,
+    "reagents": [
+     {
+      "item_id": 3369,
+      "name": "Grave Moss",
+      "quantity": 1,
+      "unit_price": 581,
+      "source": "ah"
+     },
+     {
+      "item_id": 3355,
+      "name": "Wild Steelbloom",
+      "quantity": 1,
+      "unit_price": 145,
       "source": "ah"
      },
      {
@@ -4739,10 +4779,10 @@
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 342,
+    "unit_value": 324,
     "cost": 562,
-    "profit": -238,
-    "daily_profit": -2380,
+    "profit": -255,
+    "daily_profit": -2550,
     "sold_per_day": 2151.6594976952947,
     "reagents": [
      {
@@ -4779,10 +4819,10 @@
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 174,
+    "unit_value": 148,
     "cost": 406,
-    "profit": -241,
-    "daily_profit": -2410,
+    "profit": -266,
+    "daily_profit": -2660,
     "sold_per_day": 1023.1966645031407,
     "reagents": [
      {
@@ -4819,10 +4859,10 @@
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 477,
+    "unit_value": 449,
     "cost": 708,
-    "profit": -255,
-    "daily_profit": -2550,
+    "profit": -282,
+    "daily_profit": -2820,
     "sold_per_day": 2264.0543008327745,
     "reagents": [
      {
@@ -4849,86 +4889,6 @@
     ]
    },
    {
-    "recipe_id": 1931,
-    "recipe_name": "Lesser Invisibility Potion",
-    "profession": "Alchemy",
-    "category": "Potions",
-    "item": {
-     "item_id": 3823,
-     "name": "Lesser Invisibility Potion",
-     "quality": "COMMON"
-    },
-    "crafted_quantity": 1.0,
-    "unit_value": 399,
-    "cost": 660,
-    "profit": -281,
-    "daily_profit": -2810,
-    "sold_per_day": 1728.6938537529838,
-    "reagents": [
-     {
-      "item_id": 3818,
-      "name": "Fadeleaf",
-      "quantity": 1,
-      "unit_price": 465,
-      "source": "ah"
-     },
-     {
-      "item_id": 3355,
-      "name": "Wild Steelbloom",
-      "quantity": 1,
-      "unit_price": 145,
-      "source": "ah"
-     },
-     {
-      "item_id": 3372,
-      "name": "Leaded Vial",
-      "quantity": 1,
-      "unit_price": 50,
-      "source": "ah"
-     }
-    ]
-   },
-   {
-    "recipe_id": 6006,
-    "recipe_name": "Wildvine Potion",
-    "profession": "Alchemy",
-    "category": "Recovery Potions",
-    "item": {
-     "item_id": 9144,
-     "name": "Wildvine Potion",
-     "quality": "COMMON"
-    },
-    "crafted_quantity": 1.0,
-    "unit_value": 1089,
-    "cost": 1328,
-    "profit": -294,
-    "daily_profit": -2940,
-    "sold_per_day": 745.4175421612523,
-    "reagents": [
-     {
-      "item_id": 8831,
-      "name": "Purple Lotus",
-      "quantity": 1,
-      "unit_price": 667,
-      "source": "ah"
-     },
-     {
-      "item_id": 8925,
-      "name": "Crystal Vial",
-      "quantity": 1,
-      "unit_price": 473,
-      "source": "ah"
-     },
-     {
-      "item_id": 8153,
-      "name": "Wildvine",
-      "quantity": 1,
-      "unit_price": 188,
-      "source": "ah"
-     }
-    ]
-   },
-   {
     "recipe_id": 4006,
     "recipe_name": "Great Rage Potion",
     "profession": "Alchemy",
@@ -4939,10 +4899,10 @@
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 209,
+    "unit_value": 199,
     "cost": 499,
-    "profit": -301,
-    "daily_profit": -3010,
+    "profit": -310,
+    "daily_profit": -3100,
     "sold_per_day": 1890.0386134365956,
     "reagents": [
      {
@@ -4979,10 +4939,10 @@
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 499,
+    "unit_value": 489,
     "cost": 791,
-    "profit": -317,
-    "daily_profit": -3170,
+    "profit": -327,
+    "daily_profit": -3270,
     "sold_per_day": 2358.6275178490882,
     "reagents": [
      {
@@ -5019,10 +4979,10 @@
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 799,
+    "unit_value": 776,
     "cost": 1078,
-    "profit": -319,
-    "daily_profit": -3190,
+    "profit": -341,
+    "daily_profit": -3410,
     "sold_per_day": 3968.2731763126912,
     "reagents": [
      {
@@ -5052,10 +5012,10 @@
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 149,
+    "unit_value": 133,
     "cost": 472,
-    "profit": -331,
-    "daily_profit": -3310,
+    "profit": -346,
+    "daily_profit": -3460,
     "sold_per_day": 4044.074322614713,
     "reagents": [
      {
@@ -5092,10 +5052,10 @@
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 1849,
+    "unit_value": 1839,
     "cost": 2102,
-    "profit": -346,
-    "daily_profit": -3460,
+    "profit": -355,
+    "daily_profit": -3550,
     "sold_per_day": 451.71780288445666,
     "reagents": [
      {
@@ -5172,10 +5132,10 @@
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 59,
+    "unit_value": 54,
     "cost": 435,
-    "profit": -379,
-    "daily_profit": -3790,
+    "profit": -384,
+    "daily_profit": -3840,
     "sold_per_day": 2369.7957118183517,
     "reagents": [
      {
@@ -5212,10 +5172,10 @@
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 299,
+    "unit_value": 274,
     "cost": 688,
-    "profit": -404,
-    "daily_profit": -4040,
+    "profit": -428,
+    "daily_profit": -4280,
     "sold_per_day": 2090.59086258677,
     "reagents": [
      {
@@ -5242,27 +5202,34 @@
     ]
    },
    {
-    "recipe_id": 54454,
-    "recipe_name": "Magenta Dye",
+    "recipe_id": 54553,
+    "recipe_name": "Elixir of Spirit",
     "profession": "Alchemy",
-    "category": "Reagents",
+    "category": "Elixirs",
     "item": {
-     "item_id": 249430,
-     "name": "Magenta Dye",
-     "quality": "UNCOMMON"
+     "item_id": 250346,
+     "name": "Elixir of Spirit",
+     "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 994,
-    "cost": 1398,
-    "profit": -454,
-    "daily_profit": -4540,
-    "sold_per_day": 2888.047436221824,
+    "unit_value": 1088,
+    "cost": 1462,
+    "profit": -429,
+    "daily_profit": -4290,
+    "sold_per_day": 689.1013300183715,
     "reagents": [
      {
-      "item_id": 249424,
-      "name": "Rosecap",
-      "quantity": 2,
-      "unit_price": 674,
+      "item_id": 3358,
+      "name": "Khadgar's Whisker",
+      "quantity": 3,
+      "unit_price": 385,
+      "source": "ah"
+     },
+     {
+      "item_id": 3356,
+      "name": "Kingsblood",
+      "quantity": 1,
+      "unit_price": 257,
       "source": "ah"
      },
      {
@@ -5270,6 +5237,46 @@
       "name": "Leaded Vial",
       "quantity": 1,
       "unit_price": 50,
+      "source": "ah"
+     }
+    ]
+   },
+   {
+    "recipe_id": 6006,
+    "recipe_name": "Wildvine Potion",
+    "profession": "Alchemy",
+    "category": "Recovery Potions",
+    "item": {
+     "item_id": 9144,
+     "name": "Wildvine Potion",
+     "quality": "COMMON"
+    },
+    "crafted_quantity": 1.0,
+    "unit_value": 944,
+    "cost": 1328,
+    "profit": -432,
+    "daily_profit": -4320,
+    "sold_per_day": 745.4175421612523,
+    "reagents": [
+     {
+      "item_id": 8831,
+      "name": "Purple Lotus",
+      "quantity": 1,
+      "unit_price": 667,
+      "source": "ah"
+     },
+     {
+      "item_id": 8925,
+      "name": "Crystal Vial",
+      "quantity": 1,
+      "unit_price": 473,
+      "source": "ah"
+     },
+     {
+      "item_id": 8153,
+      "name": "Wildvine",
+      "quantity": 1,
+      "unit_price": 188,
       "source": "ah"
      }
     ]
@@ -5285,10 +5292,10 @@
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 74,
+    "unit_value": 68,
     "cost": 527,
-    "profit": -457,
-    "daily_profit": -4570,
+    "profit": -463,
+    "daily_profit": -4630,
     "sold_per_day": 90.0584151989527,
     "reagents": [
      {
@@ -5325,10 +5332,10 @@
      "quality": "COMMON"
     },
     "crafted_quantity": 2.0,
-    "unit_value": 1099,
+    "unit_value": 1087,
     "cost": 2560,
-    "profit": -472,
-    "daily_profit": -4720,
+    "profit": -495,
+    "daily_profit": -4950,
     "sold_per_day": 4210.171505263968,
     "reagents": [
      {
@@ -5355,34 +5362,27 @@
     ]
    },
    {
-    "recipe_id": 54553,
-    "recipe_name": "Elixir of Spirit",
+    "recipe_id": 54541,
+    "recipe_name": "Elixir of Fortitude",
     "profession": "Alchemy",
     "category": "Elixirs",
     "item": {
-     "item_id": 250346,
-     "name": "Elixir of Spirit",
+     "item_id": 250334,
+     "name": "Elixir of Fortitude",
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 999,
-    "cost": 1462,
-    "profit": -513,
-    "daily_profit": -5130,
-    "sold_per_day": 689.1013300183715,
+    "unit_value": 1578,
+    "cost": 2022,
+    "profit": -523,
+    "daily_profit": -5230,
+    "sold_per_day": 1127.0371063024606,
     "reagents": [
      {
-      "item_id": 3358,
-      "name": "Khadgar's Whisker",
-      "quantity": 3,
-      "unit_price": 385,
-      "source": "ah"
-     },
-     {
-      "item_id": 3356,
-      "name": "Kingsblood",
-      "quantity": 1,
-      "unit_price": 257,
+      "item_id": 3821,
+      "name": "Goldthorn",
+      "quantity": 4,
+      "unit_price": 493,
       "source": "ah"
      },
      {
@@ -5405,10 +5405,10 @@
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 495,
+    "unit_value": 448,
     "cost": 1008,
-    "profit": -538,
-    "daily_profit": -5380,
+    "profit": -583,
+    "daily_profit": -5830,
     "sold_per_day": 821.6939307598376,
     "reagents": [
      {
@@ -5435,6 +5435,46 @@
     ]
    },
    {
+    "recipe_id": 54538,
+    "recipe_name": "Lesser Cleric's Elixir",
+    "profession": "Alchemy",
+    "category": "Elixirs",
+    "item": {
+     "item_id": 250331,
+     "name": "Lesser Cleric's Elixir",
+     "quality": "COMMON"
+    },
+    "crafted_quantity": 1.0,
+    "unit_value": 710,
+    "cost": 1258,
+    "profit": -584,
+    "daily_profit": -5840,
+    "sold_per_day": 1163.630763137919,
+    "reagents": [
+     {
+      "item_id": 3357,
+      "name": "Liferoot",
+      "quantity": 2,
+      "unit_price": 347,
+      "source": "ah"
+     },
+     {
+      "item_id": 3356,
+      "name": "Kingsblood",
+      "quantity": 2,
+      "unit_price": 257,
+      "source": "ah"
+     },
+     {
+      "item_id": 3372,
+      "name": "Leaded Vial",
+      "quantity": 1,
+      "unit_price": 50,
+      "source": "ah"
+     }
+    ]
+   },
+   {
     "recipe_id": 54534,
     "recipe_name": "Potion of Predatory Senses",
     "profession": "Alchemy",
@@ -5445,10 +5485,10 @@
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 1498,
+    "unit_value": 1394,
     "cost": 1966,
-    "profit": -543,
-    "daily_profit": -5430,
+    "profit": -642,
+    "daily_profit": -6420,
     "sold_per_day": 96.71180735085422,
     "reagents": [
      {
@@ -5475,46 +5515,6 @@
     ]
    },
    {
-    "recipe_id": 54663,
-    "recipe_name": "Frenzy Potion",
-    "profession": "Alchemy",
-    "category": "Potions",
-    "item": {
-     "item_id": 250940,
-     "name": "Frenzy Potion",
-     "quality": "COMMON"
-    },
-    "crafted_quantity": 1.0,
-    "unit_value": 598,
-    "cost": 1184,
-    "profit": -616,
-    "daily_profit": -6160,
-    "sold_per_day": 568.8650289875798,
-    "reagents": [
-     {
-      "item_id": 3818,
-      "name": "Fadeleaf",
-      "quantity": 2,
-      "unit_price": 465,
-      "source": "ah"
-     },
-     {
-      "item_id": 2450,
-      "name": "Briarthorn",
-      "quantity": 2,
-      "unit_price": 102,
-      "source": "ah"
-     },
-     {
-      "item_id": 3372,
-      "name": "Leaded Vial",
-      "quantity": 1,
-      "unit_price": 50,
-      "source": "ah"
-     }
-    ]
-   },
-   {
     "recipe_id": 4395,
     "recipe_name": "Swim Speed Potion",
     "profession": "Alchemy",
@@ -5525,10 +5525,10 @@
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 89,
+    "unit_value": 98,
     "cost": 739,
-    "profit": -655,
-    "daily_profit": -6550,
+    "profit": -646,
+    "daily_profit": -6460,
     "sold_per_day": 1198.7986930836844,
     "reagents": [
      {
@@ -5555,46 +5555,6 @@
     ]
    },
    {
-    "recipe_id": 1936,
-    "recipe_name": "Draught of Detect Lesser Invisibility",
-    "profession": "Alchemy",
-    "category": "Draughts",
-    "item": {
-     "item_id": 3828,
-     "name": "Draught of Detect Lesser Invisibility",
-     "quality": "COMMON"
-    },
-    "crafted_quantity": 1.0,
-    "unit_value": 243,
-    "cost": 900,
-    "profit": -670,
-    "daily_profit": -6700,
-    "sold_per_day": 110.25621280293946,
-    "reagents": [
-     {
-      "item_id": 3818,
-      "name": "Fadeleaf",
-      "quantity": 1,
-      "unit_price": 465,
-      "source": "ah"
-     },
-     {
-      "item_id": 3358,
-      "name": "Khadgar's Whisker",
-      "quantity": 1,
-      "unit_price": 385,
-      "source": "ah"
-     },
-     {
-      "item_id": 3372,
-      "name": "Leaded Vial",
-      "quantity": 1,
-      "unit_price": 50,
-      "source": "ah"
-     }
-    ]
-   },
-   {
     "recipe_id": 6002,
     "recipe_name": "Magic Resistance Potion",
     "profession": "Alchemy",
@@ -5605,10 +5565,10 @@
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 899,
+    "unit_value": 919,
     "cost": 1525,
-    "profit": -671,
-    "daily_profit": -6710,
+    "profit": -652,
+    "daily_profit": -6520,
     "sold_per_day": 1547.864159910232,
     "reagents": [
      {
@@ -5635,6 +5595,86 @@
     ]
    },
    {
+    "recipe_id": 1936,
+    "recipe_name": "Draught of Detect Lesser Invisibility",
+    "profession": "Alchemy",
+    "category": "Draughts",
+    "item": {
+     "item_id": 3828,
+     "name": "Draught of Detect Lesser Invisibility",
+     "quality": "COMMON"
+    },
+    "crafted_quantity": 1.0,
+    "unit_value": 224,
+    "cost": 900,
+    "profit": -688,
+    "daily_profit": -6880,
+    "sold_per_day": 110.25621280293946,
+    "reagents": [
+     {
+      "item_id": 3818,
+      "name": "Fadeleaf",
+      "quantity": 1,
+      "unit_price": 465,
+      "source": "ah"
+     },
+     {
+      "item_id": 3358,
+      "name": "Khadgar's Whisker",
+      "quantity": 1,
+      "unit_price": 385,
+      "source": "ah"
+     },
+     {
+      "item_id": 3372,
+      "name": "Leaded Vial",
+      "quantity": 1,
+      "unit_price": 50,
+      "source": "ah"
+     }
+    ]
+   },
+   {
+    "recipe_id": 54663,
+    "recipe_name": "Frenzy Potion",
+    "profession": "Alchemy",
+    "category": "Potions",
+    "item": {
+     "item_id": 250940,
+     "name": "Frenzy Potion",
+     "quality": "COMMON"
+    },
+    "crafted_quantity": 1.0,
+    "unit_value": 498,
+    "cost": 1184,
+    "profit": -711,
+    "daily_profit": -7110,
+    "sold_per_day": 568.8650289875798,
+    "reagents": [
+     {
+      "item_id": 3818,
+      "name": "Fadeleaf",
+      "quantity": 2,
+      "unit_price": 465,
+      "source": "ah"
+     },
+     {
+      "item_id": 2450,
+      "name": "Briarthorn",
+      "quantity": 2,
+      "unit_price": 102,
+      "source": "ah"
+     },
+     {
+      "item_id": 3372,
+      "name": "Leaded Vial",
+      "quantity": 1,
+      "unit_price": 50,
+      "source": "ah"
+     }
+    ]
+   },
+   {
     "recipe_id": 6000,
     "recipe_name": "Greater Mana Potion",
     "profession": "Alchemy",
@@ -5645,10 +5685,10 @@
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 196,
+    "unit_value": 169,
     "cost": 928,
-    "profit": -742,
-    "daily_profit": -7420,
+    "profit": -768,
+    "daily_profit": -7680,
     "sold_per_day": 4807.551072045411,
     "reagents": [
      {
@@ -5675,46 +5715,6 @@
     ]
    },
    {
-    "recipe_id": 5999,
-    "recipe_name": "Oil of Immolation",
-    "profession": "Alchemy",
-    "category": "Potions",
-    "item": {
-     "item_id": 8956,
-     "name": "Oil of Immolation",
-     "quality": "COMMON"
-    },
-    "crafted_quantity": 1.0,
-    "unit_value": 1699,
-    "cost": 2401,
-    "profit": -787,
-    "daily_profit": -7870,
-    "sold_per_day": 779.1597452173244,
-    "reagents": [
-     {
-      "item_id": 4625,
-      "name": "Firebloom",
-      "quantity": 1,
-      "unit_price": 1435,
-      "source": "ah"
-     },
-     {
-      "item_id": 3821,
-      "name": "Goldthorn",
-      "quantity": 1,
-      "unit_price": 493,
-      "source": "ah"
-     },
-     {
-      "item_id": 8925,
-      "name": "Crystal Vial",
-      "quantity": 1,
-      "unit_price": 473,
-      "source": "ah"
-     }
-    ]
-   },
-   {
     "recipe_id": 9959,
     "recipe_name": "Greater Shadow Protection Potion",
     "profession": "Alchemy",
@@ -5725,10 +5725,10 @@
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 8394,
+    "unit_value": 8391,
     "cost": 8795,
-    "profit": -821,
-    "daily_profit": -8210,
+    "profit": -824,
+    "daily_profit": -8240,
     "sold_per_day": 854.4856492227808,
     "reagents": [
      {
@@ -5755,41 +5755,41 @@
     ]
    },
    {
-    "recipe_id": 12137,
-    "recipe_name": "Elixir of Frost Power",
+    "recipe_id": 5999,
+    "recipe_name": "Oil of Immolation",
     "profession": "Alchemy",
-    "category": "Elixirs",
+    "category": "Potions",
     "item": {
-     "item_id": 17708,
-     "name": "Elixir of Frost Power",
+     "item_id": 8956,
+     "name": "Oil of Immolation",
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 3389,
-    "cost": 4125,
-    "profit": -906,
-    "daily_profit": -9060,
-    "sold_per_day": 791.7536660762808,
+    "unit_value": 1584,
+    "cost": 2401,
+    "profit": -897,
+    "daily_profit": -8970,
+    "sold_per_day": 779.1597452173244,
     "reagents": [
      {
-      "item_id": 3819,
-      "name": "Wintersbite",
-      "quantity": 2,
-      "unit_price": 1845,
+      "item_id": 4625,
+      "name": "Firebloom",
+      "quantity": 1,
+      "unit_price": 1435,
       "source": "ah"
      },
      {
-      "item_id": 3358,
-      "name": "Khadgar's Whisker",
+      "item_id": 3821,
+      "name": "Goldthorn",
       "quantity": 1,
-      "unit_price": 385,
+      "unit_price": 493,
       "source": "ah"
      },
      {
-      "item_id": 3372,
-      "name": "Leaded Vial",
+      "item_id": 8925,
+      "name": "Crystal Vial",
       "quantity": 1,
-      "unit_price": 50,
+      "unit_price": 473,
       "source": "ah"
      }
     ]
@@ -5805,10 +5805,10 @@
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 4594,
+    "unit_value": 4498,
     "cost": 5285,
-    "profit": -921,
-    "daily_profit": -9210,
+    "profit": -1012,
+    "daily_profit": -10120,
     "sold_per_day": 386.1343659585703,
     "reagents": [
      {
@@ -5845,10 +5845,10 @@
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 278,
+    "unit_value": 249,
     "cost": 1258,
-    "profit": -994,
-    "daily_profit": -9940,
+    "profit": -1022,
+    "daily_profit": -10220,
     "sold_per_day": 105.97903213385992,
     "reagents": [
      {
@@ -5863,6 +5863,46 @@
       "name": "Kingsblood",
       "quantity": 2,
       "unit_price": 257,
+      "source": "ah"
+     },
+     {
+      "item_id": 3372,
+      "name": "Leaded Vial",
+      "quantity": 1,
+      "unit_price": 50,
+      "source": "ah"
+     }
+    ]
+   },
+   {
+    "recipe_id": 12137,
+    "recipe_name": "Elixir of Frost Power",
+    "profession": "Alchemy",
+    "category": "Elixirs",
+    "item": {
+     "item_id": 17708,
+     "name": "Elixir of Frost Power",
+     "quality": "COMMON"
+    },
+    "crafted_quantity": 1.0,
+    "unit_value": 3249,
+    "cost": 4125,
+    "profit": -1039,
+    "daily_profit": -10390,
+    "sold_per_day": 791.7536660762808,
+    "reagents": [
+     {
+      "item_id": 3819,
+      "name": "Wintersbite",
+      "quantity": 2,
+      "unit_price": 1845,
+      "source": "ah"
+     },
+     {
+      "item_id": 3358,
+      "name": "Khadgar's Whisker",
+      "quantity": 1,
+      "unit_price": 385,
       "source": "ah"
      },
      {
@@ -5910,46 +5950,6 @@
       "name": "Ichor of Undeath",
       "quantity": 1,
       "unit_price": 469,
-      "source": "ah"
-     }
-    ]
-   },
-   {
-    "recipe_id": 4209,
-    "recipe_name": "Fire Protection Potion",
-    "profession": "Alchemy",
-    "category": "Potions",
-    "item": {
-     "item_id": 6049,
-     "name": "Fire Protection Potion",
-     "quality": "COMMON"
-    },
-    "crafted_quantity": 1.0,
-    "unit_value": 3036,
-    "cost": 3931,
-    "profit": -1047,
-    "daily_profit": -10470,
-    "sold_per_day": 894.40600213419,
-    "reagents": [
-     {
-      "item_id": 4402,
-      "name": "Small Flame Sac",
-      "quantity": 1,
-      "unit_price": 3817,
-      "source": "ah"
-     },
-     {
-      "item_id": 6371,
-      "name": "Fire Oil",
-      "quantity": 1,
-      "unit_price": 64,
-      "source": "ah"
-     },
-     {
-      "item_id": 3372,
-      "name": "Leaded Vial",
-      "quantity": 1,
-      "unit_price": 50,
       "source": "ah"
      }
     ]
@@ -6072,6 +6072,53 @@
     ]
    },
    {
+    "recipe_id": 12690,
+    "recipe_name": "Mantle of the Timbermaw",
+    "profession": "Tailoring",
+    "category": "Spaulders",
+    "item": {
+     "item_id": 19050,
+     "name": "Mantle of the Timbermaw",
+     "quality": "RARE"
+    },
+    "crafted_quantity": 1.0,
+    "unit_value": 3008199,
+    "cost": 2459942,
+    "profit": 397847,
+    "daily_profit": 2174395,
+    "sold_per_day": 5.4654066601392755,
+    "reagents": [
+     {
+      "item_id": 14342,
+      "name": "Mooncloth",
+      "quantity": 5,
+      "unit_price": 413421,
+      "source": "ah"
+     },
+     {
+      "item_id": 12803,
+      "name": "Living Essence",
+      "quantity": 5,
+      "unit_price": 56267,
+      "source": "ah"
+     },
+     {
+      "item_id": 7076,
+      "name": "Essence of Earth",
+      "quantity": 5,
+      "unit_price": 18820,
+      "source": "ah"
+     },
+     {
+      "item_id": 14227,
+      "name": "Ironweb Spider Silk",
+      "quantity": 2,
+      "unit_price": 8701,
+      "source": "ah"
+     }
+    ]
+   },
+   {
     "recipe_id": 12343,
     "recipe_name": "Mooncloth Gloves",
     "profession": "Tailoring",
@@ -6129,10 +6176,10 @@
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 399998,
+    "unit_value": 408999,
     "cost": 15174,
-    "profit": 364824,
-    "daily_profit": 3648240,
+    "profit": 373375,
+    "daily_profit": 3733750,
     "sold_per_day": 756.3481149822335,
     "reagents": [
      {
@@ -6239,6 +6286,93 @@
     ]
    },
    {
+    "recipe_id": 10957,
+    "recipe_name": "Mooncloth Boots",
+    "profession": "Tailoring",
+    "category": "Shoes",
+    "item": {
+     "item_id": 15802,
+     "name": "Mooncloth Boots",
+     "quality": "RARE"
+    },
+    "crafted_quantity": 1.0,
+    "unit_value": 2032249,
+    "cost": 1686583,
+    "profit": 244053,
+    "daily_profit": 231973,
+    "sold_per_day": 0.9505055061111782,
+    "reagents": [
+     {
+      "item_id": 14342,
+      "name": "Mooncloth",
+      "quantity": 4,
+      "unit_price": 413421,
+      "source": "ah"
+     },
+     {
+      "item_id": 14048,
+      "name": "Bolt of Runecloth",
+      "quantity": 6,
+      "unit_price": 2859,
+      "source": "ah"
+     },
+     {
+      "item_id": 14341,
+      "name": "Rune Thread",
+      "quantity": 1,
+      "unit_price": 12043,
+      "source": "ah"
+     },
+     {
+      "item_id": 7971,
+      "name": "Black Pearl",
+      "quantity": 2,
+      "unit_price": 1851,
+      "source": "ah"
+     }
+    ]
+   },
+   {
+    "recipe_id": 10427,
+    "recipe_name": "Mooncloth Leggings",
+    "profession": "Tailoring",
+    "category": "Leggings",
+    "item": {
+     "item_id": 14137,
+     "name": "Mooncloth Leggings",
+     "quality": "RARE"
+    },
+    "crafted_quantity": 1.0,
+    "unit_value": 2023199,
+    "cost": 1682881,
+    "profit": 239158,
+    "daily_profit": 113660,
+    "sold_per_day": 0.4752527530555891,
+    "reagents": [
+     {
+      "item_id": 14342,
+      "name": "Mooncloth",
+      "quantity": 4,
+      "unit_price": 413421,
+      "source": "ah"
+     },
+     {
+      "item_id": 14048,
+      "name": "Bolt of Runecloth",
+      "quantity": 6,
+      "unit_price": 2859,
+      "source": "ah"
+     },
+     {
+      "item_id": 14341,
+      "name": "Rune Thread",
+      "quantity": 1,
+      "unit_price": 12043,
+      "source": "ah"
+     }
+    ]
+   },
+   {
     "recipe_id": 12341,
     "recipe_name": "Felcloth Gloves",
     "profession": "Tailoring",
@@ -6340,93 +6474,6 @@
     ]
    },
    {
-    "recipe_id": 10427,
-    "recipe_name": "Mooncloth Leggings",
-    "profession": "Tailoring",
-    "category": "Leggings",
-    "item": {
-     "item_id": 14137,
-     "name": "Mooncloth Leggings",
-     "quality": "RARE"
-    },
-    "crafted_quantity": 1.0,
-    "unit_value": 1999999,
-    "cost": 1682881,
-    "profit": 217118,
-    "daily_profit": 103185,
-    "sold_per_day": 0.4752527530555891,
-    "reagents": [
-     {
-      "item_id": 14342,
-      "name": "Mooncloth",
-      "quantity": 4,
-      "unit_price": 413421,
-      "source": "ah"
-     },
-     {
-      "item_id": 14048,
-      "name": "Bolt of Runecloth",
-      "quantity": 6,
-      "unit_price": 2859,
-      "source": "ah"
-     },
-     {
-      "item_id": 14341,
-      "name": "Rune Thread",
-      "quantity": 1,
-      "unit_price": 12043,
-      "source": "ah"
-     }
-    ]
-   },
-   {
-    "recipe_id": 10957,
-    "recipe_name": "Mooncloth Boots",
-    "profession": "Tailoring",
-    "category": "Shoes",
-    "item": {
-     "item_id": 15802,
-     "name": "Mooncloth Boots",
-     "quality": "RARE"
-    },
-    "crafted_quantity": 1.0,
-    "unit_value": 1999897,
-    "cost": 1686583,
-    "profit": 213319,
-    "daily_profit": 202760,
-    "sold_per_day": 0.9505055061111782,
-    "reagents": [
-     {
-      "item_id": 14342,
-      "name": "Mooncloth",
-      "quantity": 4,
-      "unit_price": 413421,
-      "source": "ah"
-     },
-     {
-      "item_id": 14048,
-      "name": "Bolt of Runecloth",
-      "quantity": 6,
-      "unit_price": 2859,
-      "source": "ah"
-     },
-     {
-      "item_id": 14341,
-      "name": "Rune Thread",
-      "quantity": 1,
-      "unit_price": 12043,
-      "source": "ah"
-     },
-     {
-      "item_id": 7971,
-      "name": "Black Pearl",
-      "quantity": 2,
-      "unit_price": 1851,
-      "source": "ah"
-     }
-    ]
-   },
-   {
     "recipe_id": 12349,
     "recipe_name": "Mooncloth Robe",
     "profession": "Tailoring",
@@ -6469,53 +6516,6 @@
       "name": "Bolt of Runecloth",
       "quantity": 6,
       "unit_price": 2859,
-      "source": "ah"
-     }
-    ]
-   },
-   {
-    "recipe_id": 12690,
-    "recipe_name": "Mantle of the Timbermaw",
-    "profession": "Tailoring",
-    "category": "Spaulders",
-    "item": {
-     "item_id": 19050,
-     "name": "Mantle of the Timbermaw",
-     "quality": "RARE"
-    },
-    "crafted_quantity": 1.0,
-    "unit_value": 2749999,
-    "cost": 2459942,
-    "profit": 152557,
-    "daily_profit": 833786,
-    "sold_per_day": 5.4654066601392755,
-    "reagents": [
-     {
-      "item_id": 14342,
-      "name": "Mooncloth",
-      "quantity": 5,
-      "unit_price": 413421,
-      "source": "ah"
-     },
-     {
-      "item_id": 12803,
-      "name": "Living Essence",
-      "quantity": 5,
-      "unit_price": 56267,
-      "source": "ah"
-     },
-     {
-      "item_id": 7076,
-      "name": "Essence of Earth",
-      "quantity": 5,
-      "unit_price": 18820,
-      "source": "ah"
-     },
-     {
-      "item_id": 14227,
-      "name": "Ironweb Spider Silk",
-      "quantity": 2,
-      "unit_price": 8701,
       "source": "ah"
      }
     ]
@@ -6892,6 +6892,53 @@
     ]
    },
    {
+    "recipe_id": 12344,
+    "recipe_name": "Cloak of Warding",
+    "profession": "Tailoring",
+    "category": "Cloaks",
+    "item": {
+     "item_id": 18413,
+     "name": "Cloak of Warding",
+     "quality": "RARE"
+    },
+    "crafted_quantity": 1.0,
+    "unit_value": 569999,
+    "cost": 507493,
+    "profit": 34006,
+    "daily_profit": 242421,
+    "sold_per_day": 7.128791295833838,
+    "reagents": [
+     {
+      "item_id": 12360,
+      "name": "Arcanite Bar",
+      "quantity": 1,
+      "unit_price": 251039,
+      "source": "ah"
+     },
+     {
+      "item_id": 12809,
+      "name": "Guardian Stone",
+      "quantity": 4,
+      "unit_price": 49515,
+      "source": "ah"
+     },
+     {
+      "item_id": 14048,
+      "name": "Bolt of Runecloth",
+      "quantity": 12,
+      "unit_price": 2859,
+      "source": "ah"
+     },
+     {
+      "item_id": 14341,
+      "name": "Rune Thread",
+      "quantity": 2,
+      "unit_price": 12043,
+      "source": "ah"
+     }
+    ]
+   },
+   {
     "recipe_id": 55547,
     "recipe_name": "Mooncloth Reagent Bag",
     "profession": "Tailoring",
@@ -6902,10 +6949,10 @@
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 524397,
+    "unit_value": 524396,
     "cost": 468414,
-    "profit": 29763,
-    "daily_profit": 297630,
+    "profit": 29762,
+    "daily_profit": 297620,
     "sold_per_day": 32.55481358430786,
     "reagents": [
      {
@@ -6987,53 +7034,6 @@
       "item_id": 14341,
       "name": "Rune Thread",
       "quantity": 1,
-      "unit_price": 12043,
-      "source": "ah"
-     }
-    ]
-   },
-   {
-    "recipe_id": 12344,
-    "recipe_name": "Cloak of Warding",
-    "profession": "Tailoring",
-    "category": "Cloaks",
-    "item": {
-     "item_id": 18413,
-     "name": "Cloak of Warding",
-     "quality": "RARE"
-    },
-    "crafted_quantity": 1.0,
-    "unit_value": 559999,
-    "cost": 507493,
-    "profit": 24506,
-    "daily_profit": 174698,
-    "sold_per_day": 7.128791295833838,
-    "reagents": [
-     {
-      "item_id": 12360,
-      "name": "Arcanite Bar",
-      "quantity": 1,
-      "unit_price": 251039,
-      "source": "ah"
-     },
-     {
-      "item_id": 12809,
-      "name": "Guardian Stone",
-      "quantity": 4,
-      "unit_price": 49515,
-      "source": "ah"
-     },
-     {
-      "item_id": 14048,
-      "name": "Bolt of Runecloth",
-      "quantity": 12,
-      "unit_price": 2859,
-      "source": "ah"
-     },
-     {
-      "item_id": 14341,
-      "name": "Rune Thread",
-      "quantity": 2,
       "unit_price": 12043,
       "source": "ah"
      }
@@ -7216,46 +7216,6 @@
       "name": "Blue Dye",
       "quantity": 3,
       "unit_price": 84,
-      "source": "ah"
-     }
-    ]
-   },
-   {
-    "recipe_id": 55480,
-    "recipe_name": "Earthen Leggings",
-    "profession": "Tailoring",
-    "category": "Leggings",
-    "item": {
-     "item_id": 253999,
-     "name": "Earthen Leggings",
-     "quality": "UNCOMMON"
-    },
-    "crafted_quantity": 1.0,
-    "unit_value": 17237,
-    "cost": 10543,
-    "profit": 5832,
-    "daily_profit": 13858,
-    "sold_per_day": 2.3762637652779457,
-    "reagents": [
-     {
-      "item_id": 7067,
-      "name": "Elemental Earth",
-      "quantity": 1,
-      "unit_price": 6775,
-      "source": "ah"
-     },
-     {
-      "item_id": 4305,
-      "name": "Bolt of Silk Cloth",
-      "quantity": 4,
-      "unit_price": 886,
-      "source": "ah"
-     },
-     {
-      "item_id": 2321,
-      "name": "Fine Thread",
-      "quantity": 2,
-      "unit_price": 112,
       "source": "ah"
      }
     ]
@@ -7452,10 +7412,10 @@
      "quality": "UNCOMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 17478,
+    "unit_value": 17477,
     "cost": 12881,
-    "profit": 3723,
-    "daily_profit": 37230,
+    "profit": 3722,
+    "daily_profit": 37220,
     "sold_per_day": 30.178549819029907,
     "reagents": [
      {
@@ -7482,6 +7442,46 @@
     ]
    },
    {
+    "recipe_id": 55480,
+    "recipe_name": "Earthen Leggings",
+    "profession": "Tailoring",
+    "category": "Leggings",
+    "item": {
+     "item_id": 253999,
+     "name": "Earthen Leggings",
+     "quality": "UNCOMMON"
+    },
+    "crafted_quantity": 1.0,
+    "unit_value": 14999,
+    "cost": 10543,
+    "profit": 3706,
+    "daily_profit": 8806,
+    "sold_per_day": 2.3762637652779457,
+    "reagents": [
+     {
+      "item_id": 7067,
+      "name": "Elemental Earth",
+      "quantity": 1,
+      "unit_price": 6775,
+      "source": "ah"
+     },
+     {
+      "item_id": 4305,
+      "name": "Bolt of Silk Cloth",
+      "quantity": 4,
+      "unit_price": 886,
+      "source": "ah"
+     },
+     {
+      "item_id": 2321,
+      "name": "Fine Thread",
+      "quantity": 2,
+      "unit_price": 112,
+      "source": "ah"
+     }
+    ]
+   },
+   {
     "recipe_id": 2400,
     "recipe_name": "Star Belt",
     "profession": "Tailoring",
@@ -7492,10 +7492,10 @@
      "quality": "UNCOMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 19095,
+    "unit_value": 19094,
     "cost": 14701,
-    "profit": 3439,
-    "daily_profit": 34390,
+    "profit": 3438,
+    "daily_profit": 34380,
     "sold_per_day": 29.70329706597432,
     "reagents": [
      {
@@ -7531,6 +7531,46 @@
       "name": "Iron Buckle",
       "quantity": 1,
       "unit_price": 204,
+      "source": "ah"
+     }
+    ]
+   },
+   {
+    "recipe_id": 49305,
+    "recipe_name": "Phoenix Bindings",
+    "profession": "Tailoring",
+    "category": "Bracers",
+    "item": {
+     "item_id": 210781,
+     "name": "Phoenix Bindings",
+     "quality": "RARE"
+    },
+    "crafted_quantity": 1.0,
+    "unit_value": 6397,
+    "cost": 2680,
+    "profit": 3397,
+    "daily_profit": 33970,
+    "sold_per_day": 20.435868381390335,
+    "reagents": [
+     {
+      "item_id": 2997,
+      "name": "Bolt of Woolen Cloth",
+      "quantity": 6,
+      "unit_price": 401,
+      "source": "ah"
+     },
+     {
+      "item_id": 2321,
+      "name": "Fine Thread",
+      "quantity": 2,
+      "unit_price": 112,
+      "source": "ah"
+     },
+     {
+      "item_id": 814,
+      "name": "Flask of Oil",
+      "quantity": 2,
+      "unit_price": 25,
       "source": "ah"
      }
     ]
@@ -7578,46 +7618,6 @@
       "name": "Blue Dye",
       "quantity": 4,
       "unit_price": 84,
-      "source": "ah"
-     }
-    ]
-   },
-   {
-    "recipe_id": 6617,
-    "recipe_name": "Shadoweave Mask",
-    "profession": "Tailoring",
-    "category": "Hoods",
-    "item": {
-     "item_id": 10025,
-     "name": "Shadoweave Mask",
-     "quality": "UNCOMMON"
-    },
-    "crafted_quantity": 1.0,
-    "unit_value": 22587,
-    "cost": 18262,
-    "profit": 3195,
-    "daily_profit": 31950,
-    "sold_per_day": 29.46567068944653,
-    "reagents": [
-     {
-      "item_id": 10285,
-      "name": "Shadow Silk",
-      "quantity": 8,
-      "unit_price": 1083,
-      "source": "ah"
-     },
-     {
-      "item_id": 4339,
-      "name": "Bolt of Mageweave",
-      "quantity": 2,
-      "unit_price": 2958,
-      "source": "ah"
-     },
-     {
-      "item_id": 8343,
-      "name": "Heavy Silken Thread",
-      "quantity": 2,
-      "unit_price": 1841,
       "source": "ah"
      }
     ]
@@ -7684,46 +7684,6 @@
     ]
    },
    {
-    "recipe_id": 49305,
-    "recipe_name": "Phoenix Bindings",
-    "profession": "Tailoring",
-    "category": "Bracers",
-    "item": {
-     "item_id": 210781,
-     "name": "Phoenix Bindings",
-     "quality": "RARE"
-    },
-    "crafted_quantity": 1.0,
-    "unit_value": 5499,
-    "cost": 2680,
-    "profit": 2544,
-    "daily_profit": 25440,
-    "sold_per_day": 20.435868381390335,
-    "reagents": [
-     {
-      "item_id": 2997,
-      "name": "Bolt of Woolen Cloth",
-      "quantity": 6,
-      "unit_price": 401,
-      "source": "ah"
-     },
-     {
-      "item_id": 2321,
-      "name": "Fine Thread",
-      "quantity": 2,
-      "unit_price": 112,
-      "source": "ah"
-     },
-     {
-      "item_id": 814,
-      "name": "Flask of Oil",
-      "quantity": 2,
-      "unit_price": 25,
-      "source": "ah"
-     }
-    ]
-   },
-   {
     "recipe_id": 6602,
     "recipe_name": "Shadoweave Gloves",
     "profession": "Tailoring",
@@ -7734,10 +7694,10 @@
      "quality": "UNCOMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 27294,
+    "unit_value": 27297,
     "cost": 23887,
-    "profit": 2042,
-    "daily_profit": 20420,
+    "profit": 2045,
+    "daily_profit": 20450,
     "sold_per_day": 14.495208968195467,
     "reagents": [
      {
@@ -7774,10 +7734,10 @@
      "quality": "UNCOMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 18498,
+    "unit_value": 18497,
     "cost": 15576,
-    "profit": 1997,
-    "daily_profit": 19970,
+    "profit": 1996,
+    "daily_profit": 19960,
     "sold_per_day": 42.77274777500302,
     "reagents": [
      {
@@ -7886,6 +7846,53 @@
       "name": "Silken Thread",
       "quantity": 1,
       "unit_price": 488,
+      "source": "ah"
+     }
+    ]
+   },
+   {
+    "recipe_id": 6601,
+    "recipe_name": "Dreamweave Vest",
+    "profession": "Tailoring",
+    "category": "Robes and Vests",
+    "item": {
+     "item_id": 10021,
+     "name": "Dreamweave Vest",
+     "quality": "RARE"
+    },
+    "crafted_quantity": 1.0,
+    "unit_value": 26948,
+    "cost": 23880,
+    "profit": 1720,
+    "daily_profit": 17200,
+    "sold_per_day": 61.30760514417099,
+    "reagents": [
+     {
+      "item_id": 4339,
+      "name": "Bolt of Mageweave",
+      "quantity": 6,
+      "unit_price": 2958,
+      "source": "ah"
+     },
+     {
+      "item_id": 8343,
+      "name": "Heavy Silken Thread",
+      "quantity": 2,
+      "unit_price": 1841,
+      "source": "ah"
+     },
+     {
+      "item_id": 10286,
+      "name": "Heart of the Wild",
+      "quantity": 2,
+      "unit_price": 661,
+      "source": "ah"
+     },
+     {
+      "item_id": 8153,
+      "name": "Wildvine",
+      "quantity": 6,
+      "unit_price": 188,
       "source": "ah"
      }
     ]
@@ -8087,10 +8094,10 @@
      "quality": "UNCOMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 1883,
+    "unit_value": 1874,
     "cost": 246,
-    "profit": 1542,
-    "daily_profit": 15420,
+    "profit": 1534,
+    "daily_profit": 15340,
     "sold_per_day": 34.9310773495858,
     "reagents": [
      {
@@ -8292,10 +8299,10 @@
      "quality": "UNCOMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 1598,
+    "unit_value": 1599,
     "cost": 246,
-    "profit": 1272,
-    "daily_profit": 12720,
+    "profit": 1273,
+    "daily_profit": 12730,
     "sold_per_day": 37.54496749139154,
     "reagents": [
      {
@@ -8494,26 +8501,33 @@
     ]
    },
    {
-    "recipe_id": 6614,
-    "recipe_name": "Stormcloth Headband",
+    "recipe_id": 6617,
+    "recipe_name": "Shadoweave Mask",
     "profession": "Tailoring",
     "category": "Hoods",
     "item": {
-     "item_id": 10032,
-     "name": "Stormcloth Headband",
+     "item_id": 10025,
+     "name": "Shadoweave Mask",
      "quality": "UNCOMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 19999,
-    "cost": 18030,
-    "profit": 969,
-    "daily_profit": 2532,
-    "sold_per_day": 2.61389014180574,
+    "unit_value": 20086,
+    "cost": 18262,
+    "profit": 819,
+    "daily_profit": 8190,
+    "sold_per_day": 29.46567068944653,
     "reagents": [
+     {
+      "item_id": 10285,
+      "name": "Shadow Silk",
+      "quantity": 8,
+      "unit_price": 1083,
+      "source": "ah"
+     },
      {
       "item_id": 4339,
       "name": "Bolt of Mageweave",
-      "quantity": 4,
+      "quantity": 2,
       "unit_price": 2958,
       "source": "ah"
      },
@@ -8522,13 +8536,6 @@
       "name": "Heavy Silken Thread",
       "quantity": 2,
       "unit_price": 1841,
-      "source": "ah"
-     },
-     {
-      "item_id": 7079,
-      "name": "Globe of Water",
-      "quantity": 4,
-      "unit_price": 629,
       "source": "ah"
      }
     ]
@@ -8544,10 +8551,10 @@
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 22221,
+    "unit_value": 22218,
     "cost": 20313,
-    "profit": 796,
-    "daily_profit": 7960,
+    "profit": 794,
+    "daily_profit": 7940,
     "sold_per_day": 30.416176195557703,
     "reagents": [
      {
@@ -8737,10 +8744,10 @@
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 5794,
+    "unit_value": 5789,
     "cost": 4884,
-    "profit": 620,
-    "daily_profit": 6200,
+    "profit": 615,
+    "daily_profit": 6150,
     "sold_per_day": 816.7038866459116,
     "reagents": [
      {
@@ -8767,41 +8774,41 @@
     ]
    },
    {
-    "recipe_id": 6579,
-    "recipe_name": "Colorful Kilt",
+    "recipe_id": 6607,
+    "recipe_name": "Shadoweave Shoulders",
     "profession": "Tailoring",
-    "category": "Leggings",
+    "category": "Spaulders",
     "item": {
-     "item_id": 10048,
-     "name": "Colorful Kilt",
+     "item_id": 10028,
+     "name": "Shadoweave Shoulders",
      "quality": "UNCOMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 2989,
-    "cost": 2342,
-    "profit": 497,
-    "daily_profit": 4970,
-    "sold_per_day": 79.12958338375559,
+    "unit_value": 24574,
+    "cost": 22804,
+    "profit": 541,
+    "daily_profit": 5410,
+    "sold_per_day": 19.24773649875136,
     "reagents": [
      {
-      "item_id": 2997,
-      "name": "Bolt of Woolen Cloth",
+      "item_id": 4339,
+      "name": "Bolt of Mageweave",
       "quantity": 5,
-      "unit_price": 401,
+      "unit_price": 2958,
       "source": "ah"
      },
      {
-      "item_id": 2604,
-      "name": "Red Dye",
-      "quantity": 3,
-      "unit_price": 75,
+      "item_id": 10285,
+      "name": "Shadow Silk",
+      "quantity": 4,
+      "unit_price": 1083,
       "source": "ah"
      },
      {
-      "item_id": 2321,
-      "name": "Fine Thread",
-      "quantity": 1,
-      "unit_price": 112,
+      "item_id": 8343,
+      "name": "Heavy Silken Thread",
+      "quantity": 2,
+      "unit_price": 1841,
       "source": "ah"
      }
     ]
@@ -8882,6 +8889,46 @@
       "name": "Heavy Silken Thread",
       "quantity": 2,
       "unit_price": 1841,
+      "source": "ah"
+     }
+    ]
+   },
+   {
+    "recipe_id": 6579,
+    "recipe_name": "Colorful Kilt",
+    "profession": "Tailoring",
+    "category": "Leggings",
+    "item": {
+     "item_id": 10048,
+     "name": "Colorful Kilt",
+     "quality": "UNCOMMON"
+    },
+    "crafted_quantity": 1.0,
+    "unit_value": 2899,
+    "cost": 2342,
+    "profit": 412,
+    "daily_profit": 4120,
+    "sold_per_day": 79.12958338375559,
+    "reagents": [
+     {
+      "item_id": 2997,
+      "name": "Bolt of Woolen Cloth",
+      "quantity": 5,
+      "unit_price": 401,
+      "source": "ah"
+     },
+     {
+      "item_id": 2604,
+      "name": "Red Dye",
+      "quantity": 3,
+      "unit_price": 75,
+      "source": "ah"
+     },
+     {
+      "item_id": 2321,
+      "name": "Fine Thread",
+      "quantity": 1,
+      "unit_price": 112,
       "source": "ah"
      }
     ]
@@ -8974,46 +9021,6 @@
     ]
    },
    {
-    "recipe_id": 6610,
-    "recipe_name": "Red Mageweave Bag",
-    "profession": "Tailoring",
-    "category": "Bags",
-    "item": {
-     "item_id": 10051,
-     "name": "Red Mageweave Bag",
-     "quality": "COMMON"
-    },
-    "crafted_quantity": 1.0,
-    "unit_value": 19798,
-    "cost": 18622,
-    "profit": 186,
-    "daily_profit": 1860,
-    "sold_per_day": 923.6537255635375,
-    "reagents": [
-     {
-      "item_id": 4339,
-      "name": "Bolt of Mageweave",
-      "quantity": 5,
-      "unit_price": 2958,
-      "source": "ah"
-     },
-     {
-      "item_id": 8343,
-      "name": "Heavy Silken Thread",
-      "quantity": 2,
-      "unit_price": 1841,
-      "source": "ah"
-     },
-     {
-      "item_id": 2604,
-      "name": "Red Dye",
-      "quantity": 2,
-      "unit_price": 75,
-      "source": "ah"
-     }
-    ]
-   },
-   {
     "recipe_id": 4308,
     "recipe_name": "Blue Overalls",
     "profession": "Tailoring",
@@ -9064,10 +9071,10 @@
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 2859,
+    "unit_value": 2824,
     "cost": 2555,
-    "profit": 161,
-    "daily_profit": 1610,
+    "profit": 127,
+    "daily_profit": 1270,
     "sold_per_day": 8080.544768484395,
     "reagents": [
      {
@@ -9114,6 +9121,126 @@
       "item_id": 2320,
       "name": "Coarse Thread",
       "quantity": 1,
+      "unit_price": 24,
+      "source": "ah"
+     }
+    ]
+   },
+   {
+    "recipe_id": 6611,
+    "recipe_name": "Pink Mageweave Shirt",
+    "profession": "Tailoring",
+    "category": "Shirts",
+    "item": {
+     "item_id": 10055,
+     "name": "Pink Mageweave Shirt",
+     "quality": "COMMON"
+    },
+    "crafted_quantity": 1.0,
+    "unit_value": 13402,
+    "cost": 12620,
+    "profit": 111,
+    "daily_profit": 1110,
+    "sold_per_day": 12.831824332500906,
+    "reagents": [
+     {
+      "item_id": 4339,
+      "name": "Bolt of Mageweave",
+      "quantity": 3,
+      "unit_price": 2958,
+      "source": "ah"
+     },
+     {
+      "item_id": 10290,
+      "name": "Pink Dye",
+      "quantity": 1,
+      "unit_price": 1905,
+      "source": "ah"
+     },
+     {
+      "item_id": 8343,
+      "name": "Heavy Silken Thread",
+      "quantity": 1,
+      "unit_price": 1841,
+      "source": "ah"
+     }
+    ]
+   },
+   {
+    "recipe_id": 6610,
+    "recipe_name": "Red Mageweave Bag",
+    "profession": "Tailoring",
+    "category": "Bags",
+    "item": {
+     "item_id": 10051,
+     "name": "Red Mageweave Bag",
+     "quality": "COMMON"
+    },
+    "crafted_quantity": 1.0,
+    "unit_value": 19694,
+    "cost": 18622,
+    "profit": 87,
+    "daily_profit": 870,
+    "sold_per_day": 923.6537255635375,
+    "reagents": [
+     {
+      "item_id": 4339,
+      "name": "Bolt of Mageweave",
+      "quantity": 5,
+      "unit_price": 2958,
+      "source": "ah"
+     },
+     {
+      "item_id": 8343,
+      "name": "Heavy Silken Thread",
+      "quantity": 2,
+      "unit_price": 1841,
+      "source": "ah"
+     },
+     {
+      "item_id": 2604,
+      "name": "Red Dye",
+      "quantity": 2,
+      "unit_price": 75,
+      "source": "ah"
+     }
+    ]
+   },
+   {
+    "recipe_id": 2362,
+    "recipe_name": "Red Linen Robe",
+    "profession": "Tailoring",
+    "category": "Robes and Vests",
+    "item": {
+     "item_id": 2572,
+     "name": "Red Linen Robe",
+     "quality": "UNCOMMON"
+    },
+    "crafted_quantity": 1.0,
+    "unit_value": 482,
+    "cost": 372,
+    "profit": 85,
+    "daily_profit": 850,
+    "sold_per_day": 30.17854981902991,
+    "reagents": [
+     {
+      "item_id": 2996,
+      "name": "Bolt of Linen Cloth",
+      "quantity": 3,
+      "unit_price": 58,
+      "source": "ah"
+     },
+     {
+      "item_id": 2604,
+      "name": "Red Dye",
+      "quantity": 2,
+      "unit_price": 75,
+      "source": "ah"
+     },
+     {
+      "item_id": 2320,
+      "name": "Coarse Thread",
+      "quantity": 2,
       "unit_price": 24,
       "source": "ah"
      }
@@ -9407,39 +9534,6 @@
     ]
    },
    {
-    "recipe_id": 2378,
-    "recipe_name": "Heavy Linen Gloves",
-    "profession": "Tailoring",
-    "category": "Gloves",
-    "item": {
-     "item_id": 4307,
-     "name": "Heavy Linen Gloves",
-     "quality": "UNCOMMON"
-    },
-    "crafted_quantity": 1.0,
-    "unit_value": 169,
-    "cost": 140,
-    "profit": 20,
-    "daily_profit": 200,
-    "sold_per_day": 189.62584846918006,
-    "reagents": [
-     {
-      "item_id": 2996,
-      "name": "Bolt of Linen Cloth",
-      "quantity": 2,
-      "unit_price": 58,
-      "source": "ah"
-     },
-     {
-      "item_id": 2320,
-      "name": "Coarse Thread",
-      "quantity": 1,
-      "unit_price": 24,
-      "source": "ah"
-     }
-    ]
-   },
-   {
     "recipe_id": 2363,
     "recipe_name": "Linen Boots",
     "profession": "Tailoring",
@@ -9450,10 +9544,10 @@
      "quality": "UNCOMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 271,
+    "unit_value": 272,
     "cost": 238,
-    "profit": 19,
-    "daily_profit": 190,
+    "profit": 20,
+    "daily_profit": 200,
     "sold_per_day": 86.73362743264502,
     "reagents": [
      {
@@ -9506,27 +9600,34 @@
     ]
    },
    {
-    "recipe_id": 2370,
-    "recipe_name": "Bolt of Woolen Cloth",
+    "recipe_id": 2378,
+    "recipe_name": "Heavy Linen Gloves",
     "profession": "Tailoring",
-    "category": "Reagents",
+    "category": "Gloves",
     "item": {
-     "item_id": 2997,
-     "name": "Bolt of Woolen Cloth",
-     "quality": "COMMON"
+     "item_id": 4307,
+     "name": "Heavy Linen Gloves",
+     "quality": "UNCOMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 394,
-    "cost": 366,
-    "profit": 8,
-    "daily_profit": 80,
-    "sold_per_day": 5862.588970418367,
+    "unit_value": 154,
+    "cost": 140,
+    "profit": 6,
+    "daily_profit": 60,
+    "sold_per_day": 189.62584846918006,
     "reagents": [
      {
-      "item_id": 2592,
-      "name": "Wool Cloth",
-      "quantity": 3,
-      "unit_price": 122,
+      "item_id": 2996,
+      "name": "Bolt of Linen Cloth",
+      "quantity": 2,
+      "unit_price": 58,
+      "source": "ah"
+     },
+     {
+      "item_id": 2320,
+      "name": "Coarse Thread",
+      "quantity": 1,
+      "unit_price": 24,
       "source": "ah"
      }
     ]
@@ -9575,10 +9676,10 @@
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 49,
+    "unit_value": 44,
     "cost": 50,
-    "profit": -4,
-    "daily_profit": -40,
+    "profit": -9,
+    "daily_profit": -90,
     "sold_per_day": 17488.203650124862,
     "reagents": [
      {
@@ -9601,10 +9702,10 @@
      "quality": "UNCOMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 198,
+    "unit_value": 197,
     "cost": 198,
-    "profit": -10,
-    "daily_profit": -100,
+    "profit": -11,
+    "daily_profit": -110,
     "sold_per_day": 95.76342974070123,
     "reagents": [
      {
@@ -9619,6 +9720,32 @@
       "name": "Coarse Thread",
       "quantity": 1,
       "unit_price": 24,
+      "source": "ah"
+     }
+    ]
+   },
+   {
+    "recipe_id": 2370,
+    "recipe_name": "Bolt of Woolen Cloth",
+    "profession": "Tailoring",
+    "category": "Reagents",
+    "item": {
+     "item_id": 2997,
+     "name": "Bolt of Woolen Cloth",
+     "quality": "COMMON"
+    },
+    "crafted_quantity": 1.0,
+    "unit_value": 369,
+    "cost": 366,
+    "profit": -16,
+    "daily_profit": -160,
+    "sold_per_day": 5862.588970418367,
+    "reagents": [
+     {
+      "item_id": 2592,
+      "name": "Wool Cloth",
+      "quantity": 3,
+      "unit_price": 122,
       "source": "ah"
      }
     ]
@@ -9671,48 +9798,34 @@
     ]
    },
    {
-    "recipe_id": 4023,
-    "recipe_name": "Green Silk Pack",
+    "recipe_id": 55366,
+    "recipe_name": "Linen Reagent Bag",
     "profession": "Tailoring",
-    "category": "Bags",
+    "category": "Specialty Bags",
     "item": {
-     "item_id": 5764,
-     "name": "Green Silk Pack",
+     "item_id": 253664,
+     "name": "Linen Reagent Bag",
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 5998,
-    "cost": 5715,
-    "profit": -17,
-    "daily_profit": -170,
-    "sold_per_day": 534.6593471875377,
+    "unit_value": 489,
+    "cost": 492,
+    "profit": -28,
+    "daily_profit": -280,
+    "sold_per_day": 335.7660700337737,
     "reagents": [
      {
-      "item_id": 4305,
-      "name": "Bolt of Silk Cloth",
-      "quantity": 5,
-      "unit_price": 886,
+      "item_id": 2996,
+      "name": "Bolt of Linen Cloth",
+      "quantity": 6,
+      "unit_price": 58,
       "source": "ah"
      },
      {
-      "item_id": 4234,
-      "name": "Heavy Leather",
-      "quantity": 3,
-      "unit_price": 274,
-      "source": "ah"
-     },
-     {
-      "item_id": 2321,
-      "name": "Fine Thread",
-      "quantity": 3,
-      "unit_price": 112,
-      "source": "ah"
-     },
-     {
-      "item_id": 2605,
-      "name": "Green Dye",
-      "quantity": 1,
-      "unit_price": 127,
+      "item_id": 2320,
+      "name": "Coarse Thread",
+      "quantity": 6,
+      "unit_price": 24,
       "source": "ah"
      }
     ]
@@ -9815,10 +9928,10 @@
      "quality": "COMMON"
     },
     "crafted_quantity": 1.0,
-    "unit_value": 49,
+    "unit_value": 50,
     "cost": 82,
-    "profit": -36,
-    "daily_profit": -360,
+    "profit": -35,
+    "daily_profit": -350,
     "sold_per_day": 421.7775382008999,
     "reagents": [
      {
@@ -9833,131 +9946,6 @@
       "name": "Coarse Thread",
       "quantity": 1,
       "unit_price": 24,
-      "source": "ah"
-     }
-    ]
-   },
-   {
-    "recipe_id": 2367,
-    "recipe_name": "Reinforced Linen Cape",
-    "profession": "Tailoring",
-    "category": "Cloaks",
-    "item": {
-     "item_id": 2580,
-     "name": "Reinforced Linen Cape",
-     "quality": "UNCOMMON"
-    },
-    "crafted_quantity": 1.0,
-    "unit_value": 156,
-    "cost": 188,
-    "profit": -40,
-    "daily_profit": -400,
-    "sold_per_day": 306.3003993443272,
-    "reagents": [
-     {
-      "item_id": 2996,
-      "name": "Bolt of Linen Cloth",
-      "quantity": 2,
-      "unit_price": 58,
-      "source": "ah"
-     },
-     {
-      "item_id": 2320,
-      "name": "Coarse Thread",
-      "quantity": 3,
-      "unit_price": 24,
-      "source": "ah"
-     }
-    ]
-   },
-   {
-    "recipe_id": 2409,
-    "recipe_name": "Brown Linen Shirt",
-    "profession": "Tailoring",
-    "category": "Shirts",
-    "item": {
-     "item_id": 4344,
-     "name": "Brown Linen Shirt",
-     "quality": "COMMON"
-    },
-    "crafted_quantity": 1.0,
-    "unit_value": 44,
-    "cost": 82,
-    "profit": -41,
-    "daily_profit": -410,
-    "sold_per_day": 24.47551678236284,
-    "reagents": [
-     {
-      "item_id": 2996,
-      "name": "Bolt of Linen Cloth",
-      "quantity": 1,
-      "unit_price": 58,
-      "source": "ah"
-     },
-     {
-      "item_id": 2320,
-      "name": "Coarse Thread",
-      "quantity": 1,
-      "unit_price": 24,
-      "source": "ah"
-     }
-    ]
-   },
-   {
-    "recipe_id": 55366,
-    "recipe_name": "Linen Reagent Bag",
-    "profession": "Tailoring",
-    "category": "Specialty Bags",
-    "item": {
-     "item_id": 253664,
-     "name": "Linen Reagent Bag",
-     "quality": "COMMON"
-    },
-    "crafted_quantity": 1.0,
-    "unit_value": 474,
-    "cost": 492,
-    "profit": -42,
-    "daily_profit": -420,
-    "sold_per_day": 335.7660700337737,
-    "reagents": [
-     {
-      "item_id": 2996,
-      "name": "Bolt of Linen Cloth",
-      "quantity": 6,
-      "unit_price": 58,
-      "source": "ah"
-     },
-     {
-      "item_id": 2320,
-      "name": "Coarse Thread",
-      "quantity": 6,
-      "unit_price": 24,
-      "source": "ah"
-     }
-    ]
-   },
-   {
-    "recipe_id": 2377,
-    "recipe_name": "Bolt of Mageweave",
-    "profession": "Tailoring",
-    "category": "Reagents",
-    "item": {
-     "item_id": 4339,
-     "name": "Bolt of Mageweave",
-     "quality": "COMMON"
-    },
-    "crafted_quantity": 1.0,
-    "unit_value": 2958,
-    "cost": 2860,
-    "profit": -50,
-    "daily_profit": -500,
-    "sold_per_day": 5912.014169261063,
-    "reagents": [
-     {
-      "item_id": 4338,
-      "name": "Mageweave Cloth",
-      "quantity": 5,
-      "unit_price": 572,
       "source": "ah"
      }
     ]
@@ -10098,11 +10086,11 @@
      "item_id": 253980,
      "name": "Pattern: Filigreed Flame Circlet",
      "quality": "RARE",
-     "median_unit": 30303,
-     "min_unit": 5938,
-     "quantity": 39,
+     "median_unit": 29700,
+     "min_unit": 10000,
+     "quantity": 51,
      "prev_median_unit": 699,
-     "median_change_pct": 4235.193133047211,
+     "median_change_pct": 4148.92703862661,
      "sold_per_day": 41.35,
      "market_value": 997
     },
@@ -10111,24 +10099,12 @@
      "name": "Craftsman's Writ: Dark Leather Shoulders",
      "quality": "RARE",
      "median_unit": 16800,
-     "min_unit": 9700,
-     "quantity": 152,
+     "min_unit": 9800,
+     "quantity": 151,
      "prev_median_unit": 598,
      "median_change_pct": 2709.3645484949834,
      "sold_per_day": 79.6,
      "market_value": 2665
-    },
-    {
-     "item_id": 792,
-     "name": "Knitted Sandals",
-     "quality": "COMMON",
-     "median_unit": 20999,
-     "min_unit": 5095,
-     "quantity": 28,
-     "prev_median_unit": 820,
-     "median_change_pct": 2460.8536585365855,
-     "sold_per_day": 9.27,
-     "market_value": 3000
     }
    ],
    "fallers": [
@@ -10138,7 +10114,7 @@
      "quality": "RARE",
      "median_unit": 18,
      "min_unit": 1,
-     "quantity": 26,
+     "quantity": 25,
      "prev_median_unit": 42094,
      "median_change_pct": -99.95723856131515,
      "sold_per_day": 27.56,
@@ -10150,11 +10126,23 @@
      "quality": "RARE",
      "median_unit": 2,
      "min_unit": 2,
-     "quantity": 61,
+     "quantity": 68,
      "prev_median_unit": 3500,
      "median_change_pct": -99.94285714285714,
      "sold_per_day": 31.13,
      "market_value": 148
+    },
+    {
+     "item_id": 264127,
+     "name": "Craftsman's Writ: Orcish War Leggings",
+     "quality": "RARE",
+     "median_unit": 2,
+     "min_unit": 2,
+     "quantity": 77,
+     "prev_median_unit": 3500,
+     "median_change_pct": -99.94285714285714,
+     "sold_per_day": 29.7,
+     "market_value": 233
     },
     {
      "item_id": 5048,
@@ -10174,7 +10162,7 @@
      "quality": "RARE",
      "median_unit": 3,
      "min_unit": 1,
-     "quantity": 93,
+     "quantity": 95,
      "prev_median_unit": 3500,
      "median_change_pct": -99.91428571428571,
      "sold_per_day": 21.39,
@@ -10186,23 +10174,11 @@
      "quality": "COMMON",
      "median_unit": 9,
      "min_unit": 4,
-     "quantity": 4375,
+     "quantity": 3743,
      "prev_median_unit": 7500,
      "median_change_pct": -99.88,
      "sold_per_day": 4704.19,
      "market_value": 454
-    },
-    {
-     "item_id": 264127,
-     "name": "Craftsman's Writ: Orcish War Leggings",
-     "quality": "RARE",
-     "median_unit": 5,
-     "min_unit": 2,
-     "quantity": 68,
-     "prev_median_unit": 3500,
-     "median_change_pct": -99.85714285714286,
-     "sold_per_day": 29.7,
-     "market_value": 233
     },
     {
      "item_id": 5042,
@@ -10220,160 +10196,75 @@
      "item_id": 279962,
      "name": "Incense Candle",
      "quality": "COMMON",
-     "median_unit": 10,
+     "median_unit": 9,
      "min_unit": 9,
-     "quantity": 321,
+     "quantity": 206,
      "prev_median_unit": 2965,
-     "median_change_pct": -99.6627318718381,
+     "median_change_pct": -99.6964586846543,
      "sold_per_day": 610.69,
      "market_value": 130
+    },
+    {
+     "item_id": 4537,
+     "name": "Tel'Abim Banana",
+     "quality": "COMMON",
+     "median_unit": 6,
+     "min_unit": 6,
+     "quantity": 80,
+     "prev_median_unit": 1900,
+     "median_change_pct": -99.6842105263158,
+     "sold_per_day": 59.64,
+     "market_value": 68
     },
     {
      "item_id": 247824,
      "name": "Thunder Applejack",
      "quality": "COMMON",
      "median_unit": 41,
-     "min_unit": 38,
-     "quantity": 58,
+     "min_unit": 37,
+     "quantity": 90,
      "prev_median_unit": 9000,
      "median_change_pct": -99.54444444444445,
      "sold_per_day": 27.56,
      "market_value": 1450
-    },
-    {
-     "item_id": 13305,
-     "name": "Elders' Square Postbox Key",
-     "quality": "COMMON",
-     "median_unit": 10,
-     "min_unit": 10,
-     "quantity": 49,
-     "prev_median_unit": 998,
-     "median_change_pct": -98.99799599198397,
-     "sold_per_day": 23.05,
-     "market_value": 182
     }
    ]
   }
  },
  "deals": [
   {
-   "item_id": 13487,
-   "name": "Recipe: Transmute Water to Undeath",
+   "item_id": 15533,
+   "name": "Sentry's Headdress",
    "quality": "UNCOMMON",
    "quantity": 1,
    "count": 1,
-   "buyout": 74999,
-   "unit_buyout": 74999,
+   "buyout": 7000,
+   "unit_buyout": 7000,
    "time_left": "LONG",
-   "market_value": 113198,
-   "sold_per_day": 12.83,
-   "discount_pct": 33.7,
-   "profit": 32539,
-   "resale_unit": 113198,
-   "sellable_profit": 32539,
-   "days_to_sell": 0.0779312414266118
-  },
-  {
-   "item_id": 18487,
-   "name": "Pattern: Mooncloth Robe",
-   "quality": "COMMON",
-   "quantity": 1,
-   "count": 1,
-   "buyout": 42500,
-   "unit_buyout": 42500,
-   "time_left": "SHORT",
-   "market_value": 75140,
-   "sold_per_day": 13.78,
-   "discount_pct": 43.4,
-   "profit": 28883,
-   "resale_unit": 75140,
-   "sellable_profit": 28883,
-   "days_to_sell": 0.07255667305236271
-  },
-  {
-   "item_id": 10284,
-   "name": "Simple Flour",
-   "quality": "COMMON",
-   "quantity": 50,
-   "count": 1,
-   "buyout": 10000,
-   "unit_buyout": 200,
-   "time_left": "SHORT",
-   "market_value": 624,
-   "sold_per_day": 368.08,
-   "discount_pct": 67.9,
-   "profit": 13702,
-   "resale_unit": 499,
-   "sellable_profit": 13702,
-   "days_to_sell": 0.13584182148578533
-  },
-  {
-   "item_id": 9434,
-   "name": "Elemental Raiment",
-   "quality": "RARE",
-   "quantity": 1,
-   "count": 1,
-   "buyout": 10797,
-   "unit_buyout": 10797,
-   "time_left": "VERY_LONG",
-   "market_value": 21375,
+   "market_value": 18679,
    "sold_per_day": 14.26,
-   "discount_pct": 49.5,
-   "profit": 9509,
-   "resale_unit": 21375,
-   "sellable_profit": 9509,
+   "discount_pct": 62.5,
+   "profit": 10099,
+   "resale_unit": 17999,
+   "sellable_profit": 10099,
    "days_to_sell": 0.07013811728395063
   },
   {
-   "item_id": 10507,
-   "name": "Solid Dynamite",
-   "quality": "COMMON",
-   "quantity": 56,
-   "count": 1,
-   "buyout": 22400,
-   "unit_buyout": 400,
-   "time_left": "VERY_LONG",
-   "market_value": 618,
-   "sold_per_day": 2572.01,
-   "discount_pct": 35.3,
-   "profit": 9147,
-   "resale_unit": 593,
-   "sellable_profit": 9147,
-   "days_to_sell": 0.021772843612274512
-  },
-  {
-   "item_id": 1726,
-   "name": "Poison-tipped Bone Spear",
-   "quality": "RARE",
-   "quantity": 1,
-   "count": 1,
-   "buyout": 12500,
-   "unit_buyout": 12500,
-   "time_left": "LONG",
-   "market_value": 23646,
-   "sold_per_day": 15.68,
-   "discount_pct": 47.1,
-   "profit": 8874,
-   "resale_unit": 22499,
-   "sellable_profit": 8874,
-   "days_to_sell": 0.06376192480359147
-  },
-  {
-   "item_id": 8388,
-   "name": "Pattern: Nightscape Cloak",
+   "item_id": 277052,
+   "name": "Azure Windraveled Cover",
    "quality": "UNCOMMON",
    "quantity": 1,
    "count": 1,
-   "buyout": 29400,
-   "unit_buyout": 29400,
+   "buyout": 14000,
+   "unit_buyout": 14000,
    "time_left": "LONG",
-   "market_value": 53679,
-   "sold_per_day": 17.58,
-   "discount_pct": 45.2,
-   "profit": 8029,
-   "resale_unit": 39399,
-   "sellable_profit": 8029,
-   "days_to_sell": 0.05686874374374375
+   "market_value": 22543,
+   "sold_per_day": 10.69,
+   "discount_pct": 37.9,
+   "profit": 7415,
+   "resale_unit": 22543,
+   "sellable_profit": 7415,
+   "days_to_sell": 0.09351748971193419
   },
   {
    "item_id": 260629,
@@ -10393,174 +10284,191 @@
    "days_to_sell": 0.28055864197530866
   },
   {
-   "item_id": 10841,
-   "name": "Goldthorn Tea",
-   "quality": "COMMON",
-   "quantity": 100,
-   "count": 1,
-   "buyout": 10000,
-   "unit_buyout": 100,
-   "time_left": "MEDIUM",
-   "market_value": 280,
-   "sold_per_day": 2889.24,
-   "discount_pct": 64.3,
-   "profit": 6435,
-   "resale_unit": 173,
-   "sellable_profit": 6435,
-   "days_to_sell": 0.034611231430459986
-  },
-  {
-   "item_id": 15129,
-   "name": "Robust Helm",
-   "quality": "UNCOMMON",
+   "item_id": 1315,
+   "name": "Lei of Lilies",
+   "quality": "EPIC",
    "quantity": 1,
    "count": 1,
-   "buyout": 12199,
-   "unit_buyout": 12199,
-   "time_left": "LONG",
-   "market_value": 18315,
-   "sold_per_day": 14.97,
-   "discount_pct": 33.4,
-   "profit": 5200,
-   "resale_unit": 18315,
-   "sellable_profit": 5200,
-   "days_to_sell": 0.06679820693709583
+   "buyout": 60677,
+   "unit_buyout": 60677,
+   "time_left": "VERY_LONG",
+   "market_value": 102434,
+   "sold_per_day": 10.22,
+   "discount_pct": 40.8,
+   "profit": 6465,
+   "resale_unit": 70676,
+   "sellable_profit": 6465,
+   "days_to_sell": 0.09786714039621015
   },
   {
-   "item_id": 7753,
-   "name": "Bloodspiller",
+   "item_id": 18296,
+   "name": "Marksman Bands",
    "quality": "RARE",
    "quantity": 1,
    "count": 1,
-   "buyout": 24900,
-   "unit_buyout": 24900,
+   "buyout": 255000,
+   "unit_buyout": 255000,
    "time_left": "LONG",
-   "market_value": 41391,
-   "sold_per_day": 16.87,
-   "discount_pct": 39.8,
-   "profit": 5038,
-   "resale_unit": 31514,
-   "sellable_profit": 5038,
-   "days_to_sell": 0.05927164840897236
+   "market_value": 379015,
+   "sold_per_day": 24.48,
+   "discount_pct": 32.7,
+   "profit": 6249,
+   "resale_unit": 274999,
+   "sellable_profit": 6249,
+   "days_to_sell": 0.04085715569938871
   },
   {
-   "item_id": 12213,
-   "name": "Carrion Surprise",
-   "quality": "COMMON",
-   "quantity": 6,
+   "item_id": 13108,
+   "name": "Tigerstrike Mantle",
+   "quality": "RARE",
+   "quantity": 1,
    "count": 1,
-   "buyout": 2100,
-   "unit_buyout": 350,
+   "buyout": 40000,
+   "unit_buyout": 40000,
    "time_left": "LONG",
-   "market_value": 1204,
-   "sold_per_day": 34.22,
-   "discount_pct": 70.9,
-   "profit": 4762,
-   "resale_unit": 1204,
-   "sellable_profit": 4762,
-   "days_to_sell": 0.1753491512345679
+   "market_value": 57720,
+   "sold_per_day": 16.4,
+   "discount_pct": 30.7,
+   "profit": 4649,
+   "resale_unit": 46999,
+   "sellable_profit": 4649,
+   "days_to_sell": 0.06098966720343532
   },
   {
-   "item_id": 14787,
-   "name": "Khan's Mantle",
+   "item_id": 12702,
+   "name": "Plans: Radiant Circlet",
    "quality": "UNCOMMON",
    "quantity": 1,
    "count": 1,
-   "buyout": 10100,
-   "unit_buyout": 10100,
-   "time_left": "SHORT",
-   "market_value": 15110,
-   "sold_per_day": 13.07,
+   "buyout": 40000,
+   "unit_buyout": 40000,
+   "time_left": "VERY_LONG",
+   "market_value": 66521,
+   "sold_per_day": 13.78,
+   "discount_pct": 39.9,
+   "profit": 4625,
+   "resale_unit": 46974,
+   "sellable_profit": 4625,
+   "days_to_sell": 0.07255667305236271
+  },
+  {
+   "item_id": 16244,
+   "name": "Formula: Enchant Gloves - Greater Strength",
+   "quality": "UNCOMMON",
+   "quantity": 1,
+   "count": 1,
+   "buyout": 129978,
+   "unit_buyout": 129978,
+   "time_left": "LONG",
+   "market_value": 203100,
+   "sold_per_day": 24.71,
+   "discount_pct": 36.0,
+   "profit": 3000,
+   "resale_unit": 139977,
+   "sellable_profit": 3000,
+   "days_to_sell": 0.04046429843304844
+  },
+  {
+   "item_id": 15531,
+   "name": "Sentry's Shoulderguards",
+   "quality": "UNCOMMON",
+   "quantity": 1,
+   "count": 1,
+   "buyout": 5040,
+   "unit_buyout": 5040,
+   "time_left": "VERY_LONG",
+   "market_value": 9486,
+   "sold_per_day": 20.2,
+   "discount_pct": 46.9,
+   "profit": 2597,
+   "resale_unit": 8039,
+   "sellable_profit": 2597,
+   "days_to_sell": 0.04950925925925926
+  },
+  {
+   "item_id": 268503,
+   "name": "Tiny Azure Whelpling",
+   "quality": "COMMON",
+   "quantity": 1,
+   "count": 1,
+   "buyout": 120000,
+   "unit_buyout": 120000,
+   "time_left": "LONG",
+   "market_value": 179450,
+   "sold_per_day": 29.94,
+   "discount_pct": 33.1,
+   "profit": 2357,
+   "resale_unit": 128797,
+   "sellable_profit": 2357,
+   "days_to_sell": 0.03339910346854792
+  },
+  {
+   "item_id": 15140,
+   "name": "Cutthroat's Mantle",
+   "quality": "UNCOMMON",
+   "quantity": 1,
+   "count": 1,
+   "buyout": 5500,
+   "unit_buyout": 5500,
+   "time_left": "LONG",
+   "market_value": 9921,
+   "sold_per_day": 19.49,
+   "discount_pct": 44.6,
+   "profit": 2094,
+   "resale_unit": 7994,
+   "sellable_profit": 2094,
+   "days_to_sell": 0.051320573622402894
+  },
+  {
+   "item_id": 252936,
+   "name": "Pattern: Charged Scorpid Boots",
+   "quality": "UNCOMMON",
+   "quantity": 1,
+   "count": 1,
+   "buyout": 9900,
+   "unit_buyout": 9900,
+   "time_left": "LONG",
+   "market_value": 17044,
+   "sold_per_day": 12.36,
+   "discount_pct": 41.9,
+   "profit": 2020,
+   "resale_unit": 12548,
+   "sellable_profit": 2020,
+   "days_to_sell": 0.08092859686609688
+  },
+  {
+   "item_id": 2800,
+   "name": "Black Velvet Robes",
+   "quality": "RARE",
+   "quantity": 1,
+   "count": 1,
+   "buyout": 7500,
+   "unit_buyout": 7500,
+   "time_left": "LONG",
+   "market_value": 11227,
+   "sold_per_day": 24.95,
    "discount_pct": 33.2,
-   "profit": 4254,
-   "resale_unit": 15110,
-   "sellable_profit": 4254,
-   "days_to_sell": 0.07651430976430977
+   "profit": 1997,
+   "resale_unit": 9997,
+   "sellable_profit": 1997,
+   "days_to_sell": 0.040078924162257494
   },
   {
-   "item_id": 2059,
-   "name": "Sentry Cloak",
-   "quality": "RARE",
-   "quantity": 1,
-   "count": 1,
-   "buyout": 16600,
-   "unit_buyout": 16600,
-   "time_left": "VERY_LONG",
-   "market_value": 27666,
-   "sold_per_day": 34.93,
-   "discount_pct": 40.0,
-   "profit": 3439,
-   "resale_unit": 21094,
-   "sellable_profit": 3439,
-   "days_to_sell": 0.028627802973041072
-  },
-  {
-   "item_id": 16692,
-   "name": "Devout Gloves",
-   "quality": "RARE",
-   "quantity": 1,
-   "count": 1,
-   "buyout": 30000,
-   "unit_buyout": 30000,
-   "time_left": "VERY_LONG",
-   "market_value": 96847,
-   "sold_per_day": 66.54,
-   "discount_pct": 69.0,
-   "profit": 3249,
-   "resale_unit": 34999,
-   "sellable_profit": 3249,
-   "days_to_sell": 0.015029596560846563
-  },
-  {
-   "item_id": 12643,
-   "name": "Dense Weightstone",
+   "item_id": 250935,
+   "name": "Greater Spellblasting Potion",
    "quality": "COMMON",
-   "quantity": 459,
+   "quantity": 10,
    "count": 1,
-   "buyout": 218025,
-   "unit_buyout": 475,
+   "buyout": 15000,
+   "unit_buyout": 1500,
    "time_left": "LONG",
-   "market_value": 712,
-   "sold_per_day": 3516.79,
-   "discount_pct": 33.3,
-   "profit": 3052,
-   "resale_unit": 507,
-   "sellable_profit": 3052,
-   "days_to_sell": 0.13051663851351353
-  },
-  {
-   "item_id": 14568,
-   "name": "Bristlebark Boots",
-   "quality": "UNCOMMON",
-   "quantity": 1,
-   "count": 1,
-   "buyout": 5000,
-   "unit_buyout": 5000,
-   "time_left": "LONG",
-   "market_value": 7964,
-   "sold_per_day": 18.06,
-   "discount_pct": 37.2,
-   "profit": 2565,
-   "resale_unit": 7964,
-   "sellable_profit": 2565,
-   "days_to_sell": 0.05537219785575049
-  },
-  {
-   "item_id": 7413,
-   "name": "Infiltrator Cap",
-   "quality": "UNCOMMON",
-   "quantity": 1,
-   "count": 1,
-   "buyout": 6500,
-   "unit_buyout": 6500,
-   "time_left": "LONG",
-   "market_value": 9467,
-   "sold_per_day": 81.98,
-   "discount_pct": 31.3,
-   "profit": 2493,
-   "resale_unit": 9467,
-   "sellable_profit": 2493,
-   "days_to_sell": 0.012197933440687064
+   "market_value": 2374,
+   "sold_per_day": 1239.91,
+   "discount_pct": 36.8,
+   "profit": 1976,
+   "resale_unit": 1787,
+   "sellable_profit": 1976,
+   "days_to_sell": 0.00806512002612041
   },
   {
    "item_id": 15130,
@@ -10574,44 +10482,10 @@
    "market_value": 6876,
    "sold_per_day": 13.78,
    "discount_pct": 39.0,
-   "profit": 2335,
-   "resale_unit": 6876,
-   "sellable_profit": 2335,
+   "profit": 1974,
+   "resale_unit": 6496,
+   "sellable_profit": 1974,
    "days_to_sell": 0.07255667305236271
-  },
-  {
-   "item_id": 10388,
-   "name": "Hyperion Helm",
-   "quality": "UNCOMMON",
-   "quantity": 1,
-   "count": 1,
-   "buyout": 27099,
-   "unit_buyout": 27099,
-   "time_left": "VERY_LONG",
-   "market_value": 40038,
-   "sold_per_day": 23.53,
-   "discount_pct": 32.3,
-   "profit": 2065,
-   "resale_unit": 30699,
-   "sellable_profit": 2065,
-   "days_to_sell": 0.042507949869060986
-  },
-  {
-   "item_id": 2800,
-   "name": "Black Velvet Robes",
-   "quality": "RARE",
-   "quantity": 1,
-   "count": 1,
-   "buyout": 7500,
-   "unit_buyout": 7500,
-   "time_left": "VERY_LONG",
-   "market_value": 11227,
-   "sold_per_day": 24.95,
-   "discount_pct": 33.2,
-   "profit": 1998,
-   "resale_unit": 9998,
-   "sellable_profit": 1998,
-   "days_to_sell": 0.040078924162257494
   },
   {
    "item_id": 252940,
@@ -10621,7 +10495,7 @@
    "count": 1,
    "buyout": 150000,
    "unit_buyout": 150000,
-   "time_left": "LONG",
+   "time_left": "MEDIUM",
    "market_value": 214867,
    "sold_per_day": 17.58,
    "discount_pct": 30.2,
@@ -10631,21 +10505,21 @@
    "days_to_sell": 0.05686874374374375
   },
   {
-   "item_id": 2276,
-   "name": "Swampwalker Boots",
+   "item_id": 13088,
+   "name": "Gazlowe's Charm",
    "quality": "RARE",
    "quantity": 1,
    "count": 1,
-   "buyout": 42500,
-   "unit_buyout": 42500,
+   "buyout": 25000,
+   "unit_buyout": 25000,
    "time_left": "LONG",
-   "market_value": 61770,
-   "sold_per_day": 20.91,
-   "discount_pct": 31.2,
-   "profit": 1769,
-   "resale_unit": 46599,
-   "sellable_profit": 1769,
-   "days_to_sell": 0.04782144360269361
+   "market_value": 36998,
+   "sold_per_day": 15.21,
+   "discount_pct": 32.4,
+   "profit": 1599,
+   "resale_unit": 27999,
+   "sellable_profit": 1599,
+   "days_to_sell": 0.06575448495370372
   },
   {
    "item_id": 18949,
@@ -10680,8 +10554,112 @@
    "resale_unit": 13197,
    "sellable_profit": 1439,
    "days_to_sell": 0.03659380032206119
+  },
+  {
+   "item_id": 8489,
+   "name": "Cat Carrier (White Kitten)",
+   "quality": "COMMON",
+   "quantity": 1,
+   "count": 1,
+   "buyout": 10000,
+   "unit_buyout": 10000,
+   "time_left": "VERY_LONG",
+   "market_value": 21841,
+   "sold_per_day": 24.24,
+   "discount_pct": 54.2,
+   "profit": 1399,
+   "resale_unit": 11999,
+   "sellable_profit": 1399,
+   "days_to_sell": 0.04125771604938272
+  },
+  {
+   "item_id": 12008,
+   "name": "Savannah Ring",
+   "quality": "UNCOMMON",
+   "quantity": 1,
+   "count": 1,
+   "buyout": 3300,
+   "unit_buyout": 3300,
+   "time_left": "LONG",
+   "market_value": 7038,
+   "sold_per_day": 94.1,
+   "discount_pct": 53.1,
+   "profit": 1353,
+   "resale_unit": 4898,
+   "sellable_profit": 1353,
+   "days_to_sell": 0.010626987467265245
+  },
+  {
+   "item_id": 12999,
+   "name": "Drakewing Bands",
+   "quality": "RARE",
+   "quantity": 1,
+   "count": 1,
+   "buyout": 2500,
+   "unit_buyout": 2500,
+   "time_left": "LONG",
+   "market_value": 6159,
+   "sold_per_day": 50.14,
+   "discount_pct": 59.4,
+   "profit": 1014,
+   "resale_unit": 3699,
+   "sellable_profit": 1014,
+   "days_to_sell": 0.019944488327189754
+  },
+  {
+   "item_id": 15341,
+   "name": "Pathfinder Footpads",
+   "quality": "UNCOMMON",
+   "quantity": 1,
+   "count": 1,
+   "buyout": 1990,
+   "unit_buyout": 1990,
+   "time_left": "MEDIUM",
+   "market_value": 3112,
+   "sold_per_day": 17.82,
+   "discount_pct": 36.1,
+   "profit": 858,
+   "resale_unit": 2998,
+   "sellable_profit": 858,
+   "days_to_sell": 0.0561104938271605
+  },
+  {
+   "item_id": 9333,
+   "name": "Tarnished Silver Necklace",
+   "quality": "POOR",
+   "quantity": 1,
+   "count": 1,
+   "buyout": 1050,
+   "unit_buyout": 1050,
+   "time_left": "LONG",
+   "market_value": 2521,
+   "sold_per_day": 41.82,
+   "discount_pct": 58.3,
+   "profit": 801,
+   "resale_unit": 1949,
+   "sellable_profit": 801,
+   "days_to_sell": 0.023911247895622895
+  },
+  {
+   "item_id": 15515,
+   "name": "Spiked Chain Belt",
+   "quality": "UNCOMMON",
+   "quantity": 1,
+   "count": 1,
+   "buyout": 999,
+   "unit_buyout": 999,
+   "time_left": "LONG",
+   "market_value": 1991,
+   "sold_per_day": 25.9,
+   "discount_pct": 49.8,
+   "profit": 793,
+   "resale_unit": 1887,
+   "sellable_profit": 793,
+   "days_to_sell": 0.038608137954468234
   }
  ],
- "stale_sections": [],
- "as_of_ct": "2026-12-21 11:32 CST"
+ "stale_sections": [
+  "movers.h24"
+ ],
+ "as_of_ct": "2026-12-21 13:32 CST"
 }
