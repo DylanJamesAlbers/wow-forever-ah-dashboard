@@ -2,7 +2,9 @@
 """Turn data/latest.json into an actionable gold-making brief via Gemini.
 
 Backends, tried in order:
-  1. Gemini REST API (env GEMINI_API_KEY)
+  1. Gemini REST API (env GEMINI_API_KEY). Text models are discovered via
+     models.list and ranked; the top few are tried in turn. Env GEMINI_MODEL
+     (optional) is tried first. A static list is used if discovery fails.
   2. `agy` CLI ("Gemini Helium (Medium)")
   3. `gemini` CLI
 
@@ -15,11 +17,13 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -30,7 +34,26 @@ LATEST_PATH = ROOT / "data" / "latest.json"
 OUT_PATH = ROOT / "data" / "gemini_analysis.json"
 CT = ZoneInfo("America/Chicago")
 
-GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
+GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta"
+LIST_TIMEOUT = 30
+GENERATE_TIMEOUT = 120
+LIST_MAX_PAGES = 5
+MAX_API_CANDIDATES = 3
+# Used only when model discovery fails; tried in this order.
+STATIC_MODELS = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash-lite"]
+# Substrings that mark models unsuitable for a plain text-JSON generateContent call.
+EXCLUDED_MODEL_TERMS = (
+    "tts", "image", "embedding", "embed", "audio", "live", "native", "dialog", "transcribe",
+    "translate", "robotics", "computer-use", "vision", "veo", "imagen", "gemma", "learnlm",
+    "aqa", "omni", "duplex", "exp", "research", "customtools",
+)
+# "thinking" only disqualifies realtime variants; those already match "live"/"audio" above,
+# so plain text models with a -thinking suffix stay eligible.
+# Known deprecated / shut-down models: ranked below everything stable.
+DEPRECATED_MODELS = {"gemini-4-argon", "gemini-2.5-flash"}
+# Gemini 4 family uses element names (e.g. gemini-helium, gemini-4-neon). Lower = preferred;
+# helium is the balanced default (same family agy uses), unknown elements rank after these.
+GEN4_ELEMENT_RANK = {"helium": 0, "neon": 1, "carbon": 2, "hydrogen": 2, "argon": 3}
 AGY_MODEL = "Gemini Helium (Medium)"
 SUMMARY_MAX_BYTES = 9000
 
@@ -51,6 +74,47 @@ RISKS = {"low", "medium", "high"}
 
 def log(msg: str) -> None:
     print(f"[gemini] {msg}", file=sys.stderr, flush=True)
+
+
+def sanitize(text, limit: int = 300) -> str:
+    """Single-line, truncated message with any API key redacted."""
+    s = str(text)
+    key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if key:
+        s = s.replace(key, "[REDACTED]")
+    s = re.sub(r"AIza[0-9A-Za-z_\-]{20,}", "[REDACTED]", s)
+    s = re.sub(r"(?i)(key=)[^&\s\"']+", r"\1[REDACTED]", s)
+    s = " ".join(s.split())
+    return s if len(s) <= limit else s[:limit] + "..."
+
+
+def describe_http_error(e: urllib.error.HTTPError) -> str:
+    """HTTP status plus Google's error.status / error.message, if the body is JSON."""
+    parts = [f"HTTP {e.code}"]
+    try:
+        body = e.read().decode("utf-8", "replace")
+    except Exception:  # noqa: BLE001
+        body = ""
+    try:
+        err = json.loads(body).get("error") or {}
+        if err.get("status"):
+            parts.append(str(err["status"]))
+        if err.get("message"):
+            parts.append(str(err["message"]))
+    except (ValueError, AttributeError):
+        if e.reason:
+            parts.append(str(e.reason))
+    return sanitize(": ".join(parts) if len(parts) > 1 else parts[0])
+
+
+def describe_error(e: BaseException) -> str:
+    if isinstance(e, urllib.error.HTTPError):
+        return describe_http_error(e)
+    return sanitize(f"{type(e).__name__}: {e}")
+
+
+class GeminiAPIError(RuntimeError):
+    pass
 
 
 # --------------------------------------------------------------------------- formatting
@@ -294,19 +358,158 @@ def validate(a: dict) -> dict:
 # --------------------------------------------------------------------------- backends
 
 
-def call_gemini_api(prompt: str, key: str) -> str:
+def list_gemini_models(key: str) -> list[dict]:
+    """models.list across pages; key goes only in the x-goog-api-key header."""
+    models: list[dict] = []
+    token = ""
+    for _ in range(LIST_MAX_PAGES):
+        query = {"pageSize": "1000"}
+        if token:
+            query["pageToken"] = token
+        req = urllib.request.Request(
+            f"{GEMINI_API_BASE}/models?{urllib.parse.urlencode(query)}",
+            headers={"x-goog-api-key": key},
+            method="GET",
+        )
+        with urllib.request.urlopen(req, timeout=LIST_TIMEOUT) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        models.extend(m for m in data.get("models") or [] if isinstance(m, dict))
+        token = data.get("nextPageToken") or ""
+        if not token:
+            break
+    return models
+
+
+def strip_model_prefix(name: str) -> str:
+    name = name.strip()
+    return name[len("models/") :] if name.startswith("models/") else name
+
+
+def is_text_model(name: str) -> bool:
+    n = name.lower()
+    return n.startswith("gemini") and not any(t in n for t in EXCLUDED_MODEL_TERMS)
+
+
+def model_rank_key(m: dict) -> tuple:
+    """Sort key: stable > preview > deprecated, then generation family
+    (3.x > 2.5 > Gemini 4 > older/unversioned), newest first, then flash > pro > flash-lite,
+    with plain models just ahead of their -thinking variants.
+
+    Gemini 4 ranks after 3.x/2.5 because it is not offered on the free tier."""
+    name = m["name"].lower()
+    desc = f"{m.get('displayName') or ''} {m.get('description') or ''}".lower()
+    tokens = name.split("-")
+
+    if name in DEPRECATED_MODELS or "deprecat" in desc:
+        stability = 2
+    elif "preview" in name or "preview" in desc:
+        stability = 1
+    else:
+        stability = 0
+
+    element = next((t for t in tokens if t in GEN4_ELEMENT_RANK), None)
+    num = re.match(r"gemini-(\d+(?:\.\d+)?)(?:-|$)", name)
+    if num:
+        gen = float(num.group(1))
+    elif element or (len(tokens) > 1 and tokens[1] not in ("flash", "pro", "ultra", "nano", "lite")):
+        gen = 4.0  # element-named Gemini 4 family, e.g. gemini-helium
+    else:
+        gen = 0.0  # unversioned aliases like gemini-flash-latest
+
+    if 3.0 <= gen < 4.0:
+        family = 0
+    elif gen == 2.5:
+        family = 1
+    elif 4.0 <= gen < 5.0:
+        family = 2
+    else:
+        family = 3  # older numbered models, then unversioned aliases (gen 0)
+
+    if family == 2 and element:
+        tier = GEN4_ELEMENT_RANK[element]
+    elif "lite" in tokens:
+        tier = 2
+    elif "flash" in tokens:
+        tier = 0
+    elif "pro" in tokens or "ultra" in tokens:
+        tier = 1
+    else:
+        tier = 3
+
+    thinking = 1 if "thinking" in tokens else 0
+    alias = 1 if "latest" in tokens else 0
+    version = tuple(-int(x) for x in re.findall(r"\d+", str(m.get("version") or "")))
+    return (stability, family, -gen, tier, thinking, alias, version, name)
+
+
+def rank_models(models: list[dict]) -> list[str]:
+    usable: dict[str, dict] = {}
+    for m in models:
+        if "generateContent" not in (m.get("supportedGenerationMethods") or []):
+            continue
+        name = strip_model_prefix(str(m.get("name") or ""))
+        if name and is_text_model(name):
+            usable[name] = {**m, "name": name}
+    return [m["name"] for m in sorted(usable.values(), key=model_rank_key)]
+
+
+def base_model(name: str) -> str:
+    """Model name without variant suffixes (thinking/latest/preview/dates), e.g.
+    gemini-3.8-flash-thinking and gemini-3.8-flash-preview-09-2025 -> gemini-3.8-flash."""
+    tokens = name.lower().split("-")
+    return "-".join(
+        t for i, t in enumerate(tokens)
+        if t not in ("thinking", "latest", "preview") and not (i >= 2 and t.isdigit())
+    )
+
+
+def pick_diverse(ranked: list[str], n: int, exclude: str = "") -> list[str]:
+    """Top n of ranked, preferring one model per base; fills with the rest in rank order."""
+    pool = [m for m in ranked if m != exclude]
+    seen = {base_model(exclude)} if exclude else set()
+    picks = []
+    for m in pool:
+        if len(picks) < n and base_model(m) not in seen:
+            picks.append(m)
+            seen.add(base_model(m))
+    return picks + [m for m in pool if m not in picks][: n - len(picks)]
+
+
+def api_candidates(key: str) -> list[str]:
+    override = strip_model_prefix(os.environ.get("GEMINI_MODEL", ""))
+    try:
+        ranked = rank_models(list_gemini_models(key))
+        log(f"discovered {len(ranked)} text model(s), ranked: {', '.join(ranked) or 'none'}")
+        if not ranked:
+            log(f"no usable models discovered; using static list: {', '.join(STATIC_MODELS)}")
+            ranked = list(STATIC_MODELS)
+    except Exception as e:  # noqa: BLE001
+        log(f"model discovery failed ({describe_error(e)}); using static list: {', '.join(STATIC_MODELS)}")
+        ranked = list(STATIC_MODELS)
+    picks = pick_diverse(ranked, MAX_API_CANDIDATES, exclude=override)
+    if override:
+        log(f"GEMINI_MODEL override: {override}")
+        picks.insert(0, override)
+    log(f"will try: {', '.join(picks)}")
+    return picks
+
+
+def call_gemini_api(prompt: str, key: str, model: str) -> str:
     body = {
         "contents": [{"role": "user", "parts": [{"text": prompt}]}],
         "generationConfig": {"responseMimeType": "application/json", "temperature": 0.5},
     }
     req = urllib.request.Request(
-        GEMINI_URL,
+        f"{GEMINI_API_BASE}/models/{urllib.parse.quote(model, safe='.-_')}:generateContent",
         data=json.dumps(body).encode("utf-8"),
         headers={"Content-Type": "application/json", "x-goog-api-key": key},
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=120) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
+    try:
+        with urllib.request.urlopen(req, timeout=GENERATE_TIMEOUT) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        raise GeminiAPIError(describe_http_error(e)) from None
     parts = (((data.get("candidates") or [{}])[0].get("content") or {}).get("parts")) or []
     text = "".join(p.get("text", "") for p in parts)
     if not text:
@@ -332,7 +535,8 @@ def find_bin(name: str, preferred: str | None = None) -> str | None:
 def backends(prompt: str):
     key = os.environ.get("GEMINI_API_KEY", "").strip()
     if key:
-        yield "gemini-2.5-flash (API)", lambda: call_gemini_api(prompt, key)
+        for model in api_candidates(key):
+            yield f"{model} (API)", lambda model=model: call_gemini_api(prompt, key, model)
     agy = find_bin("agy", "/home/box/.local/bin/agy")
     if agy:
         yield f"agy · {AGY_MODEL}", lambda: run_cli(
@@ -512,7 +716,7 @@ def main() -> int:
     try:
         data = json.loads(LATEST_PATH.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as e:
-        log(f"ERROR cannot read {LATEST_PATH}: {e}")
+        log(f"ERROR cannot read {LATEST_PATH}: {sanitize(e)}")
         return 1
 
     prompt = build_prompt(data)
@@ -523,7 +727,7 @@ def main() -> int:
             log(f"trying {engine}")
             analysis = validate(extract_json(call()))
         except (Exception, subprocess.TimeoutExpired) as e:  # noqa: BLE001
-            log(f"{engine} failed: {type(e).__name__}: {str(e)[:300]}")
+            log(f"{engine} failed: {type(e).__name__}: {sanitize(e)}")
             continue
         write({**stamp("live", engine), **analysis})
         log(f"live brief written via {engine}")
@@ -551,7 +755,7 @@ def main() -> int:
             log("all backends failed; preserved prior brief (cached)")
             return 0
         except ValueError as e:
-            log(f"prior brief unusable: {e}")
+            log(f"prior brief unusable: {sanitize(e)}")
 
     write({**stamp("fallback", "rule-based"), **validate(build_fallback(data))})
     log("all backends failed; wrote rule-based fallback brief")
