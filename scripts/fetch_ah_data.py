@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
-"""Fetch WoW: Forever auction-house data for US PvE Alliance (us-111).
+"""Fetch WoW: Forever auction-house data (v2 deep-scan pipeline) for US PvE Alliance (us-111).
 
-Pure standard library. All requests go to the Forever AH REST API
-sequentially, with >= 1.25s spacing, a 30s timeout and exponential
-backoff on 429/503/transient network errors.
+Pure Python 3.12 standard library. All requests go to the Forever AH REST API
+sequentially, with >= 1.25s spacing, a 35s timeout, exponential backoff on
+429/5xx/transient network errors, and a hard wall-clock budget guard so GitHub
+Actions finishes well under the 30-minute timeout (target ~6-12 minutes).
 
-Output: data/latest.json (plus data/item_ids_cache.json for resolved IDs).
+Outputs:
+  - data/latest.json (backward-compatible v1 keys + v2 expanded_market,
+    market_scan_stats, cycle_metrics, and multi-profession crafting)
+  - data/item_ids_cache.json
 """
 
 from __future__ import annotations
@@ -17,20 +21,26 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 BASE_URL = "https://forever-ah.com/v1"
 HOUSE_KEY = 3
 REALM_LABEL = "US PvE Alliance (us-111)"
-USER_AGENT = "wow-forever-ah-dashboard/1.0"
-TIMEOUT_S = 30
+USER_AGENT = "wow-forever-ah-dashboard/2.0"
+TIMEOUT_S = 35
 MIN_INTERVAL_S = 1.25
-MAX_RETRIES = 5
-RETRY_STATUS = {429, 500, 502, 503, 504}  # 500/502/504 appear transiently under load
+MAX_RETRIES = 4
+RETRY_STATUS = {429, 500, 502, 503, 504}
 AH_CUT = 0.95
 CT = ZoneInfo("America/Chicago")
+
+# Runtime safety guards (stay well under GitHub Actions 30-minute timeout)
+HISTORY_BUDGET_S = 540  # stop fetching extra histories after 9 min elapsed
+TOTAL_SCAN_BUDGET_S = 660  # hard cap for non-critical optional requests (11 min)
+MAX_EXPANDED_ITEMS = 240
+MAX_HOURLY_CYCLE_ITEMS = 32  # 16 core tracked + up to 16 top liquid expanded items
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
@@ -59,10 +69,22 @@ TRACKED = {
 
 EXTRA_ITEM_NAMES = ["Heavy Thorium Bar", "Marefoil", "Demonsage", "Death Lotus"]
 
-# Every tracked item gets daily history (both charts + cooldown margins).
+# Core tracked items keep 8-day daily points in data/latest.json["history"] for the 7-day charts.
 HISTORY_KEYS = list(TRACKED.keys())
 
-PROFESSIONS = {"alchemy": 171, "tailoring": 197}
+# Multi-profession bulk scan (alchemy & tailoring preserved at top level of crafting).
+CRAFTING_PROFESSIONS = {
+    "alchemy": 171,
+    "tailoring": 197,
+    "enchanting": 333,
+    "blacksmithing": 164,
+    "leatherworking": 165,
+    "engineering": 202,
+    "cooking": 185,
+}
+
+WEEKDAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+RAID_PEAK_HOURS_CT = {19, 20, 21, 22, 23, 0}  # 7 PM - 1 AM CT
 
 _last_request_at = 0.0
 
@@ -83,10 +105,10 @@ def _throttle() -> None:
 
 
 def api_get(path: str, params: dict | None = None):
-    """GET a Forever AH endpoint, politely, with retries. Returns parsed JSON."""
+    """GET a Forever AH endpoint sequentially with retries and backoff."""
     url = f"{BASE_URL}{path}"
     if params:
-        url += "?" + urllib.parse.urlencode(params, safe=",")
+        url += "?" + urllib.parse.urlencode(params, safe=",:-")
     last_err: Exception | None = None
     for attempt in range(MAX_RETRIES + 1):
         _throttle()
@@ -112,7 +134,7 @@ def api_get(path: str, params: dict | None = None):
             last_err = e
         if attempt == MAX_RETRIES:
             break
-        delay = min(max(2 ** (attempt + 1), retry_after), 60)
+        delay = min(max(2 ** (attempt + 1), retry_after), 45)
         log(f"retry {attempt + 1}/{MAX_RETRIES} in {delay:.0f}s for {path} ({last_err})")
         time.sleep(delay)
     raise RuntimeError(f"giving up on {url}: {last_err}")
@@ -121,7 +143,7 @@ def api_get(path: str, params: dict | None = None):
 def safe_get(path: str, params: dict | None = None, default=None):
     try:
         return api_get(path, params)
-    except Exception as e:  # noqa: BLE001 - one failed endpoint should not kill the run
+    except Exception as e:  # noqa: BLE001
         log(f"WARN {path} failed: {e}")
         return default
 
@@ -141,7 +163,7 @@ def num(v):
 
 
 def best_price(point: dict | None):
-    """p10 first (what you can realistically buy/sell at), then min, then median."""
+    """p10 first (realistic trade unit price), then min, then median."""
     if not point:
         return None
     for k in ("p10_unit", "min_unit", "median_unit"):
@@ -151,17 +173,130 @@ def best_price(point: dict | None):
     return None
 
 
-def sold_per_day(row: dict):
+def sold_per_day(row: dict) -> float:
     v = num(row.get("sold_per_day"))
     if v is None:
         v = num((row.get("stats") or {}).get("sold_per_day"))
-    return v or 0.0
+    return float(v) if v is not None else 0.0
 
 
 def pct_change(new, old):
     if new is None or not old:
         return None
     return round((new - old) / old * 100, 2)
+
+
+def percentile(sorted_vals: list[float], p: float) -> float | None:
+    if not sorted_vals:
+        return None
+    if len(sorted_vals) == 1:
+        return sorted_vals[0]
+    k = (len(sorted_vals) - 1) * p
+    f = int(k)
+    c = min(f + 1, len(sorted_vals) - 1)
+    if f == c:
+        return sorted_vals[f]
+    return sorted_vals[f] + (sorted_vals[c] - sorted_vals[f]) * (k - f)
+
+
+def parse_ts(ts) -> datetime | None:
+    if isinstance(ts, (int, float)):
+        return datetime.fromtimestamp(ts, tz=timezone.utc)
+    if isinstance(ts, str) and len(ts) >= 10:
+        try:
+            s = ts.replace("Z", "+00:00")
+            # Python 3.12 handles fractional seconds directly
+            dt = datetime.fromisoformat(s)
+            return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+        except ValueError:
+            try:
+                return datetime.strptime(ts[:10], "%Y-%m-%d").replace(tzinfo=timezone.utc)
+            except ValueError:
+                return None
+    return None
+
+
+def date_key(ts) -> str | None:
+    dt = parse_ts(ts)
+    return dt.strftime("%Y-%m-%d") if dt else None
+
+
+def classify_item(name: str | None, item_class: str | None = None, item_subclass: str | None = None) -> str:
+    n = str(name or "").lower()
+    cls = str(item_class or "").lower()
+    sub = str(item_subclass or "").lower()
+
+    if cls == "recipe" or n.startswith(("recipe:", "pattern:", "plans:", "formula:", "schematic:", "manual:")):
+        return "recipes"
+
+    if any(k in n for k in ("darkmoon", "faire", "tarot", "deck", "festival", "lunar", "midsummer", "brewfest", "hallow", "winter veil")):
+        return "event_mats"
+
+    if "enchanting" in sub or any(
+        k in n
+        for k in (
+            "strange dust", "soul dust", "vision dust", "dream dust", "illusion dust", "arcane dust",
+            "magic essence", "astral essence", "mystic essence", "nether essence", "eternal essence", "planar essence",
+            "glimmering shard", "glowing shard", "radiant shard", "brilliant shard", "prismatic shard",
+            "nexus crystal", "void crystal", "large prism", "small prism", "righteous orb",
+        )
+    ):
+        return "enchanting"
+
+    if any(
+        k in n
+        for k in (
+            "essence of ", "elemental earth", "elemental fire", "elemental water", "elemental air",
+            "core of earth", "globe of water", "breath of wind", "heart of fire", "ichor of undeath",
+            "living essence", "heart of the wild", "primal ", "mote of ", "volatile ", "fel crystal",
+        )
+    ):
+        return "elementals"
+
+    if "herb" in sub or any(
+        k in n
+        for k in (
+            "lotus", "dreamfoil", "marefoil", "silversage", "demonsage", "gromsblood", "plaguebloom",
+            "icecap", "sungrass", "fadeleaf", "blindweed", "ghost mushroom", "grave moss", "golden sansam",
+            "khadgar", "wintersbite", "swiftthistle", "briarthorn", "mageroyal", "stranglekelp",
+            "arthas", "firebloom", "purple lotus", "bruiseweed", "peacebloom", "silverleaf",
+        )
+    ):
+        return "herbs"
+
+    if "metal" in sub or "stone" in sub or any(
+        k in n
+        for k in (
+            " ore", " bar", "arcanite", "arcane crystal", "solid stone", "dense stone", "heavy stone",
+            "coarse stone", "rough stone", "dark iron", "mithril", "truesilver", "thorium", "legionite",
+            "adamantite", "fel iron", "elementium", "sulfuron ingot", "iron ingot", "aquamarine",
+            "azerothian diamond", "blue sapphire", "huge emerald", "large opal", "star ruby",
+        )
+    ):
+        return "metals"
+
+    if sub in ("cloth", "leather") or any(
+        k in n
+        for k in (
+            "cloth", "linen", "wool", "silk", "mageweave", "runecloth", "felcloth", "mooncloth",
+            "leather", " hide", "scale", "carapace", "sinew", "devilsaur", "chitin", "spider silk",
+            "shadow silk", "ironweb",
+        )
+    ):
+        return "cloth_leather"
+
+    if cls == "consumable" or any(
+        k in n
+        for k in (
+            "flask", "elixir", "potion", "wizard oil", "mana oil", "sharpening stone", "weightstone",
+            "protection", "juju", "firewater", "rumsey", "grilled", "smoked", "roasted", "soup",
+            "steak", "sapper", "dynamite", "frag bomb", "grenade", "bandage", "scroll of ", "tea",
+            "mongoose", "giants", "arcane elixir", "lip", "fap", "free action", "mighty rage",
+        )
+    ):
+        return "consumables"
+
+    return "other"
 
 
 # --------------------------------------------------------------------------- item IDs
@@ -196,10 +331,13 @@ def resolve_extra_items() -> dict:
 # --------------------------------------------------------------------------- market
 
 
-def market_row_to_item(row: dict, key: str | None) -> dict:
+def market_row_to_item(row: dict, key: str | None = None) -> dict:
     item = row.get("item") or {}
     cur = row.get("current") or {}
     stats = row.get("stats") or {}
+    price = best_price(cur)
+    mv = num(stats.get("market_value"))
+    disc = round((1.0 - price / mv) * 100.0, 1) if (price and mv and mv > 0) else None
     return {
         "key": key,
         "item_id": item.get("item_id"),
@@ -207,6 +345,7 @@ def market_row_to_item(row: dict, key: str | None) -> dict:
         "quality": item.get("quality"),
         "item_class": item.get("item_class"),
         "item_subclass": item.get("item_subclass"),
+        "category": classify_item(item.get("name"), item.get("item_class"), item.get("item_subclass")),
         "vendor_sell": item.get("sell_price"),
         "ts": cur.get("ts"),
         "min_unit": cur.get("min_unit"),
@@ -215,7 +354,7 @@ def market_row_to_item(row: dict, key: str | None) -> dict:
         "mean_unit": cur.get("mean_unit"),
         "quantity": cur.get("quantity"),
         "listings": cur.get("listings"),
-        "price": best_price(cur),
+        "price": price,
         "prev_median_unit": row.get("prev_median_unit"),
         "prev_min_unit": row.get("prev_min_unit"),
         "median_change_pct": row.get("median_change_pct"),
@@ -223,6 +362,7 @@ def market_row_to_item(row: dict, key: str | None) -> dict:
         "market_value": stats.get("market_value"),
         "historical_value": stats.get("historical_value"),
         "trend_pct": stats.get("trend_pct"),
+        "discount_pct": disc,
         "days_seen": stats.get("days_seen"),
         "sold_per_day": stats.get("sold_per_day"),
     }
@@ -239,26 +379,55 @@ def fetch_market(id_to_key: dict) -> tuple[list, dict]:
     return items, data
 
 
-# --------------------------------------------------------------------------- history
+def fetch_bulk_market_pages(run_start: float) -> tuple[list[dict], list[str]]:
+    """Scan major AH categories via bulk /market endpoints (numeric class filters)."""
+    # WoW numeric class IDs: 0=Consumable, 7=Trade Goods, 9=Recipe
+    queries = [
+        ("consumables_listings", {"class": 0, "sort": "listings", "limit": 100}),
+        ("trade_goods_listings", {"class": 7, "sort": "listings", "limit": 100}),
+        ("trade_goods_quantity", {"class": 7, "sort": "quantity", "limit": 100}),
+        ("recipes_listings", {"class": 9, "sort": "listings", "limit": 50}),
+    ]
+    rows: list[dict] = []
+    sources_ok: list[str] = []
+    for label, params in queries:
+        if time.monotonic() - run_start > TOTAL_SCAN_BUDGET_S:
+            log(f"budget guard: skipping bulk market scan {label}")
+            break
+        data = safe_get(f"/houses/{HOUSE_KEY}/market", params, default=None)
+        if data and isinstance(data.get("rows"), list):
+            got = [market_row_to_item(r, None) for r in data["rows"] if (r.get("item") or {}).get("item_id")]
+            rows.extend(got)
+            sources_ok.append(f"market:{label}({len(got)})")
+            log(f"bulk market {label}: {len(got)} rows (total={data.get('total')})")
+        else:
+            log(f"WARN bulk market {label} returned empty")
+    return rows, sources_ok
 
 
-def date_key(ts) -> str | None:
-    if isinstance(ts, (int, float)):
-        return datetime.fromtimestamp(ts, tz=timezone.utc).strftime("%Y-%m-%d")
-    if isinstance(ts, str) and len(ts) >= 10:
-        return ts[:10]
-    return None
+# --------------------------------------------------------------------------- history & cycle metrics
 
 
-def fetch_history(item_id: int, max_days: int = 8) -> list | None:
-    data = safe_get(f"/houses/{HOUSE_KEY}/items/{item_id}/history", {"resolution": "day"})
-    if not data:
+def fetch_history_raw(item_id: int, resolution: str, days: int) -> list[dict] | None:
+    now_dt = datetime.now(timezone.utc)
+    from_dt = now_dt - timedelta(days=days)
+    params = {
+        "resolution": resolution,
+        "from": from_dt.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "to": now_dt.strftime("%Y-%m-%dT%H:%M:%SZ"),
+    }
+    data = safe_get(f"/houses/{HOUSE_KEY}/items/{item_id}/history", params)
+    if not data or not isinstance(data.get("points"), list):
         return None
+    return data["points"]
+
+
+def collapse_daily(raw_points: list[dict], max_days: int = 8) -> list[dict]:
     by_date: dict[str, dict] = {}
-    for p in data.get("points") or []:
+    for p in raw_points:
         d = date_key(p.get("ts"))
         if d:
-            by_date[d] = p  # last point for a date wins
+            by_date[d] = p
     out = []
     for d in sorted(by_date)[-max_days:]:
         p = by_date[d]
@@ -275,6 +444,165 @@ def fetch_history(item_id: int, max_days: int = 8) -> list | None:
             }
         )
     return out
+
+
+def _trend_over_days(dated_prices: list[tuple[datetime, float]], days_back: int, tol_days: float) -> float | None:
+    if len(dated_prices) < 2:
+        return None
+    latest_dt, latest_p = dated_prices[-1]
+    target_dt = latest_dt - timedelta(days=days_back)
+    best_pt = None
+    best_diff = float("inf")
+    for dt, p in dated_prices[:-1]:
+        diff = abs((dt - target_dt).total_seconds()) / 86400.0
+        if diff < best_diff and diff <= tol_days:
+            best_diff = diff
+            best_pt = p
+    if not best_pt:
+        # Only fall back to oldest point if total span is close to days_back
+        span = (latest_dt - dated_prices[0][0]).total_seconds() / 86400.0
+        if span >= max(2.0, days_back - tol_days):
+            best_pt = dated_prices[0][1]
+    return pct_change(latest_p, best_pt)
+
+
+def compute_cycle_metrics(
+    item_id: int,
+    name: str,
+    category: str,
+    est_daily_vol: float,
+    hourly_points: list[dict] | None = None,
+    daily_points: list[dict] | None = None,
+) -> dict | None:
+    """Compute structured CT day-of-week, raid-night peak, volatility & trend cycle metrics."""
+    use_hourly = bool(hourly_points and len(hourly_points) >= 24)
+    primary = hourly_points if use_hourly else (daily_points or [])
+    if len(primary) < 4:
+        return None
+
+    parsed: list[tuple[datetime, float]] = []
+    for p in primary:
+        dt = parse_ts(p.get("ts"))
+        pr = best_price(p)
+        if dt and pr and pr > 0:
+            parsed.append((dt, float(pr)))
+    parsed.sort(key=lambda x: x[0])
+    if len(parsed) < 4:
+        return None
+
+    daily_parsed: list[tuple[datetime, float]] = []
+    for p in (daily_points or []):
+        dt = parse_ts(p.get("ts"))
+        pr = best_price(p)
+        if dt and pr and pr > 0:
+            daily_parsed.append((dt, float(pr)))
+    daily_parsed.sort(key=lambda x: x[0])
+
+    trend_src = daily_parsed if len(daily_parsed) >= len(parsed) or (
+        daily_parsed and (daily_parsed[-1][0] - daily_parsed[0][0]) > (parsed[-1][0] - parsed[0][0])
+    ) else parsed
+
+    prices_sorted = sorted(pr for _, pr in parsed)
+    p25 = percentile(prices_sorted, 0.25)
+    p50 = percentile(prices_sorted, 0.50)
+    p75 = percentile(prices_sorted, 0.75)
+    iqr_pct = round((p75 - p25) / p50 * 100.0, 1) if (p25 is not None and p50 and p75 is not None) else None
+
+    # Day-of-week CT averages
+    by_dow: dict[int, list[float]] = {i: [] for i in range(7)}
+    peak_vals: list[float] = []
+    offpeak_vals: list[float] = []
+    tue_reset_vals: list[float] = []
+    midweek_vals: list[float] = []
+
+    for dt, pr in parsed:
+        ct_dt = dt.astimezone(CT)
+        wd = ct_dt.weekday()
+        hr = ct_dt.hour
+        by_dow[wd].append(pr)
+        if use_hourly:
+            if hr in RAID_PEAK_HOURS_CT:
+                peak_vals.append(pr)
+            else:
+                offpeak_vals.append(pr)
+            if wd == 1 and 6 <= hr < 12:
+                tue_reset_vals.append(pr)
+            if wd in (2, 3, 4):
+                midweek_vals.append(pr)
+
+    day_of_week_avg = {}
+    dow_avgs_for_rank: list[tuple[str, float]] = []
+    for i, label in enumerate(WEEKDAYS):
+        vals = by_dow[i]
+        if vals:
+            avg_v = sum(vals) / len(vals)
+            rel = round((avg_v - p50) / p50 * 100.0, 1) if p50 else 0.0
+            day_of_week_avg[label] = {
+                "avg_copper": int(round(avg_v)),
+                "rel_pct": rel,
+                "samples": len(vals),
+            }
+            dow_avgs_for_rank.append((label, avg_v))
+
+    peak_vs_offpeak = None
+    peak_premium_pct = None
+    if use_hourly and peak_vals and offpeak_vals:
+        pk_avg = sum(peak_vals) / len(peak_vals)
+        op_avg = sum(offpeak_vals) / len(offpeak_vals)
+        ratio = round(pk_avg / op_avg, 3) if op_avg else None
+        peak_premium_pct = round((pk_avg / op_avg - 1.0) * 100.0, 1) if op_avg else None
+        rst_avg = sum(tue_reset_vals) / len(tue_reset_vals) if tue_reset_vals else None
+        mw_avg = sum(midweek_vals) / len(midweek_vals) if midweek_vals else None
+        rst_ratio = round(rst_avg / mw_avg, 3) if (rst_avg and mw_avg) else None
+        rst_pct = round((rst_avg / mw_avg - 1.0) * 100.0, 1) if (rst_avg and mw_avg) else None
+        peak_vs_offpeak = {
+            "raid_peak_avg_copper": int(round(pk_avg)),
+            "offpeak_avg_copper": int(round(op_avg)),
+            "peak_to_offpeak_ratio": ratio,
+            "peak_premium_pct": peak_premium_pct,
+            "tue_reset_avg_copper": int(round(rst_avg)) if rst_avg else None,
+            "midweek_avg_copper": int(round(mw_avg)) if mw_avg else None,
+            "reset_vs_midweek_ratio": rst_ratio,
+            "reset_vs_midweek_pct": rst_pct,
+        }
+
+    # Best buy/sell window hints in CT
+    best_buy_day = min(dow_avgs_for_rank, key=lambda x: x[1])[0] if dow_avgs_for_rank else "Wed-Fri"
+    best_sell_day = max(dow_avgs_for_rank, key=lambda x: x[1])[0] if dow_avgs_for_rank else "Mon"
+    if peak_premium_pct is not None and peak_premium_pct >= 1.5:
+        buy_hint = f"{best_buy_day} off-peak (2 AM-12 PM CT)"
+        sell_hint = f"{best_sell_day} raid peak (7 PM-1 AM CT)"
+    elif peak_premium_pct is not None and peak_premium_pct <= -1.5:
+        buy_hint = f"{best_buy_day} raid peak (dip listing)"
+        sell_hint = f"{best_sell_day} daytime (10 AM-6 PM CT)"
+    else:
+        buy_hint = f"{best_buy_day} (CT avg low)"
+        sell_hint = f"{best_sell_day} (7 PM-1 AM CT)"
+
+    days_covered = round((parsed[-1][0] - parsed[0][0]).total_seconds() / 86400.0, 1)
+
+    return {
+        "item_id": item_id,
+        "name": name,
+        "category": category,
+        "resolution": "hour" if use_hourly else "day",
+        "points_count": len(parsed),
+        "days_covered": days_covered,
+        "day_of_week_avg": day_of_week_avg,
+        "peak_vs_offpeak": peak_vs_offpeak,
+        "trend_7d_pct": _trend_over_days(trend_src, 7, 2.0),
+        "trend_14d_pct": _trend_over_days(trend_src, 14, 3.0),
+        "trend_30d_pct": _trend_over_days(trend_src, 30, 5.0),
+        "volatility_iqr_pct": iqr_pct,
+        "p25_copper": int(round(p25)) if p25 is not None else None,
+        "p50_copper": int(round(p50)) if p50 is not None else None,
+        "p75_copper": int(round(p75)) if p75 is not None else None,
+        "min_copper": int(round(prices_sorted[0])),
+        "max_copper": int(round(prices_sorted[-1])),
+        "est_daily_volume": round(est_daily_vol, 2),
+        "best_buy_window": buy_hint,
+        "best_sell_window": sell_hint,
+    }
 
 
 def price_by_date(history: dict, key: str) -> dict:
@@ -329,7 +657,6 @@ def build_cooldown_margins(history: dict, current: dict, alchemy: list) -> dict:
     """Daily net margin (copper, after 5% AH cut) per transmute/cooldown."""
 
     def series(product_key: str, reagent_specs: list) -> list:
-        """reagent_specs: [(qty, date->price map, fallback_price)]"""
         prod = price_by_date(history, product_key)
         out = []
         for d in sorted(prod):
@@ -424,6 +751,8 @@ def mover_row(row: dict) -> dict:
         "item_id": item.get("item_id"),
         "name": item.get("name"),
         "quality": item.get("quality"),
+        "item_class": item.get("item_class"),
+        "item_subclass": item.get("item_subclass"),
         "median_unit": cur.get("median_unit"),
         "min_unit": cur.get("min_unit"),
         "quantity": cur.get("quantity"),
@@ -435,7 +764,7 @@ def mover_row(row: dict) -> dict:
 
 
 def fetch_movers(window: int) -> dict | None:
-    data = safe_get(f"/houses/{HOUSE_KEY}/movers", {"window": window, "limit": 30})
+    data = safe_get(f"/houses/{HOUSE_KEY}/movers", {"window": window, "limit": 50})
     if not data:
         return None
 
@@ -447,9 +776,13 @@ def fetch_movers(window: int) -> dict | None:
             if sold_per_day(r) < 5 or (num(r.get("prev_median_unit")) or 0) < 500:
                 continue
             out.append(mover_row(r))
-        return out[:10]
+        return out[:15]
 
-    return {"window_hours": data.get("window_hours", window), "risers": keep(data.get("risers")), "fallers": keep(data.get("fallers"))}
+    return {
+        "window_hours": data.get("window_hours", window),
+        "risers": keep(data.get("risers")),
+        "fallers": keep(data.get("fallers")),
+    }
 
 
 def fetch_deals() -> list | None:
@@ -487,17 +820,206 @@ def fetch_deals() -> list | None:
     return rows[:25]
 
 
+# --------------------------------------------------------------------------- expanded market builder
+
+
+def build_expanded_market(
+    tracked_items: list[dict],
+    bulk_items: list[dict],
+    movers: dict,
+    deals: list[dict],
+    crafting: dict[str, list],
+) -> tuple[list[dict], dict[str, int]]:
+    """Combine & deduplicate market scan sources into 150-240 high-value items."""
+    by_id: dict[int, dict] = {}
+    deal_ids: dict[int, dict] = {}
+    mover_24_map: dict[int, float] = {}
+    mover_7d_map: dict[int, float] = {}
+
+    for d in deals:
+        iid = d.get("item_id")
+        if isinstance(iid, int):
+            deal_ids[iid] = d
+
+    for m in (movers.get("h24") or {}).get("risers", []) + (movers.get("h24") or {}).get("fallers", []):
+        if isinstance(m.get("item_id"), int) and num(m.get("median_change_pct")) is not None:
+            mover_24_map[m["item_id"]] = round(float(m["median_change_pct"]), 1)
+    for m in (movers.get("d7") or {}).get("risers", []) + (movers.get("d7") or {}).get("fallers", []):
+        if isinstance(m.get("item_id"), int) and num(m.get("median_change_pct")) is not None:
+            mover_7d_map[m["item_id"]] = round(float(m["median_change_pct"]), 1)
+
+    def slim_row(src: dict, is_tracked: bool = False) -> dict | None:
+        iid = src.get("item_id")
+        nm = str(src.get("name") or "").strip()
+        if not isinstance(iid, int) or not nm:
+            return None
+        sub = str(src.get("item_subclass") or "").lower()
+        if not is_tracked and sub in ("arrow", "bullet", "projectile"):
+            return None
+        price = num(src.get("price"))
+        mv = num(src.get("market_value"))
+        if not is_tracked and (price is None or price < 100):  # skip <1s junk
+            return None
+        spd = num(src.get("sold_per_day")) or 0.0
+        disc = num(src.get("discount_pct"))
+        if disc is None and price and mv and mv > 0:
+            disc = round((1.0 - price / mv) * 100.0, 1)
+        cat = src.get("category") or classify_item(nm, src.get("item_class"), src.get("item_subclass"))
+        return {
+            "item_id": iid,
+            "name": nm,
+            "category": cat,
+            "quality": src.get("quality"),
+            "item_class": src.get("item_class"),
+            "item_subclass": src.get("item_subclass"),
+            "price": int(round(price)) if price else None,
+            "min_unit": int(round(num(src.get("min_unit")))) if num(src.get("min_unit")) else None,
+            "p10_unit": int(round(num(src.get("p10_unit")))) if num(src.get("p10_unit")) else None,
+            "median_unit": int(round(num(src.get("median_unit")))) if num(src.get("median_unit")) else None,
+            "market_value": int(round(mv)) if mv else None,
+            "sold_per_day": round(float(spd), 2),
+            "quantity": src.get("quantity"),
+            "listings": src.get("listings"),
+            "trend_pct": round(float(src["trend_pct"]), 1) if num(src.get("trend_pct")) is not None else None,
+            "discount_pct": round(float(disc), 1) if disc is not None else None,
+            "change_24h_pct": mover_24_map.get(iid) if iid in mover_24_map else (
+                round(float(src["median_change_pct"]), 1) if num(src.get("median_change_pct")) is not None else None
+            ),
+            "change_7d_pct": mover_7d_map.get(iid) if iid in mover_7d_map else (
+                round(float(src["change_7d_pct"]), 1) if num(src.get("change_7d_pct")) is not None else None
+            ),
+            "in_deals": iid in deal_ids,
+            "in_movers": (iid in mover_24_map) or (iid in mover_7d_map),
+            "is_tracked": is_tracked,
+        }
+
+    # Priority 1: tracked items
+    for it in tracked_items:
+        r = slim_row(it, is_tracked=True)
+        if r:
+            by_id[r["item_id"]] = r
+
+    # Priority 2: bulk market scan items
+    for it in bulk_items:
+        r = slim_row(it, is_tracked=False)
+        if r and r["item_id"] not in by_id:
+            by_id[r["item_id"]] = r
+
+    # Priority 3: deals & movers (fill gaps)
+    for d in deals:
+        iid = d.get("item_id")
+        if isinstance(iid, int) and iid not in by_id:
+            r = slim_row(
+                {
+                    "item_id": iid,
+                    "name": d.get("name"),
+                    "quality": d.get("quality"),
+                    "price": d.get("unit_buyout"),
+                    "min_unit": d.get("unit_buyout"),
+                    "market_value": d.get("market_value"),
+                    "sold_per_day": d.get("sold_per_day"),
+                    "quantity": d.get("quantity"),
+                    "discount_pct": d.get("discount_pct"),
+                },
+                is_tracked=False,
+            )
+            if r:
+                by_id[iid] = r
+
+    for m in (movers.get("d7") or {}).get("risers", []) + (movers.get("d7") or {}).get("fallers", []) + (
+        movers.get("h24") or {}
+    ).get("risers", []) + (movers.get("h24") or {}).get("fallers", []):
+        iid = m.get("item_id")
+        if isinstance(iid, int) and iid not in by_id:
+            r = slim_row(
+                {
+                    "item_id": iid,
+                    "name": m.get("name"),
+                    "quality": m.get("quality"),
+                    "item_class": m.get("item_class"),
+                    "item_subclass": m.get("item_subclass"),
+                    "price": m.get("median_unit") or m.get("min_unit"),
+                    "min_unit": m.get("min_unit"),
+                    "median_unit": m.get("median_unit"),
+                    "market_value": m.get("market_value"),
+                    "sold_per_day": m.get("sold_per_day"),
+                    "quantity": m.get("quantity"),
+                    "median_change_pct": m.get("median_change_pct"),
+                },
+                is_tracked=False,
+            )
+            if r:
+                by_id[iid] = r
+
+    # Priority 4: top crafting products & reagents across all scanned professions
+    for prof_rows in crafting.values():
+        if not isinstance(prof_rows, list):
+            continue
+        for c in prof_rows[:30]:
+            item = c.get("item") or {}
+            iid = item.get("item_id")
+            if isinstance(iid, int) and iid not in by_id and (num(c.get("sold_per_day")) or 0) >= 3:
+                r = slim_row(
+                    {
+                        "item_id": iid,
+                        "name": item.get("name"),
+                        "quality": item.get("quality"),
+                        "price": c.get("unit_value"),
+                        "market_value": c.get("unit_value"),
+                        "sold_per_day": c.get("sold_per_day"),
+                    },
+                    is_tracked=False,
+                )
+                if r:
+                    by_id[iid] = r
+
+    # Balanced selection up to MAX_EXPANDED_ITEMS: keep all tracked, deals, movers first,
+    # then top liquid representatives per category, then highest sold_per_day overall.
+    selected: dict[int, dict] = {}
+    for iid, r in by_id.items():
+        if r["is_tracked"] or r["in_deals"] or r["in_movers"]:
+            selected[iid] = r
+
+    cats = ("consumables", "enchanting", "elementals", "metals", "cloth_leather", "herbs", "event_mats", "recipes", "other")
+    per_cat_quota = 22
+    for cat in cats:
+        pool = [r for iid, r in by_id.items() if iid not in selected and r["category"] == cat]
+        pool.sort(key=lambda x: x["sold_per_day"], reverse=True)
+        for r in pool[:per_cat_quota]:
+            if len(selected) >= MAX_EXPANDED_ITEMS:
+                break
+            selected[r["item_id"]] = r
+
+    remaining = [r for iid, r in by_id.items() if iid not in selected]
+    remaining.sort(key=lambda x: x["sold_per_day"], reverse=True)
+    for r in remaining:
+        if len(selected) >= MAX_EXPANDED_ITEMS:
+            break
+        selected[r["item_id"]] = r
+
+    items_out = sorted(
+        selected.values(),
+        key=lambda x: (1 if x["is_tracked"] else 0, 1 if x["in_deals"] else 0, x["sold_per_day"]),
+        reverse=True,
+    )
+    cat_counts: dict[str, int] = {}
+    for r in items_out:
+        c = r["category"]
+        cat_counts[c] = cat_counts.get(c, 0) + 1
+    return items_out, dict(sorted(cat_counts.items(), key=lambda x: x[1], reverse=True))
+
+
 # --------------------------------------------------------------------------- main
 
 
 def main() -> int:
+    run_start = time.monotonic()
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     now = datetime.now(timezone.utc)
     prev = load_json(OUT_PATH, {})
     stale: list[str] = []
 
     def keep_prev(fresh, section: str, prev_value):
-        """Reuse the previous snapshot's section when an endpoint fails this run."""
         if fresh is not None:
             return fresh
         stale.append(section)
@@ -514,26 +1036,29 @@ def main() -> int:
         log("ERROR: market endpoint returned no rows")
         return 1
     current = {it["key"]: it for it in tracked_items if it.get("key")}
+    current_by_id = {it["item_id"]: it for it in tracked_items if isinstance(it.get("item_id"), int)}
 
-    history = {}
-    for key in HISTORY_KEYS:
-        iid, name = TRACKED[key]
-        pts = keep_prev(fetch_history(iid), f"history.{key}", (prev.get("history", {}).get(key) or {}).get("points") or [])
-        history[key] = {"item_id": iid, "name": name, "points": pts}
-        log(f"history {name}: {len(pts)} days")
+    # 1. Bulk market scan across major categories
+    bulk_items, scan_sources = fetch_bulk_market_pages(run_start)
 
-    # 7d change from history onto the tracked rows
-    for it in tracked_items:
-        pts = history.get(it.get("key") or "", {}).get("points") or []
-        if len(pts) >= 2:
-            it["change_7d_pct"] = pct_change(pts[-1]["price"], pts[0]["price"])
-
+    # 2. Multi-profession crafting scan (keeps alchemy & tailoring compatible)
     prev_craft = prev.get("crafting") or {}
-    alchemy = keep_prev(fetch_crafting(PROFESSIONS["alchemy"]), "crafting.alchemy", prev_craft.get("alchemy") or [])
-    tailoring = keep_prev(fetch_crafting(PROFESSIONS["tailoring"]), "crafting.tailoring", prev_craft.get("tailoring") or [])
-    log(f"crafting: alchemy={len(alchemy)} tailoring={len(tailoring)}")
+    crafting: dict[str, list] = {}
+    professions_scanned: list[str] = []
+    for prof_name, prof_id in CRAFTING_PROFESSIONS.items():
+        if prof_name not in ("alchemy", "tailoring") and time.monotonic() - run_start > TOTAL_SCAN_BUDGET_S:
+            log(f"budget guard: skipping crafting.{prof_name}")
+            crafting[prof_name] = prev_craft.get(prof_name) or []
+            continue
+        rows = keep_prev(fetch_crafting(prof_id), f"crafting.{prof_name}", prev_craft.get(prof_name) or [])
+        crafting[prof_name] = rows
+        if rows:
+            professions_scanned.append(prof_name)
+    log(
+        "crafting: " + ", ".join(f"{k}={len(v)}" for k, v in crafting.items())
+    )
 
-    cooldowns = build_cooldown_margins(history, current, alchemy)
+    # 3. Movers & Deals
     prev_movers = prev.get("movers") or {}
     empty_movers = {"risers": [], "fallers": []}
     movers = {
@@ -541,7 +1066,117 @@ def main() -> int:
         "d7": keep_prev(fetch_movers(168), "movers.d7", prev_movers.get("d7") or {"window_hours": 168, **empty_movers}),
     }
     deals = keep_prev(fetch_deals(), "deals", prev.get("deals") or [])
-    log(f"movers h24={len(movers['h24']['risers'])}/{len(movers['h24']['fallers'])} deals={len(deals)}")
+    log(f"movers h24={len(movers['h24']['risers'])}/{len(movers['h24']['fallers'])} d7={len(movers['d7']['risers'])}/{len(movers['d7']['fallers'])} deals={len(deals)}")
+
+    # 4. Build expanded market list (150-240 high-volume items)
+    expanded_market, category_counts = build_expanded_market(tracked_items, bulk_items, movers, deals, crafting)
+    log(f"expanded_market: {len(expanded_market)} unique items {category_counts}")
+
+    # 5. History + 14-30d cycle metrics (respecting HISTORY_BUDGET_S)
+    history: dict[str, dict] = {}
+    cycle_metrics: dict[str, dict] = {}
+    prev_cycles = prev.get("cycle_metrics") or {}
+    prev_history = prev.get("history") or {}
+
+    # 5a. Core 16 tracked items: fetch 30d daily (compact 8d stored in `history`) + 14d hourly for cycle_metrics
+    daily_cache: dict[int, list[dict]] = {}
+    for key in HISTORY_KEYS:
+        iid, name = TRACKED[key]
+        cat = (current_by_id.get(iid) or {}).get("category") or classify_item(name)
+        spd = sold_per_day(current_by_id.get(iid) or {})
+
+        if time.monotonic() - run_start > HISTORY_BUDGET_S:
+            log(f"history budget reached; reusing prev for {name}")
+            pts = (prev_history.get(key) or {}).get("points") or []
+            history[key] = {"item_id": iid, "name": name, "points": pts}
+            if str(iid) in prev_cycles:
+                cycle_metrics[str(iid)] = prev_cycles[str(iid)]
+            continue
+
+        raw_daily = fetch_history_raw(iid, "day", 30)
+        if raw_daily:
+            daily_cache[iid] = raw_daily
+            pts = collapse_daily(raw_daily, max_days=8)
+        else:
+            stale.append(f"history.{key}")
+            pts = (prev_history.get(key) or {}).get("points") or []
+        history[key] = {"item_id": iid, "name": name, "points": pts}
+
+        raw_hourly = None
+        if time.monotonic() - run_start <= HISTORY_BUDGET_S:
+            raw_hourly = fetch_history_raw(iid, "hour", 14)
+        cm = compute_cycle_metrics(iid, name, cat, spd, hourly_points=raw_hourly, daily_points=raw_daily)
+        if cm:
+            cycle_metrics[str(iid)] = cm
+            log(f"cycle {name}: {cm['resolution']} ({cm['points_count']} pts, {cm['days_covered']}d) iqr={cm['volatility_iqr_pct']}%")
+        elif str(iid) in prev_cycles:
+            cycle_metrics[str(iid)] = prev_cycles[str(iid)]
+            stale.append(f"cycle_metrics.{key}")
+
+    # 7d change from history onto tracked_items & matching expanded_market rows
+    chg7_by_id: dict[int, float] = {}
+    for it in tracked_items:
+        pts = history.get(it.get("key") or "", {}).get("points") or []
+        if len(pts) >= 2:
+            c7 = pct_change(pts[-1]["price"], pts[0]["price"])
+            it["change_7d_pct"] = c7
+            if isinstance(it.get("item_id"), int) and c7 is not None:
+                chg7_by_id[it["item_id"]] = c7
+
+    # 5b. Extra top liquid items across expanded categories (14d hourly) while within budget
+    tracked_id_set = {iid for iid, _ in TRACKED.values()}
+    extra_candidates = [
+        it for it in expanded_market
+        if it["item_id"] not in tracked_id_set
+        and it["sold_per_day"] >= 20
+        and it["category"] in ("consumables", "enchanting", "elementals", "metals", "cloth_leather", "herbs")
+    ]
+    # Pick diverse top liquid items (max 3 per category first, then overall by sold_per_day)
+    picked_extras: list[dict] = []
+    seen_extra: set[int] = set()
+    for cat in ("consumables", "enchanting", "elementals", "metals", "cloth_leather", "herbs"):
+        cat_rows = sorted([x for x in extra_candidates if x["category"] == cat], key=lambda x: x["sold_per_day"], reverse=True)
+        for r in cat_rows[:3]:
+            if r["item_id"] not in seen_extra:
+                picked_extras.append(r)
+                seen_extra.add(r["item_id"])
+    extra_slots = max(0, MAX_HOURLY_CYCLE_ITEMS - len(tracked_id_set))
+    for r in picked_extras[:extra_slots]:
+        if time.monotonic() - run_start > HISTORY_BUDGET_S:
+            log("history budget reached; stopping extra hourly cycle fetches")
+            break
+        iid = r["item_id"]
+        raw_hourly = fetch_history_raw(iid, "hour", 14)
+        cm = compute_cycle_metrics(iid, r["name"], r["category"], r["sold_per_day"], hourly_points=raw_hourly)
+        if cm:
+            cycle_metrics[str(iid)] = cm
+            if cm.get("trend_7d_pct") is not None:
+                chg7_by_id[iid] = cm["trend_7d_pct"]
+            log(f"cycle+ {r['name']} [{r['category']}]: {cm['resolution']} ({cm['points_count']} pts)")
+        elif str(iid) in prev_cycles:
+            cycle_metrics[str(iid)] = prev_cycles[str(iid)]
+
+    # Sync 7d trend onto expanded_market rows
+    for it in expanded_market:
+        iid = it["item_id"]
+        if it.get("change_7d_pct") is None and iid in chg7_by_id:
+            it["change_7d_pct"] = chg7_by_id[iid]
+        elif it.get("change_7d_pct") is None and str(iid) in cycle_metrics:
+            it["change_7d_pct"] = cycle_metrics[str(iid)].get("trend_7d_pct")
+
+    cooldowns = build_cooldown_margins(history, current, crafting.get("alchemy") or [])
+    fetch_duration_s = round(time.monotonic() - run_start, 1)
+    hourly_count = sum(1 for c in cycle_metrics.values() if c.get("resolution") == "hour")
+
+    market_scan_stats = {
+        "total_unique_items_scanned": len(expanded_market),
+        "category_counts": category_counts,
+        "history_items_count": len(cycle_metrics),
+        "hourly_history_items_count": hourly_count,
+        "professions_scanned": professions_scanned,
+        "scan_sources": scan_sources,
+        "fetch_duration_s": fetch_duration_s,
+    }
 
     out = {
         "generated_at_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -551,10 +1186,13 @@ def main() -> int:
         "as_of": market_raw.get("as_of"),
         "ah_cut": 0.05,
         "extra_item_ids": extras,
+        "market_scan_stats": market_scan_stats,
         "tracked_items": tracked_items,
+        "expanded_market": expanded_market,
         "history": history,
+        "cycle_metrics": cycle_metrics,
         "cooldown_margins": cooldowns,
-        "crafting": {"alchemy": alchemy, "tailoring": tailoring},
+        "crafting": crafting,
         "movers": movers,
         "deals": deals,
         "stale_sections": stale,
@@ -568,7 +1206,11 @@ def main() -> int:
             pass
 
     OUT_PATH.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
-    log(f"wrote {OUT_PATH.relative_to(ROOT)} ({OUT_PATH.stat().st_size // 1024} KB)")
+    log(
+        f"wrote {OUT_PATH.relative_to(ROOT)} ({OUT_PATH.stat().st_size // 1024} KB) "
+        f"items={len(expanded_market)} cycles={len(cycle_metrics)} ({hourly_count} hourly) "
+        f"duration={fetch_duration_s:.1f}s"
+    )
     return 0
 
 

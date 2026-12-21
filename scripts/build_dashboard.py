@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Render index.html from data/latest.json + data/gemini_analysis.json.
+"""Render index.html (v2 deep-analysis dashboard) from data/latest.json,
+data/gemini_analysis.json, and data/scorecard.json.
 
-The gold-making sections (hero, KPIs, plays, capital plan, pattern calls,
-flips) are rendered server-side so they show even without JavaScript.
-Charts and the interactive tables are drawn client-side from a JSON payload
-embedded in the page. Stdlib only.
+Handles both v1 and v2 snapshots gracefully. Server-renders core strategy,
+audit, cycle playbook, and scorecard sections so content is visible even
+without JavaScript; charts and interactive filterable tables run client-side.
+
+Pure Python 3.12 standard library.
 """
 
 from __future__ import annotations
@@ -18,12 +20,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 LATEST_PATH = ROOT / "data" / "latest.json"
 ANALYSIS_PATH = ROOT / "data" / "gemini_analysis.json"
+SCORECARD_PATH = ROOT / "data" / "scorecard.json"
 OUT_PATH = ROOT / "index.html"
 
 CHART_JS = "https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"
-TITLE = "WoW: Forever Gold Dashboard · US PvE Alliance (us-111)"
+TITLE = "WoW: Forever Gold Dashboard v2 · US PvE Alliance (us-111)"
 
-# Categorical slots (dark-mode steps, validated as a set against #1a1a19).
 SERIES = ["#3987e5", "#d95926", "#199e70", "#c98500", "#d55181", "#008300"]
 
 CD_CHART = [("mooncloth", "Mooncloth"), ("arcanite_bar", "Arcanite Bar"), ("legionite_bar", "Legionite Bar")]
@@ -37,7 +39,25 @@ TREND_CHART = [
     "flask_natural_precision",
 ]
 
-CATEGORY_ICON = {"cooldown": "⏱", "craft": "⚗", "flip": "⇄", "timing": "◷", "farm": "⛏"}
+CATEGORY_ICON = {
+    "cooldown": "⏱",
+    "craft": "⚗",
+    "flip": "⇄",
+    "shuffle": "♻",
+    "timing": "◷",
+    "farm": "⛏",
+}
+MARKET_CAT_LABEL = {
+    "consumables": "Consumables",
+    "enchanting": "Enchanting",
+    "elementals": "Elementals",
+    "metals": "Metals & Ore",
+    "cloth_leather": "Cloth & Leather",
+    "herbs": "Herbs",
+    "event_mats": "Event Mats",
+    "recipes": "Recipes",
+    "other": "Other",
+}
 PATTERN_META = {
     "dip_rebound": ("↗", "Dip → Rebound", "good"),
     "steady_floor": ("▬", "Steady Floor", "neutral"),
@@ -52,6 +72,22 @@ SENTIMENT_META = {
     "bearish": ("▼", "critical"),
 }
 RISK_META = {"low": ("●", "good"), "medium": ("◆", "warning"), "high": ("▲", "critical")}
+CONF_META = {"high": ("●", "good"), "medium": ("◆", "warning"), "low": ("○", "neutral")}
+PHASE_META = {
+    "buy": ("↓ Buy", "good"),
+    "sell": ("↑ Sell", "info"),
+    "hold": ("▬ Hold", "warning"),
+    "cooldown": ("⏱ CD", "neutral"),
+}
+FLAG_LABEL = {
+    "thin_liquidity": "Thin Liquidity",
+    "falling_knife": "Falling Knife",
+    "fake_wall": "Fake Wall / Outlier",
+    "margin_after_cut": "Weak Margin (5% Cut)",
+    "skill_lock": "Skill Lock",
+    "overpriced_entry": "Overpriced Entry",
+    "capital_trap": "Capital Trap",
+}
 
 
 def esc(v) -> str:
@@ -59,7 +95,6 @@ def esc(v) -> str:
 
 
 def fmt_gold(copper, signed: bool = False) -> str:
-    """Copper -> '38g 00s', '+12g 44s', '-45s', '24s 50c'."""
     if not isinstance(copper, (int, float)):
         return "—"
     c = int(round(copper))
@@ -75,10 +110,16 @@ def fmt_gold(copper, signed: bool = False) -> str:
     return sign + body
 
 
-def tone(copper) -> str:
-    if not isinstance(copper, (int, float)) or copper == 0:
+def fmt_pct(v, signed: bool = True) -> str:
+    if not isinstance(v, (int, float)):
+        return "—"
+    return f"{v:+.1f}%" if signed else f"{v:.1f}%"
+
+
+def tone(v) -> str:
+    if not isinstance(v, (int, float)) or v == 0:
         return ""
-    return "pos" if copper > 0 else "neg"
+    return "pos" if v > 0 else "neg"
 
 
 def load(path: Path, default):
@@ -127,7 +168,34 @@ def render_header(d: dict, a: dict) -> str:
     label = {"live": "Live", "cached": "Cached", "fallback": "Fallback"}.get(status, status.title())
     cls = {"live": "good", "cached": "warning", "fallback": "serious"}.get(status, "neutral")
     engine = a.get("engine") or "—"
+    p1 = a.get("pass1_model")
+    p2 = a.get("pass2_model")
+    two_pass = a.get("two_pass_completed")
+    screened = a.get("candidates_screened")
+    rejected = a.get("traps_rejected")
     brief_time = a.get("generated_at_ct") or "—"
+
+    scan = d.get("market_scan_stats") or {}
+    scanned_n = scan.get("total_unique_items_scanned") or len(d.get("expanded_market") or d.get("tracked_items") or [])
+    hist_n = scan.get("history_items_count") or len(d.get("cycle_metrics") or d.get("history") or {})
+    hourly_n = scan.get("hourly_history_items_count") or 0
+    dur = scan.get("fetch_duration_s")
+    scan_badge = f'<span class="badge info">{scanned_n:,} items scanned</span>'
+    if hist_n:
+        extra = f"{hourly_n} hourly" if hourly_n else "daily"
+        scan_badge += f' <span class="engine">{hist_n} cycle histories ({extra}){f" · {dur:.0f}s" if isinstance(dur, (int, float)) else ""}</span>'
+
+    if p1 or p2:
+        tp_cls = "good" if two_pass else "warning"
+        tp_lbl = "2-Pass Audit" if two_pass else "Single-Pass"
+        model_html = (
+            f'<span class="badge {tp_cls}" title="Brief generated {esc(brief_time)}">● {esc(label)} · {tp_lbl}</span> '
+            f'<div class="engine small">P1: {esc(p1 or "—")} → P2: {esc(p2 or "—")}'
+            f'{f" · {screened} screened, {rejected} rejected" if screened else ""}</div>'
+        )
+    else:
+        model_html = f'<span class="badge {cls}" title="Brief generated {esc(brief_time)}">● {esc(label)}</span> <span class="engine">{esc(engine)}</span>'
+
     stale = d.get("stale_sections") or []
     stale_html = (
         f'<p class="stale">⚠ Some endpoints were unavailable this run; reused previous data for: {esc(", ".join(stale))}</p>'
@@ -139,17 +207,32 @@ def render_header(d: dict, a: dict) -> str:
   <div class="brand">
     <div class="coin" aria-hidden="true">g</div>
     <div>
-      <h1>WoW: Forever Gold Dashboard <span class="realm">· US PvE Alliance (us-111)</span></h1>
-      <p class="tag">Actionable AH plays for Alchemy 300 / Tailoring 240 · every profit shown after the 5% AH cut</p>
+      <h1>WoW: Forever Gold Dashboard <span class="vpill">v2</span> <span class="realm">· US PvE Alliance (us-111)</span></h1>
+      <p class="tag">Two-pass AI strategy · 14–30d cycle timing · self-grading scorecard · all profits after 5% AH cut</p>
     </div>
   </div>
   <dl class="meta">
     <div><dt>Last Updated</dt><dd>{esc(d.get("generated_at_ct") or "—")}</dd></div>
     <div><dt>AH Snapshot</dt><dd>{esc(d.get("as_of_ct") or d.get("as_of") or "—")}</dd></div>
-    <div><dt>Gemini Brief</dt><dd><span class="badge {cls}" title="Brief generated {esc(brief_time)}">● {esc(label)}</span> <span class="engine">{esc(engine)}</span></dd></div>
+    <div><dt>Market Scan</dt><dd>{scan_badge}</dd></div>
+    <div><dt>Gemini Pipeline</dt><dd>{model_html}</dd></div>
   </dl>
   {stale_html}
 </header>"""
+
+
+def render_nav() -> str:
+    return """<nav class="quicknav" aria-label="Jump to section">
+  <a href="#plays">Top Plays</a>
+  <a href="#audit">Audit Traps</a>
+  <a href="#capital">Capital Plan</a>
+  <a href="#cycles">Cycle Timing</a>
+  <a href="#scorecard">Scorecard</a>
+  <a href="#opportunity-radar">Opportunity Radar</a>
+  <a href="#charts">Charts</a>
+  <a href="#crafts">Crafts</a>
+  <a href="#movers">Movers</a>
+</nav>"""
 
 
 def render_hero(a: dict) -> str:
@@ -160,7 +243,7 @@ def render_hero(a: dict) -> str:
     return f"""
 <section class="hero" aria-labelledby="hero-h">
   <div class="hero-play">
-    <p class="eyebrow">★ Highest-ROI play right now</p>
+    <p class="eyebrow">★ Highest-conviction play right now</p>
     <p class="hero-top" id="hero-h">{esc(mv.get("top_play_now") or "No play available — check back after the next snapshot.")}</p>
   </div>
   <div class="hero-verdict">
@@ -171,7 +254,7 @@ def render_hero(a: dict) -> str:
 </section>"""
 
 
-def render_kpis(d: dict) -> str:
+def render_kpis(d: dict, sc: dict) -> str:
     cds = d.get("cooldown_margins") or {}
     tiles = []
     for key, label in CD_MARGIN_KEYS:
@@ -195,6 +278,7 @@ def render_kpis(d: dict) -> str:
   <p class="kpi-sub">{delta}<span class="formula">{esc(cd.get("formula") or "")}</span></p>
 </div>"""
         )
+
     alch = (d.get("crafting") or {}).get("alchemy") or []
     flasks = [r for r in alch if "flask" in (r.get("recipe_name") or "").lower()]
     best = max(flasks, key=lambda r: r.get("profit") or float("-inf"), default=None)
@@ -209,6 +293,22 @@ def render_kpis(d: dict) -> str:
         )
     else:
         tiles.append('<div class="kpi"><p class="kpi-label">Top Flask Net Profit</p><p class="kpi-value">—</p></div>')
+
+    # Compact v2 Scorecard / Scan Coverage KPI tile
+    s = (sc.get("summary") or {}) if isinstance(sc, dict) else {}
+    wr = s.get("win_rate_pct")
+    wr_txt = f"{wr:.1f}%" if isinstance(wr, (int, float)) else "Grading…"
+    scan = d.get("market_scan_stats") or {}
+    scanned_n = scan.get("total_unique_items_scanned") or len(d.get("expanded_market") or d.get("tracked_items") or [])
+    tiles.append(
+        f"""<div class="kpi kpi-accent">
+  <p class="kpi-label">Scan &amp; Scorecard</p>
+  <p class="kpi-value info-txt">{scanned_n:,} <span class="unit">items</span></p>
+  <p class="kpi-item">Win rate: {esc(wr_txt)}</p>
+  <p class="kpi-sub"><span>{s.get("hits", 0)} hits · {s.get("misses", 0)} misses · {s.get("open_calls", 0)} open</span>
+  <span>{len(d.get("cycle_metrics") or {})} items with cycle metrics</span></p>
+</div>"""
+    )
     return f'<section class="kpis" aria-label="Key profit numbers">{"".join(tiles)}</section>'
 
 
@@ -216,17 +316,34 @@ def render_actions(a: dict) -> str:
     cards = []
     for i, x in enumerate(a.get("top_actions") or [], 1):
         cat = (x.get("category") or "craft").lower()
+        conf = (x.get("confidence") or "").lower()
+        conf_badge = ""
+        if conf in CONF_META:
+            ci, ccls = CONF_META[conf]
+            conf_badge = f'<span class="badge {ccls}">{ci} {esc(conf.title())}</span>'
+        max_buy = x.get("max_buy") or x.get("buy_target") or "—"
+        target_sell = x.get("target_sell") or x.get("sell_target") or "—"
+        buy_win = x.get("buy_window") or ""
+        sell_win = x.get("sell_window") or x.get("posting_window") or "—"
+        hold = x.get("hold_time") or ""
+        win_extra = f'<div><dt>Buy window</dt><dd>{esc(buy_win)}</dd></div>' if buy_win else ""
+        hold_extra = f'<div><dt>Hold time</dt><dd>{esc(hold)}</dd></div>' if hold else ""
         cards.append(
             f"""<article class="action cat-{esc(cat)}">
-  <div class="action-top"><span class="rank">#{i}</span><span class="cat">{CATEGORY_ICON.get(cat, "•")} {esc(cat.title())}</span></div>
+  <div class="action-top">
+    <span class="rank">#{i}</span>
+    <span class="action-badges">{conf_badge}<span class="cat">{CATEGORY_ICON.get(cat, "•")} {esc(cat.title())}</span></span>
+  </div>
   <h3>{esc(x.get("title"))}</h3>
   <p class="profit-label">Expected net profit (after 5% cut)</p>
   <p class="profit">{esc(x.get("expected_profit"))}</p>
   <dl class="facts">
-    <div><dt>Buy target</dt><dd>{esc(x.get("buy_target"))}</dd></div>
-    <div><dt>Sell target</dt><dd>{esc(x.get("sell_target"))}</dd></div>
+    <div><dt>Max buy</dt><dd>{esc(max_buy)}</dd></div>
+    <div><dt>Target sell</dt><dd>{esc(target_sell)}</dd></div>
     <div><dt>Batch size</dt><dd>{esc(x.get("batch_size"))}</dd></div>
-    <div><dt>Posting window</dt><dd>{esc(x.get("posting_window"))}</dd></div>
+    {hold_extra}
+    {win_extra}
+    <div><dt>Sell window</dt><dd>{esc(sell_win)}</dd></div>
   </dl>
   <p class="roi">💡 {esc(x.get("roi_note"))}</p>
 </article>"""
@@ -234,8 +351,41 @@ def render_actions(a: dict) -> str:
     body = "".join(cards) or '<p class="empty">No plays in the current brief.</p>'
     return f"""
 <section id="plays" aria-labelledby="plays-h">
-  <div class="sec-head"><h2 id="plays-h">Highest-ROI Gold Plays Right Now</h2><p>Exact buy/sell targets, batch sizes and posting windows. NA reset: Tue 9:00 AM CT · peak sales 7 PM – 1 AM CT.</p></div>
+  <div class="sec-head"><h2 id="plays-h">Two-Pass High-Conviction Plays</h2><p>Pass 1 screens the full market; Pass 2 stress-tests liquidity, trends, and 5% AH cut. NA reset: Tue 9:00 AM CT · peak 7 PM – 1 AM CT.</p></div>
   <div class="actions">{body}</div>
+</section>"""
+
+
+def render_audit_traps(a: dict) -> str:
+    traps = a.get("rejected_traps") or []
+    screened = a.get("candidates_screened") or 0
+    if traps:
+        cards = []
+        for t in traps:
+            flag = str(t.get("risk_flag") or "capital_trap").lower()
+            flbl = FLAG_LABEL.get(flag, flag.replace("_", " ").title())
+            cards.append(
+                f"""<article class="trap">
+  <div class="trap-head">
+    <h3>{esc(t.get("item"))}</h3>
+    <span class="badge critical">✕ {esc(flbl)}</span>
+  </div>
+  {f'<p class="trap-play"><b>Pass 1 pitched:</b> {esc(t.get("candidate_play"))}</p>' if t.get("candidate_play") else ''}
+  <p class="trap-reason"><b>Why Pass 2 killed it:</b> {esc(t.get("rejection_reason"))}</p>
+</article>"""
+            )
+        body = f'<div class="traps">{"".join(cards)}</div>'
+    else:
+        body = '<p class="empty">No rejected traps recorded in this brief (run the v2 two-pass analyzer to populate adversarial audit findings).</p>'
+    sub = (
+        f"Screened {screened} candidates and rejected {len(traps)} trap(s) before allocating capital."
+        if screened
+        else "What Pass 1 nominated and why Pass 2 rejected it (thin supply, falling knives, fake buyout walls, weak net margins)."
+    )
+    return f"""
+<section id="audit" aria-labelledby="audit-h">
+  <div class="sec-head"><h2 id="audit-h">Two-Pass Adversarial Audit — Rejected Traps</h2><p>{esc(sub)}</p></div>
+  <div class="card audit-card">{body}</div>
 </section>"""
 
 
@@ -267,10 +417,17 @@ def render_capital(a: dict) -> str:
         segs.append(f'<span class="seg reserve" style="flex:{reserve:.2f}" title="Reserve: {esc(cp.get("reserve_gold"))}"></span>')
     stack = f'<div class="stack" role="img" aria-label="Capital allocation across buckets">{"".join(segs)}</div>' if segs else ""
 
+    tiers = []
+    for lbl, field in (("250g Tier", "tier_250g"), ("500g Tier", "tier_500g"), ("1,000g+ Tier", "tier_1000g")):
+        val = cp.get(field)
+        if val:
+            tiers.append(f'<div class="tier"><h4>{esc(lbl)}</h4><p>{esc(val)}</p></div>')
+    tiers_html = f'<div class="tiers">{"".join(tiers)}</div>' if tiers else ""
+
     watch = "".join(f"<li>{esc(w)}</li>" for w in (a.get("watchouts") or [])) or "<li>No watchouts flagged.</li>"
     return f"""
 <section id="capital" aria-labelledby="cap-h">
-  <div class="sec-head"><h2 id="cap-h">Capital Deployment Plan</h2><p>~{esc(start_s)} starting capital → scaling up. Never get trapped holding falling knives.</p></div>
+  <div class="sec-head"><h2 id="cap-h">Capital Deployment Plan</h2><p>~{esc(start_s)} starting capital → scaling through 500g and 1,000g+ tiers.</p></div>
   <div class="capital-grid">
     <div class="card capital">
       <div class="cap-summary">
@@ -279,6 +436,7 @@ def render_capital(a: dict) -> str:
       </div>
       {stack}
       <div class="allocs">{"".join(cards) or '<p class="empty">No allocations in the current brief.</p>'}</div>
+      {tiers_html}
       <div class="scale"><p class="kpi-label">Scale-up rule (500g / 1,000g+)</p><p>{esc(cp.get("scale_up_rule") or "—")}</p></div>
     </div>
     <aside class="card watchouts" aria-label="Watchouts">
@@ -286,6 +444,164 @@ def render_capital(a: dict) -> str:
       <ul>{watch}</ul>
     </aside>
   </div>
+</section>"""
+
+
+def render_cycle_timing(d: dict, a: dict) -> str:
+    playbook = a.get("cycle_timing_playbook") or []
+    pb_cards = []
+    for p in playbook:
+        phase = str(p.get("phase") or "hold").lower()
+        plbl, pcls = PHASE_META.get(phase, PHASE_META["hold"])
+        pb_cards.append(
+            f"""<div class="pb-card">
+  <div class="pb-head"><h3>{esc(p.get("window"))}</h3><span class="badge {pcls}">{esc(plbl)}</span></div>
+  <p class="pb-targets"><b>Targets:</b> {esc(p.get("targets"))}</p>
+  <p class="pb-why">{esc(p.get("rationale"))}</p>
+</div>"""
+        )
+    pb_html = (
+        f'<div class="pb-grid">{"".join(pb_cards)}</div>'
+        if pb_cards
+        else '<p class="empty">No custom cycle playbook in this brief yet. Standard US CT rule: buy dips Wed–Fri off-peak, sell Mon 7 PM – Tue 9 AM CT reset window.</p>'
+    )
+    has_cycles = bool(d.get("cycle_metrics"))
+    tbl_placeholder = (
+        '<div class="tbl-wrap tall"><table class="data sortable" id="cycle-table">'
+        '<thead><tr>'
+        '<th data-key="name">Item</th>'
+        '<th data-key="cat">Category</th>'
+        '<th data-key="peak_prem" class="num sorted desc">Peak vs Off-Peak</th>'
+        '<th data-key="reset_pct" class="num">Tue Reset / Midwk</th>'
+        '<th data-key="t7" class="num">7d</th>'
+        '<th data-key="t14" class="num">14d</th>'
+        '<th data-key="t30" class="num">30d</th>'
+        '<th data-key="iqr" class="num">IQR Vol</th>'
+        '<th data-key="spd" class="num">Sold/Day</th>'
+        '<th>Best Buy / Sell (CT)</th>'
+        '</tr></thead><tbody><tr><td colspan="10" class="empty">Loading cycle metrics…</td></tr></tbody></table></div>'
+        if has_cycles
+        else '<p class="empty">Hourly/daily cycle_metrics will appear here after the next v2 fetch run.</p>'
+    )
+    return f"""
+<section id="cycles" aria-labelledby="cycles-h">
+  <div class="sec-head"><h2 id="cycles-h">14–30 Day Cycle Timing &amp; Raid-Night Playbook</h2><p>America/Chicago (CT) day-of-week patterns, 7 PM – 1 AM CT raid peak vs off-peak premiums, and Tue 9 AM CT reset ratios.</p></div>
+  {pb_html}
+  <div class="card">
+    <div class="toolbar">
+      <h3 class="card-h" style="margin:0;flex:1">Per-Item Cycle &amp; Volatility Metrics</h3>
+      <input type="search" id="cycle-search" placeholder="Filter cycle items…" aria-label="Filter cycle items">
+    </div>
+    {tbl_placeholder}
+  </div>
+</section>"""
+
+
+def render_scorecard(sc: dict, a: dict) -> str:
+    summary = (sc.get("summary") or a.get("scorecard_snapshot") or {}) if isinstance(sc, dict) else (a.get("scorecard_snapshot") or {})
+    calls = (sc.get("calls") or []) if isinstance(sc, dict) else []
+    wr = summary.get("win_rate_pct")
+    roi = summary.get("avg_net_roi_pct")
+    wr_txt = f"{wr:.1f}%" if isinstance(wr, (int, float)) else "—"
+    roi_txt = f"{roi:+.1f}%" if isinstance(roi, (int, float)) else "—"
+
+    stats = [
+        ("Total Calls", str(summary.get("total_calls", 0)), ""),
+        ("Graded", str(summary.get("graded_calls", 0)), ""),
+        ("Hits", str(summary.get("hits", 0)), "pos"),
+        ("Misses", str(summary.get("misses", 0)), "neg" if summary.get("misses", 0) else ""),
+        ("Open", str(summary.get("open_calls", 0)), ""),
+        ("Win Rate", wr_txt, "pos" if isinstance(wr, (int, float)) and wr >= 50 else ""),
+        ("Avg Net ROI", roi_txt, tone(roi)),
+    ]
+    stat_html = "".join(
+        f'<div class="sc-stat"><span class="sc-lbl">{esc(lbl)}</span><b class="sc-val {cls}">{esc(val)}</b></div>'
+        for lbl, val, cls in stats
+    )
+
+    if calls:
+        recent = sorted(calls, key=lambda c: c.get("graded_at_utc") or c.get("created_at_utc") or "", reverse=True)[:20]
+        rows = []
+        for c in recent:
+            st = str(c.get("status") or "open").lower()
+            scls = {"hit": "good", "miss": "critical", "expired": "warning", "open": "info"}.get(st, "neutral")
+            roi_c = c.get("theoretical_net_roi_pct")
+            roi_str = f"{roi_c:+.1f}%" if isinstance(roi_c, (int, float)) else "—"
+            dt_str = (c.get("created_at_utc") or "")[:10]
+            rows.append(
+                f"""<tr>
+  <td><b>{esc(c.get("item_name") or c.get("title"))}</b><div class="reag">{esc(c.get("title"))}</div></td>
+  <td><span class="prof-tag">{esc(str(c.get("category") or "").title())}</span></td>
+  <td><span class="badge {scls}">{esc(st.upper())}</span>{f'<div class="reag">{esc(c.get("grade_reason"))}</div>' if c.get("grade_reason") else ''}</td>
+  <td class="num">{fmt_gold(c.get("max_buy_copper"))}</td>
+  <td class="num">{fmt_gold(c.get("target_sell_copper"))}</td>
+  <td class="num">{fmt_gold(c.get("last_price_copper"))}</td>
+  <td class="num {tone(roi_c)}"><b>{esc(roi_str)}</b></td>
+  <td class="num muted small">{esc(dt_str)}</td>
+</tr>"""
+            )
+        tbl = (
+            '<div class="tbl-wrap tall"><table class="data"><thead><tr>'
+            '<th>Item / Call</th><th>Type</th><th>Status</th>'
+            '<th class="num">Max Buy</th><th class="num">Target Sell</th><th class="num">Last Price</th>'
+            '<th class="num">Net ROI</th><th class="num">Date</th>'
+            f'</tr></thead><tbody>{"".join(rows)}</tbody></table></div>'
+        )
+    else:
+        tbl = '<p class="empty">Scorecard initialized — open calls will be tracked and graded automatically on subsequent runs.</p>'
+
+    return f"""
+<section id="scorecard" aria-labelledby="scorecard-h">
+  <div class="sec-head"><h2 id="scorecard-h">Gemini Self-Grading Scorecard</h2><p>Tracks prior calls against live Forever AH prices (rolling 60d / 200 calls). Results feed back into Pass 1 &amp; Pass 2 prompts.</p></div>
+  <div class="card">
+    <div class="sc-grid">{stat_html}</div>
+    {tbl}
+  </div>
+</section>"""
+
+
+def render_opportunity_radar(d: dict) -> str:
+    has_exp = bool(d.get("expanded_market"))
+    if not has_exp:
+        body = '<p class="empty">Expanded market scan table (150–240 items) will populate after the next v2 fetch run.</p>'
+    else:
+        body = """
+    <div class="toolbar">
+      <div class="seg-toggle" role="tablist" id="opp-tabs">
+        <button type="button" class="active" data-cat="all">All</button>
+        <button type="button" data-cat="consumables">Consumables</button>
+        <button type="button" data-cat="enchanting">Enchanting</button>
+        <button type="button" data-cat="elementals">Elementals</button>
+        <button type="button" data-cat="metals">Metals</button>
+        <button type="button" data-cat="cloth_leather">Cloth/Leather</button>
+        <button type="button" data-cat="herbs">Herbs</button>
+        <button type="button" data-cat="event_mats">Event</button>
+        <button type="button" data-cat="recipes">Recipes</button>
+      </div>
+      <label class="toggle-chk"><input type="checkbox" id="opp-flags"> Deals/Movers only</label>
+      <input type="search" id="opp-search" placeholder="Search 200+ scanned items…" aria-label="Search expanded market">
+      <span id="opp-count" class="muted"></span>
+    </div>
+    <div class="tbl-wrap tall">
+      <table class="data sortable" id="opp-table">
+        <thead><tr>
+          <th data-key="name">Item</th>
+          <th data-key="cat">Category</th>
+          <th data-key="price" class="num">Price (p10)</th>
+          <th data-key="mv" class="num">Market Value</th>
+          <th data-key="disc" class="num">Discount</th>
+          <th data-key="c24" class="num">24h</th>
+          <th data-key="c7" class="num">7d</th>
+          <th data-key="spd" class="num sorted desc">Sold/Day</th>
+          <th data-key="qty" class="num">Listed Qty</th>
+        </tr></thead>
+        <tbody><tr><td colspan="9" class="empty">Enable JavaScript to view the opportunity radar.</td></tr></tbody>
+      </table>
+    </div>"""
+    return f"""
+<section id="opportunity-radar" aria-labelledby="opp-h">
+  <div class="sec-head"><h2 id="opp-h">Expanded Market Opportunity Radar</h2><p>Full-market scan across consumables, enchanting mats, elementals, metals, cloth/leather, herbs, event mats, and recipes.</p></div>
+  <div class="card">{body}</div>
 </section>"""
 
 
@@ -321,17 +637,20 @@ def render_charts() -> str:
 </section>"""
 
 
-def render_crafts() -> str:
-    return """
+def render_crafts(d: dict) -> str:
+    crafting = d.get("crafting") or {}
+    profs = [p for p in ("alchemy", "tailoring", "enchanting", "blacksmithing", "leatherworking", "engineering", "cooking") if crafting.get(p)]
+    if not profs:
+        profs = ["alchemy", "tailoring"]
+    buttons = ['<button type="button" class="active" data-prof="core">Alchemy + Tailoring</button>', '<button type="button" data-prof="all">All Profs</button>']
+    for p in profs:
+        buttons.append(f'<button type="button" data-prof="{esc(p.title())}">{esc(p.title())}</button>')
+    return f"""
 <section id="crafts" aria-labelledby="crafts-h">
-  <div class="sec-head"><h2 id="crafts-h">Alchemy 300 &amp; Tailoring 240 Craft Profits</h2><p>Complete-data recipes only. Net profit = market value × 0.95 − mat cost. Verify each recipe's skill requirement before buying mats.</p></div>
+  <div class="sec-head"><h2 id="crafts-h">Crafting Profits (Alchemy 300 / Tailoring 240 + Cross-Market)</h2><p>Complete-data recipes only. Net profit = market value × 0.95 − mat cost. Verify recipe skill reqs before buying mats (Mooncloth IS unlocked at Tailoring 230/240).</p></div>
   <div class="card">
     <div class="toolbar">
-      <div class="seg-toggle" role="tablist" id="craft-tabs">
-        <button type="button" class="active" data-prof="all">All</button>
-        <button type="button" data-prof="Alchemy">Alchemy</button>
-        <button type="button" data-prof="Tailoring">Tailoring</button>
-      </div>
+      <div class="seg-toggle" role="tablist" id="craft-tabs">{"".join(buttons)}</div>
       <input type="search" id="craft-search" placeholder="Search recipe or reagent…" aria-label="Search crafts">
       <span id="craft-count" class="muted"></span>
     </div>
@@ -432,7 +751,7 @@ def render_movers() -> str:
 def render_footer() -> str:
     return """
 <footer>
-  <p>Data from <a href="https://forever-ah.com" rel="noopener">Forever AH</a>, built on Blizzard's Battle.net API. Strategy brief generated by Google Gemini — not financial advice; verify prices in game before buying.</p>
+  <p>Data from <a href="https://forever-ah.com" rel="noopener">Forever AH</a>, built on Blizzard's Battle.net API. Two-pass strategy brief generated by Google Gemini — not financial advice; verify prices in game before buying.</p>
   <p class="muted">World of Warcraft and Blizzard Entertainment are trademarks or registered trademarks of Blizzard Entertainment, Inc. in the U.S. and/or other countries. This is an unofficial fan project, not affiliated with or endorsed by Blizzard Entertainment.</p>
 </footer>"""
 
@@ -472,8 +791,12 @@ def build_payload(d: dict) -> dict:
     }
 
     crafts = []
-    for prof_key in ("alchemy", "tailoring"):
-        for r in (d.get("crafting") or {}).get(prof_key) or []:
+    crafting = d.get("crafting") or {}
+    for prof_key, rows in crafting.items():
+        if not isinstance(rows, list):
+            continue
+        limit = 100 if prof_key in ("alchemy", "tailoring") else 35
+        for r in rows[:limit]:
             qty = r.get("crafted_quantity") or 1
             crafts.append(
                 {
@@ -505,6 +828,53 @@ def build_payload(d: dict) -> dict:
         for r in d.get("deals") or []
     ]
 
+    opp_rows = [
+        {
+            "name": it.get("name"),
+            "cat": it.get("category") or "other",
+            "cat_label": MARKET_CAT_LABEL.get(it.get("category") or "other", "Other"),
+            "price": it.get("price"),
+            "mv": it.get("market_value"),
+            "disc": it.get("discount_pct"),
+            "c24": it.get("change_24h_pct"),
+            "c7": it.get("change_7d_pct"),
+            "spd": it.get("sold_per_day"),
+            "qty": it.get("quantity"),
+            "in_deals": bool(it.get("in_deals")),
+            "in_movers": bool(it.get("in_movers")),
+            "is_tracked": bool(it.get("is_tracked")),
+        }
+        for it in (d.get("expanded_market") or [])
+    ]
+
+    cycle_rows = []
+    for cm in (d.get("cycle_metrics") or {}).values():
+        if not isinstance(cm, dict):
+            continue
+        pvo = cm.get("peak_vs_offpeak") or {}
+        cycle_rows.append(
+            {
+                "name": cm.get("name"),
+                "cat": MARKET_CAT_LABEL.get(cm.get("category") or "other", "Other"),
+                "res": cm.get("resolution"),
+                "days": cm.get("days_covered"),
+                "peak_ratio": pvo.get("peak_to_offpeak_ratio"),
+                "peak_prem": pvo.get("peak_premium_pct"),
+                "reset_ratio": pvo.get("reset_vs_midweek_ratio"),
+                "reset_pct": pvo.get("reset_vs_midweek_pct"),
+                "t7": cm.get("trend_7d_pct"),
+                "t14": cm.get("trend_14d_pct"),
+                "t30": cm.get("trend_30d_pct"),
+                "iqr": cm.get("volatility_iqr_pct"),
+                "p25": cm.get("p25_copper"),
+                "p50": cm.get("p50_copper"),
+                "p75": cm.get("p75_copper"),
+                "spd": cm.get("est_daily_volume"),
+                "buy_win": cm.get("best_buy_window"),
+                "sell_win": cm.get("best_sell_window"),
+            }
+        )
+
     def slim_movers(m):
         keep = ("name", "median_change_pct", "median_unit", "prev_median_unit", "sold_per_day")
         return {side: [{k: r.get(k) for k in keep} for r in (m or {}).get(side) or []] for side in ("risers", "fallers")}
@@ -516,12 +886,13 @@ def build_payload(d: dict) -> dict:
         "trend": trend_payload,
         "crafts": crafts,
         "deals": deals,
+        "opp": opp_rows,
+        "cycles": cycle_rows,
         "movers": {"h24": slim_movers(movers.get("h24")), "d7": slim_movers(movers.get("d7"))},
     }
 
 
 def embed_json(obj) -> str:
-    """JSON safe to inline inside <script>: no '<' can close the tag or open a comment."""
     s = json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
     return s.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
 
@@ -539,14 +910,14 @@ CSS = r"""
   --radius:14px;
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 a{color:var(--gold-2)}
-.wrap{max-width:1280px;margin:0 auto;padding:20px 18px 40px}
-h1,h2,h3{margin:0;line-height:1.25}
+.wrap{max-width:1320px;margin:0 auto;padding:20px 18px 40px}
+h1,h2,h3,h4{margin:0;line-height:1.25}
 section{margin-top:30px}
 .muted{color:var(--muted)}.small{font-size:12px}
-.pos{color:var(--pos)}.neg{color:var(--neg)}
+.pos{color:var(--pos)}.neg{color:var(--neg)}.info-txt{color:#6aa8f0}
 .card{background:var(--surface);border:1px solid var(--ring);border-radius:var(--radius);padding:18px;margin-top:14px}
 .card-h{font-size:15px;margin-bottom:10px}
 .sec-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px}
@@ -560,57 +931,77 @@ section{margin-top:30px}
 .top{display:grid;grid-template-columns:1fr auto;gap:14px 24px;align-items:center;padding-bottom:16px;border-bottom:1px solid var(--line)}
 .brand{display:flex;gap:14px;align-items:center}
 .coin{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:22px;color:#3a2a05;background:radial-gradient(circle at 35% 30%,#fff1b8,#e2b552 45%,#a77a1c);box-shadow:0 0 0 2px #5a4512,0 4px 18px rgba(226,181,82,.25)}
-h1{font-size:22px;letter-spacing:-.01em}
+h1{font-size:21px;letter-spacing:-.01em}
+.vpill{font-size:11px;vertical-align:middle;padding:2px 7px;border-radius:6px;background:#3987e522;border:1px solid #3987e588;color:#7bb5f7;font-weight:700}
 .realm{color:var(--gold)}
 .tag{margin:2px 0 0;color:var(--muted);font-size:13px}
-.meta{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:10px 22px;margin:0;justify-content:flex-end}
 .meta div{min-width:0}
 .meta dt{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
-.meta dd{margin:0;font-size:14px;font-variant-numeric:tabular-nums}
+.meta dd{margin:0;font-size:13px;font-variant-numeric:tabular-nums}
 .engine{color:var(--ink-2);font-size:12px}
 
+.quicknav{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.quicknav a{text-decoration:none;font-size:12px;font-weight:600;color:var(--ink-2);background:var(--surface);border:1px solid var(--line);padding:5px 11px;border-radius:999px}
+.quicknav a:hover{border-color:var(--gold);color:var(--gold-2)}
+
 /* badges */
-.badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid currentColor;white-space:nowrap;background:rgba(255,255,255,.03)}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid currentColor;white-space:nowrap;background:rgba(255,255,255,.03)}
 .badge.good{color:var(--good)}.badge.warning{color:var(--warning)}.badge.serious{color:var(--serious)}
 .badge.critical{color:#ef6262}.badge.info{color:#6aa8f0}.badge.neutral{color:var(--ink-2)}
+.flag-mini{display:inline-block;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:4px;font-weight:700;vertical-align:middle}
+.flag-mini.deal{background:#199e7033;color:#4cd9a6;border:1px solid #199e7066}
+.flag-mini.mover{background:#c9850033;color:#f5bf4f;border:1px solid #c9850066}
+.flag-mini.trk{background:#3987e533;color:#7bb5f7;border:1px solid #3987e566}
 
 /* hero */
-.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:0;margin-top:22px;border-radius:18px;overflow:hidden;border:1px solid #5a4512;background:linear-gradient(135deg,#2b2209 0%,#1a1a19 55%)}
-.hero-play{padding:24px 26px;border-right:1px solid rgba(226,181,82,.22)}
+.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:0;margin-top:18px;border-radius:18px;overflow:hidden;border:1px solid #5a4512;background:linear-gradient(135deg,#2b2209 0%,#1a1a19 55%)}
+.hero-play{padding:22px 26px;border-right:1px solid rgba(226,181,82,.22)}
 .eyebrow{margin:0 0 8px;color:var(--gold);font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
-.hero-top{margin:0;font-size:22px;font-weight:700;line-height:1.35;color:#fff7dd}
-.hero-verdict{padding:24px 26px}
+.hero-top{margin:0;font-size:21px;font-weight:700;line-height:1.35;color:#fff7dd}
+.hero-verdict{padding:22px 26px}
 .verdict-head{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
-.verdict-head h2{font-size:18px}
+.verdict-head h2{font-size:17px}
 .hero-verdict p{margin:10px 0 0;color:var(--ink-2)}
 .cached-note{font-size:12px;color:var(--warning)!important}
 
 /* kpis */
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
-.kpi{background:var(--surface);border:1px solid var(--ring);border-radius:var(--radius);padding:16px 18px;display:flex;flex-direction:column;gap:4px;min-width:0}
-.kpi-label{margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
-.kpi-value{margin:0;font-size:28px;font-weight:700;letter-spacing:-.01em}
-.kpi-item{margin:0;color:var(--gold-2);font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:16px}
+.kpi{background:var(--surface);border:1px solid var(--ring);border-radius:var(--radius);padding:15px 16px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.kpi-accent{border-color:#2e4a6e;background:linear-gradient(180deg,#151e29,#1a1a19)}
+.kpi-label{margin:0;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.kpi-value{margin:0;font-size:25px;font-weight:700;letter-spacing:-.01em}
+.kpi-value .unit{font-size:14px;font-weight:500;color:var(--muted)}
+.kpi-item{margin:0;color:var(--gold-2);font-weight:600;font-size:14px}
 .kpi-sub{margin:0;display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted)}
 .delta{font-weight:600}
 .formula{font-size:11px}
 .spark{display:block;margin:2px 0}
 
 /* actions */
-.actions{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:14px}
+.actions{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;margin-top:14px}
 .action{background:var(--surface);border:1px solid var(--ring);border-radius:var(--radius);padding:16px 18px;display:flex;flex-direction:column;gap:6px;border-top:3px solid var(--c,#3987e5)}
-.cat-cooldown{--c:#3987e5}.cat-craft{--c:#d95926}.cat-flip{--c:#199e70}.cat-timing{--c:#c98500}.cat-farm{--c:#d55181}
-.action-top{display:flex;justify-content:space-between;align-items:center}
+.cat-cooldown{--c:#3987e5}.cat-craft{--c:#d95926}.cat-flip{--c:#199e70}.cat-shuffle{--c:#9b5de5}.cat-timing{--c:#c98500}.cat-farm{--c:#d55181}
+.action-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.action-badges{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .rank{font-weight:800;color:var(--muted)}
-.cat{font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--c);color:#fff}
+.cat{font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--c);color:#fff}
 .cat-timing .cat{color:#0b0b0b}
-.action h3{font-size:17px}
+.action h3{font-size:16px}
 .profit-label{margin:4px 0 0;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
-.profit{margin:0;font-size:20px;font-weight:800;color:var(--pos)}
+.profit{margin:0;font-size:19px;font-weight:800;color:var(--pos)}
 .facts{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin:6px 0 0}
 .facts dt{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
 .facts dd{margin:0;font-size:13px;color:var(--ink)}
 .roi{margin:6px 0 0;padding-top:8px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-2)}
+
+/* adversarial audit traps */
+.audit-card{border-color:#5a2626;background:linear-gradient(180deg,#211414,#1a1a19)}
+.traps{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.trap{background:rgba(0,0,0,.25);border:1px solid #4a2626;border-left:3px solid #d03b3b;border-radius:10px;padding:13px 15px}
+.trap-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.trap-head h3{font-size:15px;color:#ffd3d3}
+.trap-play,.trap-reason{margin:7px 0 0;font-size:13px;color:var(--ink-2)}
 
 /* capital */
 .capital-grid{display:grid;grid-template-columns:2.2fr 1fr;gap:14px}
@@ -625,18 +1016,36 @@ h1{font-size:22px;letter-spacing:-.01em}
 .alloc{background:var(--surface-2);border-radius:12px;padding:12px 14px}
 .alloc-head{display:flex;align-items:center;gap:8px}
 .alloc-head h3{font-size:14px;flex:1}
-.alloc-amt{font-weight:800;color:var(--gold-2);font-size:17px}
+.alloc-amt{font-weight:800;color:var(--gold-2);font-size:16px}
 .swatch{width:10px;height:10px;border-radius:3px;flex:none}
 .bar{height:6px;background:var(--line);border-radius:3px;margin:8px 0;overflow:hidden}
 .bar span{display:block;height:100%;border-radius:3px}
 .alloc-play{margin:0;font-size:13px;color:var(--ink-2)}
 .alloc-foot{margin:8px 0 0;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
 .alloc-foot b{color:var(--pos)}
+.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.tier{background:#181816;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.tier h4{font-size:12px;color:var(--gold-2);text-transform:uppercase;letter-spacing:.05em}
+.tier p{margin:4px 0 0;font-size:13px;color:var(--ink-2)}
 .scale{margin-top:14px;padding:12px 14px;border:1px dashed #5a4512;border-radius:12px;background:#1f1b10}
 .scale p:last-child{margin:4px 0 0}
 .watchouts{align-self:start;border-color:#5a3a1c;background:linear-gradient(180deg,#2a1d12,#1a1a19)}
 .watchouts h3{color:var(--serious);font-size:16px}
 .watchouts ul{margin:10px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:10px;color:var(--ink-2);font-size:14px}
+
+/* cycle playbook */
+.pb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:14px}
+.pb-card{background:var(--surface);border:1px solid var(--ring);border-radius:var(--radius);padding:14px 16px}
+.pb-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.pb-head h3{font-size:15px}
+.pb-targets{margin:8px 0 0;font-size:13px}
+.pb-why{margin:5px 0 0;font-size:12px;color:var(--muted)}
+
+/* scorecard */
+.sc-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-bottom:14px}
+.sc-stat{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-align:center}
+.sc-lbl{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.sc-val{display:block;font-size:20px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}
 
 /* charts */
 .charts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -648,18 +1057,19 @@ h1{font-size:22px;letter-spacing:-.01em}
 
 /* controls */
 .seg-toggle{display:inline-flex;background:var(--page);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}
-.seg-toggle button{font:inherit;font-size:13px;background:transparent;color:var(--ink-2);border:0;border-radius:7px;padding:5px 12px;cursor:pointer}
+.seg-toggle button{font:inherit;font-size:12px;background:transparent;color:var(--ink-2);border:0;border-radius:7px;padding:5px 10px;cursor:pointer}
 .seg-toggle button:hover{background:rgba(255,255,255,.05)}
 .seg-toggle button.active{background:var(--surface-2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ring);font-weight:600}
 .seg-toggle button:focus-visible,input:focus-visible,th:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.toolbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:12px}
-input[type=search]{font:inherit;font-size:14px;background:var(--page);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px 12px;min-width:220px;flex:1;max-width:360px}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;margin-bottom:12px}
+.toggle-chk{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-2);cursor:pointer;white-space:nowrap}
+input[type=search]{font:inherit;font-size:13px;background:var(--page);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px 12px;min-width:190px;flex:1;max-width:320px}
 
 /* tables */
 .tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-.tbl-wrap.tall{max-height:560px;overflow-y:auto}
+.tbl-wrap.tall{max-height:540px;overflow-y:auto}
 table.data{width:100%;border-collapse:collapse;font-size:13px}
-table.data th{position:sticky;top:0;background:var(--surface);text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--axis);white-space:nowrap}
+table.data th{position:sticky;top:0;background:var(--surface);text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--axis);white-space:nowrap;z-index:1}
 table.data td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 table.data td:first-child{min-width:150px}
 table.data tr:hover td{background:rgba(255,255,255,.025)}
@@ -669,7 +1079,7 @@ table.sortable th::after{content:" ⇅";opacity:.35}
 table.sortable th.sorted.desc::after{content:" ▼";opacity:1;color:var(--gold)}
 table.sortable th.sorted.asc::after{content:" ▲";opacity:1;color:var(--gold)}
 .reag{color:var(--muted);font-size:11px;margin-top:2px}
-.prof-tag{font-size:11px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--ink-2)}
+.prof-tag{font-size:11px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--ink-2);white-space:nowrap}
 
 /* patterns & flips */
 .patterns{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:14px}
@@ -687,25 +1097,29 @@ table.sortable th.sorted.asc::after{content:" ▲";opacity:1;color:var(--gold)}
 footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-2)}
 footer p{margin:6px 0}
 
-@media (max-width:1000px){
-  .kpis{grid-template-columns:repeat(2,1fr)}
+@media (max-width:1100px){
+  .kpis{grid-template-columns:repeat(3,1fr)}
+  .sc-grid{grid-template-columns:repeat(4,1fr)}
   .charts,.capital-grid,.hero{grid-template-columns:1fr}
   .hero-play{border-right:0;border-bottom:1px solid rgba(226,181,82,.22)}
+  .tiers{grid-template-columns:1fr}
 }
-@media (max-width:640px){
+@media (max-width:700px){
   .wrap{padding:14px 12px 30px}
   .top{grid-template-columns:1fr}
-  h1{font-size:19px}
-  .hero-top{font-size:18px}
+  .meta{justify-content:flex-start}
+  h1{font-size:18px}
+  .hero-top{font-size:17px}
   .kpis{grid-template-columns:1fr 1fr;gap:10px}
-  .kpi-value{font-size:22px}
+  .kpi-value{font-size:21px}
+  .sc-grid{grid-template-columns:repeat(2,1fr)}
   .movers{grid-template-columns:1fr}
   .facts{grid-template-columns:1fr}
   .chart-box{height:280px}
   input[type=search]{max-width:none}
 }
-@media (max-width:380px){.kpis{grid-template-columns:1fr}}
-@media print{body{background:#fff;color:#000}.card,.kpi,.action{break-inside:avoid}}
+@media (max-width:400px){.kpis{grid-template-columns:1fr}}
+@media print{body{background:#fff;color:#000}.card,.kpi,.action,.trap{break-inside:avoid}}
 """
 
 JS = r"""
@@ -733,7 +1147,7 @@ JS = r"""
     return Math.round(v) + "c";
   }
   function pct(v){ return (v === null || v === undefined || isNaN(v)) ? "—" : (v > 0 ? "+" : "") + v.toFixed(1) + "%"; }
-  function tone(v){ return !v ? "" : (v > 0 ? "pos" : "neg"); }
+  function tone(v){ return (v === null || v === undefined || isNaN(v) || !v) ? "" : (v > 0 ? "pos" : "neg"); }
   function esc(s){ return String(s === null || s === undefined ? "" : s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch])); }
   function dayLabel(d){
     const dt = new Date(d + "T12:00:00Z");
@@ -741,8 +1155,9 @@ JS = r"""
   }
   function num(v){ return (typeof v === "number" && isFinite(v)) ? v : null; }
 
-  /* ---------------- chart data tables (always available) ---------------- */
+  /* ---------------- chart data tables ---------------- */
   function dataTable(el, labels, series, fmt){
+    if (!el) return;
     let h = '<table class="data"><thead><tr><th>Series</th>' + labels.map(l => '<th class="num">' + esc(dayLabel(l)) + "</th>").join("") + "</tr></thead><tbody>";
     series.forEach(s => { h += "<tr><td>" + esc(s.name) + "</td>" + s.data.map(v => '<td class="num">' + fmt(v) + "</td>").join("") + "</tr>"; });
     el.innerHTML = h + "</tbody></table>";
@@ -756,7 +1171,8 @@ JS = r"""
 
   /* ---------------- charts ---------------- */
   if (typeof window.Chart === "undefined") {
-    document.getElementById("chart-offline").hidden = false;
+    const off = document.getElementById("chart-offline");
+    if (off) off.hidden = false;
     document.querySelectorAll(".chart-box").forEach(b => { b.innerHTML = '<p class="empty">Chart unavailable offline — open “View data table”.</p>'; b.style.height = "auto"; });
   } else {
     Chart.defaults.color = "#c3c2b7";
@@ -778,7 +1194,6 @@ JS = r"""
     });
     const ds = (s, i, data) => ({label: s.name, data: data || s.data, borderColor: C[i], backgroundColor: C[i], pointBackgroundColor: C[i], spanGaps: true});
 
-    // Chart 1: cooldown margins / prices
     const cdModes = {
       margin: {sets: P.cd.margin.map((s, i) => ds(s, i)), tip: ctx => " " + ctx.dataset.label + ": " + gold(ctx.parsed.y, true) + " net"},
       price: {sets: P.cd.price.map((s, i) => ds(s, i)), tip: ctx => " " + ctx.dataset.label + ": " + gold(ctx.parsed.y)}
@@ -789,7 +1204,6 @@ JS = r"""
       options: baseOpts(goldTick, cdModes.margin.tip)
     });
 
-    // Chart 2: herbs & flasks (indexed to day 1 by default -> one comparable axis)
     const trendModes = {
       pct: {sets: P.trend.series.map((s, i) => ds(s, i, indexed(s.data))), tick: v => (v > 0 ? "+" : "") + v + "%",
             tip: ctx => " " + ctx.dataset.label + ": " + pct(ctx.parsed.y) + " (" + gold(P.trend.series[ctx.datasetIndex].data[ctx.dataIndex]) + ")"},
@@ -818,8 +1232,9 @@ JS = r"""
     });
   }
 
-  /* ---------------- sortable tables ---------------- */
+  /* ---------------- sortable helper ---------------- */
   function sortable(table, state, render){
+    if (!table) return;
     table.querySelectorAll("th[data-key]").forEach(th => {
       th.tabIndex = 0;
       const go = () => {
@@ -844,13 +1259,90 @@ JS = r"""
     };
   }
 
-  // Crafts
-  const craftState = {key: "profit", dir: "desc", prof: "all", q: ""};
+  /* ---------------- cycle timing table ---------------- */
+  const cycleTable = document.getElementById("cycle-table");
+  if (cycleTable && P.cycles && P.cycles.length) {
+    const cycleState = {key: "peak_prem", dir: "desc", q: ""};
+    const cycleBody = cycleTable.querySelector("tbody");
+    function renderCycles(){
+      const q = cycleState.q.toLowerCase();
+      const rows = P.cycles.filter(r => !q || (r.name + " " + r.cat + " " + (r.buy_win || "") + " " + (r.sell_win || "")).toLowerCase().includes(q))
+        .sort(cmp(cycleState.key, cycleState.dir));
+      cycleBody.innerHTML = rows.length ? rows.map(r => {
+        const pk = num(r.peak_prem) !== null ? (pct(r.peak_prem) + '<div class="reag">' + (num(r.peak_ratio) !== null ? r.peak_ratio.toFixed(2) + "x" : "") + "</div>") : "—";
+        const rst = num(r.reset_pct) !== null ? (pct(r.reset_pct) + '<div class="reag">' + (num(r.reset_ratio) !== null ? r.reset_ratio.toFixed(2) + "x" : "") + "</div>") : "—";
+        const band = (num(r.p25) !== null && num(r.p75) !== null) ? ('<div class="reag">p25 ' + gold(r.p25) + " · p75 " + gold(r.p75) + "</div>") : "";
+        return "<tr><td><b>" + esc(r.name) + '</b><div class="reag">' + esc(r.res) + " · " + esc(r.days) + "d</div>" + band + "</td>" +
+          '<td><span class="prof-tag">' + esc(r.cat) + "</span></td>" +
+          '<td class="num ' + tone(r.peak_prem) + '">' + pk + "</td>" +
+          '<td class="num ' + tone(r.reset_pct) + '">' + rst + "</td>" +
+          '<td class="num ' + tone(r.t7) + '">' + pct(r.t7) + "</td>" +
+          '<td class="num ' + tone(r.t14) + '">' + pct(r.t14) + "</td>" +
+          '<td class="num ' + tone(r.t30) + '">' + pct(r.t30) + "</td>" +
+          '<td class="num">' + (num(r.iqr) !== null ? r.iqr.toFixed(1) + "%" : "—") + "</td>" +
+          '<td class="num">' + (num(r.spd) !== null ? r.spd.toFixed(0) : "—") + "</td>" +
+          '<td class="small"><div><span class="pos">Buy:</span> ' + esc(r.buy_win || "—") + '</div><div><span class="info-txt">Sell:</span> ' + esc(r.sell_win || "—") + "</div></td></tr>";
+      }).join("") : '<tr><td colspan="10" class="empty">No cycle items match.</td></tr>';
+    }
+    sortable(cycleTable, cycleState, renderCycles);
+    const cs = document.getElementById("cycle-search");
+    if (cs) cs.addEventListener("input", e => { cycleState.q = e.target.value.trim(); renderCycles(); });
+    renderCycles();
+  }
+
+  /* ---------------- expanded market opportunity radar ---------------- */
+  const oppTable = document.getElementById("opp-table");
+  if (oppTable && P.opp && P.opp.length) {
+    const oppState = {key: "spd", dir: "desc", cat: "all", q: "", flagsOnly: false};
+    const oppBody = oppTable.querySelector("tbody");
+    function renderOpp(){
+      const q = oppState.q.toLowerCase();
+      const rows = P.opp.filter(r =>
+        (oppState.cat === "all" || r.cat === oppState.cat) &&
+        (!oppState.flagsOnly || r.in_deals || r.in_movers) &&
+        (!q || (r.name + " " + r.cat_label).toLowerCase().includes(q))
+      ).sort(cmp(oppState.key, oppState.dir));
+      oppBody.innerHTML = rows.length ? rows.map(r => {
+        const flags = (r.is_tracked ? '<span class="flag-mini trk">CORE</span>' : "") +
+          (r.in_deals ? '<span class="flag-mini deal">DEAL</span>' : "") +
+          (r.in_movers ? '<span class="flag-mini mover">MOVER</span>' : "");
+        return "<tr><td><b>" + esc(r.name) + "</b>" + flags + "</td>" +
+          '<td><span class="prof-tag">' + esc(r.cat_label) + "</span></td>" +
+          '<td class="num">' + gold(r.price) + "</td>" +
+          '<td class="num">' + gold(r.mv) + "</td>" +
+          '<td class="num ' + (num(r.disc) >= 10 ? "pos" : num(r.disc) <= -15 ? "neg" : "") + '">' + (num(r.disc) !== null ? r.disc.toFixed(0) + "%" : "—") + "</td>" +
+          '<td class="num ' + tone(r.c24) + '">' + pct(r.c24) + "</td>" +
+          '<td class="num ' + tone(r.c7) + '">' + pct(r.c7) + "</td>" +
+          '<td class="num">' + (num(r.spd) !== null ? r.spd.toLocaleString("en-US", {maximumFractionDigits: 1}) : "—") + "</td>" +
+          '<td class="num">' + (num(r.qty) !== null ? r.qty.toLocaleString("en-US") : "—") + "</td></tr>";
+      }).join("") : '<tr><td colspan="9" class="empty">No scanned items match.</td></tr>';
+      const cnt = document.getElementById("opp-count");
+      if (cnt) cnt.textContent = rows.length + " items";
+    }
+    sortable(oppTable, oppState, renderOpp);
+    const tabs = document.getElementById("opp-tabs");
+    if (tabs) tabs.addEventListener("click", e => {
+      const btn = e.target.closest("button"); if (!btn) return;
+      tabs.querySelectorAll("button").forEach(b => b.classList.toggle("active", b === btn));
+      oppState.cat = btn.dataset.cat; renderOpp();
+    });
+    const flg = document.getElementById("opp-flags");
+    if (flg) flg.addEventListener("change", e => { oppState.flagsOnly = e.target.checked; renderOpp(); });
+    const os = document.getElementById("opp-search");
+    if (os) os.addEventListener("input", e => { oppState.q = e.target.value.trim(); renderOpp(); });
+    renderOpp();
+  }
+
+  /* ---------------- crafts ---------------- */
+  const craftState = {key: "profit", dir: "desc", prof: "core", q: ""};
   const craftBody = document.querySelector("#craft-table tbody");
   function renderCrafts(){
     const q = craftState.q.toLowerCase();
-    const rows = P.crafts.filter(r => (craftState.prof === "all" || r.prof === craftState.prof) &&
-      (!q || (r.recipe + " " + r.reagents + " " + (r.cat || "")).toLowerCase().includes(q))).sort(cmp(craftState.key, craftState.dir));
+    const rows = P.crafts.filter(r => {
+      if (craftState.prof === "core" && r.prof !== "Alchemy" && r.prof !== "Tailoring") return false;
+      if (craftState.prof !== "core" && craftState.prof !== "all" && r.prof !== craftState.prof) return false;
+      return !q || (r.recipe + " " + r.reagents + " " + (r.cat || "")).toLowerCase().includes(q);
+    }).sort(cmp(craftState.key, craftState.dir));
     craftBody.innerHTML = rows.length ? rows.map(r =>
       "<tr><td><b>" + esc(r.recipe) + "</b>" + (r.qty > 1 ? ' <span class="muted small">×' + r.qty + "</span>" : "") +
       '<div class="reag">' + esc(r.cat || "") + (r.reagents ? " · " + esc(r.reagents) : "") + "</div></td>" +
@@ -870,7 +1362,7 @@ JS = r"""
   document.getElementById("craft-search").addEventListener("input", e => { craftState.q = e.target.value.trim(); renderCrafts(); });
   renderCrafts();
 
-  // Deals
+  /* ---------------- deals ---------------- */
   const dealState = {key: "profit", dir: "desc"};
   const dealBody = document.querySelector("#deal-table tbody");
   function renderDeals(){
@@ -886,7 +1378,7 @@ JS = r"""
   sortable(document.getElementById("deal-table"), dealState, renderDeals);
   renderDeals();
 
-  // Movers
+  /* ---------------- movers ---------------- */
   function moverRows(rows){
     if (!rows || !rows.length) return '<tr><td class="empty">No liquid movers in this window.</td></tr>';
     return "<thead><tr><th>Item</th><th class='num'>Change</th><th class='num'>Median</th><th class='num'>Sold/Day</th></tr></thead><tbody>" +
@@ -912,9 +1404,9 @@ JS = r"""
 """
 
 
-def build_html(d: dict, a: dict) -> str:
+def build_html(d: dict, a: dict, sc: dict) -> str:
     payload = embed_json(build_payload(d))
-    desc = "Actionable WoW: Forever auction-house gold plays for US PvE Alliance (us-111): cooldown margins, craft profits, flips and a capital plan."
+    desc = "WoW: Forever v2 gold dashboard for US PvE Alliance (us-111): two-pass Gemini audit, 200+ item scan, 14-30d cycle timing, and self-grading scorecard."
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -930,13 +1422,18 @@ def build_html(d: dict, a: dict) -> str:
 <body>
 <div class="wrap">
 {render_header(d, a)}
+{render_nav()}
 <main>
 {render_hero(a)}
-{render_kpis(d)}
+{render_kpis(d, sc)}
 {render_actions(a)}
+{render_audit_traps(a)}
 {render_capital(a)}
+{render_cycle_timing(d, a)}
+{render_scorecard(sc, a)}
+{render_opportunity_radar(d)}
 {render_charts()}
-{render_crafts()}
+{render_crafts(d)}
 {render_patterns_flips(a)}
 {render_movers()}
 </main>
@@ -956,7 +1453,8 @@ def main() -> int:
         print("[build] ERROR data/latest.json missing or invalid", file=sys.stderr)
         return 1
     a = load(ANALYSIS_PATH, {}) or {}
-    OUT_PATH.write_text(build_html(d, a), encoding="utf-8")
+    sc = load(SCORECARD_PATH, {}) or {}
+    OUT_PATH.write_text(build_html(d, a, sc), encoding="utf-8")
     print(f"[build] wrote index.html ({OUT_PATH.stat().st_size // 1024} KB)", file=sys.stderr)
     return 0
 
