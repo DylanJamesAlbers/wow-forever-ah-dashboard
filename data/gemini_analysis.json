@@ -397,6 +397,151 @@
     ]
   },
   "cached_note": "Preserved prior Gemini brief; live charts and tables updated.",
-  "checked_at_utc": "2026-12-22T06:16:19Z",
-  "checked_at_ct": "2026-12-22 00:16 CST"
+  "checked_at_utc": "2026-12-22T06:37:41Z",
+  "checked_at_ct": "2026-12-22 00:37 CST",
+  "overnight_buy_before_bed": [
+    {
+      "item_name": "Big Bear Meat",
+      "item_id": 3730,
+      "buy_max_g": 0.05,
+      "relist_target_g": 0.09,
+      "suggested_qty": 205,
+      "max_budget_g": 11.07,
+      "est_net_profit_g": 5.62,
+      "relist_duration": "12h",
+      "best_sell_window_ct": "Tue 9:00 AM–12:00 PM CT reset",
+      "confidence": "high",
+      "reason": "38% below AH med · 7370/d · thin 205u dip",
+      "est_net_roi_pct": 50.8,
+      "fits_overnight_budget": true
+    },
+    {
+      "item_name": "Stag Meat",
+      "item_id": 5471,
+      "buy_max_g": 0.03,
+      "relist_target_g": 0.05,
+      "suggested_qty": 446,
+      "max_budget_g": 13.96,
+      "est_net_profit_g": 7.44,
+      "relist_duration": "12h",
+      "best_sell_window_ct": "Tue 9:00 AM–12:00 PM CT reset",
+      "confidence": "high",
+      "reason": "43% below AH med · 6200/d · thin 446u dip",
+      "est_net_roi_pct": 53.3,
+      "fits_overnight_budget": true
+    },
+    {
+      "item_name": "Red Wolf Meat",
+      "item_id": 12203,
+      "buy_max_g": 0.03,
+      "relist_target_g": 0.05,
+      "suggested_qty": 156,
+      "max_budget_g": 4.76,
+      "est_net_profit_g": 2.27,
+      "relist_duration": "12h",
+      "best_sell_window_ct": "Tue 9:00 AM–12:00 PM CT reset",
+      "confidence": "high",
+      "reason": "44% below AH med · 14840/d · thin 156u dip",
+      "est_net_roi_pct": 47.6,
+      "fits_overnight_budget": true
+    },
+    {
+      "item_name": "Tender Crab Meat",
+      "item_id": 12206,
+      "buy_max_g": 0.09,
+      "relist_target_g": 0.13,
+      "suggested_qty": 137,
+      "max_budget_g": 12.18,
+      "est_net_profit_g": 4.34,
+      "relist_duration": "12h",
+      "best_sell_window_ct": "Tue 9:00 AM–12:00 PM CT reset",
+      "confidence": "high",
+      "reason": "31% below AH med · 3556/d · thin 137u dip",
+      "est_net_roi_pct": 35.6,
+      "fits_overnight_budget": true
+    },
+    {
+      "item_name": "Moss Agate",
+      "item_id": 1206,
+      "buy_max_g": 0.08,
+      "relist_target_g": 0.11,
+      "suggested_qty": 131,
+      "max_budget_g": 10.09,
+      "est_net_profit_g": 3.54,
+      "relist_duration": "12h",
+      "best_sell_window_ct": "Tue 9:00 AM–12:00 PM CT reset",
+      "confidence": "high",
+      "reason": "46% below AH med · 1894/d · thin 131u dip",
+      "est_net_roi_pct": 35.1,
+      "fits_overnight_budget": true
+    },
+    {
+      "item_name": "Scroll of Liminal Passage",
+      "item_id": 213548,
+      "buy_max_g": 0.07,
+      "relist_target_g": 0.12,
+      "suggested_qty": 17,
+      "max_budget_g": 1.22,
+      "est_net_profit_g": 0.78,
+      "relist_duration": "12h",
+      "best_sell_window_ct": "Tue 9:00 AM–12:00 PM CT reset",
+      "confidence": "high",
+      "reason": "52% below AH med · 1209/d · thin 17u dip",
+      "est_net_roi_pct": 63.8,
+      "fits_overnight_budget": true
+    },
+    {
+      "item_name": "Potion of Elemental Purging",
+      "item_id": 250954,
+      "buy_max_g": 0.4,
+      "relist_target_g": 0.56,
+      "suggested_qty": 32,
+      "max_budget_g": 12.8,
+      "est_net_profit_g": 4.18,
+      "relist_duration": "12h",
+      "best_sell_window_ct": "Tue 9:00 AM–12:00 PM CT reset",
+      "confidence": "medium",
+      "reason": "30% below AH med · 1054/d",
+      "est_net_roi_pct": 32.6,
+      "fits_overnight_budget": true
+    },
+    {
+      "item_name": "Stranglevine",
+      "item_id": 249274,
+      "buy_max_g": 0.05,
+      "relist_target_g": 0.07,
+      "suggested_qty": 319,
+      "max_budget_g": 16.56,
+      "est_net_profit_g": 4.9,
+      "relist_duration": "12h",
+      "best_sell_window_ct": "Tue 9:00 AM–12:00 PM CT reset",
+      "confidence": "high",
+      "reason": "33% below AH med · 8415/d · thin 319u dip",
+      "est_net_roi_pct": 29.6,
+      "fits_overnight_budget": true
+    }
+  ],
+  "overnight_rejected_traps": [
+    {
+      "item_name": "Sealed Expert's Writ",
+      "reason": "outlier 98% discount (>60%) without p25/14d confirmation"
+    },
+    {
+      "item_name": "Waylaid Crate: Apprentice Ore",
+      "reason": "outlier 98% discount (>60%) without p25/14d confirmation"
+    },
+    {
+      "item_name": "Sealed Journeyman's Writ",
+      "reason": "outlier 80% discount (>60%) without p25/14d confirmation"
+    },
+    {
+      "item_name": "Scarce Herb Seeds",
+      "reason": "outlier 75% discount (>60%) without p25/14d confirmation"
+    },
+    {
+      "item_name": "Potion of Beast Slaying",
+      "reason": "falling knife: 7d trend -42.3% without rebound confirmation"
+    }
+  ],
+  "overnight_source": "heuristic"
 }
