@@ -3,6 +3,7 @@ name: Update AH data
 on:
   schedule:
     - cron: "0 14,23 * * *" # 8:00 AM CT & 5:00 PM CT (CST; an hour later during CDT)
+    - cron: "30 5 * * *" # 11:30 PM CT (CST; 12:30 AM CDT)
   workflow_dispatch:
 
 permissions:
