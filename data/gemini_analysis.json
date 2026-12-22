@@ -1,5 +1,5 @@
 {
-  "status": "live",
+  "status": "cached",
   "engine": "gemini-4-helium (API)",
   "pass1_model": "gemini-4-helium (API)",
   "pass2_model": "gemini-4-helium (API)",
@@ -300,11 +300,103 @@
   ],
   "scorecard_snapshot": {
     "total_calls": 25,
-    "graded_calls": 9,
-    "hits": 8,
+    "graded_calls": 12,
+    "hits": 11,
     "misses": 1,
-    "open_calls": 16,
-    "win_rate_pct": 88.9,
-    "avg_net_roi_pct": 131.2
-  }
+    "expired": 0,
+    "open_calls": 13,
+    "win_rate_pct": 91.7,
+    "avg_net_roi_pct": 126.9,
+    "recent_hits": [
+      {
+        "call_id": "a6dfdcea99b0",
+        "title": "Flip: Waylaid Crate: Earthly Expert Herbs",
+        "item_name": "Waylaid Crate: Earthly Expert Herbs",
+        "category": "flip",
+        "status": "hit",
+        "max_buy_copper": 4000,
+        "target_sell_copper": 9000,
+        "last_price_copper": 3999,
+        "theoretical_net_roi_pct": 113.8,
+        "grade_reason": "target_hit",
+        "created_at_utc": "2026-12-22T01:51:58Z",
+        "graded_at_utc": "2026-12-22T06:07:25Z"
+      },
+      {
+        "call_id": "620d8cabfa14",
+        "title": "Mooncloth 95h Cooldown (Already Unlocked at Tailoring 230)",
+        "item_name": "Mooncloth",
+        "category": "cooldown",
+        "status": "hit",
+        "max_buy_copper": 19400,
+        "target_sell_copper": 390300,
+        "last_price_copper": 382900,
+        "theoretical_net_roi_pct": 1811.3,
+        "grade_reason": "craft_target_hit",
+        "created_at_utc": "2026-12-22T03:55:59Z",
+        "graded_at_utc": "2026-12-22T06:07:25Z"
+      },
+      {
+        "call_id": "2a66411f4198",
+        "title": "Snipe Proven Winner: Waylaid Crate: Apprentice Ore",
+        "item_name": "Waylaid Crate: Apprentice Ore",
+        "category": "flip",
+        "status": "hit",
+        "max_buy_copper": 500,
+        "target_sell_copper": 8500,
+        "last_price_copper": 500,
+        "theoretical_net_roi_pct": 1515.0,
+        "grade_reason": "target_hit",
+        "created_at_utc": "2026-12-22T03:55:59Z",
+        "graded_at_utc": "2026-12-22T06:07:25Z"
+      },
+      {
+        "call_id": "399aefc339a9",
+        "title": "Mooncloth 95h CD (Already Unlocked at Tailoring 240)",
+        "item_name": "Mooncloth",
+        "category": "cooldown",
+        "status": "hit",
+        "max_buy_copper": 9500,
+        "target_sell_copper": 399900,
+        "last_price_copper": 390300,
+        "theoretical_net_roi_pct": 3899.0,
+        "grade_reason": "craft_target_hit",
+        "created_at_utc": "2026-12-22T01:51:58Z",
+        "graded_at_utc": "2026-12-22T03:53:37Z"
+      },
+      {
+        "call_id": "4fa32b391d76",
+        "title": "Essence of Undeath Direct Wall Snipe (Dual Exit)",
+        "item_name": "Essence of Undeath",
+        "category": "flip",
+        "status": "hit",
+        "max_buy_copper": 3400,
+        "target_sell_copper": 5500,
+        "last_price_copper": 3620,
+        "theoretical_net_roi_pct": 53.7,
+        "grade_reason": "target_hit",
+        "created_at_utc": "2026-12-22T01:51:58Z",
+        "graded_at_utc": "2026-12-22T03:53:37Z"
+      }
+    ],
+    "recent_misses": [
+      {
+        "call_id": "93dec74b5820",
+        "title": "Recipe: Bear Bruscitti Flip",
+        "item_name": "Recipe: Bear Bruscitti",
+        "category": "flip",
+        "status": "miss",
+        "max_buy_copper": 71000,
+        "target_sell_copper": 126000,
+        "last_price_copper": 1252,
+        "theoretical_net_roi_pct": -98.3,
+        "grade_reason": "stop_loss_25pct",
+        "created_at_utc": "2026-12-22T01:33:49Z",
+        "graded_at_utc": "2026-12-22T03:53:37Z"
+      }
+    ]
+  },
+  "cached_note": "Preserved prior Gemini brief; live charts and tables updated.",
+  "checked_at_utc": "2026-12-22T06:16:19Z",
+  "checked_at_ct": "2026-12-22 00:16 CST"
 }
