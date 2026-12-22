@@ -123,10 +123,14 @@ ANALYSIS_KEYS = [
     "flip_candidates",
     "flip_market_note",
     "watchouts",
+    "overnight_buy_before_bed",
+    "overnight_rejected_traps",
 ]
 SENTIMENTS = {"bullish", "neutral", "cautious", "bearish"}
 CATEGORIES = {"cooldown", "craft", "flip", "shuffle", "timing", "farm"}
 CONFIDENCES = {"high", "medium", "low"}
+OVERNIGHT_CONFIDENCES = {"high", "medium"}
+OVERNIGHT_DURATIONS = {"12h", "24h"}
 PATTERNS = {"dip_rebound", "steady_floor", "falling_knife", "breakout", "range_bound"}
 RISKS = {"low", "medium", "high"}
 
@@ -261,12 +265,50 @@ def format_full_ah_digest(full_ah: dict | None, bucket_limits: dict[str, int] | 
     return lines
 
 
+def format_overnight_digest(oc: dict | None, limit: int = 12) -> list[str]:
+    """Render compact Overnight Buy-Before-Bed (CT) screener digest for Gemini."""
+    if not isinstance(oc, dict):
+        return []
+    cands = (oc.get("candidates") or [])[:limit]
+    rejs = (oc.get("rejected") or [])[:5]
+    if not cands and not rejs:
+        return []
+    lines = [
+        "\n## Overnight Buy-Before-Bed Screener (Central Time)",
+        (
+            f"Window: buy {oc.get('buy_window_ct') or '10 PM-2 AM CT'} -> "
+            f"sell {oc.get('sell_window_ct') or 'Morning/Prime 10 AM-7 PM CT'} | "
+            f"bankroll {oc.get('bankroll_g') or 250}g | candidates={len(cands)}"
+        ),
+    ]
+    for r in cands:
+        if not isinstance(r, dict):
+            continue
+        spd_txt = f" | {spd(r.get('sold_per_day'))}" if isinstance(r.get("sold_per_day"), (int, float)) else ""
+        dip_txt = f" | night={pct(r.get('overnight_dip_pct'))}" if isinstance(r.get("overnight_dip_pct"), (int, float)) else ""
+        lines.append(
+            f"- {r.get('item_name')} (#{r.get('item_id')}, {r.get('category')}): "
+            f"buy<={r.get('buy_max_g')}g -> sell {r.get('relist_target_g')}g "
+            f"x{r.get('suggested_qty')} (budget {r.get('max_budget_g')}g, net +{r.get('est_net_profit_g')}g / {pct(r.get('est_net_roi_pct'))}) | "
+            f"{r.get('relist_duration') or '12h'} | {r.get('best_sell_window_ct') or ''} | "
+            f"{r.get('confidence') or 'medium'}{spd_txt}{dip_txt} | {r.get('reason') or ''}"
+        )
+    if rejs:
+        lines.append("### Screener-Rejected Overnight Traps")
+        for r in rejs:
+            if isinstance(r, dict) and r.get("item_name"):
+                lines.append(f"- {r.get('item_name')}: {r.get('reason') or r.get('flag') or 'rejected'}")
+    return lines
+
+
 def build_summary(
     d: dict,
     max_bytes: int = PASS1_SUMMARY_MAX_BYTES,
     include_expanded: bool = True,
     include_full_ah: bool = True,
     full_ah_limits: dict[str, int] | None = None,
+    include_overnight: bool = True,
+    overnight_limit: int = 12,
 ) -> str:
     lines: list[str] = []
     scan = d.get("market_scan_stats") or {}
@@ -292,6 +334,9 @@ def build_summary(
     for cd in (d.get("cooldown_margins") or {}).values():
         series = ", ".join(f"{s['net'] / 10000:.1f}" for s in cd.get("series", []))
         lines.append(f"- {cd.get('label')} [{cd.get('formula')}]: now {g(cd.get('current_net'))}; 7d: {series}")
+
+    if include_overnight:
+        lines.extend(format_overnight_digest(d.get("overnight_candidates"), limit=overnight_limit))
 
     if include_full_ah:
         lines.extend(format_full_ah_digest(d.get("full_ah"), bucket_limits=full_ah_limits))
@@ -439,6 +484,8 @@ MARKET DATA (live Forever AH, US PvE Alliance us-111)
 INSTRUCTIONS
 - Nominate 10-15 DISTINCT candidate plays spanning: cooldowns, Alchemy/Tailoring crafts, liquid flips,
   reagent shuffles/transmutes, cross-market demand plays, and weekly cycle/raid-night timing plays.
+- Also nominate 5-10 Overnight Buy-Before-Bed candidates (buy 10 PM-2 AM CT dip, relist into next morning/prime
+  10 AM-7 PM CT or Tue 9 AM CT reset) in "overnight_buy_before_bed" using liquid consumables/herbs/mats only.
 - Include exact gold numbers (buy_price, sell_price, expected_profit AFTER 5% AH cut), batch sizes, and CT timing windows.
 - Be ambitious enough to surface non-obvious plays from the expanded market scan (enchanting, elementals,
   metals, cloth/leather, herbs, consumables, recipes), while flagging any risks you notice in risk_notes.
@@ -462,6 +509,21 @@ Respond with STRICT JSON only (no markdown, no prose outside the object):
       "hold_time": str,
       "reasoning": str,
       "risk_notes": str
+    }}
+  ],
+  "overnight_buy_before_bed": [
+    {{
+      "item_name": str,
+      "item_id": int|null,
+      "buy_max_g": number,
+      "relist_target_g": number,
+      "suggested_qty": int,
+      "max_budget_g": number,
+      "est_net_profit_g": number,
+      "relist_duration": "12h"|"24h",
+      "best_sell_window_ct": str,
+      "confidence": "high"|"medium",
+      "reason": str
     }}
   ]
 }}
@@ -490,9 +552,13 @@ ADVERSARIAL AUDIT CHECKLIST (apply to EVERY Pass 1 candidate)
 4. Real net profit: after 5% AH cut + listing deposit fees, is the profit worth tying up capital?
 5. Skill / cooldown accuracy: can Alchemy 300 / Tailoring 240 ACTUALLY craft it? Remember Mooncloth (230) IS unlocked!
 6. Capital fit: can a ~250g bankroll execute this without starving cooldown uptime or reserve?
+7. Overnight Buy-Before-Bed audit: stress-test Pass 1's overnight picks for late-night dip (10 PM-2 AM CT) ->
+   next morning/prime (10 AM-7 PM CT) or Tuesday 9 AM CT reset rebound, high liquidity, low deposit risk,
+   net profit after 5% AH cut, and per-item budget cap within ~250g total bankroll (<= ~55g per item).
 
 Reject weak/risky/illiquid/mispriced candidates into "rejected_traps" (aim to catch at least 2-5 traps!).
 Promote only the strongest 4-6 surviving plays into "top_actions" (ranked #1 = highest conviction right now).
+Promote top 5-8 vetted overnight flips into "overnight_buy_before_bed" and put rejected overnight traps into "overnight_rejected_traps".
 
 Respond with STRICT JSON only (no markdown, no prose outside the object):
 {{
@@ -553,7 +619,25 @@ Respond with STRICT JSON only (no markdown, no prose outside the object):
       "posting_window": str, "risk": "low"|"medium"|"high", "note": str}}
   ],
   "flip_market_note": str,
-  "watchouts": [3-4 str]
+  "watchouts": [3-4 str],
+  "overnight_buy_before_bed": [
+    {{
+      "item_name": str,
+      "item_id": int|null,
+      "buy_max_g": number,
+      "relist_target_g": number,
+      "suggested_qty": int,
+      "max_budget_g": number,
+      "est_net_profit_g": number,
+      "relist_duration": "12h"|"24h",
+      "best_sell_window_ct": str,
+      "confidence": "high"|"medium",
+      "reason": str
+    }}
+  ],
+  "overnight_rejected_traps": [
+    {{ "item_name": str, "reason": str }}
+  ]
 }}
 """
 
@@ -591,6 +675,125 @@ def _s(v) -> str:
     return v.strip() if isinstance(v, str) else ("" if v is None else str(v))
 
 
+def _parse_gold_num(v) -> float | None:
+    if isinstance(v, bool) or v is None:
+        return None
+    if isinstance(v, (int, float)):
+        return float(v) if (v == v and v not in (float("inf"), float("-inf"))) else None
+    s = str(v).strip().replace(",", "")
+    if not s:
+        return None
+    neg = s.startswith("-")
+    mg = re.search(r"(\d+(?:\.\d+)?)\s*g\b", s, flags=re.IGNORECASE)
+    ms = re.search(r"(\d+(?:\.\d+)?)\s*s\b", s, flags=re.IGNORECASE)
+    mc = re.search(r"(\d+(?:\.\d+)?)\s*c\b", s, flags=re.IGNORECASE)
+    if mg or ms or mc:
+        total = (float(mg.group(1)) if mg else 0.0) + (float(ms.group(1)) / 100.0 if ms else 0.0) + (float(mc.group(1)) / 10000.0 if mc else 0.0)
+        return -total if neg else total
+    m = re.match(r"^\$?\s*(-?\d+(?:\.\d+)?)\s*$", s)
+    if not m:
+        return None
+    try:
+        return float(m.group(1))
+    except ValueError:
+        return None
+
+
+def _parse_int_num(v) -> int | None:
+    if isinstance(v, bool) or v is None:
+        return None
+    if isinstance(v, int):
+        return v
+    if isinstance(v, float):
+        return int(round(v)) if (v == v and v not in (float("inf"), float("-inf"))) else None
+    m = re.search(r"(-?\d+)", str(v).replace(",", ""))
+    if not m:
+        return None
+    try:
+        return int(m.group(1))
+    except ValueError:
+        return None
+
+
+def _normalize_overnight_list(raw, max_items: int = 8) -> list[dict]:
+    if not isinstance(raw, list):
+        return []
+    out: list[dict] = []
+    seen: set[str] = set()
+    for row in raw:
+        if not isinstance(row, dict):
+            continue
+        name = _s(row.get("item_name") or row.get("item") or row.get("name"))[:80]
+        if not name or name.lower() in seen:
+            continue
+        buy_g = _parse_gold_num(row.get("buy_max_g") if row.get("buy_max_g") is not None else row.get("buy_max"))
+        sell_g = _parse_gold_num(row.get("relist_target_g") if row.get("relist_target_g") is not None else row.get("relist_target"))
+        qty = _parse_int_num(row.get("suggested_qty") if row.get("suggested_qty") is not None else row.get("qty"))
+        if buy_g is None or sell_g is None or qty is None:
+            continue
+        if buy_g <= 0 or sell_g <= 0 or sell_g <= buy_g or qty < 1:
+            continue
+        budget_g = _parse_gold_num(row.get("max_budget_g") if row.get("max_budget_g") is not None else row.get("max_budget"))
+        if budget_g is None or budget_g <= 0:
+            budget_g = buy_g * qty
+        net_g = _parse_gold_num(row.get("est_net_profit_g") if row.get("est_net_profit_g") is not None else row.get("est_net_profit"))
+        if net_g is None:
+            net_g = (sell_g * 0.95 - buy_g) * qty
+        if net_g <= 0 or (sell_g * 0.95 - buy_g) <= 0:
+            continue
+        iid = row.get("item_id")
+        if isinstance(iid, bool) or not isinstance(iid, int) or iid <= 0:
+            iid_parsed = _parse_int_num(iid) if isinstance(iid, str) and iid.strip().isdigit() else None
+            iid = iid_parsed if (iid_parsed and iid_parsed > 0) else None
+        dur_raw = _s(row.get("relist_duration")).lower()
+        dur = "24h" if "24" in dur_raw else "12h"
+        conf_raw = _s(row.get("confidence")).lower()
+        conf = "high" if conf_raw == "high" else "medium"
+        sell_win = _s(row.get("best_sell_window_ct") or row.get("best_sell_window"))[:80] or "Morning/Prime 10 AM–7 PM CT"
+        reason = _s(row.get("reason") or row.get("why"))[:220]
+        seen.add(name.lower())
+        item_out = {
+            "item_name": name,
+            "item_id": iid,
+            "buy_max_g": round(buy_g, 2),
+            "relist_target_g": round(sell_g, 2),
+            "suggested_qty": int(qty),
+            "max_budget_g": round(budget_g, 2),
+            "est_net_profit_g": round(net_g, 2),
+            "relist_duration": dur,
+            "best_sell_window_ct": sell_win,
+            "confidence": conf,
+            "reason": reason,
+        }
+        if isinstance(row.get("est_net_roi_pct"), (int, float)) and not isinstance(row.get("est_net_roi_pct"), bool):
+            item_out["est_net_roi_pct"] = round(float(row["est_net_roi_pct"]), 1)
+        if isinstance(row.get("fits_overnight_budget"), bool):
+            item_out["fits_overnight_budget"] = row["fits_overnight_budget"]
+        out.append(item_out)
+        if len(out) >= max_items:
+            break
+    return out
+
+
+def _normalize_overnight_rejected(raw, max_items: int = 8) -> list[dict]:
+    if not isinstance(raw, list):
+        return []
+    out: list[dict] = []
+    seen: set[str] = set()
+    for row in raw:
+        if not isinstance(row, dict):
+            continue
+        name = _s(row.get("item_name") or row.get("item") or row.get("name"))[:80]
+        reason = _s(row.get("reason") or row.get("rejection_reason"))[:220]
+        if not name or not reason or name.lower() in seen:
+            continue
+        seen.add(name.lower())
+        out.append({"item_name": name, "reason": reason})
+        if len(out) >= max_items:
+            break
+    return out
+
+
 def validate_pass1(obj: dict) -> dict:
     if not isinstance(obj, dict):
         raise ValueError("pass1 output is not an object")
@@ -624,6 +827,7 @@ def validate_pass1(obj: dict) -> dict:
         "market_overview": _s(obj.get("market_overview"))[:400],
         "cycle_observations": [_s(x)[:200] for x in (obj.get("cycle_observations") or []) if _s(x)][:5],
         "candidates": clean,
+        "overnight_buy_before_bed": _normalize_overnight_list(obj.get("overnight_buy_before_bed"), max_items=10),
     }
 
 
@@ -769,6 +973,8 @@ def validate(a: dict) -> dict:
         )
 
     watchouts = [_s(w)[:240] for w in (a.get("watchouts") if isinstance(a.get("watchouts"), list) else []) if _s(w)][:4]
+    overnight = _normalize_overnight_list(a.get("overnight_buy_before_bed"), max_items=8)
+    overnight_rejected = _normalize_overnight_rejected(a.get("overnight_rejected_traps"), max_items=8)
 
     return {
         "market_verdict": mv_clean,
@@ -780,7 +986,48 @@ def validate(a: dict) -> dict:
         "flip_candidates": flips,
         "flip_market_note": _s(a.get("flip_market_note"))[:260],
         "watchouts": watchouts,
+        "overnight_buy_before_bed": overnight,
+        "overnight_rejected_traps": overnight_rejected,
     }
+
+
+def build_overnight_fallback(data: dict, max_items: int = 8) -> list[dict]:
+    """Deterministically convert latest.json overnight_candidates into overnight_buy_before_bed."""
+    if not isinstance(data, dict):
+        return []
+    oc = data.get("overnight_candidates")
+    if not isinstance(oc, dict):
+        return []
+    raw = [r for r in (oc.get("candidates") or []) if isinstance(r, dict)]
+    fitting = [r for r in raw if r.get("fits_overnight_budget") is True]
+    ordered = fitting if fitting else raw
+    return _normalize_overnight_list(ordered, max_items=max_items)
+
+
+def build_overnight_traps_fallback(data: dict, max_items: int = 5) -> list[dict]:
+    """Extract top screener-rejected overnight traps from latest.json."""
+    if not isinstance(data, dict):
+        return []
+    oc = data.get("overnight_candidates")
+    if not isinstance(oc, dict):
+        return []
+    return _normalize_overnight_rejected(oc.get("rejected") or [], max_items=max_items)
+
+
+def _apply_overnight_fallback(analysis: dict, data: dict, preferred_source: str = "gemini") -> str:
+    """Fill missing overnight picks/traps from latest.json heuristic screener."""
+    picks = _normalize_overnight_list(analysis.get("overnight_buy_before_bed"), max_items=8)
+    if picks:
+        analysis["overnight_buy_before_bed"] = picks
+        source = preferred_source
+    else:
+        analysis["overnight_buy_before_bed"] = build_overnight_fallback(data, max_items=8)
+        source = "heuristic"
+    traps = _normalize_overnight_rejected(analysis.get("overnight_rejected_traps"), max_items=8)
+    if not traps:
+        traps = build_overnight_traps_fallback(data, max_items=5)
+    analysis["overnight_rejected_traps"] = traps
+    return source
 
 
 def pass1_to_fallback_analysis(p1: dict, data: dict) -> dict:
@@ -812,6 +1059,8 @@ def pass1_to_fallback_analysis(p1: dict, data: dict) -> dict:
         fb["market_verdict"]["headline"] = "Pass 1 brief (Pass 2 audit unavailable)"
         fb["market_verdict"]["summary"] = p1.get("market_overview") or fb["market_verdict"]["summary"]
         fb["market_verdict"]["top_play_now"] = f"{actions[0]['title']}: {actions[0]['expected_profit']}"
+    if p1.get("overnight_buy_before_bed"):
+        fb["overnight_buy_before_bed"] = p1["overnight_buy_before_bed"][:8]
     return validate(fb)
 
 
@@ -1263,6 +1512,8 @@ def main() -> int:
             "high_velocity_flips": 8,
             "buyout_wall_traps": 8,
         },
+        include_overnight=True,
+        overnight_limit=12,
     )
     p1_prompt = PASS1_PROMPT_TEMPLATE.format(rules=FOREVER_RULES, scorecard=sc_summary, summary=p1_summary)
     log(f"Pass 1 prompt {len(p1_prompt.encode('utf-8'))} bytes")
@@ -1276,6 +1527,7 @@ def main() -> int:
     candidates_screened = 0
     status = "fallback"
     engine = "rule-based"
+    overnight_source = "heuristic"
 
     if p1_result:
         candidates_screened = len(p1_result["candidates"])
@@ -1290,6 +1542,8 @@ def main() -> int:
                 "high_velocity_flips": 6,
                 "buyout_wall_traps": 8,
             },
+            include_overnight=True,
+            overnight_limit=8,
         )
         p2_prompt = PASS2_PROMPT_TEMPLATE.format(
             rules=FOREVER_RULES,
@@ -1306,6 +1560,7 @@ def main() -> int:
             two_pass_completed = True
             status = "live"
             engine = f"{pass2_model}"
+            overnight_source = _apply_overnight_fallback(final_analysis, data, preferred_source="gemini")
         else:
             log("Pass 2 failed on all backends; gracefully converting Pass 1 candidates")
             final_analysis = pass1_to_fallback_analysis(p1_result, data)
@@ -1313,6 +1568,7 @@ def main() -> int:
             two_pass_completed = False
             status = "live"
             engine = f"{pass1_model} (Pass 1 only)"
+            overnight_source = _apply_overnight_fallback(final_analysis, data, preferred_source="gemini")
 
     if final_analysis is None:
         # Preserve prior valid brief if available (cached), else rule-based fallback
@@ -1324,23 +1580,27 @@ def main() -> int:
         if isinstance(prev, dict) and prev.get("status") in ("live", "cached") and prev.get("top_actions"):
             try:
                 final_analysis = validate(prev)
+                prev_on_src = prev.get("overnight_source") if prev.get("overnight_source") in ("gemini", "heuristic") else "gemini"
+                overnight_source = _apply_overnight_fallback(final_analysis, data, preferred_source=prev_on_src)
                 now = datetime.now(timezone.utc)
                 out = {
                     **prev,
                     **final_analysis,
                     "status": "cached",
+                    "overnight_source": overnight_source,
                     "cached_note": "Preserved prior Gemini brief; live charts and tables updated.",
                     "checked_at_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
                     "checked_at_ct": now.astimezone(CT).strftime("%Y-%m-%d %H:%M %Z"),
                     "scorecard_snapshot": sc.get("summary") or {},
                 }
                 write(out)
-                log("all backends failed; preserved prior brief (cached)")
+                log(f"all backends failed; preserved prior brief (cached, overnight_source={overnight_source})")
                 return 0
             except ValueError as e:
                 log(f"prior brief unusable: {sanitize(e)}")
 
         final_analysis = build_fallback(data)
+        overnight_source = _apply_overnight_fallback(final_analysis, data, preferred_source="heuristic")
         pass1_model = "rule-based"
         pass2_model = "rule-based"
         status = "fallback"
@@ -1355,6 +1615,7 @@ def main() -> int:
         "two_pass_completed": two_pass_completed,
         "candidates_screened": candidates_screened,
         "traps_rejected": len(final_analysis.get("rejected_traps") or []),
+        "overnight_source": overnight_source,
         "generated_at_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "generated_at_ct": now.astimezone(CT).strftime("%Y-%m-%d %H:%M %Z"),
         **final_analysis,

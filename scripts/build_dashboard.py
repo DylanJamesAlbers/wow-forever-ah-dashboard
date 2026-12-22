@@ -257,6 +257,7 @@ def render_header(d: dict, a: dict) -> str:
 
 def render_nav() -> str:
     return """<nav class="quicknav" aria-label="Jump to section">
+  <a href="#overnight">Overnight</a>
   <a href="#plays">Top Plays</a>
   <a href="#audit">Audit Traps</a>
   <a href="#full-ah">Full-AH Scanner</a>
@@ -354,6 +355,171 @@ def render_kpis(d: dict, sc: dict) -> str:
 </div>"""
     )
     return f'<section class="kpis" aria-label="Key profit numbers">{"".join(tiles)}</section>'
+
+
+def _fmt_g_num(v, signed: bool = False) -> str:
+    if not isinstance(v, (int, float)) or isinstance(v, bool):
+        return "—"
+    return f"{v:+,.2f}g" if signed else f"{v:,.2f}g"
+
+
+def _fmt_cap_g(v: float) -> str:
+    return f"{int(v):,}g" if float(v).is_integer() else f"{v:,.2f}g"
+
+
+def render_overnight(d: dict, a: dict) -> str:
+    oc = d.get("overnight_candidates") if isinstance(d.get("overnight_candidates"), dict) else {}
+    oc_stats = oc.get("stats") if isinstance(oc.get("stats"), dict) else {}
+    a_picks = a.get("overnight_buy_before_bed") if isinstance(a.get("overnight_buy_before_bed"), list) else []
+    oc_picks = oc.get("candidates") if isinstance(oc.get("candidates"), list) else []
+
+    if a_picks:
+        raw_picks = a_picks
+        is_gemini = str(a.get("overnight_source") or "gemini").lower() == "gemini"
+        badge_txt = "Gemini two-pass" if is_gemini else "Heuristic fallback"
+        badge_cls = "good" if is_gemini else "warning"
+    elif oc_picks:
+        raw_picks = oc_picks
+        badge_txt = "Heuristic fallback"
+        badge_cls = "warning"
+    else:
+        raw_picks = []
+        badge_txt = "Heuristic fallback" if str(a.get("overnight_source") or "").lower() == "heuristic" else "Awaiting scan"
+        badge_cls = "neutral"
+
+    a_traps = a.get("overnight_rejected_traps") if isinstance(a.get("overnight_rejected_traps"), list) else []
+    oc_traps = oc.get("rejected") if isinstance(oc.get("rejected"), list) else []
+    traps = (a_traps or oc_traps)[:6]
+
+    as_of = d.get("as_of_ct") or oc.get("generated_at_ct") or d.get("generated_at_ct") or "—"
+    buy_win = oc.get("buy_window_ct") or "10:00 PM–2:00 AM CT"
+    sell_win = oc.get("sell_window_ct") or "Morning/Prime 10 AM–7 PM CT (Tue 9:00 AM CT reset)"
+    bankroll_raw = oc.get("bankroll_g")
+    bankroll = (
+        float(bankroll_raw)
+        if isinstance(bankroll_raw, (int, float)) and not isinstance(bankroll_raw, bool) and bankroll_raw > 0
+        else 250.0
+    )
+    alloc_raw = oc_stats.get("overnight_allocation_g")
+    allocation_g = (
+        float(alloc_raw)
+        if isinstance(alloc_raw, (int, float)) and not isinstance(alloc_raw, bool) and alloc_raw > 0
+        else round(bankroll * 0.60, 2)
+    )
+
+    picks: list[dict] = []
+    running_spend = 0.0
+    for r in raw_picks:
+        if not isinstance(r, dict):
+            continue
+        bud = r.get("max_budget_g")
+        if not isinstance(bud, (int, float)) or isinstance(bud, bool) or bud < 0:
+            buy_v = r.get("buy_max_g")
+            qty_v = r.get("suggested_qty")
+            bud = (
+                float(buy_v) * float(qty_v)
+                if (isinstance(buy_v, (int, float)) and not isinstance(buy_v, bool)
+                    and isinstance(qty_v, (int, float)) and not isinstance(qty_v, bool))
+                else 0.0
+            )
+        bud_f = float(bud)
+        if running_spend + bud_f <= allocation_g + 1e-9:
+            picks.append(r)
+            running_spend = round(running_spend + bud_f, 2)
+        if len(picks) >= 8:
+            break
+
+    if picks:
+        total_spend = sum(float(r.get("max_budget_g") or 0) for r in picks if isinstance(r, dict))
+        total_net = sum(float(r.get("est_net_profit_g") or 0) for r in picks if isinstance(r, dict))
+        rows_html = []
+        for r in picks:
+            if not isinstance(r, dict):
+                continue
+            name = r.get("item_name") or r.get("name") or "Unknown"
+            iid = r.get("item_id")
+            id_tag = f' <span class="muted small">#{esc(iid)}</span>' if isinstance(iid, int) else ""
+            conf = str(r.get("confidence") or "medium").lower()
+            ci, ccls = CONF_META.get(conf, CONF_META["medium"])
+            qty = r.get("suggested_qty")
+            qty_txt = f"×{int(qty):,}" if isinstance(qty, (int, float)) else "—"
+            budget_txt = _fmt_g_num(r.get("max_budget_g"))
+            buy_txt = _fmt_g_num(r.get("buy_max_g"))
+            sell_txt = _fmt_g_num(r.get("relist_target_g"))
+            net_val = r.get("est_net_profit_g")
+            net_txt = _fmt_g_num(net_val, signed=True)
+            roi_val = r.get("est_net_roi_pct")
+            roi_sub = f'<div class="reag">{fmt_pct(roi_val)} ROI</div>' if isinstance(roi_val, (int, float)) else ""
+            dur = str(r.get("relist_duration") or "12h")
+            swin = r.get("best_sell_window_ct") or sell_win
+            reason = r.get("reason") or "—"
+            rows_html.append(
+                f"""<tr>
+  <td data-label="Item"><div class="on-val"><b>{esc(name)}</b>{id_tag}<div class="reag"><span class="badge {ccls}">{ci} {esc(conf.title())}</span></div></div></td>
+  <td data-label="Buy Max (g)" class="num">{esc(buy_txt)}</td>
+  <td data-label="Target Relist (g)" class="num">{esc(sell_txt)}</td>
+  <td data-label="Qty / Max Spend" class="num"><div class="on-val">{esc(qty_txt)}<div class="reag">{esc(budget_txt)} max</div></div></td>
+  <td data-label="Est. Net Profit" class="num {tone(net_val)}"><div class="on-val"><b>{esc(net_txt)}</b>{roi_sub}</div></td>
+  <td data-label="Relist Timer" class="num"><span class="prof-tag">{esc(dur)}</span></td>
+  <td data-label="Best Sell Window (CT)" class="small">{esc(swin)}</td>
+  <td data-label="Why / Risk" class="small on-why">{esc(reason)}</td>
+</tr>"""
+            )
+        body_html = f"""
+    <div class="on-totals">
+      <span>Total max spend: <b>{esc(_fmt_g_num(total_spend))}</b> <span class="muted small">(overnight allocation {esc(_fmt_cap_g(allocation_g))} of {esc(_fmt_cap_g(bankroll))} bankroll)</span></span>
+      <span>Total est. net profit (after 5% cut): <b class="{tone(total_net)}">{esc(_fmt_g_num(total_net, signed=True))}</b></span>
+    </div>
+    <div class="tbl-wrap">
+      <table class="data on-table">
+        <thead><tr>
+          <th>Item</th>
+          <th class="num">Buy Max (g)</th>
+          <th class="num">Target Relist (g)</th>
+          <th class="num">Qty / Max Spend</th>
+          <th class="num">Est. Net Profit (after 5% cut)</th>
+          <th class="num">Relist Timer</th>
+          <th>Best Sell Window (CT)</th>
+          <th>Why / Risk</th>
+        </tr></thead>
+        <tbody>{"".join(rows_html)}</tbody>
+      </table>
+    </div>"""
+    else:
+        body_html = (
+            '<p class="empty">No overnight picks passed liquidity, margin (5% cut), and bankroll checks for this snapshot. '
+            'Run the next scheduled 11:30 PM CT fetch or Gemini brief to refresh.</p>'
+        )
+
+    traps_html = ""
+    if traps:
+        t_items = []
+        for t in traps:
+            if not isinstance(t, dict) or not (t.get("item_name") or t.get("name")):
+                continue
+            t_items.append(
+                f'<li><b>{esc(t.get("item_name") or t.get("name"))}</b>: {esc(t.get("reason") or t.get("flag") or "excluded")}</li>'
+            )
+        if t_items:
+            traps_html = f'<div class="on-traps"><h4>⚠ Screened-Out Overnight Traps</h4><ul>{"".join(t_items)}</ul></div>'
+
+    return f"""
+<section id="overnight" aria-labelledby="overnight-h">
+  <div class="sec-head">
+    <h2 id="overnight-h">Overnight Buy-Before-Bed (Central Time)</h2>
+    <p>Late-night dips sized for a ~{esc(_fmt_cap_g(bankroll))} bankroll · relist into morning/prime or Tue 9:00 AM CT reset after 5% AH cut.</p>
+  </div>
+  <div class="card on-card">
+    <div class="on-meta">
+      <div><span class="on-lbl">Snapshot (CT)</span><b>{esc(as_of)}</b></div>
+      <div><span class="on-lbl">Buy Window</span><b>{esc(buy_win)}</b></div>
+      <div><span class="on-lbl">Next Sell Window</span><b>{esc(sell_win)}</b></div>
+      <div class="on-src"><span class="badge {badge_cls}">● {esc(badge_txt)}</span></div>
+    </div>
+    {body_html}
+    {traps_html}
+  </div>
+</section>"""
 
 
 def render_actions(a: dict) -> str:
@@ -1132,6 +1298,21 @@ h1{font-size:21px;letter-spacing:-.01em}
 .formula{font-size:11px}
 .spark{display:block;margin:2px 0}
 
+/* overnight buy-before-bed */
+.on-card{border-color:#5a4512;background:linear-gradient(180deg,#1e1a11,#1a1a19)}
+.on-meta{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.on-lbl{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.on-meta b{font-size:13px;font-variant-numeric:tabular-nums}
+.on-src{margin-left:auto}
+.on-totals{display:flex;flex-wrap:wrap;gap:8px 24px;margin:12px 0;font-size:13px;color:var(--ink-2)}
+.on-totals b{color:var(--gold-2)}
+.on-totals b.pos{color:var(--pos)}
+.on-totals b.neg{color:var(--neg)}
+.on-why{min-width:170px;color:var(--ink-2)}
+.on-traps{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.on-traps h4{font-size:12px;color:var(--serious);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.on-traps ul{margin:0;padding-left:18px;display:flex;flex-wrap:wrap;gap:4px 20px;font-size:12px;color:var(--ink-2)}
+
 /* actions */
 .actions{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;margin-top:14px}
 .action{background:var(--surface);border:1px solid var(--ring);border-radius:var(--radius);padding:16px 18px;display:flex;flex-direction:column;gap:6px;border-top:3px solid var(--c,#3987e5)}
@@ -1280,6 +1461,16 @@ footer p{margin:6px 0}
   .sc-grid,.fah-grid{grid-template-columns:repeat(2,1fr)}
   .movers{grid-template-columns:1fr}
   .facts{grid-template-columns:1fr}
+  .on-src{margin-left:0}
+  .on-table thead{display:none}
+  .on-table,.on-table tbody,.on-table tr,.on-table td{display:block;width:100%}
+  .on-table tr{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+  .on-table td{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.04);text-align:right}
+  .on-table td:last-child{border-bottom:0}
+  .on-table td:first-child{min-width:0;padding-bottom:6px;margin-bottom:2px;border-bottom:1px solid var(--line)}
+  .on-table td::before{content:attr(data-label);font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);text-align:left;flex:none}
+  .on-val{text-align:right;min-width:0}
+  .on-table td[data-label="Why / Risk"]{flex-direction:column;align-items:flex-start;text-align:left;min-width:0}
   .chart-box{height:280px}
   input[type=search]{max-width:none}
 }
@@ -1631,6 +1822,7 @@ def build_html(d: dict, a: dict, sc: dict) -> str:
 <main>
 {render_hero(d, a)}
 {render_kpis(d, sc)}
+{render_overnight(d, a)}
 {render_actions(a)}
 {render_audit_traps(a)}
 {render_full_ah_scanner(d)}

@@ -36,7 +36,10 @@ REQUIRED_HTML = [
     "Opportunity Radar",
     "Full-AH Opportunity Scanner",
     "Data Source Mode",
+    'id="overnight"',
+    "Overnight Buy-Before-Bed (Central Time)",
 ]
+WORKFLOW_TEMPLATE = ROOT / "docs" / "update-ah.workflow.yml"
 FORBIDDEN = ["SavedVariables", "WTF\\Account", "Account\\", "Authorization: Bearer", "BNET_CLIENT_SECRET="]
 SECRET_REGEXES = [re.compile(r"AIza[0-9A-Za-z_\-]{25,}")]
 MIN_HTML_BYTES = 12 * 1024
@@ -133,6 +136,26 @@ def main() -> int:
                     "high_velocity_flips",
                 ):
                     check(k in fah, f"latest.full_ah.{k} present")
+
+        # Overnight Buy-Before-Bed optional key (tolerate older snapshots without it)
+        if "overnight_candidates" in latest:
+            oc = latest.get("overnight_candidates")
+            check(isinstance(oc, dict), "latest.overnight_candidates is a dict")
+            if isinstance(oc, dict):
+                check(isinstance(oc.get("candidates"), list), "latest.overnight_candidates.candidates is a list")
+                check(isinstance(oc.get("rejected"), list), "latest.overnight_candidates.rejected is a list")
+                check(isinstance(oc.get("stats"), dict), "latest.overnight_candidates.stats is a dict")
+                check(bool(oc.get("buy_window_ct")), "latest.overnight_candidates.buy_window_ct present")
+                check(bool(oc.get("sell_window_ct")), "latest.overnight_candidates.sell_window_ct present")
+                cands = oc.get("candidates") or []
+                if cands:
+                    c0 = cands[0]
+                    check(
+                        isinstance(c0, dict) and all(
+                            k in c0 for k in ("item_name", "buy_max_g", "relist_target_g", "suggested_qty", "max_budget_g", "est_net_profit_g")
+                        ),
+                        "latest.overnight_candidates.candidates[0] has expected keys",
+                    )
     elif latest is not None:
         errors.append("latest.json is not an object")
 
@@ -197,6 +220,13 @@ def main() -> int:
                 if rx.search(body):
                     hits.append(f"regex:{rx.pattern}")
             check(not hits, f"{path.relative_to(ROOT)} free of private/secret strings" + (f" (found {hits})" if hits else ""))
+
+    # 6b. Workflow template cron check (11:30 PM CT schedule)
+    if WORKFLOW_TEMPLATE.exists():
+        wf_text = WORKFLOW_TEMPLATE.read_text(encoding="utf-8")
+        check('"30 5 * * *"' in wf_text or "'30 5 * * *'" in wf_text or "30 5 * * *" in wf_text, 'docs/update-ah.workflow.yml contains "30 5 * * *" cron')
+    else:
+        errors.append("docs/update-ah.workflow.yml missing")
 
     # 7. In-process bnet_ah fixture check
     verify_bnet_fixture()

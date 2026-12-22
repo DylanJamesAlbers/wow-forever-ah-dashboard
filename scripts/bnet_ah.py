@@ -31,6 +31,7 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Callable
+from zoneinfo import ZoneInfo
 
 OAUTH_URL = "https://oauth.battle.net/token"
 DEFAULT_REGION = "us"
@@ -47,6 +48,40 @@ HISTORY_MAX_DAYS = 30
 MAX_CATALOG_LOOKUPS = 40
 MISS_CACHE_DAYS = 14
 ITEM_LOOKUP_INTERVAL_S = 0.12
+
+# Overnight Buy-Before-Bed (Central Time) screening thresholds
+CT = ZoneInfo("America/Chicago")
+OVERNIGHT_BUY_WINDOW_CT = "10:00 PM–2:00 AM CT"
+OVERNIGHT_SELL_WINDOW_DEFAULT_CT = "Morning/Prime 10 AM–7 PM CT"
+OVERNIGHT_SELL_WINDOW_RESET_CT = "Tue 9:00 AM–12:00 PM CT reset"
+OVERNIGHT_SELL_WINDOW_PEAK_CT = "Raid Peak 7 PM–1 AM CT"
+OVERNIGHT_LIQUID_CATEGORIES = frozenset({
+    "consumables",
+    "herbs",
+    "elementals",
+    "enchanting",
+    "metals",
+    "cloth_leather",
+})
+OVERNIGHT_EXCLUDED_CATEGORIES = frozenset({"recipes", "other"})
+OVERNIGHT_MIN_AUCTIONS = 5
+OVERNIGHT_MIN_TOTAL_QTY = 20
+OVERNIGHT_MIN_SOLD_PER_DAY = 50.0
+OVERNIGHT_MIN_EVENT_SOLD_PER_DAY = 150.0
+OVERNIGHT_MIN_DISCOUNT_PCT = 6.0
+OVERNIGHT_MAX_DISCOUNT_PCT = 60.0
+OVERNIGHT_MIN_NET_ROI_PCT = 8.0
+OVERNIGHT_MIN_UNIT_PROFIT_COPPER = 100  # 1s minimum net profit per unit
+OVERNIGHT_FALLING_KNIFE_TREND_7D_PCT = -25.0
+OVERNIGHT_MAX_BUDGET_PCT = 0.22  # <= 22% of bankroll (~55g on 250g)
+OVERNIGHT_ALLOCATION_PCT = 0.60  # total overnight spend <= 60% of bankroll (~150g on 250g)
+OVERNIGHT_MIN_TOTAL_PROFIT_G = 0.50  # drop noise picks netting < 0.50g total
+OVERNIGHT_MAX_DAILY_SHARE = 0.25  # <= 25% of daily sell-through
+OVERNIGHT_RELIST_UNDERCUT = 0.98  # 2% undercut below conservative target
+OVERNIGHT_DEPOSIT_RATE_12H = 0.30  # ~30% of vendor sell for 12h listing
+OVERNIGHT_DEPOSIT_RATE_24H = 0.60  # ~60% of vendor sell for 24h listing
+OVERNIGHT_MAX_REJECTED = 5
+OVERNIGHT_WRIT_PREFIX = "craftsman's writ:"
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
@@ -1490,3 +1525,478 @@ def collect_priority_unknown_ids(summary: dict, catalog: dict, limit: int = MAX_
             if len(out) >= limit:
                 return out
     return out
+
+
+# --------------------------------------------------------------------------- overnight buy-before-bed screener
+
+
+def _resolve_ct(now_ct: datetime | None) -> datetime:
+    if isinstance(now_ct, datetime):
+        return now_ct.astimezone(CT) if now_ct.tzinfo else now_ct.replace(tzinfo=CT)
+    return datetime.now(CT)
+
+
+def _is_reset_eve_ct(now_ct: datetime) -> bool:
+    wd = now_ct.weekday()
+    hr = now_ct.hour
+    return (wd == 0 and hr >= 17) or (wd == 1 and hr < 9)
+
+
+def _pick_overnight_sell_window(
+    now_ct: datetime,
+    cm: dict | None,
+    spd: float | None,
+) -> tuple[str, str, float | None, float | None]:
+    """Return (best_sell_window_ct, relist_duration, overnight_dip_pct, reset_boost_pct)."""
+    overnight_dip_pct: float | None = None
+    reset_boost_pct: float | None = None
+    peak_prem_pct: float | None = None
+    dow_note = ""
+
+    if isinstance(cm, dict):
+        ow = cm.get("overnight_window") or {}
+        if isinstance(ow.get("late_night_vs_daytime_pct"), (int, float)):
+            overnight_dip_pct = round(float(ow["late_night_vs_daytime_pct"]), 1)
+        pvo = cm.get("peak_vs_offpeak") or {}
+        if isinstance(pvo.get("reset_vs_midweek_pct"), (int, float)):
+            reset_boost_pct = round(float(pvo["reset_vs_midweek_pct"]), 1)
+        if isinstance(pvo.get("peak_premium_pct"), (int, float)):
+            peak_prem_pct = round(float(pvo["peak_premium_pct"]), 1)
+        dow = cm.get("day_of_week_avg") or {}
+        if isinstance(dow, dict) and dow:
+            ranked_days = [
+                (day, info.get("rel_pct"))
+                for day, info in dow.items()
+                if isinstance(info, dict) and isinstance(info.get("rel_pct"), (int, float))
+            ]
+            if ranked_days:
+                best_day, best_rel = max(ranked_days, key=lambda x: x[1])
+                if best_rel >= 3.0:
+                    dow_note = best_day
+
+    is_reset_eve = _is_reset_eve_ct(now_ct)
+    if is_reset_eve and (reset_boost_pct is None or reset_boost_pct >= 0.0):
+        return OVERNIGHT_SELL_WINDOW_RESET_CT, "12h", overnight_dip_pct, reset_boost_pct
+    if now_ct.weekday() == 6 and reset_boost_pct is not None and reset_boost_pct >= 4.0:
+        return OVERNIGHT_SELL_WINDOW_RESET_CT, "24h", overnight_dip_pct, reset_boost_pct
+    if peak_prem_pct is not None and peak_prem_pct >= 4.0 and (overnight_dip_pct is None or peak_prem_pct >= abs(overnight_dip_pct)):
+        return OVERNIGHT_SELL_WINDOW_PEAK_CT, "24h", overnight_dip_pct, reset_boost_pct
+    if overnight_dip_pct is not None and overnight_dip_pct <= -2.0:
+        return OVERNIGHT_SELL_WINDOW_DEFAULT_CT, "12h", overnight_dip_pct, reset_boost_pct
+    if dow_note == "Tue" and now_ct.weekday() in (0, 1):
+        return OVERNIGHT_SELL_WINDOW_RESET_CT, "12h", overnight_dip_pct, reset_boost_pct
+    dur = "24h" if (spd is not None and spd < 120.0) else "12h"
+    return OVERNIGHT_SELL_WINDOW_DEFAULT_CT, dur, overnight_dip_pct, reset_boost_pct
+
+
+def screen_overnight_candidates(
+    aggregated: dict[int, dict],
+    history: dict | None = None,
+    catalog: dict | None = None,
+    forever_ah_by_id: dict[int, dict] | None = None,
+    cycle_metrics: dict[str, dict] | None = None,
+    now_ct: datetime | None = None,
+    bankroll_g: float = 250.0,
+    max_candidates: int = 15,
+) -> dict:
+    """Screen full-AH (or fallback) snapshot for liquid overnight buy-before-bed flips.
+
+    Targets dips during the 10:00 PM-2:00 AM CT window intended to relist into
+    next morning/prime (10 AM-7 PM CT) or Tuesday 9:00 AM CT weekly reset demand.
+    Works during history warmup (falls back to snapshot median with p25 confirmation).
+    """
+    ct_now = _resolve_ct(now_ct)
+    hist = history if isinstance(history, dict) else {"dates": [], "items": {}}
+    cat = catalog if isinstance(catalog, dict) else {}
+    fah_map = forever_ah_by_id if isinstance(forever_ah_by_id, dict) else {}
+    cycles = cycle_metrics if isinstance(cycle_metrics, dict) else {}
+
+    bankroll_val = float(bankroll_g) if isinstance(bankroll_g, (int, float)) and bankroll_g > 0 else 250.0
+    max_budget_copper = int(round(bankroll_val * OVERNIGHT_MAX_BUDGET_PCT * 10000.0))
+    overnight_allocation_g = round(bankroll_val * OVERNIGHT_ALLOCATION_PCT, 2)
+
+    if _is_reset_eve_ct(ct_now):
+        default_sell_window = OVERNIGHT_SELL_WINDOW_RESET_CT
+    else:
+        default_sell_window = f"{OVERNIGHT_SELL_WINDOW_DEFAULT_CT} (Tue 9:00 AM CT reset)"
+
+    candidates: list[dict] = []
+    rejected_pool: list[tuple[float, dict]] = []
+    rejection_reasons: dict[str, int] = {}
+    has_history_count = 0
+    with_cycle_count = 0
+
+    def _reject(name: str, iid: int, category: str, flag: str, reason: str, priority: float) -> None:
+        rejection_reasons[flag] = rejection_reasons.get(flag, 0) + 1
+        rejected_pool.append(
+            (
+                priority,
+                {
+                    "item_id": iid,
+                    "item_name": name,
+                    "category": category,
+                    "flag": flag,
+                    "reason": reason,
+                },
+            )
+        )
+
+    for iid, row in (aggregated or {}).items():
+        if not isinstance(row, dict):
+            continue
+        min_b = _num(row.get("min_buyout"))
+        if not min_b or min_b <= 0:
+            continue
+        p25 = _num(row.get("p25")) or 0.0
+        med = _num(row.get("median")) or 0.0
+        total_qty = int(row.get("total_qty") or 0)
+        aucs = int(row.get("auction_count") or 0)
+        b_aucs = int(row.get("buyout_auction_count") or aucs)
+        qty_5 = int(row.get("qty_within_5pct") or 0)
+        total_val = _num(row.get("total_value_copper")) or (min_b * max(1, total_qty))
+        is_comm = bool(row.get("is_commodity"))
+
+        cat_entry = cat.get(str(iid)) if isinstance(cat.get(str(iid)), dict) else {}
+        fah = fah_map.get(iid) or {}
+        cm = cycles.get(str(iid)) if isinstance(cycles.get(str(iid)), dict) else None
+
+        def _clean_name(val) -> str:
+            s = str(val or "").strip()
+            return "" if (not s or re.fullmatch(r"Item\s*#\d+", s, flags=re.IGNORECASE)) else s
+
+        cat_name = _clean_name(cat_entry.get("name"))
+        has_catalog_entry = bool(cat_name)
+        name = cat_name or _clean_name(fah.get("name")) or _clean_name(row.get("name"))
+        if not name:
+            # Never emit unnamed items or "Item #123" placeholders (even in rejected traps)
+            continue
+
+        raw_category = (cat_entry.get("category") if has_catalog_entry else "") or fah.get("category") or row.get("category") or ""
+        category = str(raw_category).strip().lower() if str(raw_category).strip() else _classify_item(name).lower()
+        vendor_sell = _num(cat_entry.get("vendor_sell"))
+        if vendor_sell is None:
+            vendor_sell = _num(fah.get("vendor_sell"))
+        if vendor_sell is None:
+            vendor_sell = _num(row.get("vendor_sell"))
+
+        spd_raw = _num(fah.get("sold_per_day"))
+        if spd_raw is None:
+            spd_raw = _num(row.get("sold_per_day"))
+        if spd_raw is None and cm is not None:
+            spd_raw = _num(cm.get("est_daily_volume"))
+        spd = float(spd_raw) if (spd_raw is not None and spd_raw >= 0) else None
+
+        # History baseline (falls back to snapshot median during warmup)
+        base = compute_history_baselines(hist, iid, current_min=min_b)
+        days_obs = int(base.get("days_observed") or 0)
+        med_14 = _num(base.get("median_14d"))
+        has_history = days_obs >= 3 and bool(med_14 and med_14 > 0)
+        baseline = med_14 if has_history else med
+        baseline_source = "14d_median" if has_history else "snapshot_median"
+        if not baseline or baseline <= 0:
+            continue
+
+        disc_pct = round((1.0 - min_b / baseline) * 100.0, 1)
+        wall_5 = qty_5 / max(1, total_qty)
+        is_wall_trap = (
+            (qty_5 >= 100 and wall_5 >= 0.55)
+            or (qty_5 >= 500 and wall_5 >= 0.35)
+            or (not is_comm and b_aucs >= 25 and wall_5 >= 0.65)
+        )
+        notable = disc_pct >= OVERNIGHT_MIN_DISCOUNT_PCT or total_val >= 500_000
+        trap_priority = (min(disc_pct, 80.0) if disc_pct > 0 else 0.0) + math.log10(max(total_val, 10)) * 8.0
+
+        # 1. Buyout-wall trap check (reject early so walls never sneak in)
+        if is_wall_trap:
+            if notable and (category in OVERNIGHT_LIQUID_CATEGORIES or is_comm):
+                _reject(
+                    name, iid, category, "wall",
+                    f"buyout wall: {qty_5:,} units ({wall_5 * 100:.0f}% of supply) within 5% of min",
+                    trap_priority + (35.0 if disc_pct >= OVERNIGHT_MIN_DISCOUNT_PCT else 15.0),
+                )
+            continue
+
+        # 2. Category / item-type eligibility (exclude recipes, BoE gear / illiquid other, writs)
+        if category == "recipes":
+            if disc_pct >= 15.0 and total_qty >= 3:
+                _reject(name, iid, category, "illiquid", "recipe category excluded from overnight flips", trap_priority * 0.5)
+            continue
+        if name.lower().startswith(OVERNIGHT_WRIT_PREFIX):
+            continue
+        if category == "event_mats":
+            if not (is_comm and spd is not None and spd >= OVERNIGHT_MIN_EVENT_SOLD_PER_DAY):
+                if notable:
+                    _reject(
+                        name, iid, category, "illiquid",
+                        "event mat lacks very high commodity turnover (>=150/d)",
+                        trap_priority * 0.6,
+                    )
+                continue
+        elif category == "other":
+            # Allow uncatalogued stackable commodities ONLY when they have a resolved name (checked above).
+            # Catalogued "other" items still require commodity status plus >=50/d turnover.
+            if not is_comm or (has_catalog_entry and (spd is None or spd < OVERNIGHT_MIN_SOLD_PER_DAY)):
+                if disc_pct >= 15.0 and (total_qty >= 5 or b_aucs >= 3):
+                    _reject(
+                        name, iid, category, "illiquid",
+                        "non-commodity / other item excluded from overnight pool",
+                        trap_priority * 0.6,
+                    )
+                continue
+        elif category not in OVERNIGHT_LIQUID_CATEGORIES and not is_comm:
+            continue
+
+        # 3. Liquidity filter
+        if aucs < OVERNIGHT_MIN_AUCTIONS and total_qty < OVERNIGHT_MIN_TOTAL_QTY:
+            if disc_pct >= 12.0 and total_val >= 50_000:
+                _reject(
+                    name, iid, category, "illiquid",
+                    f"too thin ({aucs} listings, {total_qty} qty)",
+                    trap_priority * 0.7,
+                )
+            continue
+        if spd is not None and spd < OVERNIGHT_MIN_SOLD_PER_DAY:
+            if disc_pct >= OVERNIGHT_MIN_DISCOUNT_PCT:
+                _reject(
+                    name, iid, category, "illiquid",
+                    f"slow turnover ({spd:.0f}/d < {OVERNIGHT_MIN_SOLD_PER_DAY:.0f}/d min)",
+                    trap_priority * 0.85,
+                )
+            continue
+
+        # 4. Dip signal (6%-60% below baseline; bigger discounts require strong p25 confirmation)
+        if disc_pct < OVERNIGHT_MIN_DISCOUNT_PCT:
+            continue
+        if not has_history and (p25 <= 0 or p25 < min_b * 1.05):
+            if disc_pct >= 12.0:
+                _reject(
+                    name, iid, category, "wall",
+                    f"{disc_pct:.0f}% dip lacks p25 confirmation during warmup",
+                    trap_priority * 0.8,
+                )
+            continue
+        if disc_pct > OVERNIGHT_MAX_DISCOUNT_PCT:
+            p25_confirmed = has_history and p25 >= min_b * 1.25 and b_aucs >= 5 and total_qty >= 20
+            if not p25_confirmed:
+                _reject(
+                    name, iid, category, "wall",
+                    f"outlier {disc_pct:.0f}% discount (>60%) without p25/14d confirmation",
+                    trap_priority + 10.0,
+                )
+                continue
+
+        # 5. Falling-knife filter (cycle_metrics or Forever AH 7d trend)
+        trend_7d = _num(cm.get("trend_7d_pct")) if cm else None
+        if trend_7d is None:
+            trend_7d = _num(fah.get("change_7d_pct"))
+        if trend_7d is None:
+            trend_7d = _num(fah.get("trend_pct"))
+        chg_24h = _num(fah.get("change_24h_pct"))
+        if trend_7d is not None and trend_7d < OVERNIGHT_FALLING_KNIFE_TREND_7D_PCT:
+            stabilized = (
+                chg_24h is not None
+                and chg_24h >= 2.0
+                and has_history
+                and med_14 is not None
+                and min_b >= med_14 * 0.90
+            )
+            if not stabilized:
+                _reject(
+                    name, iid, category, "falling knife",
+                    f"falling knife: 7d trend {trend_7d:+.1f}% without rebound confirmation",
+                    trap_priority + 30.0,
+                )
+                continue
+
+        # 6. Bankroll fit (per-item cap <= 22% of bankroll)
+        buy_max_copper = int(round(min_b))
+        if buy_max_copper > max_budget_copper:
+            _reject(
+                name, iid, category, "over bankroll",
+                f"unit {buy_max_copper / 10000:.2f}g exceeds {max_budget_copper / 10000:.0f}g per-item cap",
+                trap_priority + 20.0,
+            )
+            continue
+
+        # 7. Conservative relist target & net ROI after 5% AH cut
+        if p25 > 0:
+            p25_adj = max(p25 * 1.08, med * 0.98) if has_history else (p25 * 1.08)
+            raw_target = min(baseline, p25_adj)
+        else:
+            raw_target = baseline
+        relist_target_copper = int(round(raw_target * OVERNIGHT_RELIST_UNDERCUT))
+        buy_max_g = round(buy_max_copper / 10000.0, 2)
+        relist_target_g = round(relist_target_copper / 10000.0, 2)
+        if relist_target_copper <= buy_max_copper or relist_target_g <= buy_max_g:
+            continue
+        net_unit_profit = (relist_target_copper * AH_CUT) - buy_max_copper
+        if net_unit_profit <= 0 or net_unit_profit < OVERNIGHT_MIN_UNIT_PROFIT_COPPER:
+            continue
+        if (relist_target_g * AH_CUT - buy_max_g) <= 0:
+            continue
+        net_roi_pct = round(net_unit_profit / buy_max_copper * 100.0, 1)
+        if net_roi_pct < OVERNIGHT_MIN_NET_ROI_PCT:
+            continue
+
+        # 8. Rebound window & deposit risk
+        best_sell_win, relist_duration, overnight_dip_pct, reset_boost_pct = _pick_overnight_sell_window(
+            ct_now, cm, spd
+        )
+        dep_rate = OVERNIGHT_DEPOSIT_RATE_24H if relist_duration == "24h" else OVERNIGHT_DEPOSIT_RATE_12H
+        est_deposit_unit = (vendor_sell * dep_rate) if (vendor_sell and vendor_sell > 0) else 0.0
+        if est_deposit_unit > 0 and est_deposit_unit > net_unit_profit * 0.50:
+            _reject(
+                name, iid, category, "deposit risk",
+                f"est. {relist_duration} deposit eats >50% of unit net profit",
+                trap_priority * 0.8,
+            )
+            continue
+        if not is_comm and spd is not None and spd < 100.0 and buy_max_copper >= 250_000:
+            _reject(
+                name, iid, category, "deposit risk",
+                f"high unit price ({buy_max_copper / 10000:.0f}g) vs turnover ({spd:.0f}/d)",
+                trap_priority * 0.8,
+            )
+            continue
+
+        # 9. Position sizing: bankroll cap, depth near min (qty_within_5pct), <= 25% of sold_per_day
+        qty_budget = max_budget_copper // buy_max_copper
+        qty_depth = qty_5 if qty_5 > 0 else min(1, total_qty)
+        qty_cap = min(qty_budget, qty_depth)
+        if spd is not None and spd > 0:
+            qty_velocity = int(math.floor(spd * OVERNIGHT_MAX_DAILY_SHARE))
+            qty_cap = min(qty_cap, qty_velocity)
+        if qty_cap < 1:
+            continue
+
+        suggested_qty = int(qty_cap)
+        if suggested_qty < 1:
+            continue
+        max_budget_g = round((suggested_qty * buy_max_copper) / 10000.0, 2)
+        est_net_profit_g = round((net_unit_profit * suggested_qty) / 10000.0, 2)
+        if est_net_profit_g < OVERNIGHT_MIN_TOTAL_PROFIT_G:
+            continue
+
+        # 10. Confidence & composite score
+        if has_history:
+            has_history_count += 1
+        if cm is not None:
+            with_cycle_count += 1
+
+        high_conf = (
+            is_comm
+            and (spd is not None and spd >= 100.0)
+            and wall_5 <= 0.25
+            and net_roi_pct >= 12.0
+            and (has_history or (p25 >= buy_max_copper * 1.12 and aucs >= 10))
+        )
+        confidence = "high" if high_conf else "medium"
+
+        roi_pts = min(35.0, net_roi_pct * 0.9)
+        profit_pts = min(25.0, math.log10(max(est_net_profit_g * 10.0, 1.0)) * 12.0)
+        liq_pts = min(20.0, (math.log10(spd + 1.0) * 6.5 if spd is not None else math.log10(total_qty + 1.0) * 4.0))
+        depth_pts = max(0.0, 10.0 * (1.0 - min(1.0, wall_5 / 0.50)))
+        bonus = 0.0
+        if has_history:
+            bonus += 5.0
+        if overnight_dip_pct is not None and overnight_dip_pct <= -2.0:
+            bonus += min(8.0, abs(overnight_dip_pct) * 0.8)
+        if reset_boost_pct is not None and reset_boost_pct >= 2.0 and _is_reset_eve_ct(ct_now):
+            bonus += min(6.0, reset_boost_pct * 0.6)
+        if is_comm:
+            bonus += 4.0
+        score = round(roi_pts + profit_pts + liq_pts + depth_pts + bonus, 1)
+
+        parts = [f"{disc_pct:.0f}% below {'14d med' if has_history else 'AH med'}"]
+        if spd is not None:
+            parts.append(f"{spd:.0f}/d")
+        if overnight_dip_pct is not None and overnight_dip_pct <= -1.0:
+            parts.append(f"night {overnight_dip_pct:+.1f}% vs day")
+        if reset_boost_pct is not None and reset_boost_pct >= 2.0 and _is_reset_eve_ct(ct_now):
+            parts.append(f"Tue +{reset_boost_pct:.1f}%")
+        if wall_5 <= 0.15:
+            parts.append(f"thin {qty_5}u dip")
+        if trend_7d is not None and trend_7d < -10.0:
+            parts.append(f"7d {trend_7d:+.0f}% caution")
+        reason = " · ".join(parts)
+
+        candidates.append(
+            {
+                "item_id": int(iid),
+                "item_name": name,
+                "category": category,
+                "is_commodity": is_comm,
+                "buy_max_copper": buy_max_copper,
+                "relist_target_copper": relist_target_copper,
+                "buy_max_g": buy_max_g,
+                "relist_target_g": relist_target_g,
+                "suggested_qty": suggested_qty,
+                "max_budget_g": max_budget_g,
+                "est_net_profit_g": est_net_profit_g,
+                "est_net_roi_pct": net_roi_pct,
+                "relist_duration": relist_duration,
+                "best_sell_window_ct": best_sell_win,
+                "discount_vs_baseline_pct": disc_pct,
+                "baseline_source": baseline_source,
+                "sold_per_day": round(spd, 1) if spd is not None else None,
+                "total_qty": total_qty,
+                "auction_count": aucs,
+                "overnight_dip_pct": overnight_dip_pct,
+                "confidence": confidence,
+                "score": score,
+                "reason": reason,
+            }
+        )
+
+    candidates.sort(key=lambda r: (r["score"], r["est_net_profit_g"], r["est_net_roi_pct"]), reverse=True)
+    allocated_g = 0.0
+    for c in candidates:
+        bud_g = float(c.get("max_budget_g") or 0.0)
+        if allocated_g + bud_g <= overnight_allocation_g + 1e-9:
+            c["fits_overnight_budget"] = True
+            allocated_g = round(allocated_g + bud_g, 2)
+        else:
+            c["fits_overnight_budget"] = False
+    top_candidates = candidates[: max(0, int(max_candidates))]
+
+    # Deduplicate and select top rejected traps
+    rejected_pool.sort(key=lambda x: x[0], reverse=True)
+    top_rejected: list[dict] = []
+    seen_rej: set[str] = set()
+    for _prio, r in rejected_pool:
+        key = r["item_name"].lower()
+        if key in seen_rej:
+            continue
+        seen_rej.add(key)
+        top_rejected.append(
+            {
+                "item_name": r["item_name"],
+                "item_id": r["item_id"],
+                "category": r["category"],
+                "flag": r["flag"],
+                "reason": r["reason"],
+            }
+        )
+        if len(top_rejected) >= OVERNIGHT_MAX_REJECTED:
+            break
+
+    return {
+        "generated_at_ct": ct_now.strftime("%Y-%m-%d %H:%M %Z"),
+        "buy_window_ct": OVERNIGHT_BUY_WINDOW_CT,
+        "sell_window_ct": default_sell_window,
+        "bankroll_g": round(bankroll_val, 2) if bankroll_val % 1 else int(bankroll_val),
+        "candidates": top_candidates,
+        "rejected": top_rejected,
+        "stats": {
+            "items_screened": len(aggregated or {}),
+            "candidates_found": len(candidates),
+            "candidates_returned": len(top_candidates),
+            "rejected_count": sum(rejection_reasons.values()),
+            "rejection_reasons": dict(sorted(rejection_reasons.items(), key=lambda x: x[1], reverse=True)),
+            "has_history_baselines_count": has_history_count,
+            "with_cycle_metrics_count": with_cycle_count,
+            "history_days_count": len(hist.get("dates") or []),
+            "per_item_cap_g": round(max_budget_copper / 10000.0, 2),
+            "overnight_allocation_g": overnight_allocation_g,
+        },
+    }

@@ -97,6 +97,9 @@ CRAFTING_PROFESSIONS = {
 
 WEEKDAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 RAID_PEAK_HOURS_CT = {19, 20, 21, 22, 23, 0}  # 7 PM - 1 AM CT
+LATE_NIGHT_HOURS_CT = {22, 23, 0, 1}  # 10 PM - 2 AM CT
+DAYTIME_HOURS_CT = set(range(10, 21))  # 10 AM - 9 PM CT
+MORNING_HOURS_CT = {8, 9, 10, 11}  # 8 AM - 12 PM CT
 
 _last_request_at = 0.0
 
@@ -526,6 +529,9 @@ def compute_cycle_metrics(
     offpeak_vals: list[float] = []
     tue_reset_vals: list[float] = []
     midweek_vals: list[float] = []
+    late_night_vals: list[float] = []
+    daytime_vals: list[float] = []
+    morning_vals: list[float] = []
 
     for dt, pr in parsed:
         ct_dt = dt.astimezone(CT)
@@ -541,6 +547,12 @@ def compute_cycle_metrics(
                 tue_reset_vals.append(pr)
             if wd in (2, 3, 4):
                 midweek_vals.append(pr)
+            if hr in LATE_NIGHT_HOURS_CT:
+                late_night_vals.append(pr)
+            if hr in DAYTIME_HOURS_CT:
+                daytime_vals.append(pr)
+            if hr in MORNING_HOURS_CT:
+                morning_vals.append(pr)
 
     day_of_week_avg = {}
     dow_avgs_for_rank: list[tuple[str, float]] = []
@@ -593,7 +605,25 @@ def compute_cycle_metrics(
 
     days_covered = round((parsed[-1][0] - parsed[0][0]).total_seconds() / 86400.0, 1)
 
-    return {
+    overnight_window = None
+    if use_hourly and (late_night_vals or daytime_vals or morning_vals):
+        ln_avg = sum(late_night_vals) / len(late_night_vals) if late_night_vals else None
+        dt_avg = sum(daytime_vals) / len(daytime_vals) if daytime_vals else None
+        mn_avg = sum(morning_vals) / len(morning_vals) if morning_vals else None
+        ln_vs_dt_pct = round((ln_avg / dt_avg - 1.0) * 100.0, 1) if (ln_avg and dt_avg) else None
+        overnight_window = {
+            "late_night_avg_copper": int(round(ln_avg)) if ln_avg else None,
+            "daytime_avg_copper": int(round(dt_avg)) if dt_avg else None,
+            "morning_avg_copper": int(round(mn_avg)) if mn_avg else None,
+            "late_night_vs_daytime_pct": ln_vs_dt_pct,
+            "samples": {
+                "late_night": len(late_night_vals),
+                "daytime": len(daytime_vals),
+                "morning": len(morning_vals),
+            },
+        }
+
+    out_cm = {
         "item_id": item_id,
         "name": name,
         "category": category,
@@ -615,6 +645,9 @@ def compute_cycle_metrics(
         "best_buy_window": buy_hint,
         "best_sell_window": sell_hint,
     }
+    if overnight_window is not None:
+        out_cm["overnight_window"] = overnight_window
+    return out_cm
 
 
 def price_by_date(history: dict, key: str) -> dict:
@@ -1021,6 +1054,50 @@ def build_expanded_market(
     return items_out, dict(sorted(cat_counts.items(), key=lambda x: x[1], reverse=True))
 
 
+def _fallback_agg_from_forever_ah(expanded_market: list[dict], tracked_items: list[dict]) -> dict[int, dict]:
+    """Map Forever AH expanded_market/tracked_items rows into aggregated shape for overnight fallback."""
+    agg: dict[int, dict] = {}
+    for row in list(expanded_market or []) + list(tracked_items or []):
+        if not isinstance(row, dict):
+            continue
+        iid = row.get("item_id")
+        if not isinstance(iid, int) or iid <= 0 or iid in agg:
+            continue
+        min_b = num(row.get("bnet_min_buyout")) or num(row.get("min_unit")) or num(row.get("price"))
+        med = num(row.get("bnet_median")) or num(row.get("median_unit")) or num(row.get("market_value"))
+        if not min_b or min_b <= 0 or not med or med <= 0:
+            continue
+        p10 = num(row.get("p10_unit")) or num(row.get("price")) or min_b
+        p25_est = max(p10, (p10 + med) / 2.0) if med >= p10 else med
+        qty = int(row.get("bnet_qty") or row.get("quantity") or 0)
+        aucs = int(row.get("bnet_auctions") or row.get("listings") or 0)
+        q5_raw = row.get("bnet_qty_within_5pct")
+        qty_5 = int(q5_raw) if isinstance(q5_raw, (int, float)) else min(qty, max(1, int(qty * 0.10))) if qty > 0 else 0
+        cat = str(row.get("category") or "other").lower()
+        cls = str(row.get("item_class") or "").lower()
+        is_comm = cat in bnet_ah.OVERNIGHT_LIQUID_CATEGORIES and cls not in (
+            "weapon", "armor", "recipe", "quiver", "container", "miscellaneous"
+        )
+        agg[iid] = {
+            "item_id": iid,
+            "name": row.get("name"),
+            "category": cat,
+            "vendor_sell": row.get("vendor_sell"),
+            "sold_per_day": row.get("sold_per_day"),
+            "is_commodity": is_comm,
+            "min_buyout": int(round(min_b)),
+            "p10": int(round(p10)),
+            "p25": int(round(p25_est)),
+            "median": int(round(med)),
+            "total_qty": qty,
+            "auction_count": aucs,
+            "buyout_auction_count": aucs,
+            "qty_within_5pct": qty_5,
+            "total_value_copper": int(round(med * max(1, qty))),
+        }
+    return agg
+
+
 # --------------------------------------------------------------------------- main
 
 
@@ -1094,6 +1171,9 @@ def main() -> int:
         "note": "Set BNET_CLIENT_ID and BNET_CLIENT_SECRET to enable 100% full-AH Blizzard Battle.net bulk scanning.",
     }
     bnet_agg: dict[int, dict] = {}
+    full_hist: dict = {}
+    catalog: dict = {}
+    forever_ah_by_id: dict[int, dict] = {}
     if bnet_client_id and bnet_client_secret:
         try:
             log("starting Blizzard Battle.net 100% full-AH bulk scan (us-111)...")
@@ -1298,6 +1378,76 @@ def main() -> int:
         elif it.get("change_7d_pct") is None and str(iid) in cycle_metrics:
             it["change_7d_pct"] = cycle_metrics[str(iid)].get("trend_7d_pct")
 
+    # 5c. Overnight Buy-Before-Bed (CT) candidate screening (never crashes fetch)
+    now_ct_dt = now.astimezone(CT)
+    try:
+        fah_lookup = {
+            it["item_id"]: it for it in list(tracked_items) + list(expanded_market)
+            if isinstance(it, dict) and isinstance(it.get("item_id"), int)
+        }
+        # Prefer expanded_market entries when present (contain synced 7d trend + bnet enrichments)
+        # while preserving tracked_items fields like vendor_sell when omitted from slim rows.
+        for it in expanded_market:
+            if isinstance(it, dict) and isinstance(it.get("item_id"), int):
+                iid = it["item_id"]
+                if iid in fah_lookup:
+                    merged = dict(fah_lookup[iid])
+                    for k, v in it.items():
+                        if v is not None or k not in merged:
+                            merged[k] = v
+                    fah_lookup[iid] = merged
+                else:
+                    fah_lookup[iid] = it
+        if bnet_agg:
+            overnight_candidates = bnet_ah.screen_overnight_candidates(
+                bnet_agg,
+                full_hist,
+                catalog,
+                forever_ah_by_id=fah_lookup,
+                cycle_metrics=cycle_metrics,
+                now_ct=now_ct_dt,
+                bankroll_g=250.0,
+                max_candidates=15,
+            )
+            overnight_candidates.setdefault("stats", {})["source_mode"] = "bnet_full_ah"
+        else:
+            fb_agg = _fallback_agg_from_forever_ah(expanded_market, tracked_items)
+            overnight_candidates = bnet_ah.screen_overnight_candidates(
+                fb_agg,
+                {},
+                {},
+                forever_ah_by_id=fah_lookup,
+                cycle_metrics=cycle_metrics,
+                now_ct=now_ct_dt,
+                bankroll_g=250.0,
+                max_candidates=15,
+            )
+            overnight_candidates.setdefault("stats", {})["source_mode"] = "forever_ah_fallback"
+        log(
+            f"overnight candidates: {len(overnight_candidates.get('candidates') or [])} selected, "
+            f"{len(overnight_candidates.get('rejected') or [])} top traps "
+            f"(source={overnight_candidates.get('stats', {}).get('source_mode')})"
+        )
+    except Exception as e:  # noqa: BLE001
+        reason = bnet_ah.sanitize_error(e, (bnet_client_id, bnet_client_secret))
+        log(f"WARN overnight candidate screening failed ({reason}); storing empty structure")
+        overnight_candidates = {
+            "generated_at_ct": now_ct_dt.strftime("%Y-%m-%d %H:%M %Z"),
+            "buy_window_ct": bnet_ah.OVERNIGHT_BUY_WINDOW_CT,
+            "sell_window_ct": bnet_ah.OVERNIGHT_SELL_WINDOW_DEFAULT_CT,
+            "bankroll_g": 250,
+            "candidates": [],
+            "rejected": [],
+            "stats": {
+                "items_screened": 0,
+                "candidates_found": 0,
+                "candidates_returned": 0,
+                "history_days_count": 0,
+                "overnight_allocation_g": round(250.0 * bnet_ah.OVERNIGHT_ALLOCATION_PCT, 2),
+                "error": reason,
+            },
+        }
+
     cooldowns = build_cooldown_margins(history, current, crafting.get("alchemy") or [])
     fetch_duration_s = round(time.monotonic() - run_start, 1)
     hourly_count = sum(1 for c in cycle_metrics.values() if c.get("resolution") == "hour")
@@ -1338,6 +1488,7 @@ def main() -> int:
         "expanded_market": expanded_market,
         "history": history,
         "cycle_metrics": cycle_metrics,
+        "overnight_candidates": overnight_candidates,
         "cooldown_margins": cooldowns,
         "crafting": crafting,
         "movers": movers,

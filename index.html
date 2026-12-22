@@ -87,6 +87,21 @@ h1{font-size:21px;letter-spacing:-.01em}
 .formula{font-size:11px}
 .spark{display:block;margin:2px 0}
 
+/* overnight buy-before-bed */
+.on-card{border-color:#5a4512;background:linear-gradient(180deg,#1e1a11,#1a1a19)}
+.on-meta{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.on-lbl{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.on-meta b{font-size:13px;font-variant-numeric:tabular-nums}
+.on-src{margin-left:auto}
+.on-totals{display:flex;flex-wrap:wrap;gap:8px 24px;margin:12px 0;font-size:13px;color:var(--ink-2)}
+.on-totals b{color:var(--gold-2)}
+.on-totals b.pos{color:var(--pos)}
+.on-totals b.neg{color:var(--neg)}
+.on-why{min-width:170px;color:var(--ink-2)}
+.on-traps{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.on-traps h4{font-size:12px;color:var(--serious);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.on-traps ul{margin:0;padding-left:18px;display:flex;flex-wrap:wrap;gap:4px 20px;font-size:12px;color:var(--ink-2)}
+
 /* actions */
 .actions{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;margin-top:14px}
 .action{background:var(--surface);border:1px solid var(--ring);border-radius:var(--radius);padding:16px 18px;display:flex;flex-direction:column;gap:6px;border-top:3px solid var(--c,#3987e5)}
@@ -235,6 +250,16 @@ footer p{margin:6px 0}
   .sc-grid,.fah-grid{grid-template-columns:repeat(2,1fr)}
   .movers{grid-template-columns:1fr}
   .facts{grid-template-columns:1fr}
+  .on-src{margin-left:0}
+  .on-table thead{display:none}
+  .on-table,.on-table tbody,.on-table tr,.on-table td{display:block;width:100%}
+  .on-table tr{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+  .on-table td{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.04);text-align:right}
+  .on-table td:last-child{border-bottom:0}
+  .on-table td:first-child{min-width:0;padding-bottom:6px;margin-bottom:2px;border-bottom:1px solid var(--line)}
+  .on-table td::before{content:attr(data-label);font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);text-align:left;flex:none}
+  .on-val{text-align:right;min-width:0}
+  .on-table td[data-label="Why / Risk"]{flex-direction:column;align-items:flex-start;text-align:left;min-width:0}
   .chart-box{height:280px}
   input[type=search]{max-width:none}
 }
@@ -262,6 +287,7 @@ footer p{margin:6px 0}
   
 </header>
 <nav class="quicknav" aria-label="Jump to section">
+  <a href="#overnight">Overnight</a>
   <a href="#plays">Top Plays</a>
   <a href="#audit">Audit Traps</a>
   <a href="#full-ah">Full-AH Scanner</a>
@@ -314,6 +340,114 @@ footer p{margin:6px 0}
   <p class="kpi-sub"><span>11 hits · 1 misses · 13 open</span>
   <span>22 items with cycle metrics</span></p>
 </div></section>
+
+<section id="overnight" aria-labelledby="overnight-h">
+  <div class="sec-head">
+    <h2 id="overnight-h">Overnight Buy-Before-Bed (Central Time)</h2>
+    <p>Late-night dips sized for a ~250g bankroll · relist into morning/prime or Tue 9:00 AM CT reset after 5% AH cut.</p>
+  </div>
+  <div class="card on-card">
+    <div class="on-meta">
+      <div><span class="on-lbl">Snapshot (CT)</span><b>2026-12-21 23:32 CST</b></div>
+      <div><span class="on-lbl">Buy Window</span><b>10:00 PM–2:00 AM CT</b></div>
+      <div><span class="on-lbl">Next Sell Window</span><b>Tue 9:00 AM–12:00 PM CT reset</b></div>
+      <div class="on-src"><span class="badge warning">● Heuristic fallback</span></div>
+    </div>
+    
+    <div class="on-totals">
+      <span>Total max spend: <b>144.10g</b> <span class="muted small">(overnight allocation 150g of 250g bankroll)</span></span>
+      <span>Total est. net profit (after 5% cut): <b class="pos">+36.71g</b></span>
+    </div>
+    <div class="tbl-wrap">
+      <table class="data on-table">
+        <thead><tr>
+          <th>Item</th>
+          <th class="num">Buy Max (g)</th>
+          <th class="num">Target Relist (g)</th>
+          <th class="num">Qty / Max Spend</th>
+          <th class="num">Est. Net Profit (after 5% cut)</th>
+          <th class="num">Relist Timer</th>
+          <th>Best Sell Window (CT)</th>
+          <th>Why / Risk</th>
+        </tr></thead>
+        <tbody><tr>
+  <td data-label="Item"><div class="on-val"><b>Pristine Scale</b> <span class="muted small">#249429</span><div class="reag"><span class="badge good">● High</span></div></div></td>
+  <td data-label="Buy Max (g)" class="num">1.60g</td>
+  <td data-label="Target Relist (g)" class="num">2.10g</td>
+  <td data-label="Qty / Max Spend" class="num"><div class="on-val">×31<div class="reag">49.60g max</div></div></td>
+  <td data-label="Est. Net Profit" class="num pos"><div class="on-val"><b>+12.25g</b><div class="reag">+24.7% ROI</div></div></td>
+  <td data-label="Relist Timer" class="num"><span class="prof-tag">12h</span></td>
+  <td data-label="Best Sell Window (CT)" class="small">Tue 9:00 AM–12:00 PM CT reset</td>
+  <td data-label="Why / Risk" class="small on-why">29% below AH med · 2388/d · thin 31u dip</td>
+</tr><tr>
+  <td data-label="Item"><div class="on-val"><b>Scroll of Liminal Passage</b> <span class="muted small">#213548</span><div class="reag"><span class="badge good">● High</span></div></div></td>
+  <td data-label="Buy Max (g)" class="num">0.07g</td>
+  <td data-label="Target Relist (g)" class="num">0.13g</td>
+  <td data-label="Qty / Max Spend" class="num"><div class="on-val">×17<div class="reag">1.22g max</div></div></td>
+  <td data-label="Est. Net Profit" class="num pos"><div class="on-val"><b>+0.91g</b><div class="reag">+75.0% ROI</div></div></td>
+  <td data-label="Relist Timer" class="num"><span class="prof-tag">12h</span></td>
+  <td data-label="Best Sell Window (CT)" class="small">Tue 9:00 AM–12:00 PM CT reset</td>
+  <td data-label="Why / Risk" class="small on-why">52% below AH med · 1209/d · thin 17u dip</td>
+</tr><tr>
+  <td data-label="Item"><div class="on-val"><b>Truesilver Ore</b> <span class="muted small">#7911</span><div class="reag"><span class="badge good">● High</span></div></div></td>
+  <td data-label="Buy Max (g)" class="num">0.20g</td>
+  <td data-label="Target Relist (g)" class="num">0.26g</td>
+  <td data-label="Qty / Max Spend" class="num"><div class="on-val">×204<div class="reag">40.56g max</div></div></td>
+  <td data-label="Est. Net Profit" class="num pos"><div class="on-val"><b>+10.59g</b><div class="reag">+26.1% ROI</div></div></td>
+  <td data-label="Relist Timer" class="num"><span class="prof-tag">12h</span></td>
+  <td data-label="Best Sell Window (CT)" class="small">Tue 9:00 AM–12:00 PM CT reset</td>
+  <td data-label="Why / Risk" class="small on-why">28% below AH med · 2867/d · thin 204u dip</td>
+</tr><tr>
+  <td data-label="Item"><div class="on-val"><b>Stranglevine</b> <span class="muted small">#249274</span><div class="reag"><span class="badge good">● High</span></div></div></td>
+  <td data-label="Buy Max (g)" class="num">0.05g</td>
+  <td data-label="Target Relist (g)" class="num">0.07g</td>
+  <td data-label="Qty / Max Spend" class="num"><div class="on-val">×319<div class="reag">16.56g max</div></div></td>
+  <td data-label="Est. Net Profit" class="num pos"><div class="on-val"><b>+4.41g</b><div class="reag">+26.7% ROI</div></div></td>
+  <td data-label="Relist Timer" class="num"><span class="prof-tag">12h</span></td>
+  <td data-label="Best Sell Window (CT)" class="small">Tue 9:00 AM–12:00 PM CT reset</td>
+  <td data-label="Why / Risk" class="small on-why">33% below AH med · 8415/d · thin 319u dip</td>
+</tr><tr>
+  <td data-label="Item"><div class="on-val"><b>Golden Rod</b> <span class="muted small">#11128</span><div class="reag"><span class="badge good">● High</span></div></div></td>
+  <td data-label="Buy Max (g)" class="num">0.22g</td>
+  <td data-label="Target Relist (g)" class="num">0.31g</td>
+  <td data-label="Qty / Max Spend" class="num"><div class="on-val">×19<div class="reag">4.18g max</div></div></td>
+  <td data-label="Est. Net Profit" class="num pos"><div class="on-val"><b>+1.35g</b><div class="reag">+32.3% ROI</div></div></td>
+  <td data-label="Relist Timer" class="num"><span class="prof-tag">12h</span></td>
+  <td data-label="Best Sell Window (CT)" class="small">Tue 9:00 AM–12:00 PM CT reset</td>
+  <td data-label="Why / Risk" class="small on-why">35% below AH med · 442/d · thin 19u dip</td>
+</tr><tr>
+  <td data-label="Item"><div class="on-val"><b>Scroll: DOST OREM</b> <span class="muted small">#281015</span><div class="reag"><span class="badge good">● High</span></div></div></td>
+  <td data-label="Buy Max (g)" class="num">0.07g</td>
+  <td data-label="Target Relist (g)" class="num">0.09g</td>
+  <td data-label="Qty / Max Spend" class="num"><div class="on-val">×51<div class="reag">3.45g max</div></div></td>
+  <td data-label="Est. Net Profit" class="num pos"><div class="on-val"><b>+1.12g</b><div class="reag">+32.4% ROI</div></div></td>
+  <td data-label="Relist Timer" class="num"><span class="prof-tag">12h</span></td>
+  <td data-label="Best Sell Window (CT)" class="small">Tue 9:00 AM–12:00 PM CT reset</td>
+  <td data-label="Why / Risk" class="small on-why">38% below AH med · 521/d · thin 51u dip</td>
+</tr><tr>
+  <td data-label="Item"><div class="on-val"><b>Gold Bar</b> <span class="muted small">#3577</span><div class="reag"><span class="badge good">● High</span></div></div></td>
+  <td data-label="Buy Max (g)" class="num">0.11g</td>
+  <td data-label="Target Relist (g)" class="num">0.14g</td>
+  <td data-label="Qty / Max Spend" class="num"><div class="on-val">×143<div class="reag">15.73g max</div></div></td>
+  <td data-label="Est. Net Profit" class="num pos"><div class="on-val"><b>+3.28g</b><div class="reag">+20.8% ROI</div></div></td>
+  <td data-label="Relist Timer" class="num"><span class="prof-tag">12h</span></td>
+  <td data-label="Best Sell Window (CT)" class="small">Tue 9:00 AM–12:00 PM CT reset</td>
+  <td data-label="Why / Risk" class="small on-why">24% below AH med · 5756/d · thin 143u dip · 7d -12% caution</td>
+</tr><tr>
+  <td data-label="Item"><div class="on-val"><b>Potion of Elemental Purging</b> <span class="muted small">#250954</span><div class="reag"><span class="badge warning">◆ Medium</span></div></div></td>
+  <td data-label="Buy Max (g)" class="num">0.40g</td>
+  <td data-label="Target Relist (g)" class="num">0.51g</td>
+  <td data-label="Qty / Max Spend" class="num"><div class="on-val">×32<div class="reag">12.80g max</div></div></td>
+  <td data-label="Est. Net Profit" class="num pos"><div class="on-val"><b>+2.80g</b><div class="reag">+21.9% ROI</div></div></td>
+  <td data-label="Relist Timer" class="num"><span class="prof-tag">12h</span></td>
+  <td data-label="Best Sell Window (CT)" class="small">Tue 9:00 AM–12:00 PM CT reset</td>
+  <td data-label="Why / Risk" class="small on-why">30% below AH med · 1054/d</td>
+</tr></tbody>
+      </table>
+    </div>
+    <div class="on-traps"><h4>⚠ Screened-Out Overnight Traps</h4><ul><li><b>Sealed Expert&#x27;s Writ</b>: outlier 98% discount (&gt;60%) without p25/14d confirmation</li><li><b>Waylaid Crate: Apprentice Ore</b>: outlier 98% discount (&gt;60%) without p25/14d confirmation</li><li><b>Sealed Journeyman&#x27;s Writ</b>: outlier 80% discount (&gt;60%) without p25/14d confirmation</li><li><b>Essence of Air</b>: falling knife: 7d trend -59.0% without rebound confirmation</li><li><b>Potion of Beast Slaying</b>: falling knife: 7d trend -42.3% without rebound confirmation</li></ul></div>
+  </div>
+</section>
 
 <section id="plays" aria-labelledby="plays-h">
   <div class="sec-head"><h2 id="plays-h">Two-Pass High-Conviction Plays</h2><p>Pass 1 screens the full market; Pass 2 stress-tests liquidity, trends, and 5% AH cut. NA reset: Tue 9:00 AM CT · peak 7 PM – 1 AM CT.</p></div>
