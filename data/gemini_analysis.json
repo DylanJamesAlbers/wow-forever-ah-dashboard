@@ -1,478 +1,382 @@
 {
   "status": "live",
-  "engine": "gemini-4-helium (API)",
+  "engine": "gemini-3.7-flash (API)",
   "pass1_model": "gemini-4-helium (API)",
-  "pass2_model": "gemini-4-helium (API)",
+  "pass2_model": "gemini-3.7-flash (API)",
   "two_pass_completed": true,
   "candidates_screened": 15,
-  "traps_rejected": 9,
+  "traps_rejected": 6,
   "overnight_source": "gemini",
-  "generated_at_utc": "2026-12-23T12:45:33Z",
-  "generated_at_ct": "2026-12-23 06:45 CST",
+  "generated_at_utc": "2026-12-23T20:17:57Z",
+  "generated_at_ct": "2026-12-23 14:17 CST",
   "market_verdict": {
-    "headline": "Cash Is King in a Deflating Flask Market — Milk Cooldowns & Proven Waylaid Crates",
-    "summary": "Classic herbs and flasks crashed 42-72% over 7d (Black Lotus -42.3%, Dreamfoil -47.2%, Wisdom -42.8%, Silversage -71.7%) and buyout walls lock Black Lotus (82%), Arcanite Bar (84%), Supreme Power (79%), and Titans (78%). Pass 1 caught the headline cooldowns and crate flips, but slipped in live-spot mat traps (Swiftness/Accuracy flasks compress to ~8% ROI before deposits), unverified off-snapshot plays (Essence transmute batches, Swarmtender's Foo",
+    "headline": "Lock Down High-Margin Cooldowns; Scalp High-Velocity Dips While Avoiding Tanking Flasks",
+    "summary": "Herbs and legacy flasks are in freefall (-42% to -72% WoW), completely destroying un-hedged consumable crafts and timing flips. With a 250g liquid bankroll, Dylan must prioritize guaranteed cooldown returns (Mooncloth at Tailoring 240 + Arcanite/Legionite transmute) and deploy small, high-turnover capital into confirmed crate and consumable dips with proven scorecard velocity.",
     "sentiment": "cautious",
-    "top_play_now": "Craft Mooncloth immediately (Tailoring 230 unlocked; 2x Felcloth ~2.04g -> ~35.75g net) and run Transmute: Arcanite on the shared 47h CD (12.62g -> ~10.94g-11.09g net)."
+    "top_play_now": "Mooncloth 95h Cooldown (Buy 2x Felcloth <=1.19g -> Craft -> List 38.90g)"
   },
   "top_actions": [
     {
-      "title": "Mooncloth 95h Cooldown (Already Unlocked at Tailoring 230)",
+      "title": "Mooncloth 95h Cooldown Craft",
       "item_name": "Mooncloth",
       "category": "cooldown",
-      "max_buy": "2.04g (2x Felcloth @ <=1.02g; up to 1.15g/ea to avoid losing CD time)",
-      "target_sell": "39.78g (med 39.99g; Sun daytime +7% or Mon +4% CT)",
-      "expected_profit": "35.75g-35.76g net per CD (+1752%)",
-      "batch_size": "1 craft (2 Felcloth per 95h CD)",
-      "buy_window": "Immediately when CD is ready (do not stall 95h timer chasing 0.05g Felcloth dips)",
-      "sell_window": "Sun daytime 10 AM-6 PM CT or Mon prime 7 PM-1 AM CT",
-      "hold_time": "1-3 days",
+      "max_buy": "1.19g per Felcloth (total 2.38g)",
+      "target_sell": "38.90g (undercutting 39.00g wall)",
+      "expected_profit": "+34.57g net (+1452% ROI)",
+      "batch_size": "1x",
+      "buy_window": "Immediate or late-night dip (10 PM-2 AM CT)",
+      "sell_window": "Sunday daytime or Monday-Tuesday peak",
+      "hold_time": "95h CD + <12h sell",
       "confidence": "high",
-      "roi_note": "Already unlocked for Tailoring 240 (WoW: Forever req is 230, NOT 250). Despite Felcloth +41.5% 7d and Mooncloth -5.7% 7d, 7d net range held rock-solid at 34.3g-37.1g with 747/d velocity.",
-      "buy_target": "2.04g (2x Felcloth @ <=1.02g; up to 1.15g/ea to avoid losing CD time)",
-      "sell_target": "39.78g (med 39.99g; Sun daytime +7% or Mon +4% CT)",
-      "posting_window": "Sun daytime 10 AM-6 PM CT or Mon prime 7 PM-1 AM CT"
+      "roi_note": "Tailoring 240 satisfies the 230 Forever requirement. Consistent multi-hit scorecard winner. Only 2.38g outlay.",
+      "buy_target": "1.19g per Felcloth (total 2.38g)",
+      "sell_target": "38.90g (undercutting 39.00g wall)",
+      "posting_window": "Sunday daytime or Monday-Tuesday peak"
     },
     {
-      "title": "Transmute: Arcanite (Winner of Shared 47h CD)",
+      "title": "Transmute: Arcanite Bar (47h CD)",
       "item_name": "Arcanite Bar",
       "category": "cooldown",
-      "max_buy": "12.62g (Arcane Crystal <=12.36g + Thorium Bar <=0.26g)",
-      "target_sell": "24.80g-24.95g (capped by 84% buyout wall at 24.80g)",
-      "expected_profit": "10.94g-11.09g net per CD (+86.7%-87.9%)",
-      "batch_size": "1 craft per 47h shared CD",
-      "buy_window": "Sat off-peak CT for Crystal dips (<=10.80g ideal), or spot if CD is idle",
-      "sell_window": "Wed raid peak 7 PM-1 AM CT (+5% cycle)",
-      "hold_time": "1-2 days",
+      "max_buy": "12.70g Arcane Crystal + 0.25g Thorium Bar (12.95g total)",
+      "target_sell": "24.85g",
+      "expected_profit": "+10.66g net (+82.3% ROI)",
+      "batch_size": "1x",
+      "buy_window": "Saturday off-peak (2 AM-12 PM CT) or live <=12.70g",
+      "sell_window": "Thursday raid peak (7 PM-1 AM CT)",
+      "hold_time": "47h CD + <12h sell",
       "confidence": "high",
-      "roi_note": "Beats Legionite Bar (shared ONE 47h CD) on spot profit (11.09g vs 10.57g), capital efficiency (12.62g vs 20.34g), and velocity (1056/d vs 191/d). Zero Alchemy procs in Forever; treat 24.80g wall as hard exit ceiling.",
-      "buy_target": "12.62g (Arcane Crystal <=12.36g + Thorium Bar <=0.26g)",
-      "sell_target": "24.80g-24.95g (capped by 84% buyout wall at 24.80g)",
-      "posting_window": "Wed raid peak 7 PM-1 AM CT (+5% cycle)"
+      "roi_note": "Shares 47h CD with Legionite, but Arcanite's massive 1056/d velocity and deeper crystal supply (277u) beats Legionite's fragile 22u crystal pool on a tight 250g budget.",
+      "buy_target": "12.70g Arcane Crystal + 0.25g Thorium Bar (12.95g total)",
+      "sell_target": "24.85g",
+      "posting_window": "Thursday raid peak (7 PM-1 AM CT)"
     },
     {
-      "title": "Waylaid Crate: Earthly Expert Herbs (2x Scorecard Hit)",
+      "title": "Waylaid Crate: Earthly Expert Herbs Flip",
       "item_name": "Waylaid Crate: Earthly Expert Herbs",
       "category": "flip",
-      "max_buy": "0.40g-0.50g (strict cap; floor w5=14u @ 0.40g)",
-      "target_sell": "0.90g-1.00g (proven fills at 0.90g-0.98g)",
-      "expected_profit": "7.04g-7.70g net on 14u (+125.6%-137.5%)",
-      "batch_size": "14 units (5.60g max cost at floor)",
-      "buy_window": "Off-peak / Overnight now",
-      "sell_window": "Morning/Prime 10 AM-7 PM CT",
+      "max_buy": "0.40g",
+      "target_sell": "0.98g",
+      "expected_profit": "+35.05g net across 66 units (+132.8% ROI)",
+      "batch_size": "66x (26.40g outlay)",
+      "buy_window": "Immediate / 10 PM-2 AM CT dip",
+      "sell_window": "Next day 10 AM-7 PM CT",
       "hold_time": "12-24h",
       "confidence": "high",
-      "roi_note": "Two recent scorecard hits (+127.1%, +113.8%). Full-AH p25 confirms 60.2% discount across 63 auctions with only 2% w5 wall depth (14/631 listed).",
-      "buy_target": "0.40g-0.50g (strict cap; floor w5=14u @ 0.40g)",
-      "sell_target": "0.90g-1.00g (proven fills at 0.90g-0.98g)",
-      "posting_window": "Morning/Prime 10 AM-7 PM CT"
+      "roi_note": "Proven scorecard HIT (+113.8% net). 60% below median with high 1408/d turnover and a thin 9% wall depth.",
+      "buy_target": "0.40g",
+      "sell_target": "0.98g",
+      "posting_window": "Next day 10 AM-7 PM CT"
     },
     {
-      "title": "Waylaid Crate: Apprentice Ore (Thin-Wall Snipe, Cap at w5)",
-      "item_name": "Waylaid Crate: Apprentice Ore",
+      "title": "Potion of Beast Slaying Flip",
+      "item_name": "Potion of Beast Slaying",
       "category": "flip",
-      "max_buy": "0.04g (sweep w5=33u only; do not chase w15=140u yet)",
-      "target_sell": "0.38g-0.43g (AH med 0.43g)",
-      "expected_profit": "10.59g-12.16g net on 33u (+802%-921%)",
-      "batch_size": "33 units (1.32g total risk)",
-      "buy_window": "Immediate / Overnight dip",
-      "sell_window": "Morning/Prime 10 AM-7 PM CT",
+      "max_buy": "0.15g",
+      "target_sell": "0.50g",
+      "expected_profit": "+19.25g net on 50x test lot (+256% ROI)",
+      "batch_size": "50x (7.50g outlay, capped from 95x to mitigate w15 wall)",
+      "buy_window": "Immediate / overnight dip",
+      "sell_window": "Prime 7 PM-1 AM CT",
       "hold_time": "12-24h",
       "confidence": "high",
-      "roi_note": "Ultra-asymmetric 1.32g risk backed by 1593/d velocity, 212 auctions, p25 confirmation, and 2% w5 wall depth. Even exiting at 0.25g clears +494% ROI. Cap first batch at 33u to dodge relist deposit wars across 1953 listed ",
-      "buy_target": "0.04g (sweep w5=33u only; do not chase w15=140u yet)",
-      "sell_target": "0.38g-0.43g (AH med 0.43g)",
-      "posting_window": "Morning/Prime 10 AM-7 PM CT"
+      "roi_note": "2256/d liquid consumable. Outlay is minuscule (7.50g), leaving zero balance risk.",
+      "buy_target": "0.15g",
+      "sell_target": "0.50g",
+      "posting_window": "Prime 7 PM-1 AM CT"
     },
     {
-      "title": "Waylaid Crate: Flowering Artisan Herbs (Dual-Screener Flip)",
+      "title": "Waylaid Crate: Flowering Artisan Herbs Flip",
       "item_name": "Waylaid Crate: Flowering Artisan Herbs",
       "category": "flip",
-      "max_buy": "0.20g (strict cap; w5=57u)",
-      "target_sell": "0.38g-0.40g (med 0.41g)",
-      "expected_profit": "9.18g-10.19g net on 57u (+80.2%-89.0%)",
-      "batch_size": "57 units (11.45g budget incl. deposit buffer)",
-      "buy_window": "Overnight 10 PM-2 AM CT",
+      "max_buy": "0.06g",
+      "target_sell": "0.39g",
+      "expected_profit": "+8.70g net across 28 units (+517% ROI)",
+      "batch_size": "28x (1.68g outlay)",
+      "buy_window": "Immediate",
       "sell_window": "Morning/Prime 10 AM-7 PM CT",
-      "hold_time": "12h",
+      "hold_time": "12-24h",
       "confidence": "high",
-      "roi_note": "Flagged by both Overnight Screener and Full-AH High-Velocity scanner with 2206/d liquidity. Account for 11% w5 wall share by pricing at 0.38g-0.40g for fast single-listing exit.",
-      "buy_target": "0.20g (strict cap; w5=57u)",
-      "sell_target": "0.38g-0.40g (med 0.41g)",
+      "roi_note": "Proven scorecard HIT (+80.5% net). 2206/d volume clears 28 units in hours. Negligible capital risk.",
+      "buy_target": "0.06g",
+      "sell_target": "0.39g",
       "posting_window": "Morning/Prime 10 AM-7 PM CT"
-    },
-    {
-      "title": "Arcane Crystal (Conditional Sat Limit-Buy to Tue Reset)",
-      "item_name": "Arcane Crystal",
-      "category": "timing",
-      "max_buy": "10.80g (STRICT Sat dip limit only; DO NOT buy spot 12.36g)",
-      "target_sell": "13.20g-13.50g (Tue reset peak +13%)",
-      "expected_profit": "8.70g-10.13g net on 5u (+16.1%-18.8%)",
-      "batch_size": "5 units (54.00g max; zero spend if dip misses)",
-      "buy_window": "Sat off-peak 2 AM-12 PM CT (-8% cycle low)",
-      "sell_window": "Tue reset peak 7 PM-1 AM CT (reset/midwk 1.14x)",
-      "hold_time": "3 days",
-      "confidence": "medium",
-      "roi_note": "Spot 12.36g sits at 14d p75 after +26.4% 7d run (spike hit 14.21g). Only execute near 14d p25 (10.29g-10.80g). Strong downside hedge: unsold crystals feed your 47h Arcanite CD.",
-      "buy_target": "10.80g (STRICT Sat dip limit only; DO NOT buy spot 12.36g)",
-      "sell_target": "13.20g-13.50g (Tue reset peak +13%)",
-      "posting_window": "Tue reset peak 7 PM-1 AM CT (reset/midwk 1.14x)"
     }
   ],
   "rejected_traps": [
     {
-      "item": "Legionite Bar",
-      "candidate_play": "Transmute: Legionite (shared 47h CD alt check)",
-      "rejection_reason": "Shares ONE 47h cooldown with Arcanite (mutually exclusive). At live spot (Fel Crystal 20.01g, up +18.3% 7d / +71.0% 30d with only 38 listed), Legionite ties up 61% more capital (20.34g vs 12.62g) for less spot profit (10.57g vs 11.09g) and 5.5x slower liquidit",
-      "risk_flag": "capital_trap"
-    },
-    {
-      "item": "Essence of Water",
-      "candidate_play": "Transmute: Undeath to Water batch shuffle (5-10 crafts)",
-      "rejection_reason": "Neither Essence of Undeath nor Essence of Water appears in the raw snapshot feed, making the claimed 0.40g->3.80g spread and 1784/d liquidity unverified. More critically, Classic/Forever transmutes carry cooldowns and recipe costs—assuming 5-10 batch crafts wi",
-      "risk_flag": "skill_lock"
-    },
-    {
-      "item": "Living Essence",
-      "candidate_play": "Transmute: Earth to Life shuffle (1-5 crafts)",
-      "rejection_reason": "Absent from the raw market snapshot (1.73g->5.82g and 1564/d unverified), plus unverified recipe unlock cost and likely shared Alchemy transmute cooldown. Do not allocate bankroll away from proven Arcanite CD.",
-      "risk_flag": "skill_lock"
-    },
-    {
-      "item": "Flask of Natural Swiftness",
-      "candidate_play": "Craft 2 flasks using craft-table avg mat costs",
-      "rejection_reason": "Pass 1 used stale Marefoil avg (1.36g), but live spot Marefoil is 1.67g (+5.58g/flask cost jump to 33.01g). After 5% AH cut at 37.57g (35.69g net), real live margin shrinks to just +2.68g/flask (+8.1% ROI) before deposits, with no Alchemy procs and ultra-thin ",
-      "risk_flag": "margin_after_cut"
-    },
-    {
-      "item": "Flask of Natural Accuracy",
-      "candidate_play": "Craft 3 flasks for Thu +55% peak",
-      "rejection_reason": "Live Demonsage spot is 1.92g (vs Pass 1's 1.63g avg) behind a 67% buyout wall (1389/2080 units), lifting craft cost to 26.56g and slashing net profit at 30.10g down to +2.04g/flask (+7.7% ROI) before deposits. Meanwhile Accuracy is down -47.9% 14d and -10.4% 7",
+      "item": "Black Lotus",
+      "candidate_play": "Sat-Dip to Thu-Peak Timing Flip",
+      "rejection_reason": "Severe falling knife (-42.3% 7d, -29.2% 14d) down from 18.48g to 9.58g. 46g ties up nearly 20% of Dylan's 250g bankroll into an actively devaluing herb with huge deposit fee overhead.",
       "risk_flag": "falling_knife"
     },
     {
       "item": "Swarmtender's Footpads",
-      "candidate_play": "High-margin Tailoring craft (99.00g target)",
-      "rejection_reason": "Not present in raw market snapshot, thin claimed 4/d velocity, unverified pattern drop/purchase cost, and almost certainly requires Tailoring above Dylan's 240. Exact same failure profile as the Bear Bruscitti stop-loss miss.",
+      "candidate_play": "Craft Check Spread Play",
+      "rejection_reason": "High-end epic tailoring craft requires Tailoring 300 (or at minimum 285+), while Dylan is strictly Tailoring 240. Also illiquid at only 4 sales per day.",
       "risk_flag": "skill_lock"
     },
     {
-      "item": "Potion of Beast Slaying",
-      "candidate_play": "100-unit snipe flip (0.11g -> 0.55g)",
-      "rejection_reason": "Conflicting signals: explicitly rejected by the Overnight Screener as an 80% (>60%) outlier trap lacking 14d history, and 244 units (14% of 1720 supply across 128 auctions) sit stacked at 0.11g. With base herbs crashing 47-72% 7d, 0.11g may be the new craft-co",
-      "risk_flag": "fake_wall"
+      "item": "Flask of Natural Swiftness / Precision",
+      "candidate_play": "Alchemy 300 Flask Crafting",
+      "rejection_reason": "Live Marefoil p10 is 1.71g vs Pass 1's assumed 1.36g dip, crushing real margins down to <2-3g/u without procs in WoW: Forever. Capital requirement (70-98g) severely starves liquid cash while full-AH walls suppress prices.",
+      "risk_flag": "margin_after_cut"
     },
     {
-      "item": "Flask of Distilled Wisdom",
-      "candidate_play": "Sat-to-Thu raid cycle swing (20.40g -> 26.00g)",
-      "rejection_reason": "Anchoring bias to pre-crash 14d p50 (30.23g). Wisdom crashed -42.8% 7d alongside Black Lotus (-42.3%), Dreamfoil (-47.2%), and Silversage (-71.7%), pinning daily p10 flat at 20.01g-21.11g for 5 straight days. Do not tie up 61.2g hoping for a 26g rebound withou",
-      "risk_flag": "falling_knife"
-    },
-    {
-      "item": "Frostsaber E'ko",
-      "candidate_play": "Commodity snipe (0.22g -> 0.44g)",
-      "rejection_reason": "Missing from raw market snapshot and Pass 1 admits exact sold/d volume is unverified, with 120u stacked within 15% of min. Do not speculate on unverified liquidity.",
+      "item": "Azerothium Bar",
+      "candidate_play": "Underpriced Snipe Flip",
+      "rejection_reason": "Snapshot provides zero sold/day velocity data for this custom item. Tying up 22.68g on unverified turnover risks illiquid bag-holding, similar to past misses like Plans: Mithril Shield Spike.",
       "risk_flag": "thin_liquidity"
+    },
+    {
+      "item": "Living Essence / Essence of Water",
+      "candidate_play": "Lesser Transmutes Shuffle",
+      "rejection_reason": "Lesser Transmutes in Classic/Forever trigger shared cooldown systems. Burning a transmute slot on 3.5g profit when Arcanite yields 10.7g on the same shared timer is mathematically suboptimal.",
+      "risk_flag": "capital_trap"
+    },
+    {
+      "item": "Heart of Fire",
+      "candidate_play": "Overnight Screener Flip",
+      "rejection_reason": "Pass 1 suggested allocating 54.32g (22% of total capital) for a measly 7.39g expected profit (13.6% net margin). Terrible risk-to-reward ratio for high-deposit elemental commodities.",
+      "risk_flag": "margin_after_cut"
     }
   ],
   "capital_plan": {
     "starting_capital": "250g",
-    "reserve_gold": "95.99g",
+    "reserve_gold": "170.00g",
     "allocations": [
       {
-        "bucket": "Locked Cooldowns (Mooncloth + Arcanite)",
-        "amount_gold": "14.66g",
-        "play": "2x Felcloth (2.04g) for 95h Mooncloth CD + Arcane Crystal/Thorium (12.62g) for 47h Arcanite CD",
-        "expected_return": "+46.69g to +46.85g net",
+        "bucket": "Cooldowns",
+        "amount_gold": "15.33g",
+        "play": "Mooncloth (2.38g) + Arcanite Bar (12.95g)",
+        "expected_return": "+45.23g net",
         "risk": "low"
       },
       {
-        "bucket": "Proven Full-AH Crate Snipes",
-        "amount_gold": "6.92g",
-        "play": "Waylaid Crate: Earthly Expert Herbs (14u @ 0.40g = 5.60g) + Apprentice Ore (33u @ 0.04g = 1.32g)",
-        "expected_return": "+17.63g to +19.86g net",
+        "bucket": "Overnight Flips",
+        "amount_gold": "43.51g",
+        "play": "Waylaid Crates (Earthly 26.4g, Flowering 1.68g, Journeyman 5.88g) + Beast Slaying (7.5g) + Pitchblende (2.05g)",
+        "expected_return": "+65.20g net",
         "risk": "low"
       },
       {
-        "bucket": "Overnight Buy-Before-Bed Basket (7 Vetted Flips)",
-        "amount_gold": "78.43g",
-        "play": "Cerulean Dye (45u, 48.15g), Flowering Artisan Herbs (57u, 11.45g), Stranglevine (9.19g), Coyote Meat (4.01g), Red Whelp Scale (2.13g), Wrapping Paper (2.00g), Pyrite (1.50g)",
-        "expected_return": "+29.73g net (+37.9% blended ROI)",
-        "risk": "low"
-      },
-      {
-        "bucket": "Conditional Sat Limit-Buy Swing",
-        "amount_gold": "54.00g",
-        "play": "Arcane Crystal 5u STRICT limit <=10.80g (remains cash reserve if dip misses)",
-        "expected_return": "+8.70g to +10.13g net (or feeds Arcanite CD)",
-        "risk": "medium"
-      },
-      {
-        "bucket": "Liquid Cash Reserve",
-        "amount_gold": "95.99g",
-        "play": "AH listing deposits, emergency snipe dry powder, uninterrupted CD uptime buffer",
-        "expected_return": "0g direct (protects velocity & prevents bag-holding)",
+        "bucket": "Reserve & Dip Hunting",
+        "amount_gold": "21.16g",
+        "play": "Discretionary Felcloth buys <=1.00g on midnight dips",
+        "expected_return": "+7.50g net",
         "risk": "low"
       }
     ],
-    "tier_250g": "Zero-miss compounding: prioritize Mooncloth + Arcanite CD uptime, sweep thin-wall Waylaid Crates (<=15g), run the 7-item overnight basket (78.43g), and keep ~96g liquid (150g if Sat Crystal dip misses).",
-    "tier_500g": "Keep cooldowns always rolling, expand Waylaid Crate snipes into w15 bands only after confirming fast 12h turnover, scale conditional Sat-to-Tue Arcane Crystal swings to 10-12u (<=10.80g), and add selective 1-2 flask craf",
-    "tier_1000g": "Hit 900g+ target and lock ~300g permanent working reserve. Run larger 15-20u Arcane/Fel Crystal weekend-to-reset swings (checking if Fel Crystal dips <=17g to temporarily favor Legionite CD) and test single-unit thin-sup",
-    "scale_up_rule": "Only raise batch size on any non-cooldown item after 2 consecutive profitable exits inside hold_time at >=20% net ROI after 5% cut + deposits; never let a single flip exceed 22% of liquid bankroll (~55g at 250g)."
+    "tier_250g": "Lock 100% of cooldown capacity (Mooncloth + Arcanite), limit any single flip to <=27g, and maintain >=170g unallocated reserve for reset dips.",
+    "tier_500g": "Scale into bulk high-velocity flip batches, hold 1-2 extra sets of transmute mats in bags, and begin taking raid-reset consumable swings.",
+    "tier_1000g": "Corner regional crate markets, absorb raid-night Black Lotus troughs only after 7d price stabilization, and fund Epic Mount goal.",
+    "scale_up_rule": "Reinvest 100% of cooldown profits into high-velocity crate flips; never allow single-market flip allocation to exceed 15% of total liquid net worth."
   },
   "cycle_timing_playbook": [
     {
-      "window": "Now / Off-Peak Overnight (10 PM-2 AM CT)",
+      "window": "Wednesday Night - Friday Morning",
       "phase": "buy",
-      "targets": "Waylaid Crates (Earthly Expert, Apprentice Ore w5, Flowering Artisan), Cerulean Dye (<=1.07g), Stranglevine, Coyote Meat, Wrapping Paper, Pyrite, Red Whelp Scale",
-      "rationale": "Overnight supply undercuts create 26%-90% p25-confirmed discounts on liquid staples for morning/prime exit."
+      "targets": "Arcane Crystal (<=12.70g), Felcloth (<=1.05g late-night), Waylaid Crates under median",
+      "rationale": "Mid-week raid selloff produces inventory dumps and cheap materials."
     },
     {
-      "window": "Whenever CD Timer Hits Zero (95h / 47h)",
-      "phase": "cooldown",
-      "targets": "Mooncloth (Tailoring 230, 2x Felcloth) + Arcanite Bar (47h shared CD, 1x Arcane Crystal + 1x Thorium Bar)",
-      "rationale": "Coasting an idle cooldown costs ~0.38g/hr (Mooncloth) and ~0.24g/hr (Arcanite)—always trigger immediately even at spot mat prices."
-    },
-    {
-      "window": "Morning / Prime (10 AM-7 PM CT)",
-      "phase": "sell",
-      "targets": "Relisted 12h overnight basket + Waylaid Crates",
-      "rationale": "Post slightly under AH median (e.g., 0.38g-0.40g on Flowering Artisan, 0.90g-0.98g on Earthly Expert) to dodge relist deposit drag."
-    },
-    {
-      "window": "Sat Off-Peak (2 AM-12 PM CT)",
+      "window": "Saturday 2 AM - 12 PM CT",
       "phase": "buy",
-      "targets": "Arcane Crystal limit buy <=10.80g (only!); optionally audit Fel Crystal <=17.00g for next 47h CD",
-      "rationale": "Historical 14d cycle troughs hit Sat (-8% Arcane Crystal, -11% Fel Crystal). Avoid catching Classic flask knives until Black Lotus stabilizes."
+      "targets": "Transmute inputs and off-peak crafting materials",
+      "rationale": "Deepest weekly dip for elemental and mining mats before weekend raiders log on."
     },
     {
-      "window": "Sun Daytime (10 AM-6 PM CT) -> Mon-Tue Reset (Tue 9 AM CT)",
+      "window": "Sunday Daytime - Monday Evening",
       "phase": "sell",
-      "targets": "Mooncloth (Sun +7% / Mon +4%), Arcane Crystal swing (Mon +10% / Tue +13% peak 7 PM-1 AM CT)",
-      "rationale": "Captures peak Americas reset demand (1.14x reset/midwk on Arcane Crystal) while avoiding mid-week Wed-Fri restocking drag."
+      "targets": "Mooncloth, Felcloth flips, stockpiled commodities",
+      "rationale": "Pre-reset staging; non-raiders and early raiders stock bags."
     },
     {
-      "window": "Wed Raid Peak (7 PM-1 AM CT)",
+      "window": "Tuesday 6 AM - 1 AM CT Reset Peak",
       "phase": "sell",
-      "targets": "Arcanite Bar (exit at 24.80g-24.95g wall, +5% cycle)",
-      "rationale": "Matches Arcanite Bar's strongest day of the week while respecting the 84% buyout wall."
+      "targets": "Arcanite Bar, raid consumables, potions",
+      "rationale": "Maximum weekly buyer volume and peak pricing elasticity."
     }
   ],
   "pattern_calls": [
     {
-      "item": "Mooncloth",
-      "pattern": "steady_floor",
-      "signal": "7d range 38.19g-40.54g (-5.7% 7d, 14d IQR 10.1%) with 747/d velocity; Felcloth +41.5% 7d slowly trimming spread from 37.1g to 34.3g-35.8g.",
-      "action": "Run 95h CD nonstop; sell Sun daytime/Mon; monitor Felcloth if it spikes above 2.50g."
-    },
-    {
-      "item": "Arcane Crystal",
+      "item": "Felcloth",
       "pattern": "breakout",
-      "signal": "7d +26.4% (10.28g -> 14.21g spike -> 12.36g pullback); currently at 14d p75 (12.36g) with strong 1.14x reset/midwk ratio.",
-      "action": "Do not chase 12.36g spot; bid strictly <=10.80g on Sat off-peak dip for Tue reset flip or CD stock."
-    },
-    {
-      "item": "Arcanite Bar",
-      "pattern": "range_bound",
-      "signal": "14d IQR just 5.8% (24.35g-25.80g) and 84% buyout wall locked at 24.80g (133/159 units).",
-      "action": "Never flip spot bars; harvest strictly via 47h transmute CD and sell into the 24.80g-24.95g wall."
+      "signal": "+63.4% 7d and +121.3% 30d momentum with steady 3019/d turnover.",
+      "action": "Buy night dips <=1.05g; craft into Mooncloth first, flip overflow at 1.42g+."
     },
     {
       "item": "Black Lotus",
       "pattern": "falling_knife",
-      "signal": "Collapsed -42.3% 7d (18.48g -> 9.96g) with 82% buyout wall at 9.80g (697/849 units); dragging Dreamfoil (-47.2%) and Silversage (-71.7%).",
-      "action": "Avoid flipping Classic flasks/Lotus until daily p10 establishes a multi-day upward trend."
+      "signal": "7d trend -42.3%, 14d -29.2%, falling from 18.48g to 9.58g.",
+      "action": "Do NOT buy or speculate until price establishes a flat floor over 5 consecutive days."
     },
     {
-      "item": "Flask of Distilled Wisdom",
+      "item": "Arcanite Bar",
+      "pattern": "steady_floor",
+      "signal": "Rock solid 24.90g median supported by massive 1056/d turnover.",
+      "action": "Transmute on every 47h cooldown tick; list immediately at 24.85g."
+    },
+    {
+      "item": "Mountain Silversage",
       "pattern": "falling_knife",
-      "signal": "Dropped -42.8% 7d (37.10g -> 20.01g) and pinned flat 20g-21g for 5 consecutive days.",
-      "action": "Stay out; 30.23g 14d p50 is obsolete pre-crash pricing."
-    },
-    {
-      "item": "Waylaid Crate: Earthly Expert Herbs",
-      "pattern": "dip_rebound",
-      "signal": "Recurring thin-wall dips at 0.40g (2% w5 wall) reverting reliably to 0.90g-1.00g med across 63 auctions.",
-      "action": "Repeatedly sweep <=0.50g dips in 10-20u clips; never chase above 0.55g."
+      "signal": "Collapsed -71.7% 7d to 0.04g vendor/basement trash levels.",
+      "action": "Completely blacklisted from trading."
     }
   ],
   "flip_candidates": [
     {
       "item": "Waylaid Crate: Earthly Expert Herbs",
-      "buy_below": "0.50g (floor 0.40g)",
-      "target_sell": "0.95g",
-      "batch_size": "14 units",
-      "est_margin": "+0.50g/u net (+125.6% from 0.40g)",
-      "posting_window": "12h-24h (Morning/Prime 10 AM-7 PM CT)",
+      "buy_below": "0.40g",
+      "target_sell": "0.98g",
+      "batch_size": "66x",
+      "est_margin": "+0.53g net/u",
+      "posting_window": "Morning/Prime 10 AM-7 PM CT",
       "risk": "low",
-      "note": "Proven 2x scorecard HIT; ultra-thin 2% w5 wall depth."
+      "note": "Proven scorecard HIT; 1408/d turnover guarantees fast clearance."
     },
     {
-      "item": "Waylaid Crate: Apprentice Ore",
-      "buy_below": "0.04g",
-      "target_sell": "0.40g",
-      "batch_size": "33 units",
-      "est_margin": "+0.34g/u net (+850% from 0.04g)",
-      "posting_window": "12h-24h (Morning/Prime 10 AM-7 PM CT)",
-      "risk": "medium",
-      "note": "Cap at 33u w5 floor first to monitor undercut/deposit churn across 1953 total listed units."
+      "item": "Potion of Beast Slaying",
+      "buy_below": "0.15g",
+      "target_sell": "0.50g",
+      "batch_size": "50x",
+      "est_margin": "+0.32g net/u",
+      "posting_window": "Prime 7 PM-1 AM CT",
+      "risk": "low",
+      "note": "Liquid 2256/d consumable. Scale down to 50x to comfortably beat the w15 wall."
     },
     {
       "item": "Waylaid Crate: Flowering Artisan Herbs",
-      "buy_below": "0.20g",
+      "buy_below": "0.06g",
       "target_sell": "0.39g",
-      "batch_size": "57 units",
-      "est_margin": "+0.17g/u net (+85.3%)",
-      "posting_window": "12h (Morning/Prime 10 AM-7 PM CT)",
+      "batch_size": "28x",
+      "est_margin": "+0.31g net/u",
+      "posting_window": "Morning/Prime 10 AM-7 PM CT",
       "risk": "low",
-      "note": "Dual-screener hit with 2206/d velocity; price slightly under 0.41g med for clean single-pass fill."
+      "note": "Tiny 1.68g investment for 500%+ net ROI."
     },
     {
-      "item": "Cerulean Dye",
-      "buy_below": "1.07g",
-      "target_sell": "1.38g",
-      "batch_size": "45 units",
-      "est_margin": "+0.24g/u net (+22.2%)",
-      "posting_window": "12h (Morning/Prime 10 AM-7 PM CT)",
+      "item": "Pitchblende",
+      "buy_below": "0.14g",
+      "target_sell": "0.22g",
+      "batch_size": "30x",
+      "est_margin": "+0.07g net/u",
+      "posting_window": "Morning/Prime 10 AM-7 PM CT",
       "risk": "low",
-      "note": "Strongest raw-dollar overnight play (1511/d); trimmed from 51u to 45u to keep per-item exposure under 20% of bankroll."
-    },
-    {
-      "item": "Red Ribboned Wrapping Paper",
-      "buy_below": "0.20g",
-      "target_sell": "0.49g",
-      "batch_size": "10 units",
-      "est_margin": "+0.27g/u net (+132.7%)",
-      "posting_window": "12h (Morning/Prime 10 AM-7 PM CT)",
-      "risk": "medium",
-      "note": "Dual-screener confirmation + Dec 23 Winter Veil seasonal tailwind; tiny 2.00g risk compensates for 6-auction count."
+      "note": "2549/d metal velocity. High turnover commodity snipe."
     }
   ],
-  "flip_market_note": "Full-AH scan (7,432 items) favors micro-cap Waylaid Crate dips (2%-11% w5 walls, 1593-2206/d liquidity) over raid herbs/flasks locked behind 57%-84% buyout walls. Keep flips strictly under 55g per item and bail out quickly if deposits start chipping net margin",
+  "flip_market_note": "Consumables and high-end crafting mats are experiencing deflationary repricing. Focus strictly on cheap reputation turn-in crates and high-velocity leveling/combat consumables where supply walls are shallow (<10%) and prices sit >50% below the 14-day median.",
   "watchouts": [
-    "Felcloth climbed +41.5% 7d (0.71g -> 1.02g) and +91.7% 30d while Mooncloth dipped -5.7% 7d—Mooncloth CD is still massive (~35.75g net), but check Felcloth price before overpaying above 2g/ea.",
-    "Do NOT trust static craft-table averages during volatile weeks: live Marefoil (1.67g) and Demonsage (1.92g) wiped out 60%-70% of Natural flask margins vs avg costs—always recompute mats at live AH spot with ZERO Alchemy procs.",
-    "Arcanite Bar (84% w5 wall at 24.80g) caps transmute exits right around 24.80g-24.95g; meanwhile check Fel Crystal on Sat—if it dips <=17g while Arcane Crystal holds >=13g, swap the NEXT 47h shared CD to Legionite.",
-    "Classic herb/flask deflation (Lotus -42.3%, Silversage -71.7% 7d) can turn 'below 14d p50' bargains into permanent new floors (like Wisdom at ~20g and possibly Potion of Beast Slaying at 0.11g)."
+    "Never hold uncrafted Felcloth inventory past Monday evening; high 30d farm momentum can snap back.",
+    "Do NOT attempt to reset or flip across Arcanite or Mooncloth supply walls (both >80% wall depth). Undercut by 1-5 copper and exit instantly.",
+    "Verify that no Lesser Transmutes are cast before your 47h Arcanite/Legionite CD is executed.",
+    "Strictly avoid recipes and patterns; past scorecard misses (Mithril Shield Spike, Bear Bruscitti) prove recipes suffer sudden demand drop-offs and capital lockup."
   ],
   "overnight_buy_before_bed": [
     {
-      "item_name": "Cerulean Dye",
-      "item_id": 249409,
-      "buy_max_g": 1.07,
-      "relist_target_g": 1.38,
-      "suggested_qty": 45,
-      "max_budget_g": 48.15,
-      "est_net_profit_g": 10.69,
+      "item_name": "Waylaid Crate: Earthly Expert Herbs",
+      "item_id": 248690,
+      "buy_max_g": 0.4,
+      "relist_target_g": 0.98,
+      "suggested_qty": 66,
+      "max_budget_g": 26.4,
+      "est_net_profit_g": 35.05,
       "relist_duration": "12h",
       "best_sell_window_ct": "Morning/Prime 10 AM-7 PM CT",
       "confidence": "high",
-      "reason": "26% below AH med with 1511/d liquidity; trimmed from 51u (54.54g) to 45u (48.15g) for tighter risk cap (<20% of bankroll)."
+      "reason": "60% below AH med, 1408/d velocity, thin 66u dip (9% wall); repeat scorecard HIT."
+    },
+    {
+      "item_name": "Potion of Beast Slaying",
+      "item_id": 250955,
+      "buy_max_g": 0.15,
+      "relist_target_g": 0.5,
+      "suggested_qty": 50,
+      "max_budget_g": 7.5,
+      "est_net_profit_g": 16.25,
+      "relist_duration": "12h",
+      "best_sell_window_ct": "Prime 7 PM-1 AM CT",
+      "confidence": "high",
+      "reason": "73% below med, 2256/d turnover. Conservative 50u sizing bypasses w15 resistance."
     },
     {
       "item_name": "Waylaid Crate: Flowering Artisan Herbs",
       "item_id": 248696,
-      "buy_max_g": 0.2,
-      "relist_target_g": 0.4,
-      "suggested_qty": 57,
-      "max_budget_g": 11.45,
-      "est_net_profit_g": 10.19,
+      "buy_max_g": 0.06,
+      "relist_target_g": 0.39,
+      "suggested_qty": 28,
+      "max_budget_g": 1.68,
+      "est_net_profit_g": 8.7,
       "relist_duration": "12h",
       "best_sell_window_ct": "Morning/Prime 10 AM-7 PM CT",
       "confidence": "high",
-      "reason": "Dual-confirmed by Overnight Screener and Full-AH high-velocity scan: 51% below med, 2206/d liquidity, thin 57u dip."
+      "reason": "85% below med, 2206/d turnover, previous verified scorecard winner."
     },
     {
-      "item_name": "Red Ribboned Wrapping Paper",
-      "item_id": 5042,
-      "buy_max_g": 0.2,
-      "relist_target_g": 0.49,
-      "suggested_qty": 10,
-      "max_budget_g": 2.0,
-      "est_net_profit_g": 2.65,
-      "relist_duration": "12h",
-      "best_sell_window_ct": "Morning/Prime 10 AM-7 PM CT",
-      "confidence": "medium",
-      "reason": "Dual-confirmed across both scanners (60% below med, 4% w5 wall) with Dec 23 Winter Veil seasonal tailwind; tiny 2.00g risk."
-    },
-    {
-      "item_name": "Stranglevine",
-      "item_id": 249274,
-      "buy_max_g": 0.07,
-      "relist_target_g": 0.1,
-      "suggested_qty": 124,
-      "max_budget_g": 9.19,
-      "est_net_profit_g": 2.49,
+      "item_name": "Pitchblende",
+      "item_id": 249426,
+      "buy_max_g": 0.14,
+      "relist_target_g": 0.22,
+      "suggested_qty": 30,
+      "max_budget_g": 4.2,
+      "est_net_profit_g": 2.07,
       "relist_duration": "12h",
       "best_sell_window_ct": "Morning/Prime 10 AM-7 PM CT",
       "confidence": "high",
-      "reason": "27% below AH med backed by massive 7928/d herb velocity and thin 124u dip; minimal deposit risk."
+      "reason": "52% below AH med, 2549/d turnover. Scaled down to prevent deposit drag."
     },
     {
-      "item_name": "Coyote Meat",
-      "item_id": 2673,
-      "buy_max_g": 0.03,
-      "relist_target_g": 0.05,
-      "suggested_qty": 115,
-      "max_budget_g": 4.01,
-      "est_net_profit_g": 1.93,
+      "item_name": "Waylaid Crate: Journeyman Textiles",
+      "item_id": 248688,
+      "buy_max_g": 0.21,
+      "relist_target_g": 0.32,
+      "suggested_qty": 28,
+      "max_budget_g": 5.88,
+      "est_net_profit_g": 2.63,
+      "relist_duration": "12h",
+      "best_sell_window_ct": "Morning/Prime 10 AM-7 PM CT",
+      "confidence": "medium",
+      "reason": "38% below AH med with clean 28u dip; low capital exposure."
+    },
+    {
+      "item_name": "Felcloth",
+      "item_id": 14256,
+      "buy_max_g": 1.0,
+      "relist_target_g": 1.42,
+      "suggested_qty": 4,
+      "max_budget_g": 4.0,
+      "est_net_profit_g": 1.4,
       "relist_duration": "12h",
       "best_sell_window_ct": "Morning/Prime 10 AM-7 PM CT",
       "confidence": "high",
-      "reason": "41% below AH med with 1904/d velocity and only 4.01g tied up."
-    },
-    {
-      "item_name": "Red Whelp Scale",
-      "item_id": 7287,
-      "buy_max_g": 0.02,
-      "relist_target_g": 0.04,
-      "suggested_qty": 90,
-      "max_budget_g": 2.13,
-      "est_net_profit_g": 1.12,
-      "relist_duration": "12h",
-      "best_sell_window_ct": "Morning/Prime 10 AM-7 PM CT",
-      "confidence": "medium",
-      "reason": "Raw overnight screener verified (39% below med, thin 90u dip); tiny 2.13g risk with +52.3% net ROI."
-    },
-    {
-      "item_name": "Pyrite",
-      "item_id": 249391,
-      "buy_max_g": 0.25,
-      "relist_target_g": 0.44,
-      "suggested_qty": 6,
-      "max_budget_g": 1.5,
-      "est_net_profit_g": 1.01,
-      "relist_duration": "12h",
-      "best_sell_window_ct": "Morning/Prime 10 AM-7 PM CT",
-      "confidence": "medium",
-      "reason": "Raw overnight screener verified (44% below med, thin 6u dip); only 1.50g risk for +67.6% net ROI."
+      "reason": "Overnight dip flip that doubles as backup Mooncloth mats if market stalls."
     }
   ],
   "overnight_rejected_traps": [
     {
-      "item_name": "Thorium Tube",
-      "reason": "No verified sold/d velocity in the raw overnight screener; locking 44.45g (18% of bankroll) into an unverified-velocity engineering part creates high overnight bag-holding risk."
+      "item_name": "Heart of Fire",
+      "reason": "Excessive 54.32g capital tie-up (22% of entire liquid net worth) for an unacceptably thin 7.39g net return."
     },
     {
-      "item_name": "Lesser Wizard Oil",
-      "reason": "Not present in the raw overnight screener output or Full-AH snapshot; unverified spread and liquidity."
+      "item_name": "Elemental Water",
+      "reason": "7d trend is -13% and high 263u quantity creates heavy AH deposit fee risk if undercuts occur."
     },
     {
-      "item_name": "Scroll of Liminal Passage",
-      "reason": "Not present in the raw overnight screener output or Full-AH snapshot; unverified pricing and liquidity."
+      "item_name": "Lesser Cleric's Elixir",
+      "reason": "20% wall depth (145 units) is dangerously heavy for an elixir with a narrow absolute margin (0.15g/u); high risk of getting undercut."
     },
     {
-      "item_name": "Winterfall Firewater",
-      "reason": "Missing from raw overnight screener and Full-AH snapshot, plus razor-thin ~10.2% net margin after 5% AH cut (1.16g*0.95 - 1.00g) on a heavy 54.86g capital tie-up before deposit fees."
+      "item_name": "Wildvine",
+      "reason": "Tiny 0.94g return on 28 units with significant deposit fee erosion relative to unit sell price (0.13g)."
     }
   ],
   "scorecard_snapshot": {
-    "total_calls": 38,
-    "graded_calls": 16,
-    "hits": 15,
-    "misses": 1,
-    "open_calls": 22,
-    "win_rate_pct": 93.8,
-    "avg_net_roi_pct": 122.8
+    "total_calls": 42,
+    "graded_calls": 21,
+    "hits": 19,
+    "misses": 2,
+    "open_calls": 21,
+    "win_rate_pct": 90.5,
+    "avg_net_roi_pct": 96.0
   }
 }
