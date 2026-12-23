@@ -1,4 +1,11 @@
 {
+ "38": {
+  "name": "Recruit's Shirt",
+  "category": "other",
+  "quality": "COMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "53": {
   "name": "Neophyte's Shirt",
   "category": "other",
@@ -99,6 +106,13 @@
  },
  "818": {
   "name": "Tigerseye",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "820": {
+  "name": "Slicer Blade",
   "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": null,
@@ -285,6 +299,13 @@
   "quality": "Uncommon",
   "vendor_sell": 386,
   "source": "bnet_classic1x"
+ },
+ "2124": {
+  "name": "Cracked Leather Bracers",
+  "category": "cloth_leather",
+  "quality": "COMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
  },
  "2140": {
   "name": "Carving Knife",
@@ -590,9 +611,9 @@
  "2673": {
   "name": "Coyote Meat",
   "category": "other",
-  "quality": null,
+  "quality": "COMMON",
   "vendor_sell": null,
-  "source": "forever_ah_reagent"
+  "source": "forever_ah"
  },
  "2674": {
   "name": "Crawler Meat",
@@ -729,6 +750,13 @@
  },
  "2770": {
   "name": "Copper Ore",
+  "category": "metals",
+  "quality": "COMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "2771": {
+  "name": "Tin Ore",
   "category": "metals",
   "quality": "COMMON",
   "vendor_sell": null,
@@ -1371,6 +1399,13 @@
   "vendor_sell": null,
   "source": "forever_ah_craft"
  },
+ "3850": {
+  "name": "Jade Serpentblade",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah_craft"
+ },
  "3853": {
   "name": "Moonsteel Broadsword",
   "category": "other",
@@ -1483,6 +1518,20 @@
   "vendor_sell": null,
   "source": "forever_ah_craft"
  },
+ "4243": {
+  "name": "Fine Leather Tunic",
+  "category": "cloth_leather",
+  "quality": null,
+  "vendor_sell": null,
+  "source": "forever_ah_reagent"
+ },
+ "4244": {
+  "name": "Hillman's Leather Vest",
+  "category": "cloth_leather",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah_craft"
+ },
  "4246": {
   "name": "Fine Leather Belt",
   "category": "cloth_leather",
@@ -1532,6 +1581,13 @@
   "vendor_sell": null,
   "source": "forever_ah_reagent"
  },
+ "4278": {
+  "name": "Lesser Bloodstone Ore",
+  "category": "metals",
+  "quality": "Common",
+  "vendor_sell": 25,
+  "source": "bnet_forever"
+ },
  "4289": {
   "name": "Salt",
   "category": "other",
@@ -1542,9 +1598,9 @@
  "4291": {
   "name": "Silken Thread",
   "category": "cloth_leather",
-  "quality": null,
+  "quality": "COMMON",
   "vendor_sell": null,
-  "source": "forever_ah_reagent"
+  "source": "forever_ah"
  },
  "4304": {
   "name": "Thick Leather",
@@ -2183,6 +2239,13 @@
   "vendor_sell": null,
   "source": "forever_ah"
  },
+ "5373": {
+  "name": "Lucky Charm",
+  "category": "other",
+  "quality": null,
+  "vendor_sell": null,
+  "source": "forever_ah_reagent"
+ },
  "5465": {
   "name": "Small Spider Leg",
   "category": "other",
@@ -2265,7 +2328,7 @@
   "category": "other",
   "quality": "COMMON",
   "vendor_sell": null,
-  "source": "forever_ah"
+  "source": "forever_ah_craft"
  },
  "5479": {
   "name": "Crispy Lizard Tail",
@@ -2617,6 +2680,13 @@
   "vendor_sell": 234,
   "source": "bnet_classic1x"
  },
+ "6269": {
+  "name": "Pioneer Trousers",
+  "category": "cloth_leather",
+  "quality": "Uncommon",
+  "vendor_sell": 193,
+  "source": "bnet_classic1x"
+ },
  "6289": {
   "name": "Raw Longjaw Mud Snapper",
   "category": "other",
@@ -2696,10 +2766,10 @@
  },
  "6338": {
   "name": "Silver Rod",
-  "category": "other",
+  "category": "enchanting",
   "quality": "COMMON",
   "vendor_sell": null,
-  "source": "forever_ah_craft"
+  "source": "forever_ah"
  },
  "6349": {
   "name": "Formula: Enchant 2H Weapon - Lesser Intellect",
@@ -2711,9 +2781,9 @@
  "6358": {
   "name": "Oily Blackmouth",
   "category": "other",
-  "quality": null,
+  "quality": "COMMON",
   "vendor_sell": null,
-  "source": "forever_ah_reagent"
+  "source": "forever_ah"
  },
  "6359": {
   "name": "Firefin Snapper",
@@ -2846,6 +2916,13 @@
   "category": "cloth_leather",
   "quality": "Uncommon",
   "vendor_sell": 601,
+  "source": "bnet_classic1x"
+ },
+ "6553": {
+  "name": "Bard's Trousers",
+  "category": "cloth_leather",
+  "quality": "Uncommon",
+  "vendor_sell": 525,
   "source": "bnet_classic1x"
  },
  "6554": {
@@ -3135,6 +3212,13 @@
   "vendor_sell": null,
   "source": "forever_ah_craft"
  },
+ "7189": {
+  "name": "Goblin Rocket Boots",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah_craft"
+ },
  "7191": {
   "name": "Fused Wiring",
   "category": "other",
@@ -3186,6 +3270,13 @@
  },
  "7349": {
   "name": "Herbalist's Gloves",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah_craft"
+ },
+ "7358": {
+  "name": "Pilferer's Gloves",
   "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": null,
@@ -3422,6 +3513,20 @@
   "vendor_sell": null,
   "source": "forever_ah_craft"
  },
+ "7944": {
+  "name": "Dazzling Mithril Rapier",
+  "category": "metals",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah_craft"
+ },
+ "7945": {
+  "name": "Big Black Mace",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah_craft"
+ },
  "7961": {
   "name": "Phantom Blade",
   "category": "other",
@@ -3537,9 +3642,9 @@
  "8154": {
   "name": "Scorpid Scale",
   "category": "cloth_leather",
-  "quality": null,
+  "quality": "COMMON",
   "vendor_sell": null,
-  "source": "forever_ah_reagent"
+  "source": "forever_ah"
  },
  "8165": {
   "name": "Worn Dragonscale",
@@ -3672,7 +3777,7 @@
   "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": null,
-  "source": "forever_ah_craft"
+  "source": "forever_ah"
  },
  "8207": {
   "name": "Tough Scorpid Shoulders",
@@ -3831,6 +3936,13 @@
  "8925": {
   "name": "Crystal Vial",
   "category": "other",
+  "quality": "COMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "8932": {
+  "name": "Alterac Swiss",
+  "category": "consumables",
   "quality": "COMMON",
   "vendor_sell": null,
   "source": "forever_ah"
@@ -4087,6 +4199,13 @@
   "vendor_sell": 1753,
   "source": "bnet_classic1x"
  },
+ "9863": {
+  "name": "Archer's Shoulderpads",
+  "category": "cloth_leather",
+  "quality": "Uncommon",
+  "vendor_sell": 3207,
+  "source": "bnet_classic1x"
+ },
  "9870": {
   "name": "Renegade Circlet",
   "category": "other",
@@ -4167,6 +4286,13 @@
  "10026": {
   "name": "Black Mageweave Boots",
   "category": "cloth_leather",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah_craft"
+ },
+ "10028": {
+  "name": "Shadoweave Shoulders",
+  "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": null,
   "source": "forever_ah_craft"
@@ -4374,6 +4500,13 @@
   "vendor_sell": null,
   "source": "forever_ah_craft"
  },
+ "10504": {
+  "name": "Green Lens",
+  "category": "other",
+  "quality": "RARE",
+  "vendor_sell": null,
+  "source": "forever_ah_craft"
+ },
  "10505": {
   "name": "Solid Blasting Powder",
   "category": "other",
@@ -4573,9 +4706,9 @@
  "11083": {
   "name": "Soul Dust",
   "category": "enchanting",
-  "quality": null,
+  "quality": "COMMON",
   "vendor_sell": null,
-  "source": "forever_ah_reagent"
+  "source": "forever_ah"
  },
  "11084": {
   "name": "Large Glimmering Shard",
@@ -4654,6 +4787,20 @@
   "vendor_sell": null,
   "source": "forever_ah"
  },
+ "11184": {
+  "name": "Blue Power Crystal",
+  "category": "other",
+  "quality": "Common",
+  "vendor_sell": 0,
+  "source": "bnet_forever"
+ },
+ "11185": {
+  "name": "Green Power Crystal",
+  "category": "other",
+  "quality": "Common",
+  "vendor_sell": 0,
+  "source": "bnet_forever"
+ },
  "11203": {
   "name": "Formula: Enchant Gloves - Advanced Mining",
   "category": "recipes",
@@ -4692,6 +4839,13 @@
  "11291": {
   "name": "Star Wood",
   "category": "other",
+  "quality": "COMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "11370": {
+  "name": "Dark Iron Ore",
+  "category": "metals",
   "quality": "COMMON",
   "vendor_sell": null,
   "source": "forever_ah"
@@ -4773,6 +4927,13 @@
   "vendor_sell": null,
   "source": "forever_ah_craft"
  },
+ "11965": {
+  "name": "Quartz Ring",
+  "category": "other",
+  "quality": "Uncommon",
+  "vendor_sell": 464,
+  "source": "bnet_classic1x"
+ },
  "11967": {
   "name": "Zircon Band",
   "category": "other",
@@ -4825,9 +4986,9 @@
  "11983": {
   "name": "Chrome Ring",
   "category": "other",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 1130,
-  "source": "bnet_classic1x"
+  "source": "forever_ah"
  },
  "11985": {
   "name": "Cerulean Ring",
@@ -4867,9 +5028,9 @@
  "11995": {
   "name": "Ivory Band",
   "category": "other",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 914,
-  "source": "bnet_classic1x"
+  "source": "forever_ah"
  },
  "11996": {
   "name": "Basalt Ring",
@@ -4883,6 +5044,13 @@
   "category": "other",
   "quality": "Uncommon",
   "vendor_sell": 2896,
+  "source": "bnet_classic1x"
+ },
+ "12006": {
+  "name": "Meadow Ring",
+  "category": "other",
+  "quality": "Uncommon",
+  "vendor_sell": 1064,
   "source": "bnet_classic1x"
  },
  "12007": {
@@ -4951,9 +5119,9 @@
  "12047": {
   "name": "Spectral Necklace",
   "category": "other",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 4996,
-  "source": "bnet_classic1x"
+  "source": "forever_ah"
  },
  "12184": {
   "name": "Raptor Flesh",
@@ -5139,6 +5307,13 @@
  },
  "12424": {
   "name": "Imperial Plate Belt",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "12427": {
+  "name": "Imperial Plate Helm",
   "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": null,
@@ -5417,6 +5592,13 @@
   "vendor_sell": null,
   "source": "forever_ah"
  },
+ "13015": {
+  "name": "Serathil",
+  "category": "other",
+  "quality": "RARE",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "13024": {
   "name": "Beazel's Basher",
   "category": "other",
@@ -5641,6 +5823,13 @@
   "vendor_sell": 1000,
   "source": "forever_ah"
  },
+ "13487": {
+  "name": "Recipe: Transmute Water to Undeath",
+  "category": "recipes",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "13489": {
   "name": "Recipe: Transmute Earth to Life",
   "category": "recipes",
@@ -5675,6 +5864,20 @@
   "quality": "COMMON",
   "vendor_sell": 5000,
   "source": "forever_ah"
+ },
+ "13520": {
+  "name": "Recipe: Flask of Distilled Wisdom",
+  "category": "recipes",
+  "quality": "Uncommon",
+  "vendor_sell": 10000,
+  "source": "bnet_forever"
+ },
+ "13521": {
+  "name": "Recipe: Flask of Supreme Power",
+  "category": "recipes",
+  "quality": "Uncommon",
+  "vendor_sell": 10000,
+  "source": "bnet_forever"
  },
  "13754": {
   "name": "Raw Glossy Mightfish",
@@ -5837,6 +6040,13 @@
   "vendor_sell": null,
   "source": "forever_ah_craft"
  },
+ "14113": {
+  "name": "Aboriginal Sash",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "14134": {
   "name": "Cloak of Fire",
   "category": "other",
@@ -5907,6 +6117,13 @@
   "vendor_sell": null,
   "source": "forever_ah_craft"
  },
+ "14193": {
+  "name": "Raincaller Pants",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "14227": {
   "name": "Ironweb Spider Silk",
   "category": "cloth_leather",
@@ -5963,6 +6180,13 @@
   "vendor_sell": null,
   "source": "forever_ah"
  },
+ "14504": {
+  "name": "Pattern: Runecloth Shoulders",
+  "category": "recipes",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "14508": {
   "name": "Pattern: Felcloth Shoulders",
   "category": "recipes",
@@ -5977,6 +6201,13 @@
   "vendor_sell": 15000,
   "source": "bnet_forever"
  },
+ "14561": {
+  "name": "Prospector's Cuffs",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "14562": {
   "name": "Prospector's Chestpiece",
   "category": "other",
@@ -5986,6 +6217,13 @@
  },
  "14751": {
   "name": "Slayer's Surcoat",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "14834": {
+  "name": "Tyrant's Armguards",
   "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": null,
@@ -6019,12 +6257,26 @@
   "vendor_sell": null,
   "source": "forever_ah"
  },
+ "14944": {
+  "name": "Warbringer's Crown",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "14968": {
   "name": "Glorious Belt",
   "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": null,
   "source": "forever_ah"
+ },
+ "15017": {
+  "name": "Lupine Leggings",
+  "category": "cloth_leather",
+  "quality": "Uncommon",
+  "vendor_sell": 611,
+  "source": "bnet_classic1x"
  },
  "15018": {
   "name": "Lupine Vest",
@@ -6042,6 +6294,13 @@
  },
  "15048": {
   "name": "Blue Dragonscale Breastplate",
+  "category": "cloth_leather",
+  "quality": "RARE",
+  "vendor_sell": null,
+  "source": "forever_ah_craft"
+ },
+ "15051": {
+  "name": "Black Dragonscale Shoulders",
   "category": "cloth_leather",
   "quality": "RARE",
   "vendor_sell": null,
@@ -6138,6 +6397,20 @@
   "vendor_sell": null,
   "source": "forever_ah_craft"
  },
+ "15129": {
+  "name": "Robust Helm",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "15132": {
+  "name": "Cutthroat's Armguards",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "15138": {
   "name": "Onyxia Scale Cloak",
   "category": "cloth_leather",
@@ -6150,6 +6423,13 @@
   "category": "other",
   "quality": "Uncommon",
   "vendor_sell": 825,
+  "source": "bnet_classic1x"
+ },
+ "15213": {
+  "name": "Mercenary Blade",
+  "category": "other",
+  "quality": "Uncommon",
+  "vendor_sell": 8165,
   "source": "bnet_classic1x"
  },
  "15241": {
@@ -6607,6 +6887,13 @@
   "vendor_sell": null,
   "source": "forever_ah_craft"
  },
+ "17200": {
+  "name": "Recipe: Gingerbread Cookie",
+  "category": "recipes",
+  "quality": "COMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "17201": {
   "name": "Recipe: Egg Nog",
   "category": "recipes",
@@ -6639,6 +6926,13 @@
   "name": "Edge of Winter",
   "category": "other",
   "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah_craft"
+ },
+ "17708": {
+  "name": "Elixir of Frost Power",
+  "category": "consumables",
+  "quality": "COMMON",
   "vendor_sell": null,
   "source": "forever_ah_craft"
  },
@@ -7160,6 +7454,20 @@
   "vendor_sell": null,
   "source": "forever_ah_craft"
  },
+ "20754": {
+  "name": "Formula: Lesser Mana Oil",
+  "category": "recipes",
+  "quality": "COMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "20755": {
+  "name": "Formula: Wizard Oil",
+  "category": "recipes",
+  "quality": "COMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "21071": {
   "name": "Raw Sagefish",
   "category": "other",
@@ -7390,6 +7698,13 @@
   "quality": "COMMON",
   "vendor_sell": null,
   "source": "forever_ah"
+ },
+ "248688": {
+  "name": "Waylaid Crate: Journeyman Textiles",
+  "category": "consumables",
+  "quality": "Common",
+  "vendor_sell": 0,
+  "source": "bnet_forever"
  },
  "248689": {
   "name": "Waylaid Crate: Journeyman Curiosities",
@@ -8350,6 +8665,13 @@
   "vendor_sell": null,
   "source": "forever_ah_craft"
  },
+ "252483": {
+  "name": "Dawn Armor",
+  "category": "cloth_leather",
+  "quality": "Epic",
+  "vendor_sell": 0,
+  "source": "bnet_forever"
+ },
  "252484": {
   "name": "Timbermaw Tunic",
   "category": "other",
@@ -8417,6 +8739,13 @@
   "name": "Pattern: Blue Suede Shoes",
   "category": "recipes",
   "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "252891": {
+  "name": "Pattern: Living Crown",
+  "category": "recipes",
+  "quality": "EPIC",
   "vendor_sell": null,
   "source": "forever_ah"
  },
@@ -8525,6 +8854,13 @@
   "vendor_sell": 0,
   "source": "bnet_forever"
  },
+ "255723": {
+  "name": "Manual: Greater Healing Potion",
+  "category": "recipes",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "255724": {
   "name": "Manual: Clever Poultice",
   "category": "recipes",
@@ -8543,6 +8879,20 @@
   "name": "Manual: Leather Tourniquet",
   "category": "recipes",
   "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "260629": {
+  "name": "Spectral Spirits",
+  "category": "other",
+  "quality": "COMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "260631": {
+  "name": "Arcane Wine",
+  "category": "other",
+  "quality": "COMMON",
   "vendor_sell": null,
   "source": "forever_ah"
  },
@@ -8635,7 +8985,7 @@
   "category": "other",
   "quality": "COMMON",
   "vendor_sell": null,
-  "source": "forever_ah"
+  "source": "forever_ah_craft"
  },
  "260807": {
   "name": "Compact Critter Carrier",
@@ -9041,7 +9391,14 @@
   "category": "cloth_leather",
   "quality": "RARE",
   "vendor_sell": null,
-  "source": "forever_ah_mover"
+  "source": "forever_ah"
+ },
+ "264156": {
+  "name": "Craftsman's Writ: Felcloth Boots",
+  "category": "cloth_leather",
+  "quality": "Rare",
+  "vendor_sell": 1,
+  "source": "bnet_forever"
  },
  "264157": {
   "name": "Craftsman's Writ: Cenarion Herb Bag",
@@ -9077,6 +9434,13 @@
   "quality": "COMMON",
   "vendor_sell": null,
   "source": "forever_ah"
+ },
+ "268415": {
+  "name": "Commonplace Herb Seeds",
+  "category": "herbs",
+  "quality": "Uncommon",
+  "vendor_sell": 10,
+  "source": "bnet_forever"
  },
  "268418": {
   "name": "Scarce Herb Seeds",
@@ -9836,6 +10200,13 @@
  },
  "279265": {
   "name": "Azerothium Legplates",
+  "category": "other",
+  "quality": "EPIC",
+  "vendor_sell": null,
+  "source": "forever_ah_craft"
+ },
+ "279268": {
+  "name": "Rime-encrusted Boots",
   "category": "other",
   "quality": "EPIC",
   "vendor_sell": null,
