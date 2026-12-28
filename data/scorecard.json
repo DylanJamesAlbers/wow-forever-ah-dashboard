@@ -1,7 +1,7 @@
 {
   "version": 2,
-  "updated_at_utc": "2026-12-28T14:42:23Z",
-  "updated_at_ct": "2026-12-28 08:42 CST",
+  "updated_at_utc": "2026-12-28T17:06:49Z",
+  "updated_at_ct": "2026-12-28 11:06 CST",
   "calls": [
     {
       "call_id": "77a0dfb90704",
@@ -52,12 +52,14 @@
       "max_observed_copper": 262855,
       "max_after_buy_copper": null,
       "ever_hit_buy": false,
-      "last_price_copper": 254900,
-      "last_checked_utc": "2026-12-28T14:41:48Z",
+      "last_price_copper": 247499,
+      "last_checked_utc": "2026-12-28T17:05:49Z",
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
-      "theoretical_net_roi_pct": null
+      "theoretical_net_roi_pct": null,
+      "max_realistic_copper": 247499,
+      "grading": "realistic_v1"
     },
     {
       "call_id": "4b0bffa63d2a",
@@ -85,7 +87,8 @@
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
-      "theoretical_net_roi_pct": null
+      "theoretical_net_roi_pct": null,
+      "grading": "realistic_v1"
     },
     {
       "call_id": "e59dd74a28fe",
@@ -197,7 +200,8 @@
       "status": "hit",
       "graded_at_utc": "2026-12-22T01:27:50Z",
       "grade_reason": "craft_target_hit",
-      "theoretical_net_roi_pct": 3354.5
+      "theoretical_net_roi_pct": 3354.5,
+      "median_touch_suspect": true
     },
     {
       "call_id": "1ba08ef45ff7",
@@ -337,7 +341,8 @@
       "status": "hit",
       "graded_at_utc": "2026-12-22T20:27:48Z",
       "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 58.3
+      "theoretical_net_roi_pct": 58.3,
+      "median_touch_suspect": true
     },
     {
       "call_id": "69468510174e",
@@ -421,7 +426,8 @@
       "status": "hit",
       "graded_at_utc": "2026-12-22T01:49:06Z",
       "grade_reason": "craft_target_hit",
-      "theoretical_net_roi_pct": 3899.0
+      "theoretical_net_roi_pct": 3899.0,
+      "median_touch_suspect": true
     },
     {
       "call_id": "c53427524087",
@@ -444,12 +450,14 @@
       "max_observed_copper": 45977,
       "max_after_buy_copper": null,
       "ever_hit_buy": false,
-      "last_price_copper": 40000,
-      "last_checked_utc": "2026-12-28T14:41:48Z",
+      "last_price_copper": 39999,
+      "last_checked_utc": "2026-12-28T17:05:49Z",
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
-      "theoretical_net_roi_pct": null
+      "theoretical_net_roi_pct": null,
+      "max_realistic_copper": 39999,
+      "grading": "realistic_v1"
     },
     {
       "call_id": "5f7bae8e955f",
@@ -561,7 +569,8 @@
       "status": "hit",
       "graded_at_utc": "2026-12-22T03:53:37Z",
       "grade_reason": "craft_target_hit",
-      "theoretical_net_roi_pct": 3899.0
+      "theoretical_net_roi_pct": 3899.0,
+      "median_touch_suspect": true
     },
     {
       "call_id": "4fa32b391d76",
@@ -589,7 +598,8 @@
       "status": "hit",
       "graded_at_utc": "2026-12-22T03:53:37Z",
       "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 53.7
+      "theoretical_net_roi_pct": 53.7,
+      "median_touch_suspect": true
     },
     {
       "call_id": "2e2cc381450d",
@@ -617,7 +627,8 @@
       "status": "hit",
       "graded_at_utc": "2026-12-22T03:53:37Z",
       "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 438.3
+      "theoretical_net_roi_pct": 438.3,
+      "median_touch_suspect": true
     },
     {
       "call_id": "a6dfdcea99b0",
@@ -645,7 +656,8 @@
       "status": "hit",
       "graded_at_utc": "2026-12-22T06:07:25Z",
       "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 113.8
+      "theoretical_net_roi_pct": 113.8,
+      "median_touch_suspect": true
     },
     {
       "call_id": "620d8cabfa14",
@@ -673,7 +685,8 @@
       "status": "hit",
       "graded_at_utc": "2026-12-22T06:07:25Z",
       "grade_reason": "craft_target_hit",
-      "theoretical_net_roi_pct": 1811.3
+      "theoretical_net_roi_pct": 1811.3,
+      "median_touch_suspect": true
     },
     {
       "call_id": "2a66411f4198",
@@ -701,7 +714,8 @@
       "status": "hit",
       "graded_at_utc": "2026-12-22T06:07:25Z",
       "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 1515.0
+      "theoretical_net_roi_pct": 1515.0,
+      "median_touch_suspect": true
     },
     {
       "call_id": "3bbc0b1d5a8b",
@@ -729,7 +743,8 @@
       "status": "hit",
       "graded_at_utc": "2026-12-23T03:22:35Z",
       "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 127.1
+      "theoretical_net_roi_pct": 127.1,
+      "median_touch_suspect": true
     },
     {
       "call_id": "84d6c5998b0b",
@@ -953,7 +968,8 @@
       "status": "hit",
       "graded_at_utc": "2026-12-23T20:01:32Z",
       "grade_reason": "craft_target_hit",
-      "theoretical_net_roi_pct": 1752.5
+      "theoretical_net_roi_pct": 1752.5,
+      "median_touch_suspect": true
     },
     {
       "call_id": "e84fcf9cbc01",
@@ -981,7 +997,8 @@
       "status": "hit",
       "graded_at_utc": "2026-12-23T20:01:32Z",
       "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 113.8
+      "theoretical_net_roi_pct": 113.8,
+      "median_touch_suspect": true
     },
     {
       "call_id": "980339ade803",
@@ -1009,7 +1026,8 @@
       "status": "hit",
       "graded_at_utc": "2026-12-23T20:01:32Z",
       "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 802.5
+      "theoretical_net_roi_pct": 802.5,
+      "median_touch_suspect": true
     },
     {
       "call_id": "f1cdf5fdcfd6",
@@ -1037,7 +1055,8 @@
       "status": "hit",
       "graded_at_utc": "2026-12-23T20:01:32Z",
       "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 80.5
+      "theoretical_net_roi_pct": 80.5,
+      "median_touch_suspect": true
     },
     {
       "call_id": "d1b69bd7a40b",
@@ -1093,7 +1112,8 @@
       "status": "hit",
       "graded_at_utc": "2026-12-24T03:15:24Z",
       "grade_reason": "craft_target_hit",
-      "theoretical_net_roi_pct": 3005.5
+      "theoretical_net_roi_pct": 3005.5,
+      "median_touch_suspect": true
     },
     {
       "call_id": "8cc3af354add",
@@ -1121,7 +1141,8 @@
       "status": "hit",
       "graded_at_utc": "2026-12-25T12:32:36Z",
       "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 132.8
+      "theoretical_net_roi_pct": 132.8,
+      "median_touch_suspect": true
     },
     {
       "call_id": "147084df3adc",
@@ -1149,7 +1170,8 @@
       "status": "hit",
       "graded_at_utc": "2026-12-25T12:32:36Z",
       "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 216.7
+      "theoretical_net_roi_pct": 216.7,
+      "median_touch_suspect": true
     },
     {
       "call_id": "5d2dfd19b24d",
@@ -1289,7 +1311,8 @@
       "status": "hit",
       "graded_at_utc": "2026-12-24T20:01:04Z",
       "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 75.4
+      "theoretical_net_roi_pct": 75.4,
+      "median_touch_suspect": true
     },
     {
       "call_id": "3e6a395b2ee8",
@@ -1345,7 +1368,8 @@
       "status": "hit",
       "graded_at_utc": "2026-12-26T02:59:23Z",
       "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 68.3
+      "theoretical_net_roi_pct": 68.3,
+      "median_touch_suspect": true
     },
     {
       "call_id": "8972f3dc6fbc",
@@ -1373,7 +1397,8 @@
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
-      "theoretical_net_roi_pct": null
+      "theoretical_net_roi_pct": null,
+      "grading": "realistic_v1"
     },
     {
       "call_id": "9956f1cd95bd",
@@ -1485,7 +1510,8 @@
       "status": "hit",
       "graded_at_utc": "2026-12-24T20:01:04Z",
       "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 28.9
+      "theoretical_net_roi_pct": 28.9,
+      "median_touch_suspect": true
     },
     {
       "call_id": "8e73113b4b59",
@@ -1681,7 +1707,8 @@
       "status": "hit",
       "graded_at_utc": "2026-12-28T05:36:12Z",
       "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 40.1
+      "theoretical_net_roi_pct": 40.1,
+      "median_touch_suspect": true
     },
     {
       "call_id": "89f6f72d7ecf",
@@ -1709,7 +1736,8 @@
       "status": "hit",
       "graded_at_utc": "2026-12-27T02:32:28Z",
       "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 202.3
+      "theoretical_net_roi_pct": 202.3,
+      "median_touch_suspect": true
     },
     {
       "call_id": "9f6aa4d288f6",
@@ -1737,7 +1765,8 @@
       "status": "hit",
       "graded_at_utc": "2026-12-25T19:49:33Z",
       "grade_reason": "craft_target_hit",
-      "theoretical_net_roi_pct": 1543.6
+      "theoretical_net_roi_pct": 1543.6,
+      "median_touch_suspect": true
     },
     {
       "call_id": "b617ed5a9850",
@@ -1784,16 +1813,19 @@
       "created_at_utc": "2026-12-25T12:35:38Z",
       "expires_at_utc": "2026-12-30T12:35:38Z",
       "entry_price_copper": 639,
-      "min_observed_copper": 399,
+      "min_observed_copper": 388,
       "max_observed_copper": 1066,
       "max_after_buy_copper": 1021,
       "ever_hit_buy": true,
-      "last_price_copper": 460,
-      "last_checked_utc": "2026-12-28T14:41:48Z",
+      "last_price_copper": 425,
+      "last_checked_utc": "2026-12-28T17:05:49Z",
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
-      "theoretical_net_roi_pct": null
+      "theoretical_net_roi_pct": null,
+      "max_realistic_copper": 425,
+      "max_realistic_after_buy_copper": 425,
+      "grading": "realistic_v1"
     },
     {
       "call_id": "45a97c31340a",
@@ -1849,7 +1881,8 @@
       "status": "hit",
       "graded_at_utc": "2026-12-26T02:59:23Z",
       "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 153.3
+      "theoretical_net_roi_pct": 153.3,
+      "median_touch_suspect": true
     },
     {
       "call_id": "79731b40f282",
@@ -1873,11 +1906,13 @@
       "max_after_buy_copper": null,
       "ever_hit_buy": false,
       "last_price_copper": 5018,
-      "last_checked_utc": "2026-12-28T14:41:48Z",
+      "last_checked_utc": "2026-12-28T17:05:49Z",
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
-      "theoretical_net_roi_pct": null
+      "theoretical_net_roi_pct": null,
+      "max_realistic_copper": 5018,
+      "grading": "realistic_v1"
     },
     {
       "call_id": "d4001ef82be8",
@@ -1905,7 +1940,8 @@
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
-      "theoretical_net_roi_pct": null
+      "theoretical_net_roi_pct": null,
+      "grading": "realistic_v1"
     },
     {
       "call_id": "0bc2fa18775c",
@@ -1933,7 +1969,8 @@
       "status": "hit",
       "graded_at_utc": "2026-12-27T02:32:28Z",
       "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 185.0
+      "theoretical_net_roi_pct": 185.0,
+      "median_touch_suspect": true
     },
     {
       "call_id": "fe0bc5d0a323",
@@ -1989,7 +2026,8 @@
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
-      "theoretical_net_roi_pct": null
+      "theoretical_net_roi_pct": null,
+      "grading": "realistic_v1"
     },
     {
       "call_id": "db42f20edc21",
@@ -2068,12 +2106,14 @@
       "max_observed_copper": 339800,
       "max_after_buy_copper": null,
       "ever_hit_buy": false,
-      "last_price_copper": 329498,
-      "last_checked_utc": "2026-12-28T14:41:48Z",
+      "last_price_copper": 328094,
+      "last_checked_utc": "2026-12-28T17:05:49Z",
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
-      "theoretical_net_roi_pct": null
+      "theoretical_net_roi_pct": null,
+      "max_realistic_copper": 328094,
+      "grading": "realistic_v1"
     },
     {
       "call_id": "842220d0b53a",
@@ -2096,12 +2136,14 @@
       "max_observed_copper": 69925,
       "max_after_buy_copper": null,
       "ever_hit_buy": false,
-      "last_price_copper": 66696,
-      "last_checked_utc": "2026-12-28T14:41:48Z",
+      "last_price_copper": 64599,
+      "last_checked_utc": "2026-12-28T17:05:49Z",
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
-      "theoretical_net_roi_pct": null
+      "theoretical_net_roi_pct": null,
+      "max_realistic_copper": 64599,
+      "grading": "realistic_v1"
     },
     {
       "call_id": "b9fb28508c4f",
@@ -2129,7 +2171,8 @@
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
-      "theoretical_net_roi_pct": null
+      "theoretical_net_roi_pct": null,
+      "grading": "realistic_v1"
     },
     {
       "call_id": "219e5ef56f3d",
@@ -2185,7 +2228,8 @@
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
-      "theoretical_net_roi_pct": null
+      "theoretical_net_roi_pct": null,
+      "grading": "realistic_v1"
     },
     {
       "call_id": "09fa0be89d21",
@@ -2213,7 +2257,8 @@
       "status": "hit",
       "graded_at_utc": "2026-12-28T14:33:42Z",
       "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 194.8
+      "theoretical_net_roi_pct": 194.8,
+      "median_touch_suspect": true
     },
     {
       "call_id": "dc3dc1c6aa4c",
@@ -2236,12 +2281,14 @@
       "max_observed_copper": 354267,
       "max_after_buy_copper": null,
       "ever_hit_buy": false,
-      "last_price_copper": 315048,
-      "last_checked_utc": "2026-12-28T14:41:48Z",
+      "last_price_copper": 314999,
+      "last_checked_utc": "2026-12-28T17:05:49Z",
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
-      "theoretical_net_roi_pct": null
+      "theoretical_net_roi_pct": null,
+      "max_realistic_copper": 314999,
+      "grading": "realistic_v1"
     },
     {
       "call_id": "030d97987d2a",
@@ -2264,12 +2311,15 @@
       "max_observed_copper": 95500,
       "max_after_buy_copper": 95500,
       "ever_hit_buy": true,
-      "last_price_copper": 83469,
-      "last_checked_utc": "2026-12-28T14:41:48Z",
+      "last_price_copper": 83899,
+      "last_checked_utc": "2026-12-28T17:05:49Z",
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
-      "theoretical_net_roi_pct": null
+      "theoretical_net_roi_pct": null,
+      "max_realistic_copper": 83899,
+      "max_realistic_after_buy_copper": 83899,
+      "grading": "realistic_v1"
     },
     {
       "call_id": "9ee92dfb6865",
@@ -2297,7 +2347,8 @@
       "status": "hit",
       "graded_at_utc": "2026-12-28T00:38:00Z",
       "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 55.5
+      "theoretical_net_roi_pct": 55.5,
+      "median_touch_suspect": true
     },
     {
       "call_id": "a4af79b3c644",
@@ -2325,7 +2376,8 @@
       "status": "hit",
       "graded_at_utc": "2026-12-28T00:38:00Z",
       "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 20.9
+      "theoretical_net_roi_pct": 20.9,
+      "median_touch_suspect": true
     },
     {
       "call_id": "e019a17ca161",
@@ -2381,7 +2433,8 @@
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
-      "theoretical_net_roi_pct": null
+      "theoretical_net_roi_pct": null,
+      "grading": "realistic_v1"
     },
     {
       "call_id": "1141ffb10f61",
@@ -2409,7 +2462,8 @@
       "status": "hit",
       "graded_at_utc": "2026-12-28T00:38:00Z",
       "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 133.2
+      "theoretical_net_roi_pct": 133.2,
+      "median_touch_suspect": true
     },
     {
       "call_id": "41c50153ce23",
@@ -2433,11 +2487,14 @@
       "max_after_buy_copper": 12050,
       "ever_hit_buy": true,
       "last_price_copper": 7898,
-      "last_checked_utc": "2026-12-28T14:41:48Z",
+      "last_checked_utc": "2026-12-28T17:05:49Z",
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
-      "theoretical_net_roi_pct": null
+      "theoretical_net_roi_pct": null,
+      "max_realistic_copper": 7898,
+      "max_realistic_after_buy_copper": 7898,
+      "grading": "realistic_v1"
     },
     {
       "call_id": "9b3dd336699f",
@@ -2460,12 +2517,15 @@
       "max_observed_copper": 4197,
       "max_after_buy_copper": 4197,
       "ever_hit_buy": true,
-      "last_price_copper": 3821,
-      "last_checked_utc": "2026-12-28T14:41:48Z",
+      "last_price_copper": 3820,
+      "last_checked_utc": "2026-12-28T17:05:49Z",
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
-      "theoretical_net_roi_pct": null
+      "theoretical_net_roi_pct": null,
+      "max_realistic_copper": 3820,
+      "max_realistic_after_buy_copper": 3820,
+      "grading": "realistic_v1"
     },
     {
       "call_id": "6016122ec6bb",
@@ -2493,7 +2553,8 @@
       "status": "hit",
       "graded_at_utc": "2026-12-28T00:51:43Z",
       "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 159.1
+      "theoretical_net_roi_pct": 159.1,
+      "median_touch_suspect": true
     },
     {
       "call_id": "693343e3063f",
@@ -2521,7 +2582,8 @@
       "status": "hit",
       "graded_at_utc": "2026-12-28T00:51:43Z",
       "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 20.9
+      "theoretical_net_roi_pct": 20.9,
+      "median_touch_suspect": true
     },
     {
       "call_id": "0fcb43c21a35",
@@ -2549,7 +2611,8 @@
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
-      "theoretical_net_roi_pct": null
+      "theoretical_net_roi_pct": null,
+      "grading": "realistic_v1"
     },
     {
       "call_id": "dcc933f5be4d",
@@ -2577,7 +2640,8 @@
       "status": "hit",
       "graded_at_utc": "2026-12-28T01:56:10Z",
       "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 134.3
+      "theoretical_net_roi_pct": 134.3,
+      "median_touch_suspect": true
     },
     {
       "call_id": "ac4e4ffde1de",
@@ -2605,7 +2669,8 @@
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
-      "theoretical_net_roi_pct": null
+      "theoretical_net_roi_pct": null,
+      "grading": "realistic_v1"
     },
     {
       "call_id": "0fb849a0dfac",
@@ -2629,11 +2694,13 @@
       "max_after_buy_copper": null,
       "ever_hit_buy": false,
       "last_price_copper": 36298,
-      "last_checked_utc": "2026-12-28T14:41:48Z",
+      "last_checked_utc": "2026-12-28T17:05:49Z",
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
-      "theoretical_net_roi_pct": null
+      "theoretical_net_roi_pct": null,
+      "max_realistic_copper": 36298,
+      "grading": "realistic_v1"
     },
     {
       "call_id": "201e2bfb0f10",
@@ -2652,16 +2719,19 @@
       "created_at_utc": "2026-12-28T00:53:25Z",
       "expires_at_utc": "2026-12-30T00:53:25Z",
       "entry_price_copper": 243498,
-      "min_observed_copper": 189540,
+      "min_observed_copper": 179945,
       "max_observed_copper": 312692,
       "max_after_buy_copper": 312692,
       "ever_hit_buy": true,
-      "last_price_copper": 189550,
-      "last_checked_utc": "2026-12-28T14:41:48Z",
-      "status": "open",
-      "graded_at_utc": null,
-      "grade_reason": null,
-      "theoretical_net_roi_pct": null
+      "last_price_copper": 179945,
+      "last_checked_utc": "2026-12-28T17:05:49Z",
+      "status": "miss",
+      "graded_at_utc": "2026-12-28T17:05:49Z",
+      "grade_reason": "stop_loss_25pct",
+      "theoretical_net_roi_pct": -29.8,
+      "max_realistic_copper": 179945,
+      "max_realistic_after_buy_copper": 179945,
+      "grading": "realistic_v1"
     },
     {
       "call_id": "b9f3ff47d9c7",
@@ -2689,7 +2759,8 @@
       "status": "hit",
       "graded_at_utc": "2026-12-28T01:25:00Z",
       "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 159.1
+      "theoretical_net_roi_pct": 159.1,
+      "median_touch_suspect": true
     },
     {
       "call_id": "7a02369cc2b3",
@@ -2717,7 +2788,8 @@
       "status": "hit",
       "graded_at_utc": "2026-12-28T01:25:00Z",
       "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 191.3
+      "theoretical_net_roi_pct": 191.3,
+      "median_touch_suspect": true
     },
     {
       "call_id": "5e0eaa96d8e0",
@@ -2745,7 +2817,8 @@
       "status": "hit",
       "graded_at_utc": "2026-12-28T05:36:12Z",
       "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 137.5
+      "theoretical_net_roi_pct": 137.5,
+      "median_touch_suspect": true
     },
     {
       "call_id": "454c16985d2d",
@@ -2773,7 +2846,8 @@
       "status": "hit",
       "graded_at_utc": "2026-12-28T14:33:42Z",
       "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 679.0
+      "theoretical_net_roi_pct": 679.0,
+      "median_touch_suspect": true
     },
     {
       "call_id": "6be9c5f9965a",
@@ -2796,12 +2870,14 @@
       "max_observed_copper": 4537,
       "max_after_buy_copper": null,
       "ever_hit_buy": false,
-      "last_price_copper": 3530,
-      "last_checked_utc": "2026-12-28T14:41:48Z",
+      "last_price_copper": 3598,
+      "last_checked_utc": "2026-12-28T17:05:49Z",
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
-      "theoretical_net_roi_pct": null
+      "theoretical_net_roi_pct": null,
+      "max_realistic_copper": 3598,
+      "grading": "realistic_v1"
     },
     {
       "call_id": "819ace855f41",
@@ -2829,7 +2905,8 @@
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
-      "theoretical_net_roi_pct": null
+      "theoretical_net_roi_pct": null,
+      "grading": "realistic_v1"
     },
     {
       "call_id": "139ecd07f6ae",
@@ -2857,7 +2934,8 @@
       "status": "hit",
       "graded_at_utc": "2026-12-28T05:36:12Z",
       "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 137.5
+      "theoretical_net_roi_pct": 137.5,
+      "median_touch_suspect": true
     },
     {
       "call_id": "943195015ed2",
@@ -2885,7 +2963,8 @@
       "status": "hit",
       "graded_at_utc": "2026-12-28T02:41:53Z",
       "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 36.6
+      "theoretical_net_roi_pct": 36.6,
+      "median_touch_suspect": true
     },
     {
       "call_id": "1104c6ccaa0e",
@@ -2904,16 +2983,19 @@
       "created_at_utc": "2026-12-28T01:58:00Z",
       "expires_at_utc": "2026-12-30T01:58:00Z",
       "entry_price_copper": 4999,
-      "min_observed_copper": 2322,
-      "max_observed_copper": 11134,
-      "max_after_buy_copper": null,
-      "ever_hit_buy": false,
-      "last_price_copper": 7199,
-      "last_checked_utc": "2026-12-28T05:05:12Z",
+      "min_observed_copper": 2200,
+      "max_observed_copper": 12100,
+      "max_after_buy_copper": 12100,
+      "ever_hit_buy": true,
+      "last_price_copper": 6000,
+      "last_checked_utc": "2026-12-28T17:05:49Z",
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
-      "theoretical_net_roi_pct": null
+      "theoretical_net_roi_pct": null,
+      "max_realistic_copper": 6000,
+      "max_realistic_after_buy_copper": 6000,
+      "grading": "realistic_v1"
     },
     {
       "call_id": "20b5469ad323",
@@ -2936,12 +3018,15 @@
       "max_observed_copper": 4197,
       "max_after_buy_copper": 4197,
       "ever_hit_buy": true,
-      "last_price_copper": 3821,
-      "last_checked_utc": "2026-12-28T14:41:48Z",
+      "last_price_copper": 3820,
+      "last_checked_utc": "2026-12-28T17:05:49Z",
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
-      "theoretical_net_roi_pct": null
+      "theoretical_net_roi_pct": null,
+      "max_realistic_copper": 3820,
+      "max_realistic_after_buy_copper": 3820,
+      "grading": "realistic_v1"
     },
     {
       "call_id": "01c8aaba04ce",
@@ -2969,7 +3054,8 @@
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
-      "theoretical_net_roi_pct": null
+      "theoretical_net_roi_pct": null,
+      "grading": "realistic_v1"
     },
     {
       "call_id": "e660cd24b206",
@@ -2997,7 +3083,8 @@
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
-      "theoretical_net_roi_pct": null
+      "theoretical_net_roi_pct": null,
+      "grading": "realistic_v1"
     },
     {
       "call_id": "cb4099234708",
@@ -3025,7 +3112,8 @@
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
-      "theoretical_net_roi_pct": null
+      "theoretical_net_roi_pct": null,
+      "grading": "realistic_v1"
     },
     {
       "call_id": "0a8190d644f8",
@@ -3053,7 +3141,8 @@
       "status": "hit",
       "graded_at_utc": "2026-12-28T02:45:21Z",
       "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 185.0
+      "theoretical_net_roi_pct": 185.0,
+      "median_touch_suspect": true
     },
     {
       "call_id": "27ff363d189a",
@@ -3081,7 +3170,8 @@
       "status": "hit",
       "graded_at_utc": "2026-12-28T05:05:12Z",
       "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 185.0
+      "theoretical_net_roi_pct": 185.0,
+      "median_touch_suspect": true
     },
     {
       "call_id": "c10e4f6ea7a1",
@@ -3101,15 +3191,17 @@
       "expires_at_utc": "2027-01-02T02:47:22Z",
       "entry_price_copper": 5550,
       "min_observed_copper": 5550,
-      "max_observed_copper": 5550,
+      "max_observed_copper": 14105,
       "max_after_buy_copper": null,
       "ever_hit_buy": false,
-      "last_price_copper": 5550,
-      "last_checked_utc": "2026-12-28T02:47:22Z",
+      "last_price_copper": 10000,
+      "last_checked_utc": "2026-12-28T17:05:49Z",
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
-      "theoretical_net_roi_pct": null
+      "theoretical_net_roi_pct": null,
+      "max_realistic_copper": 10000,
+      "grading": "realistic_v1"
     },
     {
       "call_id": "67ed02b58bd5",
@@ -3137,7 +3229,8 @@
       "status": "hit",
       "graded_at_utc": "2026-12-28T05:36:12Z",
       "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 220.6
+      "theoretical_net_roi_pct": 220.6,
+      "median_touch_suspect": true
     },
     {
       "call_id": "8992ef870c02",
@@ -3156,16 +3249,19 @@
       "created_at_utc": "2026-12-28T05:22:59Z",
       "expires_at_utc": "2027-01-02T05:22:59Z",
       "entry_price_copper": 5000,
-      "min_observed_copper": 4600,
+      "min_observed_copper": 3500,
       "max_observed_copper": 14190,
-      "max_after_buy_copper": null,
-      "ever_hit_buy": false,
+      "max_after_buy_copper": 12925,
+      "ever_hit_buy": true,
       "last_price_copper": 7500,
-      "last_checked_utc": "2026-12-28T14:41:48Z",
+      "last_checked_utc": "2026-12-28T17:05:49Z",
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
-      "theoretical_net_roi_pct": null
+      "theoretical_net_roi_pct": null,
+      "max_realistic_copper": 7500,
+      "max_realistic_after_buy_copper": 7500,
+      "grading": "realistic_v1"
     },
     {
       "call_id": "89a1abcf2d9c",
@@ -3193,7 +3289,8 @@
       "status": "hit",
       "graded_at_utc": "2026-12-28T06:06:19Z",
       "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 64.5
+      "theoretical_net_roi_pct": 64.5,
+      "median_touch_suspect": true
     },
     {
       "call_id": "452fe94a3d0c",
@@ -3221,7 +3318,8 @@
       "status": "hit",
       "graded_at_utc": "2026-12-28T06:06:19Z",
       "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 156.5
+      "theoretical_net_roi_pct": 156.5,
+      "median_touch_suspect": true
     },
     {
       "call_id": "d0e83dd96556",
@@ -3249,7 +3347,8 @@
       "status": "hit",
       "graded_at_utc": "2026-12-28T06:06:19Z",
       "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 50.7
+      "theoretical_net_roi_pct": 50.7,
+      "median_touch_suspect": true
     },
     {
       "call_id": "09e4dd123079",
@@ -3268,16 +3367,19 @@
       "created_at_utc": "2026-12-28T05:36:33Z",
       "expires_at_utc": "2027-01-02T05:36:33Z",
       "entry_price_copper": 1606,
-      "min_observed_copper": 1600,
-      "max_observed_copper": 4599,
-      "max_after_buy_copper": null,
-      "ever_hit_buy": false,
-      "last_price_copper": 1606,
-      "last_checked_utc": "2026-12-28T06:06:19Z",
+      "min_observed_copper": 1395,
+      "max_observed_copper": 5399,
+      "max_after_buy_copper": 5399,
+      "ever_hit_buy": true,
+      "last_price_copper": 1600,
+      "last_checked_utc": "2026-12-28T17:05:49Z",
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
-      "theoretical_net_roi_pct": null
+      "theoretical_net_roi_pct": null,
+      "max_realistic_copper": 1600,
+      "max_realistic_after_buy_copper": 1600,
+      "grading": "realistic_v1"
     },
     {
       "call_id": "eb125c2d9b60",
@@ -3305,7 +3407,8 @@
       "status": "hit",
       "graded_at_utc": "2026-12-28T14:33:42Z",
       "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 280.0
+      "theoretical_net_roi_pct": 280.0,
+      "median_touch_suspect": true
     },
     {
       "call_id": "e0f0d122c148",
@@ -3361,7 +3464,8 @@
       "status": "hit",
       "graded_at_utc": "2026-12-28T14:36:23Z",
       "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 214.5
+      "theoretical_net_roi_pct": 214.5,
+      "median_touch_suspect": true
     },
     {
       "call_id": "b482a33e6dab",
@@ -3389,7 +3493,8 @@
       "status": "hit",
       "graded_at_utc": "2026-12-28T14:36:23Z",
       "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 119.2
+      "theoretical_net_roi_pct": 119.2,
+      "median_touch_suspect": true
     },
     {
       "call_id": "8025067deae6",
@@ -3408,16 +3513,18 @@
       "created_at_utc": "2026-12-28T14:33:59Z",
       "expires_at_utc": "2027-01-02T14:33:59Z",
       "entry_price_copper": 600,
-      "min_observed_copper": 350,
+      "min_observed_copper": 333,
       "max_observed_copper": 4149,
       "max_after_buy_copper": null,
       "ever_hit_buy": false,
       "last_price_copper": 600,
-      "last_checked_utc": "2026-12-28T14:41:48Z",
+      "last_checked_utc": "2026-12-28T17:05:49Z",
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
-      "theoretical_net_roi_pct": null
+      "theoretical_net_roi_pct": null,
+      "max_realistic_copper": 600,
+      "grading": "realistic_v1"
     },
     {
       "call_id": "53cfb4906e89",
@@ -3436,16 +3543,19 @@
       "created_at_utc": "2026-12-28T14:33:59Z",
       "expires_at_utc": "2027-01-02T14:33:59Z",
       "entry_price_copper": 1700,
-      "min_observed_copper": 1485,
-      "max_observed_copper": 6800,
-      "max_after_buy_copper": null,
-      "ever_hit_buy": false,
+      "min_observed_copper": 1200,
+      "max_observed_copper": 7000,
+      "max_after_buy_copper": 7000,
+      "ever_hit_buy": true,
       "last_price_copper": 1700,
-      "last_checked_utc": "2026-12-28T14:41:48Z",
+      "last_checked_utc": "2026-12-28T17:05:49Z",
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
-      "theoretical_net_roi_pct": null
+      "theoretical_net_roi_pct": null,
+      "max_realistic_copper": 1700,
+      "max_realistic_after_buy_copper": 1700,
+      "grading": "realistic_v1"
     },
     {
       "call_id": "ff6a5d610eb9",
@@ -3501,7 +3611,8 @@
       "status": "hit",
       "graded_at_utc": "2026-12-28T14:41:48Z",
       "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 214.5
+      "theoretical_net_roi_pct": 214.5,
+      "median_touch_suspect": true
     },
     {
       "call_id": "510d4423124f",
@@ -3529,7 +3640,8 @@
       "status": "hit",
       "graded_at_utc": "2026-12-28T14:41:48Z",
       "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 119.2
+      "theoretical_net_roi_pct": 119.2,
+      "median_touch_suspect": true
     },
     {
       "call_id": "3ad87d953f6d",
@@ -3557,7 +3669,8 @@
       "status": "hit",
       "graded_at_utc": "2026-12-28T14:41:48Z",
       "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 755.0
+      "theoretical_net_roi_pct": 755.0,
+      "median_touch_suspect": true
     },
     {
       "call_id": "5c1d1209e31c",
@@ -3577,15 +3690,18 @@
       "expires_at_utc": "2027-01-02T14:37:08Z",
       "entry_price_copper": 1718,
       "min_observed_copper": 1400,
-      "max_observed_copper": 7439,
-      "max_after_buy_copper": 7439,
+      "max_observed_copper": 8500,
+      "max_after_buy_copper": 8500,
       "ever_hit_buy": true,
       "last_price_copper": 1718,
-      "last_checked_utc": "2026-12-28T14:41:48Z",
+      "last_checked_utc": "2026-12-28T17:05:49Z",
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
-      "theoretical_net_roi_pct": null
+      "theoretical_net_roi_pct": null,
+      "max_realistic_copper": 1718,
+      "max_realistic_after_buy_copper": 1718,
+      "grading": "realistic_v1"
     },
     {
       "call_id": "820feb9c91e9",
@@ -3604,16 +3720,18 @@
       "created_at_utc": "2026-12-28T14:42:23Z",
       "expires_at_utc": "2026-12-30T14:42:23Z",
       "entry_price_copper": 381500,
-      "min_observed_copper": 381500,
+      "min_observed_copper": 360999,
       "max_observed_copper": 381500,
       "max_after_buy_copper": null,
       "ever_hit_buy": false,
-      "last_price_copper": 381500,
-      "last_checked_utc": "2026-12-28T14:42:23Z",
+      "last_price_copper": 369900,
+      "last_checked_utc": "2026-12-28T17:05:49Z",
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
-      "theoretical_net_roi_pct": null
+      "theoretical_net_roi_pct": null,
+      "max_realistic_copper": 369900,
+      "grading": "realistic_v1"
     },
     {
       "call_id": "c7af3755c1b6",
@@ -3632,16 +3750,18 @@
       "created_at_utc": "2026-12-28T14:42:23Z",
       "expires_at_utc": "2026-12-30T14:42:23Z",
       "entry_price_copper": 3793,
-      "min_observed_copper": 3793,
-      "max_observed_copper": 3793,
+      "min_observed_copper": 3550,
+      "max_observed_copper": 9995,
       "max_after_buy_copper": null,
       "ever_hit_buy": false,
-      "last_price_copper": 3793,
-      "last_checked_utc": "2026-12-28T14:42:23Z",
+      "last_price_copper": 4398,
+      "last_checked_utc": "2026-12-28T17:05:49Z",
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
-      "theoretical_net_roi_pct": null
+      "theoretical_net_roi_pct": null,
+      "max_realistic_copper": 4398,
+      "grading": "realistic_v1"
     },
     {
       "call_id": "87162b0d04fb",
@@ -3661,11 +3781,74 @@
       "expires_at_utc": "2026-12-30T14:42:23Z",
       "entry_price_copper": 1300,
       "min_observed_copper": 1300,
-      "max_observed_copper": 1300,
-      "max_after_buy_copper": 1300,
+      "max_observed_copper": 5000,
+      "max_after_buy_copper": 5000,
       "ever_hit_buy": true,
-      "last_price_copper": 1300,
-      "last_checked_utc": "2026-12-28T14:42:23Z",
+      "last_price_copper": 1445,
+      "last_checked_utc": "2026-12-28T17:05:49Z",
+      "status": "open",
+      "graded_at_utc": null,
+      "grade_reason": null,
+      "theoretical_net_roi_pct": null,
+      "max_realistic_copper": 1445,
+      "max_realistic_after_buy_copper": 1445,
+      "grading": "realistic_v1"
+    },
+    {
+      "call_id": "65ce896705ab",
+      "title": "Overnight Buy: Waylaid Crate: Journeyman Fabrics",
+      "category": "flip",
+      "item_id": 248705,
+      "item_name": "Waylaid Crate: Journeyman Fabrics",
+      "max_buy_copper": 6500,
+      "target_sell_copper": 7700,
+      "buy_text": "0.65g",
+      "sell_text": "0.77g",
+      "hold_time": "12h",
+      "hold_days": 2,
+      "confidence": "medium",
+      "source_engine": "gemini-4-helium (API)",
+      "created_at_utc": "2026-12-28T17:06:49Z",
+      "expires_at_utc": "2026-12-30T17:06:49Z",
+      "entry_price_copper": 7454,
+      "min_observed_copper": 7454,
+      "max_observed_copper": 7454,
+      "max_after_buy_copper": null,
+      "max_realistic_copper": 7454,
+      "max_realistic_after_buy_copper": null,
+      "ever_hit_buy": false,
+      "last_price_copper": 7454,
+      "last_checked_utc": "2026-12-28T17:06:49Z",
+      "status": "open",
+      "graded_at_utc": null,
+      "grade_reason": null,
+      "theoretical_net_roi_pct": null
+    },
+    {
+      "call_id": "d0bbae30b264",
+      "title": "Flip: Greenstone Circle",
+      "category": "flip",
+      "item_id": null,
+      "item_name": "Greenstone Circle",
+      "max_buy_copper": 6500,
+      "target_sell_copper": 14000,
+      "buy_text": "0.65g",
+      "sell_text": "1.40g",
+      "hold_time": "5d",
+      "hold_days": 5,
+      "confidence": "medium",
+      "source_engine": "gemini-4-helium (API)",
+      "created_at_utc": "2026-12-28T17:06:49Z",
+      "expires_at_utc": "2027-01-02T17:06:49Z",
+      "entry_price_copper": null,
+      "min_observed_copper": null,
+      "max_observed_copper": null,
+      "max_after_buy_copper": null,
+      "max_realistic_copper": null,
+      "max_realistic_after_buy_copper": null,
+      "ever_hit_buy": false,
+      "last_price_copper": null,
+      "last_checked_utc": null,
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
@@ -3673,14 +3856,14 @@
     }
   ],
   "summary": {
-    "total_calls": 131,
-    "graded_calls": 94,
+    "total_calls": 133,
+    "graded_calls": 95,
     "hits": 65,
-    "misses": 18,
+    "misses": 19,
     "expired": 11,
-    "open_calls": 37,
-    "win_rate_pct": 78.3,
-    "avg_net_roi_pct": 84.8,
+    "open_calls": 38,
+    "win_rate_pct": 77.4,
+    "avg_net_roi_pct": 82.9,
     "recent_hits": [
       {
         "call_id": "ff6a5d610eb9",
@@ -3755,6 +3938,20 @@
     ],
     "recent_misses": [
       {
+        "call_id": "201e2bfb0f10",
+        "title": "Proven Dip Rebound: Flask of Distilled Wisdom",
+        "item_name": "Flask of Distilled Wisdom",
+        "category": "timing",
+        "status": "miss",
+        "max_buy_copper": 243500,
+        "target_sell_copper": 312700,
+        "last_price_copper": 179945,
+        "theoretical_net_roi_pct": -29.8,
+        "grade_reason": "stop_loss_25pct",
+        "created_at_utc": "2026-12-28T00:53:25Z",
+        "graded_at_utc": "2026-12-28T17:05:49Z"
+      },
+      {
         "call_id": "db42f20edc21",
         "title": "Small Flame Sac Liquid Reagent Flip",
         "item_name": "Small Flame Sac",
@@ -3809,29 +4006,16 @@
         "grade_reason": "expired_below_target",
         "created_at_utc": "2026-12-24T03:22:03Z",
         "graded_at_utc": "2026-12-28T05:05:12Z"
-      },
-      {
-        "call_id": "fe0bc5d0a323",
-        "title": "Overnight Liquid Dip: Snickerfang Jowl",
-        "item_name": "Snickerfang Jowl",
-        "category": "flip",
-        "status": "expired",
-        "max_buy_copper": 1700,
-        "target_sell_copper": 3000,
-        "last_price_copper": 9999,
-        "theoretical_net_roi_pct": null,
-        "grade_reason": "never_reached_max_buy",
-        "created_at_utc": "2026-12-26T03:04:40Z",
-        "graded_at_utc": "2026-12-28T05:05:12Z"
       }
     ],
+    "median_touch_suspect_hits": 50,
     "by_strategy": {
       "Flips": {
-        "calls": 87,
+        "calls": 89,
         "hits": 43,
         "misses": 15,
         "expired": 5,
-        "open": 24,
+        "open": 26,
         "graded": 63,
         "win_rate_pct": 74.1,
         "realized_roi_pct": 92.5,
@@ -3841,13 +4025,13 @@
       "Overnight": {
         "calls": 15,
         "hits": 4,
-        "misses": 2,
+        "misses": 3,
         "expired": 2,
-        "open": 7,
-        "graded": 8,
-        "win_rate_pct": 66.7,
-        "realized_roi_pct": 28.2,
-        "roi_n": 6,
+        "open": 6,
+        "graded": 9,
+        "win_rate_pct": 57.1,
+        "realized_roi_pct": 20.0,
+        "roi_n": 7,
         "roi_excluded": 0
       },
       "Cooldowns": {
