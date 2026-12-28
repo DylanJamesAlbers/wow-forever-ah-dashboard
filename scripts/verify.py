@@ -8,6 +8,7 @@ Exits 0 when everything passes, 1 otherwise. Stdlib only.
 from __future__ import annotations
 
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -20,6 +21,7 @@ DATA_DIR = ROOT / "data"
 LATEST = DATA_DIR / "latest.json"
 ANALYSIS = DATA_DIR / "gemini_analysis.json"
 SCORECARD = DATA_DIR / "scorecard.json"
+BACKTEST = DATA_DIR / "backtest.json"
 FULL_AH_HIST = DATA_DIR / "full_ah_history.json.gz"
 INDEX = ROOT / "index.html"
 
@@ -40,6 +42,8 @@ REQUIRED_HTML = [
     'id="watchlist"',
     "Tracked Watchlist — Factual Evidence",
     "Overnight Buy-Before-Bed (Central Time)",
+    'id="backtest"',
+    "Backtest / signal reliability",
 ]
 WORKFLOW_TEMPLATE = ROOT / "docs" / "update-ah.workflow.yml"
 FORBIDDEN = ["SavedVariables", "WTF\\Account", "Account\\", "Authorization: Bearer", "BNET_CLIENT_SECRET="]
@@ -64,6 +68,91 @@ def load(path: Path):
     except json.JSONDecodeError as e:
         errors.append(f"{path.relative_to(ROOT)} invalid JSON: {e}")
     return None
+
+
+def _bad_number(v) -> bool:
+    return isinstance(v, float) and (math.isnan(v) or math.isinf(v))
+
+
+def backtest_problems(bt, sc_calls: int | None = None, low_n: int = 10) -> list[str]:
+    """Consistency checks for data/backtest.json (pure; returns a list of problems)."""
+    if not isinstance(bt, dict):
+        return ["backtest.json is not an object"]
+    probs: list[str] = []
+    if bt.get("version") != 1:
+        probs.append(f"backtest version {bt.get('version')!r} != 1")
+    low_n = bt.get("low_sample_n", low_n)
+
+    def walk(x, path="") -> None:
+        if isinstance(x, dict):
+            for k, v in x.items():
+                walk(v, f"{path}.{k}")
+        elif isinstance(x, list):
+            for i, v in enumerate(x):
+                walk(v, f"{path}[{i}]")
+        elif _bad_number(x):
+            probs.append(f"backtest{path} is {x}")
+
+    walk(bt)
+
+    def stats_ok(st: dict, where: str, snapshot: bool) -> None:
+        hits, misses, resolved = st.get("hits", 0), st.get("misses", 0), st.get("resolved", 0)
+        if min(hits, misses, resolved) < 0 or hits + misses != resolved:
+            probs.append(f"{where}: hits {hits} + misses {misses} != resolved {resolved}")
+        if snapshot:
+            total = resolved + st.get("pending", 0) + st.get("unobserved", 0)
+            if total != st.get("n_signals"):
+                probs.append(f"{where}: resolved+pending+unobserved {total} != n_signals {st.get('n_signals')}")
+        else:
+            total = resolved + st.get("expired", 0) + st.get("open", 0)
+            if total != st.get("calls"):
+                probs.append(f"{where}: resolved+expired+open {total} != calls {st.get('calls')}")
+        hr = st.get("hit_rate_pct")
+        if resolved and (not isinstance(hr, (int, float)) or abs(hr - round(hits / resolved * 100.0, 1)) > 0.051):
+            probs.append(f"{where}: hit_rate_pct {hr} != hits/resolved")
+        if not resolved and hr is not None:
+            probs.append(f"{where}: hit rate without resolved outcomes")
+        if bool(st.get("low_sample")) != (resolved < low_n):
+            probs.append(f"{where}: low_sample flag inconsistent with resolved={resolved}")
+        for k in ("hit_rate_pct", "hit_rate_wilson_low_pct", "median_touch_rate_pct", "fill_rate_pct"):
+            v = st.get(k)
+            if v is not None and not (0.0 <= v <= 100.0):
+                probs.append(f"{where}: {k}={v} outside 0-100")
+        lo = st.get("hit_rate_wilson_low_pct")
+        if isinstance(lo, (int, float)) and isinstance(hr, (int, float)) and lo > hr + 0.05:
+            probs.append(f"{where}: Wilson lower bound {lo} above the hit rate {hr}")
+        for k in ("median_net_roi_pct", "p25_net_roi_pct", "p75_net_roi_pct"):
+            v = st.get(k)
+            if v is not None and v < -100.0:
+                probs.append(f"{where}: {k}={v} < -100% (cannot lose more than the stake)")
+        p25, med, p75 = st.get("p25_net_roi_pct"), st.get("median_net_roi_pct"), st.get("p75_net_roi_pct")
+        if None not in (p25, med, p75) and not (p25 <= med <= p75):
+            probs.append(f"{where}: ROI quartiles out of order ({p25}, {med}, {p75})")
+        if (st.get("roi_n") or 0) > resolved:
+            probs.append(f"{where}: roi_n {st.get('roi_n')} > resolved {resolved}")
+
+    scr = bt.get("scorecard_replay") or {}
+    tot = scr.get("totals") or {}
+    stats_ok(tot, "scorecard_replay.totals", snapshot=False)
+    for key in ("by_strategy", "by_confidence", "by_strategy_confidence"):
+        rows = scr.get(key) or []
+        for r in rows:
+            stats_ok(r, f"scorecard_replay.{key}[{r.get('strategy') or ''}{r.get('confidence') or ''}]", snapshot=False)
+        if rows and sum(r.get("calls", 0) for r in rows) != tot.get("calls"):
+            probs.append(f"scorecard_replay.{key} calls do not sum to totals ({tot.get('calls')})")
+    if sc_calls is not None and tot.get("calls") != sc_calls:
+        probs.append(f"scorecard_replay.totals.calls {tot.get('calls')} != scorecard.json calls {sc_calls}")
+    for rule in (bt.get("snapshot_replay") or {}).get("rules") or []:
+        name = rule.get("rule")
+        a = rule.get("all") or {}
+        stats_ok(a, f"snapshot_replay.{name}.all", snapshot=True)
+        for key in ("by_tier", "by_discount_band"):
+            rows = rule.get(key) or []
+            for r in rows:
+                stats_ok(r, f"snapshot_replay.{name}.{key}[{r.get('tier') or r.get('band')}]", snapshot=True)
+            if rows and sum(r.get("n_signals", 0) for r in rows) != a.get("n_signals"):
+                probs.append(f"snapshot_replay.{name}.{key} signals do not sum to all ({a.get('n_signals')})")
+    return probs
 
 
 def verify_bnet_fixture() -> None:
@@ -158,6 +247,12 @@ def main() -> int:
                         ),
                         "latest.overnight_candidates.candidates[0] has expected keys",
                     )
+        # Wave 5 hourly reuse: cached hourly cycle metrics carry their fetch time and are < 24h old
+        cyc = latest.get("cycle_metrics") or {}
+        cached = {k: c for k, c in cyc.items() if isinstance(c, dict) and c.get("source") == "forever_ah_hourly_cached"}
+        bad_cache = [k for k, c in cached.items() if not c.get("fetched_at") or not (isinstance(c.get("cache_age_h"), (int, float)) and 0 <= c["cache_age_h"] < 24)]
+        check(not bad_cache, f"latest.cycle_metrics: {len(cached)} cached hourly metric(s) carry fetched_at and are < 24h old"
+              + (f" (bad: {bad_cache[:5]})" if bad_cache else ""))
         # Wave 3 quant block (optional: older snapshots are computed offline by the dashboard build)
         if "quant" in latest:
             q = latest.get("quant")
@@ -195,6 +290,13 @@ def main() -> int:
             check(not missing, "scorecard.summary has required keys" + (f" (missing {missing})" if missing else ""))
     elif sc is not None:
         errors.append("scorecard.json is not an object")
+
+    # 3b. data/backtest.json (scripts/backtest.py, written by the build step)
+    bt = load(BACKTEST)
+    if bt is not None:
+        n_calls = len(sc["calls"]) if isinstance(sc, dict) and isinstance(sc.get("calls"), list) else None
+        probs = backtest_problems(bt, n_calls)
+        check(not probs, "backtest.json counts consistent, rates in range, no NaN" + (f" ({'; '.join(probs[:4])})" if probs else ""))
 
     # 4. index.html checks (including v3 badge & Full-AH section)
     if INDEX.exists():

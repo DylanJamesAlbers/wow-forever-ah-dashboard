@@ -322,10 +322,54 @@ def liquidity(row: dict | None, sold_per_day: float | None) -> dict:
 # --------------------------------------------------------------------------- intraday / reset sources
 
 
+def _blend_windows(parts: list[tuple[str, dict, dict, dict, int]]) -> dict:
+    """Blend per-source CT window averages. Each part = (src, late, prime, morning, weight) with
+    {"avg_copper", "samples"} windows. Every source gets the SAME weight in the late and prime averages
+    (w = min(late n, prime n) of that source), so the late-vs-prime ratio always compares the same source
+    mix (Forever AH p10 hourly prices vs our Battle.net min buyouts never bias the spread)."""
+    tot_w = sum(w for *_x, w in parts)
+    late = sum(p[1]["avg_copper"] * p[4] for p in parts) / tot_w
+    prime = sum(p[2]["avg_copper"] * p[4] for p in parts) / tot_w
+    morn_parts = [p for p in parts if p[3].get("avg_copper") and (p[3].get("samples") or 0) >= p[3].get("min", 1)]
+    morn = (sum(p[3]["avg_copper"] * p[4] for p in morn_parts) / sum(p[4] for p in morn_parts)) if len(morn_parts) == len(parts) else None
+    return {
+        "src": "+".join(p[0] for p in parts),
+        "late": {"avg": _ri(late), "n": sum(int(p[1]["samples"]) for p in parts)},
+        "prime": {"avg": _ri(prime), "n": sum(int(p[2]["samples"]) for p in parts), "label": "5–10 PM"},
+        "morning": {"avg": _ri(morn), "n": sum(int(p[3].get("samples") or 0) for p in parts)},
+        "late_vs_prime_pct": _r(_pct(late, prime)),
+        "blend": [
+            {"src": p[0], "late": {"avg": _ri(p[1]["avg_copper"]), "n": int(p[1]["samples"])},
+             "prime": {"avg": _ri(p[2]["avg_copper"]), "n": int(p[2]["samples"])}, "w": p[4],
+             "late_vs_prime_pct": _r(_pct(p[1]["avg_copper"], p[2]["avg_copper"]))}
+            for p in parts
+        ],
+    }
+
+
 def intraday_evidence(run_obs: list[tuple[datetime, float]], cycle: dict | None) -> dict:
-    """Late night vs prime time (and morning) from our runs, else Forever AH hourly cycle metrics."""
+    """Late night vs prime time (and morning): Forever AH 14d hourly CT windows and our per-run scans.
+
+    Both sufficient -> sample-weighted blend (src "fah_hourly+runs", per-source numbers in "blend"), so the
+    Forever AH hourly spread is usable from the first run and our own snapshots gain weight as they
+    accumulate; only one sufficient -> that source alone."""
     runs = ct_window_stats(run_obs)
-    if runs["late_night"]["samples"] >= RUNS_MIN_PER_WINDOW and runs["prime_time"]["samples"] >= RUNS_MIN_PER_WINDOW:
+    runs_ok = runs["late_night"]["samples"] >= RUNS_MIN_PER_WINDOW and runs["prime_time"]["samples"] >= RUNS_MIN_PER_WINDOW
+    cyc = cycle if isinstance(cycle, dict) and cycle.get("resolution") == "hour" else {}
+    ctw = cyc.get("ct_windows") if isinstance(cyc.get("ct_windows"), dict) else None
+    if runs_ok and ctw:
+        h_late, h_prime, h_morn = ctw.get("late_night") or {}, ctw.get("prime_time") or {}, ctw.get("morning") or {}
+        h_ok = (min(int(h_late.get("samples") or 0), int(h_prime.get("samples") or 0)) >= HOURLY_MIN_PER_WINDOW
+                and _num(h_late.get("avg_copper")) and _num(h_prime.get("avg_copper")))
+        if h_ok:
+            r_late, r_prime, r_morn = runs["late_night"], runs["prime_time"], runs["morning"]
+            return _blend_windows([
+                ("fah_hourly", h_late, h_prime, dict(h_morn, min=HOURLY_MIN_PER_WINDOW),
+                 min(int(h_late["samples"]), int(h_prime["samples"]))),
+                ("runs", r_late, r_prime, dict(r_morn, min=RUNS_MIN_PER_WINDOW),
+                 min(int(r_late["samples"]), int(r_prime["samples"]))),
+            ])
+    if runs_ok:
         late, prime, morn = runs["late_night"], runs["prime_time"], runs["morning"]
         return {
             "src": "runs",
@@ -334,8 +378,6 @@ def intraday_evidence(run_obs: list[tuple[datetime, float]], cycle: dict | None)
             "morning": {"avg": morn["avg_copper"] if morn["samples"] >= RUNS_MIN_PER_WINDOW else None, "n": morn["samples"]},
             "late_vs_prime_pct": _r(_pct(late["avg_copper"], prime["avg_copper"])),
         }
-    cyc = cycle if isinstance(cycle, dict) and cycle.get("resolution") == "hour" else {}
-    ctw = cyc.get("ct_windows") if isinstance(cyc.get("ct_windows"), dict) else None
     ow = cyc.get("overnight_window") if isinstance(cyc.get("overnight_window"), dict) else None
     late = prime = morn = None
     label = "5–10 PM"

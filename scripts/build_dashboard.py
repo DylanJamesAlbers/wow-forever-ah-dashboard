@@ -21,6 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
+import backtest  # noqa: E402
 import bnet_ah  # noqa: E402
 import highlights  # noqa: E402
 import quant_engine  # noqa: E402
@@ -39,6 +40,7 @@ GH_WORKFLOW = "update-ah.yml"
 GH_ACTIONS_URL = f"https://github.com/{GH_REPO}/actions/workflows/{GH_WORKFLOW}"
 GH_PAT_NEW_URL = "https://github.com/settings/personal-access-tokens/new"
 BUILD_MARKER_PATH = ROOT / "data" / "build.json"
+BACKTEST_PATH = ROOT / "data" / "backtest.json"
 # Drawer price series live next to build.json and are fetched on the first drawer open (keeps index.html lean)
 DRAWER_HISTORY_NAME = "drawer_history.json"
 
@@ -362,6 +364,7 @@ def render_nav() -> str:
   <a href="#capital">Capital Plan</a>
   <a href="#cycles">Cycle Timing</a>
   <a href="#scorecard">Scorecard</a>
+  <a href="#backtest">Backtest</a>
   <a href="#watchlist">Watchlist</a>
   <a href="#opportunity-radar">Opportunity Radar</a>
   <a href="#charts">Charts</a>
@@ -474,6 +477,11 @@ SIGNAL_LABEL = {"value": "Value", "trend": "Trend", "margin": "Margin", "intrada
 CONF_PART_LABEL = {"sample": "Samples", "depth": "Depth", "liquidity": "Liquidity", "volatility": "Volatility", "agreement": "Agreement", "track_record": "Track record"}
 
 
+INTRADAY_SRC_SHORT = {"runs": "our scans", "fah_hourly": "Forever AH hourly", "fah_hourly+runs": "Forever AH hourly + our scans"}
+INTRADAY_SRC_LONG = {"runs": "our per-run scans", "fah_hourly": "Forever AH 14d hourly",
+                     "fah_hourly+runs": "Forever AH 14d hourly + our per-run scans (sample-weighted)"}
+
+
 def _quant(d: dict) -> dict:
     q = d.get("quant")
     return q if isinstance(q, dict) and isinstance(q.get("items"), dict) else {"items": {}, "strategies": {}}
@@ -582,7 +590,7 @@ def _evidence_chips(r: dict) -> list[str]:
     late, prime = it.get("late") or {}, it.get("prime") or {}
     if isinstance(it.get("late_vs_prime_pct"), (int, float)):
         lbl = "prime" if prime.get("label") == "5–10 PM" else esc(prime.get("label") or "prime")
-        src = "our scans" if it.get("src") == "runs" else "Forever AH hourly"
+        src = INTRADAY_SRC_SHORT.get(it.get("src"), "Forever AH hourly")
         chips.append(_chip(
             f"Night vs {lbl} <b class=\"{tone(-it['late_vs_prime_pct'])}\">{it['late_vs_prime_pct']:+.1f}%</b> (n={late.get('n')}/{prime.get('n')})",
             title=f"Late night 10 PM–2 AM CT avg {fmt_gold(late.get('avg'))} vs {prime.get('label')} CT avg {fmt_gold(prime.get('avg'))} · source: {src}",
@@ -635,7 +643,7 @@ def _evidence_details(r: dict, stats: dict | None) -> str:
     vol = r.get("vol") or {}
     rows.append(_ev_row("Volatility", f"{vol['pct']:.1f}% daily <span class=\"muted\">(n={vol.get('n')} returns)</span>" if isinstance(vol.get("pct"), (int, float)) else f'<span class="muted">insufficient data (n={esc(vol.get("n", 0))} returns)</span>'))
     it = r.get("intraday") or {}
-    src = {"runs": "our per-run scans", "fah_hourly": "Forever AH 14d hourly"}.get(it.get("src"), "none yet")
+    src = INTRADAY_SRC_LONG.get(it.get("src"), "none yet")
     win_txt = " · ".join(
         f"{lbl} {_gn((it.get(k) or {}).get('avg'), (it.get(k) or {}).get('n', 0))}"
         for k, lbl in (("late", "10 PM–2 AM"), ("prime", (it.get("prime") or {}).get("label") or "5–10 PM"), ("morning", "8 AM–12 PM"))
@@ -776,6 +784,16 @@ def _hl_fact(rec: dict | None) -> str:
     return f'{esc(" · ".join(parts))} <span class="badge {ccls}">{ci} Conf {esc(rec.get("conf"))}</span>'
 
 
+def _hourly_age_note(cm: dict | None) -> str:
+    """' · hourly fetched 3.2h ago (cached)' for a Forever AH hourly cycle metric with a known fetch time."""
+    if not isinstance(cm, dict) or cm.get("resolution") != "hour" or not cm.get("fetched_at"):
+        return ""
+    age = cm.get("cache_age_h")
+    if cm.get("source") == "forever_ah_hourly_cached" and isinstance(age, (int, float)):
+        return f" · hourly fetched {age:.1f}h ago (cached, {cm['fetched_at']})"
+    return f" · hourly fetched this run ({cm['fetched_at']})"
+
+
 def render_highlights(d: dict) -> str:
     q = _quant(d)
     q_items = q.get("items") or {}
@@ -803,12 +821,15 @@ def render_highlights(d: dict) -> str:
         return (f'{esc(fmt_gold(avg))} <span class="muted">(n={n})</span>' if avg is not None
                 else f'<span class="ev-na">insufficient data (n={n})</span>')
 
+    cycles = d.get("cycle_metrics") or {}
     for c in cons:
         if c["verdict"]:
             win = (f'<span class="pos">Buy</span> {esc(c["buy_window"])} → <span class="info-txt">sell/use</span> {esc(c["sell_window"])}'
                    f'<div class="reag">spread {c["spread_pct"]:+.1f}% vs {highlights.CUT_BREAKEVEN_PCT:g}% cut breakeven: {esc(c["verdict"])}</div>')
         else:
             win = f'<span class="ev-na">not enough samples ({c["late_n"]}/{c["prime_n"]})</span>'
+        if c["src"]:
+            win += f'<div class="reag muted">source: {esc(INTRADAY_SRC_LONG.get(c["src"], c["src"]))}{esc(_hourly_age_note(cycles.get(str(c["item_id"]))))}</div>'
         c_rows.append(
             f'<tr{_drawer_attrs(c["item_id"], c["name"])}{_cost_attr(c["cur"])}><td><b>{esc(c["name"])}</b>{_drawer_btn(c["item_id"], c["name"])}'
             f'<div class="reag">{esc(c["role"])}</div></td><td class="num"{_v(c["cur"])}>{esc(fmt_gold(c["cur"]))}</td>'
@@ -817,8 +838,10 @@ def render_highlights(d: dict) -> str:
         )
     missing = highlights.missing_raid_consumables(q_items)
     miss_txt = f'<p class="muted small">Not observed on this AH: {esc(", ".join(missing))}.</p>' if missing else ""
-    rule = (f'<p class="muted small">A window needs ≥{quant_engine.RUNS_MIN_PER_WINDOW} of our scans (or ≥{quant_engine.HOURLY_MIN_PER_WINDOW} '
-            'Forever AH hourly samples) in both the late-night and prime-time CT windows (last 14 days).</p>')
+    rule = (f'<p class="muted small">A window needs ≥{quant_engine.HOURLY_MIN_PER_WINDOW} Forever AH 14-day hourly samples or '
+            f'≥{quant_engine.RUNS_MIN_PER_WINDOW} of our scans in both the late-night and prime-time CT windows; when both exist they are '
+            'blended, each source weighted by its smaller window count. Hourly histories are reused for up to '
+            '24h (fetch time shown).</p>')
     cons_body = (
         '<div class="tbl-wrap"><table class="data sortable static-sort hl-table"><thead><tr><th>Consumable</th><th class="num">Now (min)</th>'
         '<th class="num">Late night 10 PM–2 AM CT</th><th class="num">Prime 5–10 PM CT</th><th>Window</th></tr></thead>'
@@ -1395,6 +1418,99 @@ def render_scorecard(sc: dict, a: dict) -> str:
 </section>"""
 
 
+def _bt_rate(st: dict) -> str:
+    hr = st.get("hit_rate_pct")
+    if not isinstance(hr, (int, float)):
+        return f'<span class="ev-na">insufficient data (n={st.get("resolved", 0)})</span>'
+    low = st.get("hit_rate_wilson_low_pct")
+    flag = ' <span class="badge warning" title="fewer than 10 resolved outcomes">low sample</span>' if st.get("low_sample") else ""
+    lo_txt = f'<div class="reag">95% lower bound {low:.1f}%</div>' if isinstance(low, (int, float)) else ""
+    return f'<b>{hr:.1f}%</b> <span class="muted small">({st.get("hits", 0)}/{st.get("resolved", 0)})</span>{flag}{lo_txt}'
+
+
+def _bt_roi(st: dict) -> str:
+    med = st.get("median_net_roi_pct")
+    if not isinstance(med, (int, float)):
+        excl = st.get("roi_excluded")
+        return f'<span class="muted small">n/a (n={st.get("roi_n", 0)}{f", {excl} outlier(s) excluded" if excl else ""})</span>'
+    p25, p75 = st.get("p25_net_roi_pct"), st.get("p75_net_roi_pct")
+    iqr = f'<div class="reag">IQR {p25:+.1f}% … {p75:+.1f}%</div>' if isinstance(p25, (int, float)) and isinstance(p75, (int, float)) else ""
+    return f'<b class="{tone(med)}">{med:+.1f}%</b> <span class="muted small">(n={st.get("roi_n", 0)})</span>{iqr}'
+
+
+def _bt_pct(v) -> str:
+    return f"{v:.1f}%" if isinstance(v, (int, float)) else "—"
+
+
+def render_backtest(bt: dict | None) -> str:
+    """Backtest / signal reliability panel from data/backtest.json (scripts/backtest.py): verified counts only."""
+    bt = bt if isinstance(bt, dict) else {}
+    scr, snap = bt.get("scorecard_replay") or {}, bt.get("snapshot_replay") or {}
+    low_n = bt.get("low_sample_n", backtest.LOW_SAMPLE_N)
+
+    def sc_rows(rows: list[dict], key: str) -> str:
+        out = []
+        for r in rows:
+            lbl = f"Confidence {r.get(key)}" if key == "confidence" else r.get(key)
+            out.append(
+                f'<tr><td><b>{esc(lbl)}</b></td><td class="num">{r.get("calls", 0)}</td><td class="num">{r.get("resolved", 0)}</td>'
+                f'<td class="num">{r.get("expired", 0)}</td><td class="num">{r.get("open", 0)}</td>'
+                f'<td class="num">{_bt_rate(r)}</td><td class="num">{_bt_roi(r)}</td></tr>'
+            )
+        return "".join(out)
+
+    sc_head = ('<thead><tr><th>Group</th><th class="num">Calls</th><th class="num">Resolved</th><th class="num">Expired</th>'
+               '<th class="num">Open (pending)</th><th class="num">Hit rate</th><th class="num">Median net ROI</th></tr></thead>')
+    sw = scr.get("window") or {}
+    sc_html = (
+        f'<h3 class="card-h">Scorecard replay — recorded calls</h3>'
+        f'<p class="muted small">{esc((sw.get("first_call_utc") or "—")[:16])} → {esc((sw.get("last_call_utc") or "—")[:16])} UTC · last graded {esc((sw.get("last_graded_utc") or "—")[:16])} UTC</p>'
+        f'<div class="tbl-wrap"><table class="data static-sort" id="bt-scorecard">{sc_head}<tbody>'
+        f'{sc_rows(scr.get("by_strategy") or [], "strategy")}{sc_rows(scr.get("by_confidence") or [], "confidence")}'
+        f'</tbody></table></div><p class="muted small">{esc(scr.get("method") or "")}</p>'
+        if scr.get("by_strategy") else '<p class="empty">No recorded scorecard calls yet (n=0).</p>'
+    )
+
+    rule_html = []
+    for rule in snap.get("rules") or []:
+        a = rule.get("all") or {}
+        groups = [("All signals", a)] + [(f'Tier {t.get("tier")}', t) for t in rule.get("by_tier") or []] + \
+                 [(f'Discount {b.get("band")}', b) for b in rule.get("by_discount_band") or []]
+        rows = "".join(
+            f'<tr><td><b>{esc(lbl)}</b></td><td class="num">{g.get("n_signals", 0)}</td><td class="num">{g.get("resolved", 0)}</td>'
+            f'<td class="num">{g.get("pending", 0)}</td><td class="num">{_bt_rate(g)}</td>'
+            f'<td class="num">{_bt_pct(g.get("median_touch_rate_pct"))}</td>'
+            f'<td class="num">{_bt_roi(g)}</td></tr>'
+            for lbl, g in groups
+        )
+        body = (
+            f'<div class="tbl-wrap"><table class="data static-sort"><thead><tr><th>Group</th><th class="num">Signals</th>'
+            f'<th class="num">Resolved</th><th class="num">Pending</th><th class="num">Hit rate (floor reached target)</th>'
+            f'<th class="num">Median touched target</th><th class="num">Median net ROI</th></tr></thead><tbody>{rows}</tbody></table></div>'
+            if a.get("n_signals") else
+            f'<p class="empty">No signals yet (n=0): {esc("no late-night (10 PM–2 AM CT) per-run snapshots recorded yet" if rule.get("strategy") == "Overnight" else "not enough recorded history")}.</p>'
+        )
+        rule_html.append(
+            f'<div class="bt-rule"><h4>{esc(rule.get("rule"))} <span class="prof-tag">{esc(rule.get("strategy"))}</span></h4>'
+            f'<p class="muted small">{esc(rule.get("description") or "")}</p>{body}</div>'
+        )
+    w = snap.get("window") or {}
+    snap_html = (
+        '<h3 class="card-h">Snapshot replay — rules on recorded Battle.net snapshots</h3>'
+        f'<p class="muted small">Data window: {w.get("daily_closes", 0)} daily closes {esc(w.get("daily_first") or "—")} → {esc(w.get("daily_last") or "—")} UTC '
+        f'({w.get("items_with_daily_history", 0):,} items) + {w.get("runs", 0)} per-run snapshots '
+        f'{esc((w.get("runs_first_utc") or "—")[:16])} → {esc((w.get("runs_last_utc") or "—")[:16])} UTC '
+        f'({w.get("late_night_runs", 0)} late-night, {w.get("prime_time_runs", 0)} prime-time).</p>'
+        + "".join(rule_html) + f'<p class="muted small">{esc(snap.get("method") or "")}</p>'
+    )
+    body = (sc_html + snap_html) if (scr or snap) else '<p class="empty">Backtest not computed yet (data/backtest.json missing).</p>'
+    return f"""
+<section id="backtest" aria-labelledby="backtest-h">
+  <div class="sec-head"><h2 id="backtest-h">Backtest / signal reliability</h2><p>Deterministic replay of recorded data only (scripts/backtest.py): hit rates and median net ROI after the 5% AH cut with sample counts; groups with fewer than {esc(low_n)} resolved outcomes are flagged low sample; outcomes not yet observable are pending.</p></div>
+  <div class="card">{body}</div>
+</section>"""
+
+
 def render_opportunity_radar(d: dict) -> str:
     has_exp = bool(d.get("expanded_market"))
     if not has_exp:
@@ -1756,6 +1872,7 @@ def build_payload(d: dict, history: dict | None = None, drawer_ids=()) -> dict:
                 "p75": cm.get("p75_copper"),
                 "spd": cm.get("est_daily_volume"),
                 "buy_win": cm.get("best_buy_window"),
+                "age": cm.get("cache_age_h") if cm.get("source") == "forever_ah_hourly_cached" else None,
                 "sell_win": cm.get("best_sell_window"),
             }
         )
@@ -2070,6 +2187,7 @@ h1{font-size:21px;letter-spacing:-.01em}
 .pb-why{margin:5px 0 0;font-size:12px;color:var(--muted)}
 
 /* scorecard */
+.bt-rule{margin-top:14px}.bt-rule h4{margin:0 0 4px;font-size:14px}
 .sc-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-bottom:14px}
 .sc-stat{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-align:center}
 .sc-lbl{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
@@ -2423,7 +2541,7 @@ JS = r"""
     const it = r.intraday || {}, late = it.late || {}, prime = it.prime || {};
     if (num(it.late_vs_prime_pct) !== null) {
       const lbl = prime.label === "5–10 PM" ? "prime" : esc(prime.label || "prime");
-      const src = it.src === "runs" ? "our scans" : "Forever AH hourly";
+      const src = {runs: "our scans", "fah_hourly+runs": "Forever AH hourly + our scans"}[it.src] || "Forever AH hourly";
       c.push(chip("Night vs " + lbl + ' <b class="' + tone(-it.late_vs_prime_pct) + '">' + sgn(it.late_vs_prime_pct, 1) + "%</b> (n=" + EVN(late.n) + "/" + EVN(prime.n) + ")", "",
         "Late night 10 PM–2 AM CT avg " + gold(late.avg) + " vs " + prime.label + " CT avg " + gold(prime.avg) + " · source: " + src));
     } else c.push(na("Night vs prime", "n=" + (late.n || 0) + "/" + (prime.n || 0)));
@@ -2449,7 +2567,7 @@ JS = r"""
     d.push(evRow("Bands / z-score", (num(bb.lo) !== null ? gold(bb.lo) + " – " + gold(bb.hi) + ' <span class="muted">(SMA' + bb.win + " ± 2σ, n=" + bb.n + ")</span>" : '<span class="muted">insufficient data (n=' + EVN(r.n14 || 0) + ")</span>") + (num(r.z) !== null ? " · z " + sgn(r.z, 2) : "")));
     const vol = r.vol || {};
     d.push(evRow("Volatility", num(vol.pct) !== null ? vol.pct.toFixed(1) + '% daily <span class="muted">(n=' + EVN(vol.n) + " returns)</span>" : '<span class="muted">insufficient data (n=' + EVN(vol.n || 0) + " returns)</span>"));
-    const srcL = {runs: "our per-run scans", fah_hourly: "Forever AH 14d hourly"}[it.src] || "none yet";
+    const srcL = {runs: "our per-run scans", fah_hourly: "Forever AH 14d hourly", "fah_hourly+runs": "Forever AH 14d hourly + our per-run scans (sample-weighted)"}[it.src] || "none yet";
     d.push(evRow("Intraday CT", [["late", "10 PM–2 AM"], ["prime", prime.label || "5–10 PM"], ["morning", "8 AM–12 PM"]].map(([k, l]) => esc(l) + " " + gn((it[k] || {}).avg, (it[k] || {}).n || 0)).join(" · ") + ' <span class="muted">· ' + esc(srcL) + "</span>"));
     const rs = r.reset || {};
     d.push(evRow("Tue 9 AM CT reset", num(rs.pct) !== null ? '<b class="' + tone(rs.pct) + '">' + sgn(rs.pct, 1) + '%</b> 24h after vs before <span class="muted">(' + rs.weeks + " reset(s), n=" + rs.n_pre + "/" + rs.n_post + ")</span>"
@@ -2654,7 +2772,7 @@ JS = r"""
         const pk = num(r.peak_prem) !== null ? (pct(r.peak_prem) + '<div class="reag">' + (num(r.peak_ratio) !== null ? r.peak_ratio.toFixed(2) + "x" : "") + "</div>") : "—";
         const rst = num(r.reset_pct) !== null ? (pct(r.reset_pct) + '<div class="reag">' + (num(r.reset_ratio) !== null ? r.reset_ratio.toFixed(2) + "x" : "") + "</div>") : "—";
         const band = (num(r.p25) !== null && num(r.p75) !== null) ? ('<div class="reag">p25 ' + gold(r.p25) + " · p75 " + gold(r.p75) + "</div>") : "";
-        return "<tr><td><b>" + esc(r.name) + '</b><div class="reag">' + esc(r.res) + " · " + esc(r.days) + "d</div>" + band + "</td>" +
+        return "<tr><td><b>" + esc(r.name) + '</b><div class="reag">' + esc(r.res) + " · " + esc(r.days) + "d" + (num(r.age) !== null ? " · cached " + r.age.toFixed(1) + "h" : "") + "</div>" + band + "</td>" +
           '<td><span class="prof-tag">' + esc(r.cat) + "</span></td>" +
           '<td class="num ' + tone(r.peak_prem) + '">' + pk + "</td>" +
           '<td class="num ' + tone(r.reset_pct) + '">' + rst + "</td>" +
@@ -3494,11 +3612,11 @@ SCAN_JS_MIN = minify_js(SCAN_JS)
 CSS_MIN = minify_js(CSS)  # same line rules are safe for this stylesheet (no multi-line strings)
 
 
-def build_html(d: dict, a: dict, sc: dict, history: dict | None = None) -> str:
-    return build_page(d, a, sc, history)[0]
+def build_html(d: dict, a: dict, sc: dict, history: dict | None = None, bt: dict | None = None) -> str:
+    return build_page(d, a, sc, history, bt)[0]
 
 
-def build_page(d: dict, a: dict, sc: dict, history: dict | None = None) -> tuple[str, dict]:
+def build_page(d: dict, a: dict, sc: dict, history: dict | None = None, bt: dict | None = None) -> tuple[str, dict]:
     """(index.html text, drawer history dict for data/drawer_history.json)."""
     main_html = f"""{render_hero(d, a)}
 {render_highlights(d)}
@@ -3510,6 +3628,7 @@ def build_page(d: dict, a: dict, sc: dict, history: dict | None = None) -> tuple
 {render_capital(a)}
 {render_cycle_timing(d, a)}
 {render_scorecard(sc, a)}
+{render_backtest(bt)}
 {render_watchlist(d)}
 {render_opportunity_radar(d)}
 {render_charts()}
@@ -3577,7 +3696,14 @@ def main() -> int:
         quant_engine.add_missing_records(d["quant"], d, [i for i, _n, _r in quant_engine.RAID_CONSUMABLES], history)
     except Exception as e:  # noqa: BLE001
         print(f"[build] WARN quant evidence unavailable ({e})", file=sys.stderr)
-    page, drawer_hist = build_page(d, a, sc, history)
+    bt = None
+    try:
+        # Deterministic replay of the recorded history + scorecard (< 1s); data/backtest.json only changes with its inputs
+        bt = backtest.run(history, sc)
+        backtest.write(bt, BACKTEST_PATH)
+    except Exception as e:  # noqa: BLE001
+        print(f"[build] WARN backtest unavailable ({e})", file=sys.stderr)
+    page, drawer_hist = build_page(d, a, sc, history, bt)
     OUT_PATH.write_text(page, encoding="utf-8")
     (BUILD_MARKER_PATH.parent / DRAWER_HISTORY_NAME).write_text(json.dumps(drawer_hist, separators=(",", ":")) + "\n", encoding="utf-8")
     marker = {"generated_at_utc": build_marker(d), "generated_at_ct": d.get("generated_at_ct")}

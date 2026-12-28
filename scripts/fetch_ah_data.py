@@ -55,9 +55,15 @@ CRITICAL_RETRIES = 2  # tracked-items market call (the run aborts without it)
 BACKOFF_BASE_S = 1.5
 RETRY_AFTER_CAP_S = 10.0
 MIN_INTERVAL_S = 0.5  # min gap between request starts across all worker threads
-FAH_WORKERS = 3  # main-lane workers (market, crafting, histories) in priority order
+# Wave 5: run 52205538399 did ~58 batch requests in 74s on 3+1 workers (~5.1s each, 0 backoffs), so the batch is
+# bound by per-request server latency x request count, not by the 0.5s stagger. One more main worker (5 in flight
+# at most, starts still >= 0.5s apart) plus fewer requests (hourly cache) is the polite speedup; after any 429
+# the in-flight cap drops to FAH_MAX_IN_FLIGHT_AFTER_429 for the rest of the run.
+FAH_WORKERS = 4  # main-lane workers (market, crafting, histories) in priority order
 SLOW_LANE_WORKERS = 1  # movers/deals run here only, so they can never block a main worker
+FAH_MAX_IN_FLIGHT_AFTER_429 = 3
 RETRY_STATUS = {429, 500, 502, 503, 504}
+SLOW_REQUEST_LOG_S = 12.0  # log any single Forever AH request slower than this
 
 # Forever AH task tiers (lower runs first). Slow-lane tasks use their own worker; once the
 # slow lane is empty that worker helps with main-lane tasks in the same order.
@@ -85,7 +91,7 @@ FAH_TOTAL_BUDGET_S = 85  # post-batch hourly top-up must start before this
 # live Forever AH market row from this run. Movers come from Battle.net snapshots when a baseline exists.
 DAILY_CACHE_NAME = "fah_daily_cache.json"
 DAILY_CACHE_MAX_DAYS = 31
-DAILY_REFRESH_PER_RUN = 8
+DAILY_REFRESH_PER_RUN = 6  # 16 tracked items over the 3 scheduled runs of a UTC day (6 + 6 + 4)
 MOVER_H24_RUN_WINDOW_H = (16.0, 32.0)  # per-run snapshot accepted as the "24h ago" baseline
 MOVER_D7_TOL_DAYS = 1.5  # daily rollup accepted as the "7d ago" baseline: 7 +/- 1.5 days back
 MOVER_MIN_SOLD_PER_DAY = 5.0  # same liquidity bar as the Forever AH movers filter
@@ -101,13 +107,21 @@ MARKET_IDS_CHUNK = 20  # same shape as the proven tracked-items /market?ids= cal
 BNET_EXPANDED_FILL = 120  # Battle.net-only rows offered to the expanded_market selector
 
 # Candidate-aware 14d hourly histories (feed overnight & flip screeners' cycle metrics)
-HOURLY_MAX_ITEMS = 24  # first round: screener candidates first, then core tracked items
-HOURLY_SCREEN_SLOTS = 16  # of which reserved for overnight/flip screener candidates
-HOURLY_FLIP_SLOTS = 5
-HOURLY_MID_TOPUP_MAX = 6  # in-batch: candidates surfaced by fresh Forever AH sold/day
-HOURLY_TOPUP_MAX = 6  # post-batch: final candidates that earlier rounds missed
-HOURLY_HARD_CAP = 36
+HOURLY_MAX_ITEMS = 22  # first round: screener candidates + raid consumables first, then core tracked items
+HOURLY_SCREEN_SLOTS = 16  # of which reserved for overnight/flip screener candidates + raid consumables
+HOURLY_FLIP_SLOTS = 4
+HOURLY_RAID_SLOTS = 6  # Shadow Priest raid consumables (observed on the AH) inside the screen slots
+HOURLY_MID_TOPUP_MAX = 4  # in-batch: candidates surfaced by fresh Forever AH sold/day
+HOURLY_TOPUP_MAX = 4  # post-batch: final candidates that earlier rounds missed (one wave on 4+1 workers)
+HOURLY_HARD_CAP = 30
 SCREEN_POOL_SIZE = 40  # candidates kept from the preliminary overnight screen
+# Wave 5 hourly reuse: 14d hourly cycle metrics barely move between runs ~8h apart, so each one carries its
+# fetch time and is reused from the previous latest.json for up to HOURLY_REUSE_MAX_H (marked, never stale).
+# Items fetched less than HOURLY_REFRESH_AGE_H ago are not refetched; their slots go to uncovered items.
+HOURLY_REUSE_MAX_H = 24.0
+HOURLY_REFRESH_AGE_H = 14.0
+HOURLY_SOURCE = "forever_ah_hourly"
+HOURLY_CACHED_SOURCE = "forever_ah_hourly_cached"
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
@@ -178,18 +192,25 @@ class RequestGate:
     """Thread-safe pacer shared by every Forever AH request.
 
     - Staggers request *starts* by at least `min_interval` seconds across all threads.
-    - `backoff(s)` pauses every thread (shared backoff) after a 429/5xx/timeout.
+    - `backoff(s)` pauses every thread (shared backoff) after a 429/5xx/timeout; a 429 also caps the
+      number of requests in flight at `after_429_cap` for the rest of the run (politeness first).
+    - `done(seconds)` closes a request started by `wait_turn()` and records its latency.
     """
 
-    def __init__(self, min_interval: float = MIN_INTERVAL_S, clock=time.monotonic, sleep=time.sleep):
+    def __init__(self, min_interval: float = MIN_INTERVAL_S, clock=time.monotonic, sleep=time.sleep,
+                 after_429_cap: int = FAH_MAX_IN_FLIGHT_AFTER_429):
         self.min_interval = min_interval
         self.clock = clock
         self.sleep = sleep
+        self.after_429_cap = max(1, int(after_429_cap))
         self._lock = threading.Lock()
         self._next_start = 0.0
         self._paused_until = 0.0
         self.requests = 0
         self.backoffs = 0
+        self.max_in_flight: int | None = None  # None = bounded only by the worker count
+        self.in_flight = 0
+        self.latencies: list[float] = []
 
     def wait_turn(self) -> float:
         waited = 0.0
@@ -197,19 +218,42 @@ class RequestGate:
             with self._lock:
                 now = self.clock()
                 start = max(now, self._next_start, self._paused_until)
-                if start <= now:
+                capped = self.max_in_flight is not None and self.in_flight >= self.max_in_flight
+                if start <= now and not capped:
                     self._next_start = now + self.min_interval
                     self.requests += 1
+                    self.in_flight += 1
                     return waited
                 # Reserve nothing yet: re-check after sleeping (a backoff may have started meanwhile)
-                wait = start - now
+                wait = start - now if start > now else min(self.min_interval, 0.25) or 0.05
             self.sleep(wait)
             waited += wait
+
+    def done(self, seconds: float | None = None) -> None:
+        with self._lock:
+            self.in_flight = max(0, self.in_flight - 1)
+            if seconds is not None:
+                self.latencies.append(round(float(seconds), 2))
 
     def backoff(self, seconds: float) -> None:
         with self._lock:
             self.backoffs += 1
             self._paused_until = max(self._paused_until, self.clock() + max(0.0, seconds))
+
+    def note_429(self) -> bool:
+        """Cap requests in flight after a 429 (once per run). Returns True when the cap was just applied."""
+        with self._lock:
+            first = self.max_in_flight is None
+            self.max_in_flight = min(self.max_in_flight or self.after_429_cap, self.after_429_cap)
+            return first
+
+    def latency_stats(self) -> dict:
+        with self._lock:
+            vals = sorted(self.latencies)
+        if not vals:
+            return {"n": 0}
+        return {"n": len(vals), "p50_s": round(percentile(vals, 0.5), 2), "p90_s": round(percentile(vals, 0.9), 2),
+                "max_s": vals[-1], "sum_s": round(sum(vals), 1)}
 
     def reset(self) -> None:
         with self._lock:
@@ -217,6 +261,9 @@ class RequestGate:
             self._paused_until = 0.0
             self.requests = 0
             self.backoffs = 0
+            self.max_in_flight = None
+            self.in_flight = 0
+            self.latencies = []
 
 
 GATE = RequestGate()
@@ -235,11 +282,14 @@ def api_get(path: str, params: dict | None = None, timeout: float | None = None,
         url += "?" + urllib.parse.urlencode(params, safe=",:-")
     last_err: Exception | None = None
     for attempt in range(max_retries + 1):
-        GATE.wait_turn()
+        gate = GATE
+        gate.wait_turn()
         req = urllib.request.Request(
             url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"}
         )
         retry_after = 0.0
+        status = None
+        t_req = time.monotonic()
         try:
             with urllib.request.urlopen(req, timeout=timeout or TIMEOUT_S) as resp:
                 payload = json.loads(resp.read().decode("utf-8"))
@@ -250,17 +300,25 @@ def api_get(path: str, params: dict | None = None, timeout: float | None = None,
             if e.code not in RETRY_STATUS:
                 raise
             last_err = e
+            status = e.code
             try:
                 retry_after = float((e.headers or {}).get("Retry-After") or 0)
             except (TypeError, ValueError):
                 retry_after = 0.0
         except (urllib.error.URLError, TimeoutError, socket.timeout, ConnectionError, RuntimeError) as e:
             last_err = e
+        finally:
+            elapsed = time.monotonic() - t_req
+            gate.done(elapsed)
+            if elapsed >= SLOW_REQUEST_LOG_S:
+                log(f"slow request {elapsed:.1f}s: {path}")
+        if status == 429 and gate.note_429():
+            log(f"429 from Forever AH: capping requests in flight at {gate.after_429_cap} for the rest of the run")
         if attempt == max_retries:
             break
         delay = _retry_delay(attempt, retry_after)
         log(f"retry {attempt + 1}/{max_retries} in {delay:.1f}s for {path} ({last_err})")
-        GATE.backoff(delay)
+        gate.backoff(delay)
     raise RuntimeError(f"giving up on {url}: {last_err}")
 
 
@@ -282,6 +340,8 @@ class PriorityRunner:
     - `deadline` (time.monotonic) is a start-by time: a task not started by then is
       skipped (result None). Exceptions are logged and yield None.
     - `on_done(key, result, runner)` runs after each task and may `add()` more tasks.
+    - `hold()` keeps idle workers alive (more tasks are coming) until the matching `release()`, so a batch
+      can `start()` early with the tasks already known and receive the rest later; `join()` waits for it.
     """
 
     def __init__(self, workers: int = FAH_WORKERS, slow_workers: int = 0, on_done=None, clock=time.monotonic):
@@ -295,6 +355,8 @@ class PriorityRunner:
         self._pending: list = []  # (tier, seq, key, fn, lane, deadline)
         self._seq = 0
         self._in_flight = 0
+        self._holds = 0
+        self._threads: list[threading.Thread] = []
         self._cv = threading.Condition()
 
     def add(self, key, fn, tier: int = 0, lane: str = "main", deadline: float | None = None) -> None:
@@ -309,6 +371,15 @@ class PriorityRunner:
     def pending(self) -> int:
         with self._cv:
             return len(self._pending)
+
+    def hold(self) -> None:
+        with self._cv:
+            self._holds += 1
+
+    def release(self) -> None:
+        with self._cv:
+            self._holds = max(0, self._holds - 1)
+            self._cv.notify_all()
 
     def _take(self, home_lane: str):
         """Pop the next runnable task for a worker (caller holds the lock)."""
@@ -337,8 +408,8 @@ class PriorityRunner:
                         self._in_flight += 1
                         self.started.append(task[2])
                         break
-                    if self._in_flight == 0:
-                        # Nothing runnable and nothing running that could add work
+                    if self._in_flight == 0 and self._holds == 0:
+                        # Nothing runnable and nothing running (or held) that could add work
                         self._cv.notify_all()
                         return
                     self._cv.wait()
@@ -359,24 +430,31 @@ class PriorityRunner:
                 self._in_flight -= 1
                 self._cv.notify_all()
 
-    def run(self) -> tuple[dict, list]:
+    def start(self) -> None:
         with self._cv:
             has_slow = any(t[4] == "slow" for t in self._pending)
             if not has_slow:
                 self.slow_workers = 0  # later slow-lane add()s join the main lane
-            n_main = min(self.workers, max(1, len(self._pending)))
+            # A held runner will receive more tasks: start every main worker now
+            n_main = self.workers if self._holds else min(self.workers, max(1, len(self._pending)))
         homes = ["main"] * n_main + ["slow"] * self.slow_workers
-        threads = [
+        self._threads = [
             threading.Thread(target=self._worker, args=(h,), name=f"fah-{h}{i}", daemon=True)
             for i, h in enumerate(homes)
         ]
-        for t in threads:
+        for t in self._threads:
             t.start()
-        for t in threads:
+
+    def join(self) -> tuple[dict, list]:
+        for t in self._threads:
             t.join()
         if self.skipped:
             log(f"budget guard: skipped {len(self.skipped)} task(s): {', '.join(map(str, self.skipped[:12]))}")
         return self.results, list(self.skipped)
+
+    def run(self) -> tuple[dict, list]:
+        self.start()
+        return self.join()
 
 
 def run_concurrent(
@@ -1650,14 +1728,21 @@ def select_hourly_candidates(
     screen_slots: int = HOURLY_SCREEN_SLOTS,
     flip_slots: int = HOURLY_FLIP_SLOTS,
     exclude=(),
+    priority_ids=(),
+    priority_slots: int = 0,
 ) -> list[int]:
-    """Choose items for 14d hourly histories: overnight candidates (by score) and top
-    high-velocity flips first, then core tracked items to fill the remaining cap."""
+    """Choose items for 14d hourly histories: overnight candidates (by score), top high-velocity flips and
+    up to `priority_slots` priority items (Shadow Priest raid consumables) inside the screen slots, then
+    core tracked items, then the remaining priority items to fill the cap. `exclude` (already fetched or
+    covered by a fresh cached metric) is applied before the quotas, so no slot is wasted on it."""
     picked: list[int] = []
     seen = set(exclude)
 
+    def ok(iid) -> bool:
+        return isinstance(iid, int) and not isinstance(iid, bool) and iid > 0 and iid not in seen
+
     def add(iid) -> bool:
-        if isinstance(iid, int) and not isinstance(iid, bool) and iid > 0 and iid not in seen and len(picked) < cap:
+        if ok(iid) and len(picked) < cap:
             seen.add(iid)
             picked.append(iid)
             return True
@@ -1665,27 +1750,117 @@ def select_hourly_candidates(
 
     cands = [c for c in ((overnight or {}).get("candidates") or []) if _row_id(c) is not None]
     cands.sort(key=lambda c: (c.get("score") or 0, c.get("est_net_profit_g") or 0), reverse=True)
-    flips = [f for f in ((full_ah or {}).get("high_velocity_flips") or []) if _row_id(f) is not None]
+    flips = [f["item_id"] for f in ((full_ah or {}).get("high_velocity_flips") or []) if _row_id(f) is not None]
+    prio = list(dict.fromkeys(i for i in priority_ids if ok(i)))
     screen_slots = min(screen_slots, cap)
-    flip_quota = min(flip_slots, len(flips), screen_slots)
-    overnight_quota = screen_slots - flip_quota
+    prio_quota = min(max(0, int(priority_slots)), len(prio), screen_slots)
+    flip_quota = min(flip_slots, len({i for i in flips if ok(i)}), screen_slots - prio_quota)
+    overnight_quota = screen_slots - flip_quota - prio_quota
 
     n = 0
     for c in cands:
         if n >= overnight_quota:
             break
         n += add(c["item_id"])
-    for f in flips:
-        if len(picked) >= screen_slots:
+    for iid in flips:
+        if len(picked) >= screen_slots - prio_quota:
             break
-        add(f["item_id"])
-    for c in cands:  # unused flip slots go back to overnight candidates
+        add(iid)
+    for iid in prio[:prio_quota]:
+        add(iid)
+    for c in cands:  # unused flip/priority slots go back to overnight candidates
         if len(picked) >= screen_slots:
             break
         add(c["item_id"])
     for iid in tracked_priority:
         add(iid)
+    for iid in prio:
+        add(iid)
     return picked
+
+
+def _age_hours(ts, now: datetime) -> float | None:
+    dt = parse_ts(ts)
+    return (now - dt).total_seconds() / 3600.0 if dt else None
+
+
+def load_hourly_cache(prev: dict, now: datetime, max_age_h: float = HOURLY_REUSE_MAX_H) -> dict[int, dict]:
+    """Hourly cycle metrics from the previous latest.json that may be reused this run: {item_id: metric}.
+
+    A metric's age is its own `fetched_at` (Wave 5+) or the previous run's generated_at_utc (older snapshots:
+    those metrics were fetched during that run). Metrics the previous run itself only carried over as a stale
+    fallback, daily-resolution metrics, and anything older than `max_age_h` are never reused."""
+    prev_cycles = prev.get("cycle_metrics") if isinstance(prev.get("cycle_metrics"), dict) else {}
+    prev_gen = prev.get("generated_at_utc")
+    stale_keys = {s.split(".", 1)[1] for s in (prev.get("stale_sections") or []) if str(s).startswith("cycle_metrics.")}
+    stale_ids = {TRACKED[k][0] for k in stale_keys if k in TRACKED}
+    out: dict[int, dict] = {}
+    for key, cm in prev_cycles.items():
+        if not (str(key).isdigit() and isinstance(cm, dict) and cm.get("resolution") == "hour" and cm.get("ct_windows")):
+            continue
+        iid = int(key)
+        if iid in stale_ids and not cm.get("fetched_at"):
+            continue
+        fetched = cm.get("fetched_at") or prev_gen
+        age = _age_hours(fetched, now)
+        if age is None or age < -0.1 or age >= max_age_h:
+            continue
+        out[iid] = dict(cm, fetched_at=parse_ts(fetched).strftime("%Y-%m-%dT%H:%M:%SZ"))
+    return out
+
+
+def staleness_order(ids, cache: dict[int, dict], now: datetime) -> list[int]:
+    """Uncached items first (in the given order), then cached ones oldest fetch first."""
+    ids = list(dict.fromkeys(ids))
+    uncached = [i for i in ids if i not in cache]
+    cached = sorted((i for i in ids if i in cache), key=lambda i: -(_age_hours(cache[i].get("fetched_at"), now) or 0.0))
+    return uncached + cached
+
+
+def fresh_cached_ids(cache: dict[int, dict], now: datetime, refresh_age_h: float = HOURLY_REFRESH_AGE_H) -> set[int]:
+    """Cached hourly metrics young enough that this run does not refetch them."""
+    ages = {i: _age_hours(cm.get("fetched_at"), now) for i, cm in cache.items()}
+    return {i for i, age in ages.items() if age is not None and age < refresh_age_h}
+
+
+def merge_cached_hourly(cycle_metrics: dict, cache: dict[int, dict], item_meta, now: datetime, replace_ids=()) -> list[int]:
+    """Add cached hourly metrics for items without a fresh hourly metric this run (a fresh daily-resolution
+    metric is replaced: only hourly data carries the CT intraday windows). `replace_ids` are items whose current
+    entry is only the previous snapshot's copy after a failed refetch (compute_all_cycle_metrics' reused ids):
+    that copy may still say source=forever_ah_hourly, so it is always replaced by the marked cached metric. Each reused metric keeps its
+    `fetched_at`, gets `source` = cached and its `cache_age_h`; name/category/sold-per-day follow this run's
+    rows when known. Returns the item ids reused."""
+    used: list[int] = []
+    replace_set = set(replace_ids)
+    for iid in sorted(cache):
+        cur = cycle_metrics.get(str(iid))
+        fresh_hourly = isinstance(cur, dict) and cur.get("resolution") == "hour" and cur.get("source") != HOURLY_CACHED_SOURCE
+        if fresh_hourly and iid not in replace_set:
+            continue
+        cm = dict(cache[iid])
+        name, cat, spd_v = item_meta(iid)
+        if name and not str(name).startswith("Item "):
+            cm["name"] = name
+        if cat:
+            cm["category"] = cat
+        if spd_v is not None:
+            cm["est_daily_volume"] = round(float(spd_v), 2)
+        cm["source"] = HOURLY_CACHED_SOURCE
+        cm["cache_age_h"] = round(_age_hours(cm.get("fetched_at"), now) or 0.0, 1)
+        cycle_metrics[str(iid)] = cm
+        used.append(iid)
+    return used
+
+
+def observed_raid_ids(bnet_agg: dict, prev: dict) -> list[int]:
+    """Shadow Priest raid consumables seen on this AH: in this run's Battle.net scan, else (Forever AH-only
+    mode) with a quant record in the previous snapshot. In quant_engine.RAID_CONSUMABLES order."""
+    prev_items = ((prev.get("quant") or {}).get("items") or {}) if isinstance(prev.get("quant"), dict) else {}
+    out = []
+    for iid, _name, _role in quant_engine.RAID_CONSUMABLES:
+        if (bnet_agg and (iid in bnet_agg or str(iid) in bnet_agg)) or (not bnet_agg and str(iid) in prev_items):
+            out.append(iid)
+    return out
 
 
 def run_snapshot_focus_ids(prev: dict, tracked_ids: list[int]) -> set[int]:
@@ -1776,6 +1951,18 @@ def compute_all_cycle_metrics(
     return out, reused
 
 
+def cycle_coverage_stats(overnight: dict, cycle_metrics: dict) -> dict:
+    """Cycle coverage of the *returned* overnight candidates (with_cycle_metrics_count counts the whole pool
+    of candidates found, which is larger than the returned list)."""
+    rows = [c for c in (overnight.get("candidates") or []) if isinstance(c, dict)]
+    cms = [cycle_metrics.get(str(c.get("item_id"))) for c in rows]
+    return {
+        "with_cycle_metrics_returned": sum(1 for cm in cms if isinstance(cm, dict)),
+        "with_hourly_cycle_returned": sum(1 for cm in cms if isinstance(cm, dict) and cm.get("resolution") == "hour"),
+        "with_cached_hourly_returned": sum(1 for cm in cms if isinstance(cm, dict) and cm.get("source") == HOURLY_CACHED_SOURCE),
+    }
+
+
 def _empty_overnight(now_ct_dt: datetime, reason: str) -> dict:
     return {
         "generated_at_ct": now_ct_dt.strftime("%Y-%m-%d %H:%M %Z"),
@@ -1841,6 +2028,9 @@ def main() -> int:
     tracked_ids = list(id_to_key)
     core_ids = [TRACKED[k][0] for k in HISTORY_KEYS]
     prev_cycles = prev.get("cycle_metrics") or {}
+    hourly_cache = load_hourly_cache(prev, now)
+    hourly_fresh = fresh_cached_ids(hourly_cache, now)
+    cached_cycles = {str(i): cm for i, cm in hourly_cache.items()}
     prev_history = prev.get("history") or {}
     prev_fah = build_fah_lookup(prev.get("tracked_items") or [], prev.get("expanded_market") or [])
     run_focus_ids = run_snapshot_focus_ids(prev, tracked_ids)
@@ -1888,6 +2078,28 @@ def main() -> int:
         bnet_agg, bnet_res, bnet_stats, full_hist = agg, res, stats, hist
         catalog = bnet_ah.load_item_catalog()
 
+    # Forever AH requests that need nothing from Battle.net start now and overlap the ~4.5s scan; the held
+    # runner keeps its workers alive until the screen-dependent tasks are added below (same politeness gate)
+    early_ctx: dict = {"on_done": None}
+
+    def _dispatch_done(key, value, r) -> None:
+        if early_ctx["on_done"] is not None:
+            early_ctx["on_done"](key, value, r)
+
+    runner = PriorityRunner(workers=FAH_WORKERS, slow_workers=SLOW_LANE_WORKERS, on_done=_dispatch_done)
+    early_specs = [
+        ("market:tracked", lambda: fetch_market(id_to_key), TIER_ESSENTIAL, "main"),
+        ("crafting:alchemy", lambda: fetch_crafting(CRAFTING_PROFESSIONS["alchemy"]), TIER_ESSENTIAL, "main"),
+        ("crafting:tailoring", lambda: fetch_crafting(CRAFTING_PROFESSIONS["tailoring"]), TIER_ESSENTIAL, "main"),
+        ("deals", fetch_deals, TIER_LOW, "slow"),
+    ]
+    early_keys = {k for k, *_r in early_specs}
+    for key, fn, tier, lane in early_specs:
+        runner.add(key, fn, tier, lane=lane)
+    fah_start = time.monotonic()
+    runner.hold()
+    runner.start()
+
     if bnet_client_id and bnet_client_secret:
         try:
             timer.run("bnet_full_ah_scan", _bnet_scan)
@@ -1901,8 +2113,16 @@ def main() -> int:
     else:
         log("BNET_CLIENT_ID/BNET_CLIENT_SECRET not set; running Forever AH v2 240-item scan")
     bnet_ok = bool(bnet_agg)
+    raid_ids = observed_raid_ids(bnet_agg, prev)
+    raid_set = set(raid_ids)
+    tracked_order = staleness_order(core_ids, hourly_cache, now)
+    raid_order = staleness_order(raid_ids, hourly_cache, now)
+    log(
+        f"hourly cache: {len(hourly_cache)} metric(s) reusable (<{HOURLY_REUSE_MAX_H:.0f}h), {len(hourly_fresh)} fresh "
+        f"(<{HOURLY_REFRESH_AGE_H:.0f}h, not refetched); raid consumables observed: {len(raid_ids)}/{len(quant_engine.RAID_CONSUMABLES)}"
+    )
 
-    # ---- Phase 2: preliminary in-process screen (Battle.net + previous-snapshot sold/day)
+    # ---- Phase 2: preliminary in-process screen (Battle.net + previous-snapshot sold/day + cached hourly cycles)
     prelim_overnight: dict = {}
     prelim_full_ah: dict = {}
     market_lookup_ids: list[int] = []
@@ -1914,33 +2134,40 @@ def main() -> int:
                 bnet_agg, full_hist, catalog, meta=bnet_res, ah_stats=bnet_stats, forever_ah_by_id=prev_fah
             )
             prelim_overnight = bnet_ah.screen_overnight_candidates(
-                bnet_agg, full_hist, catalog, forever_ah_by_id=prev_fah, cycle_metrics={},
+                bnet_agg, full_hist, catalog, forever_ah_by_id=prev_fah, cycle_metrics=cached_cycles,
                 now_ct=now_ct_dt, bankroll_g=250.0, max_candidates=SCREEN_POOL_SIZE,
             )
             market_lookup_ids = screen_candidate_ids(prelim_overnight, prelim_full_ah, exclude=set(tracked_ids))
-            prelim_hourly_ids = select_hourly_candidates(prelim_overnight, prelim_full_ah, core_ids)
+            prelim_hourly_ids = select_hourly_candidates(
+                prelim_overnight, prelim_full_ah, tracked_order, exclude=hourly_fresh,
+                priority_ids=raid_order, priority_slots=HOURLY_RAID_SLOTS,
+            )
             log(
                 f"preliminary screen: {len(prelim_overnight.get('candidates') or [])} overnight, "
                 f"{len(prelim_full_ah.get('high_velocity_flips') or [])} flips -> "
                 f"{len(market_lookup_ids)} market lookups, {len(prelim_hourly_ids)} hourly histories"
             )
         except Exception as e:  # noqa: BLE001
-            log(f"WARN preliminary screen failed ({bnet_ah.sanitize_error(e, bnet_secrets)}); hourly = core tracked only")
-            prelim_hourly_ids = core_ids[:HOURLY_MAX_ITEMS]
+            log(f"WARN preliminary screen failed ({bnet_ah.sanitize_error(e, bnet_secrets)}); hourly = raid + core tracked only")
+            prelim_hourly_ids = [i for i in dict.fromkeys(raid_order + tracked_order) if i not in hourly_fresh][:HOURLY_MAX_ITEMS]
         timer.record("preliminary_screen", time.monotonic() - t0)
 
     # ---- Phase 3: one polite concurrent Forever AH batch (strict tiers, isolated slow lane)
-    fah_start = time.monotonic()
+    early_started = len(runner.started)
+    # Deadlines and budgets count from here (after the Battle.net scan, as in Wave 4): a slow Blizzard scan must
+    # not eat the batch window and make it skip hourly/daily tasks; the early head start is pure gain.
+    batch_anchor = time.monotonic()
     total_budget = FAH_TOTAL_BUDGET_S if bnet_ok else FAH_TOTAL_BUDGET_V2_S
-    tier_deadline = {t: fah_start + d for t, d in FAH_DEADLINES_S["bnet" if bnet_ok else "v2"].items()}
+    tier_deadline = {t: batch_anchor + d for t, d in FAH_DEADLINES_S["bnet" if bnet_ok else "v2"].items()}
     market_chunks = [
         market_lookup_ids[i : i + MARKET_IDS_CHUNK] for i in range(0, len(market_lookup_ids), MARKET_IDS_CHUNK)
     ]
     market_keys = {"market:tracked"} | {f"market:candidates{n}" for n in range(len(market_chunks))}
-    hourly_screen_ids = [i for i in prelim_hourly_ids if i not in core_ids]
-    hourly_core_ids = [i for i in prelim_hourly_ids if i in core_ids]
+    # Raid consumables (incl. the two tracked caster flasks) run at candidate priority; other tracked items last
+    hourly_screen_ids = [i for i in prelim_hourly_ids if i not in core_ids or i in raid_set]
+    hourly_core_ids = [i for i in prelim_hourly_ids if i in core_ids and i not in raid_set]
     mid_topup_ids: list[int] = []
-    mid_state = {"waiting": set(market_keys), "rows": {}}
+    mid_state: dict = {"waiting": None, "rows": {}, "fired": False}
     mid_lock = threading.Lock()
 
     def _hourly_task(iid: int):
@@ -1959,12 +2186,12 @@ def main() -> int:
             bnet_agg, full_hist, catalog, meta=bnet_res, ah_stats=bnet_stats, forever_ah_by_id=lookup
         )
         mid_overnight = bnet_ah.screen_overnight_candidates(
-            bnet_agg, full_hist, catalog, forever_ah_by_id=lookup, cycle_metrics={},
+            bnet_agg, full_hist, catalog, forever_ah_by_id=lookup, cycle_metrics=cached_cycles,
             now_ct=now_ct_dt, bankroll_g=250.0, max_candidates=SCREEN_POOL_SIZE,
         )
         ids = select_hourly_candidates(
             mid_overnight, mid_full, [], cap=HOURLY_MID_TOPUP_MAX, screen_slots=HOURLY_MID_TOPUP_MAX,
-            exclude=set(prelim_hourly_ids),
+            exclude=set(prelim_hourly_ids) | set(hourly_cache),
         )
         for iid in ids:
             mid_topup_ids.append(iid)
@@ -1977,8 +2204,11 @@ def main() -> int:
             return
         with mid_lock:
             mid_state["rows"][key] = value
+            if mid_state["waiting"] is None:
+                return  # landed before the plan below was known; picked up there
             mid_state["waiting"].discard(key)
-            ready = not mid_state["waiting"]
+            ready = not mid_state["waiting"] and not mid_state["fired"]
+            mid_state["fired"] = mid_state["fired"] or ready
         if ready:
             _mid_topup(runner)
 
@@ -2011,14 +2241,29 @@ def main() -> int:
     for iid in daily_due:
         task_fns[f"daily:{iid}"] = lambda i=iid: fetch_history_raw(i, "day", 30)
 
-    runner = PriorityRunner(workers=FAH_WORKERS, slow_workers=SLOW_LANE_WORKERS, on_done=_on_done)
+    # Market rows that landed during the Battle.net scan count towards the mid-batch re-screen trigger
+    early_ctx["on_done"] = _on_done
+    with runner._cv:
+        done_early = {k: runner.results[k] for k in market_keys if k in runner.results}
+    fire_now = False
+    with mid_lock:
+        for k, v in done_early.items():
+            mid_state["rows"].setdefault(k, v)
+        mid_state["waiting"] = set(market_keys) - set(mid_state["rows"])
+        if bnet_ok and not mid_state["waiting"] and not mid_state["fired"]:
+            mid_state["fired"] = fire_now = True
+    n_tasks = len(early_keys)
     for key, tier, lane in plan_fah_batch(
         bnet_ok=bnet_ok, n_market_chunks=len(market_chunks), hourly_screen_ids=hourly_screen_ids,
         daily_ids=daily_due, hourly_core_ids=hourly_core_ids, mover_windows=fah_mover_windows,
     ):
+        if key in early_keys:
+            continue
         # essential tier has no deadline (the run aborts without the tracked market call)
         runner.add(key, task_fns[key], tier, lane=lane, deadline=tier_deadline.get(tier))
-    n_tasks = runner.pending()
+        n_tasks += 1
+    if fire_now:
+        _mid_topup(runner)
 
     # Catalog enrichment (Blizzard item API, rarely Forever AH) overlaps the Forever AH batch
     fah_lookups_left = [MAX_FAH_ITEM_LOOKUPS]
@@ -2026,7 +2271,7 @@ def main() -> int:
 
     def _fah_item_lookup(item_id: int) -> dict | None:
         with lookup_lock:
-            if fah_lookups_left[0] <= 0 or time.monotonic() - fah_start > total_budget:
+            if fah_lookups_left[0] <= 0 or time.monotonic() - batch_anchor > total_budget:
                 return None
             fah_lookups_left[0] -= 1
         res = safe_get(f"/items/{item_id}", default=None)
@@ -2057,11 +2302,20 @@ def main() -> int:
 
     log(
         f"Forever AH batch: {n_tasks} requests on {FAH_WORKERS}+{SLOW_LANE_WORKERS} workers "
-        f"(slow lane: movers/deals; >= {MIN_INTERVAL_S}s stagger)"
+        f"(slow lane: movers/deals; >= {MIN_INTERVAL_S}s stagger); {early_started} started during the "
+        f"Battle.net scan ({time.monotonic() - fah_start:.1f}s head start)"
     )
     t0 = time.monotonic()
-    res, skipped = runner.run()
+    runner.release()
+    res, skipped = runner.join()
     timer.record("forever_ah_batch", time.monotonic() - t0)
+    lat = GATE.latency_stats()
+    if lat.get("n"):
+        log(
+            f"Forever AH latency: {lat['n']} requests p50={lat['p50_s']:.1f}s p90={lat['p90_s']:.1f}s max={lat['max_s']:.1f}s "
+            f"| batch wall {time.monotonic() - fah_start:.1f}s incl. overlap, {GATE.backoffs} backoffs"
+            + (f", in-flight capped at {GATE.max_in_flight} after 429" if GATE.max_in_flight else "")
+        )
 
     tracked_items, market_raw = res.get("market:tracked") or ([], {})
     if not tracked_items:
@@ -2159,7 +2413,7 @@ def main() -> int:
     )
 
     if enrich_thread is not None:
-        enrich_thread.join(timeout=max(5.0, total_budget - (time.monotonic() - fah_start)))
+        enrich_thread.join(timeout=max(5.0, total_budget - (time.monotonic() - batch_anchor)))
         if enrich_thread.is_alive():
             log("WARN catalog enrichment still running at budget; keeping catalog without new lookups")
         else:
@@ -2259,9 +2513,24 @@ def main() -> int:
 
     # ---- Phase 5: candidate-aware hourly histories (screen -> top-up fetch -> rescreen)
     t0 = time.monotonic()
-    cycle_metrics, reused_ids = compute_all_cycle_metrics(
-        {iid: _item_meta(iid) for iid in set(daily_raw) | set(hourly_raw)}, daily_raw, hourly_raw, prev_cycles
-    )
+    cached_used: list[int] = []
+
+    def _all_cycles() -> tuple[dict, list[int]]:
+        """This run's metrics (fresh hourly ones stamped with fetch time) + reusable cached hourly metrics."""
+        nonlocal cached_used
+        cms, reused = compute_all_cycle_metrics(
+            {iid: _item_meta(iid) for iid in set(daily_raw) | set(hourly_raw)}, daily_raw, hourly_raw, prev_cycles
+        )
+        for iid in hourly_raw:
+            cm = cms.get(str(iid))
+            if cm is not None and cm.get("resolution") == "hour" and iid not in reused:
+                cm["source"], cm["fetched_at"] = HOURLY_SOURCE, now_iso
+        # A failed refetch of a cached item falls back to its cached metric (marked), not to a stale copy
+        cached_used = merge_cached_hourly(cms, hourly_cache, _item_meta, now, replace_ids=reused)
+        reused = [i for i in reused if i not in hourly_cache]
+        return cms, reused
+
+    cycle_metrics, reused_ids = _all_cycles()
     _sync_changes(cycle_metrics)
     overnight_candidates: dict
     try:
@@ -2272,27 +2541,30 @@ def main() -> int:
         # bnet mode: top up final candidates the speculative first round missed.
         # v2 mode: this is the only hourly round (candidates first, then core tracked).
         topup_cap = max(0, min(HOURLY_HARD_CAP - len(hourly_raw), HOURLY_TOPUP_MAX if bnet_ok else HOURLY_MAX_ITEMS))
+        covered = {int(k) for k, cm in cycle_metrics.items() if str(k).isdigit() and cm.get("resolution") == "hour"}
         topup_ids = select_hourly_candidates(
             screen1, full_ah_summary if bnet_ok else {},
-            [] if bnet_ok else core_ids,
+            [] if bnet_ok else tracked_order,
             cap=topup_cap,
             screen_slots=topup_cap if bnet_ok else min(topup_cap, HOURLY_SCREEN_SLOTS),
-            exclude=set(prelim_hourly_ids) | set(mid_topup_ids) | set(hourly_raw),
+            exclude=set(prelim_hourly_ids) | set(mid_topup_ids) | set(hourly_raw) | covered | hourly_fresh,
+            priority_ids=[] if bnet_ok else raid_order,
+            priority_slots=0 if bnet_ok else HOURLY_RAID_SLOTS,
         )
         if topup_ids:
             log(f"hourly top-up for {len(topup_ids)} screener candidate(s) missed by the first round")
             top_res, top_skipped = run_concurrent(
                 {iid: (lambda i=iid: fetch_history_raw(i, "hour", 14)) for iid in topup_ids},
                 max_workers=FAH_WORKERS + SLOW_LANE_WORKERS,
-                deadline=fah_start + total_budget,
+                deadline=batch_anchor + total_budget,
             )
             for iid in topup_ids:
                 if iid not in top_skipped:
                     hourly_raw[iid] = top_res.get(iid)
-            cycle_metrics, reused_ids = compute_all_cycle_metrics(
-                {iid: _item_meta(iid) for iid in set(daily_raw) | set(hourly_raw)}, daily_raw, hourly_raw, prev_cycles
-            )
+            cycle_metrics, reused_ids = _all_cycles()
             _sync_changes(cycle_metrics)
+        else:
+            log("hourly top-up: nothing to fetch (final candidates already covered by fresh or cached hourly metrics)")
         for key in HISTORY_KEYS:
             iid = TRACKED[key][0]
             cm_t = cycle_metrics.get(str(iid))
@@ -2310,10 +2582,14 @@ def main() -> int:
         )
         oc_stats = overnight_candidates.setdefault("stats", {})
         oc_stats["hourly_histories_fetched"] = sum(1 for v in hourly_raw.values() if v)
+        oc_stats["hourly_cycle_metrics_cached"] = len(cached_used)
+        oc_stats.update(cycle_coverage_stats(overnight_candidates, cycle_metrics))
         log(
             f"overnight candidates: {len(overnight_candidates.get('candidates') or [])} selected, "
             f"{len(overnight_candidates.get('rejected') or [])} top traps, "
-            f"with_cycle_metrics={oc_stats.get('with_cycle_metrics_count')} "
+            f"with_cycle_metrics pool={oc_stats.get('with_cycle_metrics_count')}/{oc_stats.get('candidates_found')} "
+            f"returned={oc_stats['with_cycle_metrics_returned']}/{oc_stats.get('candidates_returned')} "
+            f"(hourly {oc_stats['with_hourly_cycle_returned']}, cached {oc_stats['with_cached_hourly_returned']}) "
             f"(source={oc_stats.get('source_mode')})"
         )
     except Exception as e:  # noqa: BLE001
@@ -2325,6 +2601,11 @@ def main() -> int:
         cm = cycle_metrics.get(str(iid))
         if cm:
             log(f"cycle {cm.get('name')}: {cm['resolution']} ({cm['points_count']} pts, {cm['days_covered']}d)")
+    raid_hourly = [i for i in raid_ids if (cycle_metrics.get(str(i)) or {}).get("resolution") == "hour"]
+    log(
+        f"hourly coverage: {sum(1 for v in hourly_raw.values() if v)} fetched + {len(cached_used)} cached reused; "
+        f"raid consumables with hourly CT windows {len(raid_hourly)}/{len(raid_ids)} observed"
+    )
 
     cooldowns = build_cooldown_margins(history, current, crafting.get("alchemy") or [])
     fah_elapsed = round(time.monotonic() - fah_start, 1)
@@ -2347,6 +2628,10 @@ def main() -> int:
         "category_counts": category_counts,
         "history_items_count": len(cycle_metrics),
         "hourly_history_items_count": hourly_count,
+        "hourly_fetched_count": sum(1 for v in hourly_raw.values() if v),
+        "hourly_cached_count": len(cached_used),
+        "raid_consumables_hourly": f"{len(raid_hourly)}/{len(raid_ids)}",
+        "forever_ah_latency_s": GATE.latency_stats(),
         "professions_scanned": professions_scanned,
         "scan_sources": scan_sources,
         "fetch_duration_s": fetch_duration_s,

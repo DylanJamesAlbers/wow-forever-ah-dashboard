@@ -122,7 +122,7 @@ class TestGeminiSinglePass(unittest.TestCase):
         latest = json.loads((ROOT / "data" / "latest.json").read_text(encoding="utf-8"))
         calls: list[tuple[str, str]] = []
 
-        def fake_call(prompt, key, model, temperature=0.4):
+        def fake_call(prompt, key, model, temperature=0.4, **_kw):
             calls.append((model, prompt))
             return json.dumps(_valid_analysis_json())
 
@@ -159,7 +159,7 @@ class TestGeminiSinglePass(unittest.TestCase):
     def test_dead_model_404_never_attempted(self):
         tried: list[str] = []
 
-        def fake_call(prompt, key, model, temperature=0.4):
+        def fake_call(prompt, key, model, temperature=0.4, **_kw):
             tried.append(model)
             return json.dumps(_valid_analysis_json())
 
@@ -167,6 +167,7 @@ class TestGeminiSinglePass(unittest.TestCase):
                   {"name": "models/gemini-4-helium", "supportedGenerationMethods": ["generateContent"]}]
         with mock.patch.object(gem, "list_gemini_models", return_value=models), \
                 mock.patch.object(gem, "call_gemini_api", side_effect=fake_call), \
+                mock.patch.object(gem, "find_bin", return_value=None), \
                 mock.patch.dict("os.environ", {"GEMINI_MODEL": ""}):
             engine, res = gem.run_with_backends("p", gem.api_candidates("k"), "k", gem.validate_single, stage="t")
         self.assertEqual(tried, ["gemini-4-helium"])

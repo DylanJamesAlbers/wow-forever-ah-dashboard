@@ -35,6 +35,8 @@ Pure Python 3 standard library. No `pip install`, no build step.
     history (Battle.net daily median + min, per-run scan mins, Forever AH daily p10 for tracked items, Bollinger
     band and buy/sell target lines, hover crosshair, data table) and the full math from `latest.json["quant"]`.
     Every column header is sortable (click / Enter / Space toggles ▼/▲, numeric-aware, missing values last, `aria-sort`).
+14. **Backtest / signal reliability** – hit rates and median net ROI (after the 5% cut) with sample counts, from
+    `data/backtest.json` (see [Backtest](#backtest-scriptsbacktestpy)).
 
 **Frontend speed (Wave 4).** Search/filter inputs are debounced (150 ms); JS tables, movers and the Chart.js charts
 render only when their section comes within 600px of the viewport (IntersectionObserver; the rest render one per idle
@@ -75,7 +77,9 @@ Fetch order (each phase's duration is logged as `[phase] ...` and stored in `mar
    are skipped; `expanded_market` is built from Battle.net aggregates + catalog names + Forever AH rows for the
    screener candidates (`/market?ids=`, which supplies real sold/day).
 2. **Preliminary screen** (in-process) — overnight + full-AH screeners pick the items that need 14-day hourly histories.
-3. **One Forever AH batch** — strict priority tiers on 3 main workers: (0) tracked items, candidate market rows,
+3. **One Forever AH batch** — strict priority tiers on 4 main workers (Wave 5; at most 5 requests in flight, capped at 3
+   for the rest of the run after any 429). Requests that need nothing from Battle.net (tracked market, alchemy/tailoring,
+   deals) start during the Battle.net scan; tier deadlines still count from the end of the scan. Tiers: (0) tracked items, candidate market rows,
    alchemy/tailoring → (1) the candidates' 14-day hourly histories → (2) 30-day daily history for the core tracked
    items **that are due** (see below; 8 days kept for charts) → (3) the other 5 crafting professions → (4) hourly
    histories for tracked items.
@@ -88,7 +92,7 @@ Fetch order (each phase's duration is logged as `[phase] ...` and stored in `mar
    budget guard skipped the lowest tiers (other crafting professions, flask daily histories, tracked hourlies, movers).
    Two request sinks are now reused instead of refetched, which frees ~18 requests without changing workers or limits:
    - *Daily histories* are cached in `data/fah_daily_cache.json`. Completed UTC days never change, so an item is
-     refetched only once per UTC day (oldest first, at most 8 per run; uncached items always), and **today's point is
+     refetched only once per UTC day (oldest first, at most 6 per run; uncached items always), and **today's point is
      this run's live Forever AH market row** (same min/p10/median/quantity/listings fields). If neither exists, the
      Battle.net daily rollups are used (`history.<key>.source = "bnet_daily_rollup"`); only then is a section stale.
    - *Movers* are derived from the same run's 100% Battle.net scan: current listing median vs the per-run snapshot
@@ -98,7 +102,15 @@ Fetch order (each phase's duration is logged as `[phase] ...` and stored in `mar
    Section provenance is in `market_scan_stats.section_sources`; anything that still falls back is listed in
    `stale_sections` and on the page. `scripts/test_stale_sections.py` simulates the batch at 5/6/7s per request.
 4. **Top-up + rescreen** — hourly histories for final overnight candidates the earlier rounds missed, then the overnight
-   screen is re-run with cycle metrics (`overnight_candidates.stats.with_cycle_metrics_count`).
+   screen is re-run with cycle metrics (`overnight_candidates.stats.with_cycle_metrics_count` counts the whole pool;
+   `with_cycle_metrics_returned` / `with_hourly_cycle_returned` / `with_cached_hourly_returned` count the returned list).
+
+   **Hourly coverage (Wave 5).** Up to 6 of the 16 screen slots go to the Shadow Priest raid consumables observed on the
+   AH, so their cards get Forever AH 14-day hourly CT windows. Each hourly cycle metric carries `fetched_at`; the next
+   runs reuse it from the previous `latest.json` for up to 24h (`source = "forever_ah_hourly_cached"`, `cache_age_h`,
+   shown on the page) and only refetch it after 14h, giving the slots to uncovered items. A failed refetch falls back
+   to the marked cached metric. Per-request Forever AH latency (p50/p90/max) is logged and stored in
+   `market_scan_stats.forever_ah_latency_s`.
 
 Forever AH etiquette: ≥0.5s between request starts across all threads, 15s timeout (25s for heavy listing calls,
 10s for movers/deals), one fast retry (none for movers/deals, two for the run-critical tracked-items call) with
@@ -150,7 +162,7 @@ snipes/resets/flips, crafting outputs, tracked items, cooldown items and the obs
 | `vol` | sample stdev of daily log returns, % (≥5 values) |
 | `bb`, `z` | SMA ± 2σ (population σ) over 14 d (else 7 d, ≥5 values); z = (now min buyout − median) / σ |
 | `liq` | 35·min(1, log10(1+auctions)/2) + 25·min(1, log10(1+qty)/3) + 40·min(1, log10(1+sold/day)/log10(501)), × wall factor (share of supply within 5% of min above 50% scales down to ×0.5 at 100%) |
-| `intraday` | mean price late night 10 PM–2 AM vs prime time 5–10 PM vs morning 8 AM–12 PM CT, with n per window: our per-run snapshots (≥3 runs/window) else Forever AH hourly (≥6 samples/window; pre-Wave-3 cycle data only has "day 10 AM–9 PM", labelled as such) |
+| `intraday` | mean price late night 10 PM–2 AM vs prime time 5–10 PM vs morning 8 AM–12 PM CT, with n per window, from our per-run snapshots (≥3 runs/window) and/or Forever AH hourly (≥6 samples/window). When both qualify they are blended (`src = "fah_hourly+runs"`), each source weighted by its smaller window count in both windows, per-source numbers kept in `blend` (pre-Wave-3 cycle data only has "day 10 AM–9 PM", labelled as such) |
 | `reset` | Tue 9:00 AM CT: mean price 24 h after vs 24 h before each reset, median across resets, with resets and n pre/post (runs ≥2 per side, hourly ≥6) |
 | `targets` | sell = min(med7, med14, current listing median); buy cap = ⌊sell × 0.95 / 1.10⌋ (≥10% net ROI after the 5% cut); buy = min(now, cap); buy and sell are stored as integers and net/unit = round(sell × 0.95) − buy, ROI = net / buy, computed from those displayed integers |
 
@@ -197,7 +209,46 @@ Backends are tried in order:
 3. `gemini` CLI.
 
 CLIs run in a throwaway temp directory so they can't touch the repo. If all fail, a previous live brief is kept
-(status **Cached**); with no previous brief, a rule-based brief computed from the data is written (status **Fallback**).
+(status **Cached**, with its original timestamp); with no previous brief, a rule-based brief computed from the data is
+written (status **Fallback**). Scorecard calls are recorded only for a live brief.
+
+**Thinking config (Wave 5).** API calls send `thinkingConfig.thinkingLevel` (`GEMINI_THINKING_LEVEL`, default `low`;
+`off` disables it) and `maxOutputTokens` 16384. A 400, a `MAX_TOKENS` finish or output that fails validation retries
+the same model once without those fields. Each call's duration and token usage (prompt/output/thoughts) is logged and
+stored in `gemini_analysis.json["gemini_calls"]`.
+
+**Step budget (Wave 5).** Live run 52228668333 spent 17m47s here (503s, 150s timeouts and 429s across 9 models). The
+whole step now runs inside one wall-clock budget, `GEMINI_STEP_BUDGET_S` (default 230s, so the worst case is about
+4 minutes):
+- The first call gets the full 150s timeout (a normal call takes ~110s).
+- Every request's timeout is clamped to what is left of the budget. It is a real total bound: the request runs in a
+  daemon thread and is abandoned at the deadline, because urllib's timeout applies to each read, not the whole request.
+- A 5xx gets one 5s retry; a timeout, 429/403/404 or legacy 400 fails over at once. Models that hit quota or timed
+  out are not tried again by a later stage.
+- Non-flash models keep 70s in reserve for a flash fallback and are skipped when less than 60s would be left to them.
+- Model discovery is capped at 15s, and the CLI fallbacks' timeouts are clamped to the budget.
+
+### Backtest (`scripts/backtest.py`)
+
+A deterministic replay of recorded data only, run by the build step (<1s) and written to `data/backtest.json` (stable
+ordering; the file changes only when its inputs do).
+
+- **Scorecard replay** groups the recorded calls by strategy and confidence. Hit rate = hits / (hits + misses);
+  expired calls (max buy never reached) and open calls are excluded and counted. Median, p25 and p75 net ROI come from
+  the graded ROI after the 5% cut, and every hit rate also shows its Wilson 95% lower bound.
+- **Snapshot replay** applies two simple rules to every historical snapshot, using only data up to that snapshot:
+  - `value_dip_daily`: a daily-close floor ≥10% under the median of the prior 3–7 daily medians, held for 2 calendar
+    days, with confidence tiers and 10–20 / 20–35 / 35%+ discount bands.
+  - `overnight_late_night_runs`: a 10 PM–2 AM CT run floor ≥5% under the earlier prime-time median, held for 24h.
+  Each signal is graded only against later recorded snapshots inside its hold window. A hit means the floor reached
+  the target; a floor below 75% of entry is a stop-loss miss; otherwise it is marked to the last observed floor. The
+  result is **pending** while the window is open and **unobserved** if the item never reappeared. One position per
+  item at a time.
+
+Thresholds are compared on discounts rounded to 6 decimals, so float noise cannot move a boundary. Groups with fewer
+than 10 resolved outcomes are flagged low sample. `verify.py` checks counts (hits + misses = resolved;
+resolved + pending/expired/open = total; groups sum to the total; scorecard call count matches), rates in 0–100,
+ROI ≥ −100%, ordered quartiles and no NaN.
 
 ## Automation (GitHub Actions)
 

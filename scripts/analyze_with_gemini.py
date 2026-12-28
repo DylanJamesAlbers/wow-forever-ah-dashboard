@@ -17,10 +17,15 @@ Backends, tried in order:
   1. Gemini REST API (env GEMINI_API_KEY). Live model discovery from
      /v1beta/models, filtering out non-text and known-dead models (DEAD_MODELS,
      e.g. gemini-4-argon), ranked strongest-first (gemini-4-helium first).
-     Up to 10 candidates tried (+ flash fallback at tail if absent); 2 short
-     retries (5s, 15s) on 5xx/timeouts, prompt failover on 403/404/quota 429.
+     Up to 10 candidates tried (+ flash fallback at tail if absent); one short
+     retry (5s) on a 5xx, immediate failover on a timeout, 403/404/quota 429.
   2. `agy` CLI ("Gemini Helium (Medium)")
   3. `gemini` CLI
+
+The whole step runs inside one wall-clock budget (GEMINI_STEP_BUDGET_S, default 230s): every request's timeout is
+clamped to what is left (a hard total bound, not urllib's per-read timeout), non-flash models keep FLASH_RESERVE_S
+in reserve for a flash fallback, and models that cannot get a useful time slice are skipped. When nothing succeeds
+in time the prior brief is preserved as "cached" (or the rule-based fallback is used), never relabelled as new.
 
 Pure Python 3.12 standard library. Never prints, logs, or commits any API key.
 Output: data/gemini_analysis.json (and updates data/scorecard.json).
@@ -36,6 +41,7 @@ import socket
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -60,7 +66,30 @@ GENERATE_TIMEOUT = 150
 LIST_MAX_PAGES = 5
 MAX_API_CANDIDATES = 10
 TRANSIENT_STATUS = {500, 502, 503, 504}
-TRANSIENT_RETRY_DELAYS = (5, 15)  # 2 retries before falling over to next model
+TRANSIENT_RETRY_DELAYS = (5,)  # one short retry on a 5xx; a timeout fails over at once (no retry)
+
+# Step budget (live run 52228668333 spent 17m47s here: 503s, 150s read timeouts and 429s across 9 models). A normal
+# success takes ~110s, so the first attempt keeps the full GENERATE_TIMEOUT; after that, non-flash models only get
+# what is left above FLASH_RESERVE_S and are skipped below MIN_MODEL_ATTEMPT_S, so a fast flash call always fits.
+# Worst case ~ GEMINI_STEP_BUDGET_S + a few seconds of scorecard/quant work.
+GEMINI_STEP_BUDGET_S = float(os.environ.get("GEMINI_STEP_BUDGET_S") or 230)
+FLASH_RESERVE_S = 70.0
+MIN_MODEL_ATTEMPT_S = 60.0  # a non-flash call shorter than this would almost surely time out
+MIN_FLASH_ATTEMPT_S = 25.0
+DISCOVERY_MAX_S = 15.0  # models.list normally takes ~1s; never let it eat the call budget
+JOIN_GRACE_S = 2.0
+
+# Wave 5 speed: the 110s brief (run 52205538399) was one generateContent call with the model's default (dynamic)
+# thinking and ~4k output tokens. The quant engine already does the arithmetic the brief cites, so a low thinking
+# level is enough for the screen + audit; maxOutputTokens is a generous safety cap (JSON ~4k tokens). Any HTTP 400,
+# a MAX_TOKENS cut-off or unparsable JSON with these fields retries the SAME model once with the pre-Wave-5 body
+# (no thinkingConfig, no maxOutputTokens), so a field the model does not accept can never break the brief.
+# GEMINI_THINKING_LEVEL=off disables the tuned body.
+GEMINI_THINKING_LEVEL = os.environ.get("GEMINI_THINKING_LEVEL", "low").strip().lower()
+GEMINI_MAX_OUTPUT_TOKENS = 16384
+_TUNED_REJECTED: set[str] = set()  # models that rejected the tuned body in this process
+LAST_CALL: dict = {}  # metadata of the last successful generateContent call (logged + stored in the brief)
+CALL_LOG: list[dict] = []  # LAST_CALL of every stage that produced the brief, in order
 
 # Models that are known dead (HTTP 404) and must never be attempted, even if
 # models.list discovery or GEMINI_MODEL still mention them.
@@ -196,6 +225,58 @@ class GeminiAPIError(RuntimeError):
         super().__init__(message)
         self.status_code = status_code
         self.prompt_failover = prompt_failover
+
+
+class StepBudget:
+    """Wall-clock budget shared by discovery, every API attempt, retries and the CLI fallbacks of one run."""
+
+    def __init__(self, total_s: float, clock=None, sleep=None):
+        self._clock = clock or time.monotonic
+        self._sleep = sleep
+        self.total_s = float(total_s)
+        self.start = self._clock()
+        self.failed_models: set[str] = set()
+
+    def now(self) -> float:
+        return self._clock()
+
+    def elapsed(self) -> float:
+        return self._clock() - self.start
+
+    def remaining(self) -> float:
+        return max(0.0, self.total_s - self.elapsed())
+
+    def sleep(self, s: float) -> None:
+        (self._sleep or time.sleep)(s)
+
+
+def http_request(req: urllib.request.Request, timeout: float) -> bytes:
+    """urlopen + read with a TOTAL wall-clock bound of `timeout` (+ JOIN_GRACE_S).
+
+    urllib's timeout applies to each socket operation, so a server that trickles bytes can hold a request far past
+    it. The request runs in a daemon thread that only fills a local box (no shared state, no side effects); if it
+    is still running at the bound it is abandoned and dies with the process."""
+    box: dict = {}
+
+    def work() -> None:
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                box["body"] = resp.read()
+        except BaseException as e:  # noqa: BLE001 - re-raised in the caller's thread
+            box["err"] = e
+
+    th = threading.Thread(target=work, name="gemini-http", daemon=True)
+    th.start()
+    th.join(timeout + JOIN_GRACE_S)
+    if th.is_alive():
+        raise TimeoutError(f"no complete response within {timeout:.0f}s")
+    if "err" in box:
+        raise box["err"]
+    return box["body"]
+
+
+def is_flash(model: str) -> bool:
+    return "flash" in model.lower()
 
 
 # --------------------------------------------------------------------------- formatting
@@ -402,7 +483,7 @@ def format_quant_digest(d: dict, limit: int = QUANT_DIGEST_ROWS) -> list[str]:
         slope = f"{pv(tr.get('slope_pct_d'))}(R2 {tr['r2']:.2f})" if isinstance(tr.get("r2"), (int, float)) else f"-(n{tr.get('n', 0)})"
         night = (
             f"{pv(intr.get('late_vs_prime_pct'))}(n{(intr.get('late') or {}).get('n', 0)}/{(intr.get('prime') or {}).get('n', 0)}"
-            f"{',day' if 'day' in str((intr.get('prime') or {}).get('label') or '') else ''}{',runs' if intr.get('src') == 'runs' else ''})"
+            f"{',day' if 'day' in str((intr.get('prime') or {}).get('label') or '') else ''}{',runs' if intr.get('src') == 'runs' else (',hourly+runs' if intr.get('src') == 'fah_hourly+runs' else '')})"
         )
         reset = f"{pv(rst.get('pct'))}(wk{rst.get('weeks', 0)})"
         agree = r.get("agree") or [0, 0]
@@ -1224,10 +1305,15 @@ def pass1_to_fallback_analysis(p1: dict, data: dict) -> dict:
 # --------------------------------------------------------------------------- Gemini API discovery & ranking
 
 
-def list_gemini_models(key: str) -> list[dict]:
+def list_gemini_models(key: str, budget: StepBudget | None = None) -> list[dict]:
     models: list[dict] = []
     token = ""
+    limit = min(DISCOVERY_MAX_S, budget.remaining()) if budget else LIST_TIMEOUT
+    t0 = budget.now() if budget else time.monotonic()
     for _ in range(LIST_MAX_PAGES):
+        left = limit - ((budget.now() if budget else time.monotonic()) - t0)
+        if left < 1:
+            raise TimeoutError(f"model discovery exceeded {limit:.0f}s")
         query = {"pageSize": "1000"}
         if token:
             query["pageToken"] = token
@@ -1236,8 +1322,7 @@ def list_gemini_models(key: str) -> list[dict]:
             headers={"x-goog-api-key": key},
             method="GET",
         )
-        with urllib.request.urlopen(req, timeout=LIST_TIMEOUT) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
+        data = json.loads(http_request(req, min(LIST_TIMEOUT, left)).decode("utf-8"))
         models.extend(m for m in data.get("models") or [] if isinstance(m, dict))
         token = data.get("nextPageToken") or ""
         if not token:
@@ -1313,10 +1398,10 @@ def rank_models(models: list[dict]) -> list[str]:
     return [m["name"] for m in sorted(usable.values(), key=model_rank_key)]
 
 
-def api_candidates(key: str) -> list[str]:
+def api_candidates(key: str, budget: StepBudget | None = None) -> list[str]:
     override = strip_model_prefix(os.environ.get("GEMINI_MODEL", ""))
     try:
-        ranked = rank_models(list_gemini_models(key))
+        ranked = rank_models(list_gemini_models(key, budget))
         log(f"discovered {len(ranked)} text model(s); top 10: {', '.join(ranked[:10]) or 'none'}")
         if not ranked:
             ranked = list(STATIC_MODELS)
@@ -1344,55 +1429,123 @@ def api_candidates(key: str) -> list[str]:
     return picks
 
 
-def call_gemini_api(prompt: str, key: str, model: str, temperature: float = 0.4) -> str:
-    """Call Gemini REST generateContent with 2 short retries on 5xx/timeouts."""
-    body = {
-        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-        "generationConfig": {"responseMimeType": "application/json", "temperature": temperature},
-    }
+def tuned_enabled(model: str) -> bool:
+    return GEMINI_THINKING_LEVEL not in ("", "off", "none", "default") and model not in _TUNED_REJECTED
+
+
+def generation_config(temperature: float, tuned: bool) -> dict:
+    cfg = {"responseMimeType": "application/json", "temperature": temperature}
+    if tuned:
+        cfg["maxOutputTokens"] = GEMINI_MAX_OUTPUT_TOKENS
+        cfg["thinkingConfig"] = {"thinkingLevel": GEMINI_THINKING_LEVEL}
+    return cfg
+
+
+def usage_summary(data: dict) -> dict:
+    """Token counts from generateContent usageMetadata (only the fields the API returned)."""
+    um = data.get("usageMetadata") if isinstance(data.get("usageMetadata"), dict) else {}
+    keys = (("promptTokenCount", "prompt"), ("candidatesTokenCount", "output"), ("thoughtsTokenCount", "thoughts"),
+            ("totalTokenCount", "total"))
+    return {short: um[k] for k, short in keys if isinstance(um.get(k), int)}
+
+
+def call_gemini_api(
+    prompt: str, key: str, model: str, temperature: float = 0.4, tuned: bool | None = None,
+    budget: StepBudget | None = None, reserve_s: float = 0.0,
+) -> str:
+    """Call Gemini REST generateContent inside the step budget.
+
+    Each attempt's timeout = min(GENERATE_TIMEOUT, budget left - reserve_s) and is a hard total bound (http_request);
+    below the model's minimum useful slice the model is given up (prompt failover). A 5xx gets one short retry,
+    a timeout none, 403/404/429/400 fail over at once. tuned=None -> use the thinking-level/maxOutputTokens body
+    unless disabled or already rejected by this model; a 400 or a MAX_TOKENS finish with the tuned body falls back
+    to the legacy body (not counted as a retry, still inside the budget)."""
+    budget = budget or StepBudget(GENERATE_TIMEOUT * (len(TRANSIENT_RETRY_DELAYS) + 2))
+    tuned = tuned_enabled(model) if tuned is None else tuned
     url = f"{GEMINI_API_BASE}/models/{urllib.parse.quote(model, safe='.-_')}:generateContent"
+    min_slice = MIN_FLASH_ATTEMPT_S if is_flash(model) else MIN_MODEL_ATTEMPT_S
 
     last_err: Exception | None = None
-    for attempt in range(len(TRANSIENT_RETRY_DELAYS) + 1):
+    attempt = 0
+    while attempt <= len(TRANSIENT_RETRY_DELAYS):
+        timeout = min(float(GENERATE_TIMEOUT), budget.remaining() - reserve_s)
+        if timeout < min_slice:
+            why = f"step budget: {budget.remaining():.0f}s left ({reserve_s:.0f}s reserved), needs >= {min_slice:.0f}s"
+            raise GeminiAPIError(f"{why}; last error: {last_err}" if last_err else why, prompt_failover=True)
+        body = {
+            "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+            "generationConfig": generation_config(temperature, tuned),
+        }
         req = urllib.request.Request(
             url,
             data=json.dumps(body).encode("utf-8"),
             headers={"Content-Type": "application/json", "x-goog-api-key": key},
             method="POST",
         )
+        t0 = budget.now()
         try:
-            with urllib.request.urlopen(req, timeout=GENERATE_TIMEOUT) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
-            parts = (((data.get("candidates") or [{}])[0].get("content") or {}).get("parts")) or []
-            text = "".join(p.get("text", "") for p in parts)
+            data = json.loads(http_request(req, timeout).decode("utf-8"))
+            elapsed = round(budget.now() - t0, 1)
+            cand0 = (data.get("candidates") or [{}])[0] or {}
+            finish = cand0.get("finishReason")
+            usage = usage_summary(data)
+            log(
+                f"{model} generateContent {elapsed:.1f}s finish={finish or '-'} "
+                f"thinking={'level=' + GEMINI_THINKING_LEVEL if tuned else 'model default'} "
+                f"maxOutputTokens={GEMINI_MAX_OUTPUT_TOKENS if tuned else 'default'} tokens={usage or 'n/a'}"
+            )
+            if tuned and finish == "MAX_TOKENS":
+                log(f"{model} hit maxOutputTokens with the tuned body; retrying once with the legacy body")
+                _TUNED_REJECTED.add(model)
+                tuned = False
+                continue
+            parts = (cand0.get("content") or {}).get("parts") or []
+            text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
             if not text:
                 raise ValueError(f"empty Gemini response: {sanitize(str(data)[:220])}")
+            LAST_CALL.clear()
+            LAST_CALL.update({
+                "model": model, "elapsed_s": elapsed, "finish_reason": finish, "usage": usage,
+                "thinking_level": GEMINI_THINKING_LEVEL if tuned else None,
+                "max_output_tokens": GEMINI_MAX_OUTPUT_TOKENS if tuned else None,
+                "tuned_fallback": model in _TUNED_REJECTED,
+            })
             return text
         except urllib.error.HTTPError as e:
-            msg = describe_http_error(e)
+            msg = f"{describe_http_error(e)} after {budget.now() - t0:.0f}s"
+            if e.code == 400 and tuned:
+                log(f"{model} rejected thinkingConfig/maxOutputTokens ({msg}); retrying without them")
+                _TUNED_REJECTED.add(model)
+                tuned = False
+                continue
             if e.code in (403, 429, 404, 400):
                 # Prompt failover to next ranked model without burning retry delays
                 raise GeminiAPIError(msg, status_code=e.code, prompt_failover=True) from None
             if e.code in TRANSIENT_STATUS and attempt < len(TRANSIENT_RETRY_DELAYS):
                 delay = TRANSIENT_RETRY_DELAYS[attempt]
+                if budget.remaining() - reserve_s - delay < min_slice:
+                    raise GeminiAPIError(f"{msg}; no budget left for a retry", status_code=e.code) from None
                 log(f"{model} transient {msg}; retry {attempt + 1}/{len(TRANSIENT_RETRY_DELAYS)} in {delay}s")
-                time.sleep(delay)
+                budget.sleep(delay)
                 last_err = GeminiAPIError(msg, status_code=e.code)
+                attempt += 1
                 continue
             raise GeminiAPIError(msg, status_code=e.code) from None
         except (urllib.error.URLError, TimeoutError, socket.timeout, ConnectionError) as e:
-            msg = describe_error(e)
-            if attempt < len(TRANSIENT_RETRY_DELAYS):
-                delay = TRANSIENT_RETRY_DELAYS[attempt]
-                log(f"{model} timeout/net ({msg}); retry {attempt + 1}/{len(TRANSIENT_RETRY_DELAYS)} in {delay}s")
-                time.sleep(delay)
-                last_err = GeminiAPIError(msg)
-                continue
-            raise GeminiAPIError(msg) from None
+            # A model that timed out is overloaded or too slow for this budget: fail over, never retry it
+            raise GeminiAPIError(f"timeout/net after {budget.now() - t0:.0f}s ({describe_error(e)})") from None
     raise GeminiAPIError(str(last_err or "request failed"))
 
 
-def run_cli(cmd: list[str], timeout: int) -> str:
+def cli_timeout(cap: float, budget: StepBudget) -> float:
+    """subprocess.run's timeout is a real total bound (the child is killed); clamp it to the step budget."""
+    left = budget.remaining()
+    if left < MIN_FLASH_ATTEMPT_S:
+        raise TimeoutError(f"step budget: {left:.0f}s left")
+    return min(float(cap), left)
+
+
+def run_cli(cmd: list[str], timeout: float) -> str:
     with tempfile.TemporaryDirectory(prefix="wow-ah-gemini-") as tmp:
         proc = subprocess.run(cmd, cwd=tmp, capture_output=True, text=True, timeout=timeout, stdin=subprocess.DEVNULL)
     if proc.returncode != 0 and "{" not in proc.stdout:
@@ -1406,20 +1559,52 @@ def find_bin(name: str, preferred: str | None = None) -> str | None:
     return shutil.which(name)
 
 
-def run_with_backends(prompt: str, candidates: list[str], key: str, validator, stage: str, temperature: float = 0.4):
-    """Try API candidates first (up to MAX_API_CANDIDATES), then agy CLI, then gemini CLI."""
+def run_with_backends(
+    prompt: str, candidates: list[str], key: str, validator, stage: str, temperature: float = 0.4,
+    budget: StepBudget | None = None,
+):
+    """Try API candidates first (up to MAX_API_CANDIDATES), then agy CLI, then gemini CLI, all inside `budget`.
+
+    Non-flash models keep FLASH_RESERVE_S in reserve while a flash candidate is still ahead; a model whose usable
+    slice is below its minimum is skipped without a request. Models that hit quota (429), a timeout or a 5xx are
+    remembered on the budget and not retried by a later stage (two-pass mode)."""
+    budget = budget or StepBudget(GEMINI_STEP_BUDGET_S)
     if key:
-        for model in candidates:
+        for i, model in enumerate(candidates):
             engine = f"{model} (API)"
+            if model in budget.failed_models:
+                log(f"[{stage}] skipping {engine}: failed earlier in this step")
+                continue
+            flash_ahead = any(is_flash(m) and m not in budget.failed_models for m in candidates[i + 1:])
+            reserve = FLASH_RESERVE_S if flash_ahead and not is_flash(model) else 0.0
+            min_slice = MIN_FLASH_ATTEMPT_S if is_flash(model) else MIN_MODEL_ATTEMPT_S
+            if budget.remaining() - reserve < min_slice:
+                log(f"[{stage}] skipping {engine}: {budget.remaining():.0f}s of the step budget left "
+                    f"({reserve:.0f}s reserved for a flash fallback), needs >= {min_slice:.0f}s")
+                continue
             try:
-                log(f"[{stage}] trying {engine}")
-                raw = call_gemini_api(prompt, key, model, temperature=temperature)
-                parsed = validator(extract_json(raw))
+                log(f"[{stage}] trying {engine} ({budget.remaining():.0f}s of the step budget left)")
+                LAST_CALL.clear()
+                raw = call_gemini_api(prompt, key, model, temperature=temperature, budget=budget, reserve_s=reserve)
+                try:
+                    parsed = validator(extract_json(raw))
+                except Exception as e:  # noqa: BLE001
+                    if not (LAST_CALL.get("model") == model and LAST_CALL.get("thinking_level")):
+                        raise
+                    # Low-thinking output did not validate: one legacy-body retry on the preferred model
+                    log(f"[{stage}] {engine} tuned output unusable ({describe_error(e)}); retrying with the legacy body")
+                    _TUNED_REJECTED.add(model)
+                    raw = call_gemini_api(prompt, key, model, temperature=temperature, tuned=False, budget=budget, reserve_s=reserve)
+                    parsed = validator(extract_json(raw))
                 log(f"[{stage}] succeeded via {engine}")
+                if LAST_CALL:
+                    CALL_LOG.append({"stage": stage, **LAST_CALL})
                 return engine, parsed
             except GeminiAPIError as e:
                 tag = "failover" if e.prompt_failover else "failed"
                 log(f"[{stage}] {engine} {tag}: {sanitize(e)}")
+                if e.status_code not in (400, 404) and not str(e).startswith("step budget"):
+                    budget.failed_models.add(model)  # quota / overloaded / timed out: do not come back to it
                 continue
             except Exception as e:  # noqa: BLE001
                 log(f"[{stage}] {engine} parse/error: {describe_error(e)}")
@@ -1430,7 +1615,7 @@ def run_with_backends(prompt: str, candidates: list[str], key: str, validator, s
         engine = f"agy · {AGY_MODEL}"
         try:
             log(f"[{stage}] trying {engine}")
-            raw = run_cli([agy, "--model", AGY_MODEL, "--dangerously-skip-permissions", f"-p={prompt}"], 180)
+            raw = run_cli([agy, "--model", AGY_MODEL, "--dangerously-skip-permissions", f"-p={prompt}"], cli_timeout(180, budget))
             parsed = validator(extract_json(raw))
             log(f"[{stage}] succeeded via {engine}")
             return engine, parsed
@@ -1442,7 +1627,7 @@ def run_with_backends(prompt: str, candidates: list[str], key: str, validator, s
         engine = "gemini-cli"
         try:
             log(f"[{stage}] trying {engine}")
-            raw = run_cli([gem, "--skip-trust", "-p", prompt], 150)
+            raw = run_cli([gem, "--skip-trust", "-p", prompt], cli_timeout(150, budget))
             parsed = validator(extract_json(raw))
             log(f"[{stage}] succeeded via {engine}")
             return engine, parsed
@@ -1650,6 +1835,7 @@ def write(obj: dict) -> None:
 
 
 def main() -> int:
+    budget = StepBudget(GEMINI_STEP_BUDGET_S)  # one wall-clock budget for discovery, all calls and CLI fallbacks
     try:
         data = json.loads(LATEST_PATH.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as e:
@@ -1669,7 +1855,7 @@ def main() -> int:
         log(f"WARN quant signals unavailable for the prompt ({sanitize(e)})")
 
     key = os.environ.get("GEMINI_API_KEY", "").strip()
-    candidates = api_candidates(key) if key else []
+    candidates = api_candidates(key, budget) if key else []
     two_pass_mode = os.environ.get("GEMINI_TWO_PASS", "").strip().lower() in ("1", "true", "yes")
 
     final_analysis = None
@@ -1682,12 +1868,13 @@ def main() -> int:
     overnight_source = "heuristic"
     analysis_mode = "two_pass" if two_pass_mode else "single_pass_audit"
     t_start = time.monotonic()
+    CALL_LOG.clear()
 
     if not two_pass_mode:
         # One merged screen + adversarial-audit call (same output schema as Pass 2)
         prompt = single_pass_prompt(data, sc_summary)
         log(f"single-pass prompt {len(prompt.encode('utf-8'))} bytes")
-        sp_engine, sp_result = run_with_backends(prompt, candidates, key, validate_single, stage="screen+audit", temperature=0.35)
+        sp_engine, sp_result = run_with_backends(prompt, candidates, key, validate_single, stage="screen+audit", temperature=0.35, budget=budget)
         if sp_result:
             candidates_screened = int(sp_result.pop("candidates_screened", 0) or 0)
             final_analysis = sp_result
@@ -1697,13 +1884,13 @@ def main() -> int:
     else:
         p1_prompt = pass1_prompt(data, sc_summary)
         log(f"Pass 1 prompt {len(p1_prompt.encode('utf-8'))} bytes")
-        p1_engine, p1_result = run_with_backends(p1_prompt, candidates, key, validate_pass1, stage="pass1", temperature=0.5)
+        p1_engine, p1_result = run_with_backends(p1_prompt, candidates, key, validate_pass1, stage="pass1", temperature=0.5, budget=budget)
         pass1_model = p1_engine or "none"
         if p1_result:
             candidates_screened = len(p1_result["candidates"])
             p2_prompt = pass2_prompt(data, sc_summary, p1_result)
             log(f"Pass 2 prompt {len(p2_prompt.encode('utf-8'))} bytes ({candidates_screened} candidates)")
-            p2_engine, p2_result = run_with_backends(p2_prompt, candidates, key, validate, stage="pass2", temperature=0.3)
+            p2_engine, p2_result = run_with_backends(p2_prompt, candidates, key, validate, stage="pass2", temperature=0.3, budget=budget)
             if p2_result:
                 final_analysis = p2_result
                 pass2_model = p2_engine
@@ -1718,7 +1905,17 @@ def main() -> int:
                 status = "live"
                 engine = f"{pass1_model} (Pass 1 only)"
                 overnight_source = _apply_overnight_fallback(final_analysis, data, preferred_source="gemini")
-    log(f"[phase] gemini ({analysis_mode}): {time.monotonic() - t_start:.1f}s")
+    log(
+        f"[phase] gemini ({analysis_mode}): {time.monotonic() - t_start:.1f}s "
+        f"(step budget {budget.elapsed():.0f}s of {budget.total_s:.0f}s used)"
+    )
+    for c in CALL_LOG:
+        u = c.get("usage") or {}
+        log(
+            f"[phase] gemini call {c['stage']}: {c['model']} {c['elapsed_s']:.1f}s thinking="
+            f"{c.get('thinking_level') or 'model default'}{' (tuned body rejected -> legacy)' if c.get('tuned_fallback') else ''} "
+            f"prompt={u.get('prompt', '-')} output={u.get('output', '-')} thoughts={u.get('thoughts', '-')} total={u.get('total', '-')} tokens"
+        )
 
     if final_analysis is None:
         # Preserve prior valid brief if available (cached), else rule-based fallback
@@ -1771,6 +1968,8 @@ def main() -> int:
         "generated_at_ct": now.astimezone(CT).strftime("%Y-%m-%d %H:%M %Z"),
         **final_analysis,
     }
+    if status == "live" and CALL_LOG:
+        out["gemini_calls"] = [dict(c) for c in CALL_LOG]
 
     # Step 3: Record new recommendations in scorecard & embed compact snapshot
     if status == "live":
