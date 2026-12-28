@@ -46,6 +46,7 @@ from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
+import quant_engine  # noqa: E402
 import scorecard  # noqa: E402
 
 LATEST_PATH = ROOT / "data" / "latest.json"
@@ -113,9 +114,10 @@ EXCLUDED_MODEL_TERMS = (
 )
 
 AGY_MODEL = "Gemini Helium (Medium)"
-SINGLE_PASS_SUMMARY_MAX_BYTES = 18000
-PASS1_SUMMARY_MAX_BYTES = 18000
-PASS2_SUMMARY_MAX_BYTES = 12000
+SINGLE_PASS_SUMMARY_MAX_BYTES = 21000  # +3 KB for the verified quant signals table (Wave 3)
+PASS1_SUMMARY_MAX_BYTES = 21000
+PASS2_SUMMARY_MAX_BYTES = 14000
+QUANT_DIGEST_ROWS = 22
 
 ANALYSIS_KEYS = [
     "market_verdict",
@@ -367,6 +369,80 @@ def format_overnight_digest(oc: dict | None, limit: int = 12) -> list[str]:
     return lines
 
 
+QUANT_CTX_SHARE = (("overnight", 0.35), ("flip", 0.30), ("cooldown", 0.12), ("craft", 0.13), ("tracked", 0.10))
+
+
+def _nv_n(v, n, money: bool = True) -> str:
+    """Value with its sample count, e.g. '0.45(n7)'; '-' plus the count when the value is unknown."""
+    val = gv(v) if money else pv(v)
+    return f"{val}(n{n})" if isinstance(n, int) else val
+
+
+def format_quant_digest(d: dict, limit: int = QUANT_DIGEST_ROWS) -> list[str]:
+    """Verified deterministic quant signals (scripts/quant_engine.py) as one compact pipe table."""
+    q = d.get("quant") if isinstance(d.get("quant"), dict) else None
+    items = (q or {}).get("items") if isinstance((q or {}).get("items"), dict) else None
+    if not items:
+        return []
+
+    # Row budget per context (overnight & flips first), highest confidence first inside each context
+    chosen: list[str] = []
+    for ctx, share in QUANT_CTX_SHARE:
+        pool = sorted((k for k, r in items.items() if ctx in (r.get("ctx") or []) and k not in chosen),
+                      key=lambda k: -(items[k].get("conf") or 0))
+        chosen.extend(pool[: max(1, round(limit * share))])
+    rows = []
+    for iid in chosen[:limit]:
+        r = items[iid]
+        tr = r.get("trend") or {}
+        intr = r.get("intraday") or {}
+        rst = r.get("reset") or {}
+        tg = r.get("targets") or {}
+        liq = r.get("liq") or {}
+        slope = f"{pv(tr.get('slope_pct_d'))}(R2 {tr['r2']:.2f})" if isinstance(tr.get("r2"), (int, float)) else f"-(n{tr.get('n', 0)})"
+        night = (
+            f"{pv(intr.get('late_vs_prime_pct'))}(n{(intr.get('late') or {}).get('n', 0)}/{(intr.get('prime') or {}).get('n', 0)}"
+            f"{',day' if 'day' in str((intr.get('prime') or {}).get('label') or '') else ''}{',runs' if intr.get('src') == 'runs' else ''})"
+        )
+        reset = f"{pv(rst.get('pct'))}(wk{rst.get('weeks', 0)})"
+        agree = r.get("agree") or [0, 0]
+        rows.append([
+            _cell(r.get("name"), 30), iid, (r.get("strategy") or "-")[:5],
+            gv(r.get("cur")), _nv_n(r.get("med14"), r.get("n14")), _nv_n(r.get("med7"), r.get("n7")),
+            pv(r.get("pct_vs_med")), r.get("z") if r.get("z") is not None else "-", slope,
+            pv((r.get("vol") or {}).get("pct"), False), night, reset, nv(liq.get("score")), nv(liq.get("sold_per_day")),
+            gv(tg.get("buy")), gv(tg.get("sell")), gv(tg.get("net")), pv(tg.get("roi_pct")),
+            f"{agree[0]}/{agree[1]}", r.get("conf"),
+        ])
+    strat = (q or {}).get("strategies") or {}
+    bits = []
+    for name in scorecard.STRATEGIES:
+        st = strat.get(name) or {}
+        if st.get("calls"):
+            wr = f"{st['win_rate_pct']:.0f}%" if isinstance(st.get("win_rate_pct"), (int, float)) else "-"
+            roi = pv(st.get("realized_roi_pct"))
+            bits.append(f"{name} {wr} ({st.get('hits', 0)}/{st.get('hits', 0) + st.get('misses', 0)}) roi {roi}")
+    lines = [
+        "\n## VERIFIED QUANT SIGNALS (deterministic; computed from observed snapshots - cite only these)",
+        (
+            f"history {q.get('history_days', 0)}d daily + {q.get('runs_available', 0)} per-run snapshots. "
+            "now=current min buyout; med14/med7=median of daily listing medians (n=days); vs_med%=now vs med14 (else 7d); "
+            "z=(now-median)/stdev; slope=log-linear %/day (R2 fit); vol=stdev daily returns %; "
+            "night_vs_prime%=10PM-2AM vs 5-10PM CT avg (n=late/prime samples; 'day'=10AM-9PM proxy); "
+            "reset%=Tue 9AM CT 24h after vs before (wk=resets); liq=0-100 depth; buy=min(now, sell*0.95/1.10); "
+            "sell=min(med7,med14,now median); net=sell*0.95-buy per unit; agree=signals agreeing/available; conf=0-100."
+        ),
+    ]
+    if bits:
+        lines.append("Strategy win rates (scorecard hits/(hits+misses), realized graded ROI): " + " | ".join(bits))
+    lines.extend(table(
+        "Quant evidence (gold; '-' = insufficient data)",
+        "item|id|strat|now|med14|med7|vs_med%|z|slope%/d|vol%|night_vs_prime%|reset%|liq|sold/d|buy<=|sell|net/u|roi%|agree|conf",
+        rows,
+    ))
+    return lines
+
+
 def _cycle_rows(d: dict, limit: int) -> list[list]:
     cycles = d.get("cycle_metrics") or {}
     if not cycles:
@@ -403,6 +479,7 @@ def build_summary(
     include_overnight: bool = True,
     overnight_limit: int = 12,
     cycle_limit: int = 22,
+    quant_limit: int = QUANT_DIGEST_ROWS,
 ) -> str:
     """Compact, fact-only market digest for Gemini (pipe tables, gold units)."""
     lines: list[str] = []
@@ -430,6 +507,8 @@ def build_summary(
 
     if include_overnight:
         lines.extend(format_overnight_digest(d.get("overnight_candidates"), limit=overnight_limit))
+
+    lines.extend(format_quant_digest(d, limit=quant_limit))
 
     if include_full_ah:
         lines.extend(format_full_ah_digest(d.get("full_ah"), bucket_limits=full_ah_limits))
@@ -532,7 +611,13 @@ FOREVER_RULES = """VERIFIED WoW: FOREVER RULES (these differ from Classic Era; o
 GROUNDING_RULES = """DATA GROUNDING (mandatory)
 - Cite ONLY numbers that appear in MARKET DATA below, or simple arithmetic on them (x0.95 AH cut, qty x price, sums).
 - A '-' cell means the value is unknown: say so or skip the item; NEVER invent prices, sold/day, trends or quantities.
-- Use exact item names from the data. Gold amounts as e.g. "12.50g"."""
+- Use exact item names from the data. Gold amounts as e.g. "12.50g".
+- VERIFIED QUANT SIGNALS are the factual evidence layer (medians, trend slope, volatility, z-score, intraday
+  CT spread, reset momentum, liquidity, buy/sell targets, confidence, strategy win rates). Explain and rank
+  plays using ONLY those verified numbers; never invent or adjust a median, slope, spread, sample count,
+  target, confidence or win rate. A '-' or a tiny n means insufficient data: say "insufficient data".
+- Prefer the quant buy<= / sell targets; if you deviate, justify it with a cited number. In roi_note/reason,
+  cite the evidence (e.g. "now 0.29g vs med14 0.45g(n7), night -8.7%(n44/126), conf 64, Flips 65% win")."""
 
 
 OVERNIGHT_ITEM_SCHEMA = """{{"item_name": str, "item_id": int|null, "buy_max_g": number, "relist_target_g": number,
@@ -692,6 +777,7 @@ def pass2_prompt(data: dict, sc_summary: str, p1_result: dict) -> str:
         full_ah_limits={"underpriced_snipes": 6, "thin_supply_resets": 5, "high_velocity_flips": 6, "buyout_wall_traps": 6},
         overnight_limit=8,
         cycle_limit=16,
+        quant_limit=14,
     )
     return PASS2_PROMPT_TEMPLATE.format(
         rules=FOREVER_RULES,
@@ -1576,6 +1662,11 @@ def main() -> int:
     scorecard.save_scorecard(sc, SCORECARD_PATH)
     sc_summary = scorecard.format_summary_for_prompt(sc)
     log(f"scorecard graded={newly_graded} summary: {sanitize(sc_summary, 180)}")
+    try:
+        # Snapshots from before Wave 3 lack it; refresh the track-record term with the just-graded scorecard
+        data["quant"] = quant_engine.refresh_track_record(quant_engine.ensure_quant(data, sc=sc), sc)
+    except Exception as e:  # noqa: BLE001
+        log(f"WARN quant signals unavailable for the prompt ({sanitize(e)})")
 
     key = os.environ.get("GEMINI_API_KEY", "").strip()
     candidates = api_candidates(key) if key else []

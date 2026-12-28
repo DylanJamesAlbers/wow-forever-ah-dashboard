@@ -16,12 +16,18 @@ Pure Python 3 standard library. No `pip install`, no build step.
 6. **Craft profits** – every complete Alchemy + Tailoring recipe; filter, search, sort.
 7. **Pattern calls & flip radar** – falling knives vs. rebounds, flip candidates, live filtered deals.
 8. **Market movers** – 24h / 7d risers and fallers among liquid items.
+9. **Factual Evidence** – every Overnight pick, Full-AH opportunity row, Crafting row (all Alchemy/Tailoring rows +
+   top cross-market recipes) and the new **Tracked Watchlist** carries a compact, tappable evidence line: now vs median,
+   trend slope, intraday CT spread (with n), liquidity, buy target → sell target → net profit after the 5% cut,
+   confidence badge and the strategy's scorecard win rate (see [Quant engine](#quant-engine--factual-evidence)).
+10. **Scorecard by strategy** – hit rate and realized ROI for Flips / Overnight / Cooldowns / Crafting / Other.
 
 ## Pipeline
 
 | Step | Script | Output |
 |---|---|---|
 | Fetch | `scripts/fetch_ah_data.py` | `data/latest.json`, `data/item_ids_cache.json` |
+| Quant | `scripts/quant_engine.py` (called by fetch; `--write` recomputes offline) | `latest.json["quant"]` |
 | Analyze | `scripts/analyze_with_gemini.py` | `data/gemini_analysis.json` |
 | Build | `scripts/build_dashboard.py` | `index.html` |
 | Verify | `scripts/verify.py` | exit code 0 / 1 |
@@ -71,11 +77,78 @@ Cooldown margins use daily p10 prices (falling back to min, then median):
 - **Arcanite:** `round(Arcanite Bar × 0.95) − Arcane Crystal − Thorium Bar`
 - **Legionite:** `round(Legionite Bar × 0.95) − reagents` from the live "Transmute: Legionite" recipe
 
+### History store (`data/full_ah_history.json.gz`, version 4)
+
+One gzipped JSON file with two layers:
+
+| Key | Content |
+|---|---|
+| `dates`, `items` | **Daily rollups**, unchanged v3 layout: `items[id] = [[date_idx, min, median, qty, auctions], ...]`, one row per item per UTC day (the day's latest run), 30 days, every listed item. All existing readers (14d/30d baselines, screeners) read only this layer, so their results are identical. |
+| `runs` | **Per-run snapshots**, 14 days / max 48 runs: `{"ts": UTC ISO, "ct_date", "ct_hour", "ct_wd" (0=Mon), "n", "cols"}`. `cols` is columnar (`run_columns`): delta-encoded item ids, min buyout, median−min, qty, qty−auctions. |
+| `run_policy`, `run_columns`, `version`, `updated_at_utc` | Retention / universe settings and encoding. |
+
+Per-run snapshots store the liquid universe (≥10 auctions, ≥30 units, min buyout ≥1s, ~2,600 items) plus focus ids
+(tracked items and everything the previous run surfaced: quant items, overnight candidates, full-AH signals).
+v3 files are read as-is and upgraded on the next fetch; the newest v3 daily rows were written by the run at
+`updated_at_utc`, so they seed the first per-run snapshot (older v3 rows have no known run time and stay daily only).
+Size on current data: 360 KB (v3, 7 days) → 377 KB right after migration; steady state ≈ 1.5 MB daily (30 d) +
+≈ 0.7 MB runs (48 × ~14 KB) ≈ 2.2 MB, under `verify.py`'s 3 MB cap.
+
+### Quant engine & Factual Evidence
+
+`scripts/quant_engine.py` is deterministic and uses observed data only (history above, the live Battle.net aggregate,
+Forever AH 14-day hourly cycle metrics and sold/day, `data/scorecard.json`). If a metric lacks its minimum sample
+count it is `null` and the dashboard shows **"insufficient data (n=…)"** — nothing is estimated or filled in.
+Results are stored compactly in `latest.json["quant"]["items"][id]` for overnight candidates, full-AH
+snipes/resets/flips, crafting outputs, tracked items and cooldown items (~300 items, not the whole AH).
+
+| Metric | Definition (minimum samples) |
+|---|---|
+| price series | one value per UTC day: median of that day's per-run listing medians, else the daily rollup median |
+| `med7` / `med14`, `sma7` / `sma14` | median / mean of the daily values in 7 / 14 days (≥4 / ≥7 days) |
+| `ema7` / `ema14` | EMA, α = 2/(span+1), over the last 30 days (≥4 / ≥7 values) |
+| `trend` | OLS of ln(price) on day: slope % per day = (e^b − 1)·100, R² fit quality (≥5 days spanning ≥4) |
+| `vol` | sample stdev of daily log returns, % (≥5 values) |
+| `bb`, `z` | SMA ± 2σ (population σ) over 14 d (else 7 d, ≥5 values); z = (now min buyout − median) / σ |
+| `liq` | 35·min(1, log10(1+auctions)/2) + 25·min(1, log10(1+qty)/3) + 40·min(1, log10(1+sold/day)/log10(501)), × wall factor (share of supply within 5% of min above 50% scales down to ×0.5 at 100%) |
+| `intraday` | mean price late night 10 PM–2 AM vs prime time 5–10 PM vs morning 8 AM–12 PM CT, with n per window: our per-run snapshots (≥3 runs/window) else Forever AH hourly (≥6 samples/window; pre-Wave-3 cycle data only has "day 10 AM–9 PM", labelled as such) |
+| `reset` | Tue 9:00 AM CT: mean price 24 h after vs 24 h before each reset, median across resets, with resets and n pre/post (runs ≥2 per side, hourly ≥6) |
+| `targets` | sell = min(med7, med14, current listing median); buy cap = ⌊sell × 0.95 / 1.10⌋ (≥10% net ROI after the 5% cut); buy = min(now, cap); net/unit = round(sell × 0.95) − buy |
+
+**Confidence (0–100)** = Σ weight × sub-score, each sub-score clamped to [0, 1]:
+
+| Component | Weight | Sub-score |
+|---|---|---|
+| sample size | 15 | observations in 14 d (run snapshots + daily-only days) / 28 |
+| history depth | 10 | history span in days / 14 |
+| liquidity | 20 | liquidity score / 100 |
+| volatility | 15 | 1 − daily return vol % / 30 (unknown = 0) |
+| signal agreement | 25 | agreeing / available signals (buy side: below median ≥5%, slope ≥ −1%/d, now ≤ buy cap, late night ≤ prime, reset ≥ 0; sell side: now ≥ 97% of median, slope ≥ 0, z ≥ −1, reset ≥ 0) |
+| strategy track record | 15 | Wilson 95% lower bound of the strategy's scorecard hit rate (no graded calls = 0) |
+
+Bands: ≥70 high, ≥45 medium, else low. The weights are fixed heuristics; the track-record term is the empirical
+anchor that moves with realized scorecard outcomes. Each item's primary strategy (for the track-record term) is
+Overnight > Flips > Cooldowns > Crafting by context.
+
+`python3 scripts/quant_engine.py [--write]` recomputes the block offline from the data files; the dashboard build and
+the Gemini step compute it in memory when a snapshot predates Wave 3.
+
+### Scorecard strategy breakdown
+
+`scorecard.compute_strategy_breakdown` groups existing records without re-grading them: flip → **Flips**,
+timing (dip/reset swings) → **Overnight**, cooldown → **Cooldowns**, craft & shuffle → **Crafting**, anything else →
+**Other**. Win rate = hits / (hits + misses) (expired calls never reached the max buy and are excluded, like the
+summary). Realized ROI = mean graded net ROI after the 5% cut over values in −100…+500% (reagent-vs-product
+ratios are excluded and counted). Stored as `summary.by_strategy`, shown in the scorecard section and in the prompt.
+
 ### Gemini brief
 
 By default a single merged **screen + adversarial audit** call: the model screens 10-15 candidate plays from a compact
 pipe-table digest of the data and audits them in the same response (output schema unchanged). It must only cite numbers
-present in the supplied data. Set `GEMINI_TWO_PASS=1` for the legacy Pass 1 → Pass 2 flow.
+present in the supplied data. The digest includes a **VERIFIED QUANT SIGNALS** table (medians with n, z, slope/R²,
+volatility, night-vs-prime with n, reset momentum, liquidity, buy/sell/net targets, agreement, confidence) and the
+per-strategy win rates; the prompt instructs the model to explain only these verified numbers, say
+"insufficient data" for '-' cells, and never invent figures. Set `GEMINI_TWO_PASS=1` for the legacy Pass 1 → Pass 2 flow.
 
 Backends are tried in order:
 

@@ -29,6 +29,21 @@ MAX_CALLS = 200
 DEFAULT_HOLD_DAYS = 7
 AH_CUT = 0.95
 STOP_LOSS_FACTOR = 0.75  # >25% below max_buy -> miss (stop-loss)
+ROI_CLEAN_RANGE = (-100.0, 500.0)  # graded ROIs outside this (reagent-vs-product ratios) are excluded from averages
+
+# Strategy breakdown: map recorded call categories onto the dashboard's strategies. Categories come from the
+# Gemini schema ("cooldown"|"craft"|"flip"|"shuffle"|"timing"|"farm"). "timing" calls are dip/reset swings
+# (buy the late-night or mid-week dip, sell into prime time / Tue reset) = the Overnight strategy.
+# "shuffle" (transmute/reagent conversions) is crafting. Anything else -> "Other".
+STRATEGIES = ("Flips", "Overnight", "Cooldowns", "Crafting", "Other")
+CATEGORY_TO_STRATEGY = {
+    "flip": "Flips",
+    "timing": "Overnight",
+    "overnight": "Overnight",
+    "cooldown": "Cooldowns",
+    "craft": "Crafting",
+    "shuffle": "Crafting",
+}
 
 
 def _now_iso(dt: datetime | None = None) -> str:
@@ -515,6 +530,48 @@ def record_new_calls(sc: dict, analysis: dict, latest: dict, now: datetime | Non
     return added
 
 
+def strategy_for_call(call: dict) -> str:
+    cat = str((call or {}).get("category") or "").strip().lower()
+    return CATEGORY_TO_STRATEGY.get(cat, "Other")
+
+
+def _clean_rois(calls: list[dict]) -> tuple[list[float], int]:
+    rois = [float(c["theoretical_net_roi_pct"]) for c in calls if isinstance(c.get("theoretical_net_roi_pct"), (int, float))]
+    lo, hi = ROI_CLEAN_RANGE
+    clean = [r for r in rois if lo <= r <= hi]
+    return clean, len(rois) - len(clean)
+
+
+def compute_strategy_breakdown(calls: list[dict]) -> dict:
+    """Per-strategy hit rate and realized ROI from existing (already graded) records; never re-grades.
+
+    win_rate_pct = hits / (hits + misses) (expired = never reached max buy, excluded like the summary).
+    realized_roi_pct = mean graded net ROI (theoretical_net_roi_pct of hit/miss calls, after 5% AH cut)
+    over values inside ROI_CLEAN_RANGE; roi_n counts the values used, roi_excluded the outliers dropped."""
+    out: dict[str, dict] = {}
+    for strat in STRATEGIES:
+        group = [c for c in calls if isinstance(c, dict) and strategy_for_call(c) == strat]
+        hits = [c for c in group if c.get("status") == "hit"]
+        misses = [c for c in group if c.get("status") == "miss"]
+        expired = sum(1 for c in group if c.get("status") == "expired")
+        opens = sum(1 for c in group if c.get("status") == "open")
+        hm = len(hits) + len(misses)
+        clean, excluded = _clean_rois(hits + misses)
+        out[strat] = {
+            "calls": len(group),
+            "hits": len(hits),
+            "misses": len(misses),
+            "expired": expired,
+            "open": opens,
+            "graded": hm + expired,
+            "win_rate_pct": round(len(hits) / hm * 100.0, 1) if hm else None,
+            "realized_roi_pct": round(sum(clean) / len(clean), 1) if clean else None,
+            "roi_n": len(clean),
+            "roi_excluded": excluded,
+        }
+    return out
+
+
 def compute_summary(calls: list[dict]) -> dict:
     total = len(calls)
     hits = [c for c in calls if c.get("status") == "hit"]
@@ -525,9 +582,8 @@ def compute_summary(calls: list[dict]) -> dict:
     graded_hits_misses = len(hits) + len(misses)
     win_rate = round(len(hits) / graded_hits_misses * 100.0, 1) if graded_hits_misses else None
 
-    rois = [c["theoretical_net_roi_pct"] for c in (hits + misses) if isinstance(c.get("theoretical_net_roi_pct"), (int, float))]
     # Cap insane craft-reagent ratios out of average ROI if extreme (>500%)
-    clean_rois = [r for r in rois if -100 <= r <= 500]
+    clean_rois, _excluded = _clean_rois(hits + misses)
     avg_roi = round(sum(clean_rois) / len(clean_rois), 1) if clean_rois else None
 
     def slim(c: dict) -> dict:
@@ -560,6 +616,7 @@ def compute_summary(calls: list[dict]) -> dict:
         "avg_net_roi_pct": avg_roi,
         "recent_hits": recent_hits,
         "recent_misses": recent_misses,
+        "by_strategy": compute_strategy_breakdown(calls),
     }
 
 
@@ -578,6 +635,17 @@ def format_summary_for_prompt(sc: dict) -> str:
     lines = [
         f"Track record: {s['total_calls']} total calls | {s['graded_calls']} graded ({s['hits']} hits, {s['misses']} misses, {s.get('expired', 0)} expired) | {s['open_calls']} open | Win rate: {wr} | Avg net ROI: {roi}"
     ]
+    by_strat = s.get("by_strategy") or compute_strategy_breakdown(sc.get("calls") or [])
+    strat_bits = []
+    for name in STRATEGIES:
+        st = by_strat.get(name) or {}
+        if not st.get("calls"):
+            continue
+        wr_s = f"{st['win_rate_pct']:.0f}%" if isinstance(st.get("win_rate_pct"), (int, float)) else "n/a"
+        roi_s = f"{st['realized_roi_pct']:+.0f}%" if isinstance(st.get("realized_roi_pct"), (int, float)) else "n/a"
+        strat_bits.append(f"{name} {wr_s} win ({st['hits']}/{st['hits'] + st['misses']}), ROI {roi_s}")
+    if strat_bits:
+        lines.append("By strategy: " + " | ".join(strat_bits))
     if s.get("recent_hits"):
         lines.append("Recent hits:")
         for h in s["recent_hits"][:5]:

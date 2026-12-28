@@ -19,6 +19,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import quant_engine  # noqa: E402
+import scorecard as scorecard_mod  # noqa: E402
+
 LATEST_PATH = ROOT / "data" / "latest.json"
 ANALYSIS_PATH = ROOT / "data" / "gemini_analysis.json"
 SCORECARD_PATH = ROOT / "data" / "scorecard.json"
@@ -352,6 +356,7 @@ def render_nav() -> str:
   <a href="#capital">Capital Plan</a>
   <a href="#cycles">Cycle Timing</a>
   <a href="#scorecard">Scorecard</a>
+  <a href="#watchlist">Watchlist</a>
   <a href="#opportunity-radar">Opportunity Radar</a>
   <a href="#charts">Charts</a>
   <a href="#crafts">Crafts</a>
@@ -455,6 +460,240 @@ def _fmt_cap_g(v: float) -> str:
     return f"{int(v):,}g" if float(v).is_integer() else f"{v:,.2f}g"
 
 
+# --------------------------------------------------------------------------- factual evidence (Wave 3)
+
+EV_WR_TOKEN = "<!--WR-->"
+CONF_BAND_CLS = {"high": ("●", "good"), "medium": ("◆", "warning"), "low": ("○", "neutral")}
+SIGNAL_LABEL = {"value": "Value", "trend": "Trend", "margin": "Margin", "intraday": "Night dip", "zscore": "Z-score", "reset": "Reset"}
+CONF_PART_LABEL = {"sample": "Samples", "depth": "Depth", "liquidity": "Liquidity", "volatility": "Volatility", "agreement": "Agreement", "track_record": "Track record"}
+
+
+def _quant(d: dict) -> dict:
+    q = d.get("quant")
+    return q if isinstance(q, dict) and isinstance(q.get("items"), dict) else {"items": {}, "strategies": {}}
+
+
+def _norm(name) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", str(name or "").lower()).strip()
+
+
+def quant_lookup(q: dict, item_id=None, name=None) -> dict | None:
+    items = q.get("items") or {}
+    if isinstance(item_id, int) and str(item_id) in items:
+        return items[str(item_id)]
+    key = _norm(name)
+    if key:
+        for rec in items.values():
+            if _norm(rec.get("name")) == key:
+                return rec
+    return None
+
+
+def _chip(text: str, cls: str = "", title: str = "") -> str:
+    t = f' title="{esc(title)}"' if title else ""
+    return f'<span class="ev-chip {cls}"{t}>{text}</span>'
+
+
+def _na(label: str, n_txt: str) -> str:
+    return _chip(f"{esc(label)}: insufficient data ({esc(n_txt)})", "ev-na")
+
+
+def _g(c) -> str:
+    return esc(fmt_gold(c))
+
+
+def strategy_winrate_chip(stats: dict | None, strategy: str) -> str:
+    """Scorecard hit rate for a strategy, e.g. 'Flips win 65% (24/37) · ROI +67.7%'."""
+    st = (stats or {}).get(strategy) or {}
+    hits, misses = int(st.get("hits") or 0), int(st.get("misses") or 0)
+    if hits + misses == 0:
+        return _na(f"{strategy} win rate", f"{int(st.get('graded') or 0)} hit/miss graded")
+    roi = st.get("realized_roi_pct")
+    roi_txt = f" · ROI {roi:+.1f}%" if isinstance(roi, (int, float)) else " · ROI n/a"
+    title = (
+        f"Scorecard {strategy}: {hits} hits / {misses} misses / {st.get('expired', 0)} expired / {st.get('open', 0)} open. "
+        f"Realized ROI = mean graded net ROI after 5% cut (n={st.get('roi_n', 0)}, {st.get('roi_excluded', 0)} outliers excluded)."
+    )
+    return _chip(f"{esc(strategy)} win {st['win_rate_pct']:.0f}% ({hits}/{hits + misses}){esc(roi_txt)}", "ev-wr", title)
+
+
+def _evidence_chips(r: dict) -> list[str]:
+    chips: list[str] = []
+    cur, ref = r.get("cur"), r.get("med14") if r.get("med14") is not None else r.get("med7")
+    ref_lbl, ref_n = ("14d", r.get("n14")) if r.get("med14") is not None else ("7d", r.get("n7"))
+    if cur is not None and ref is not None:
+        pv = r.get("pct_vs_med")
+        z = r.get("z")
+        z_txt = f", z {z:+.1f}" if isinstance(z, (int, float)) else ""
+        chips.append(_chip(f"Now <b>{_g(cur)}</b> vs {ref_lbl} med {_g(ref)} (<span class=\"{tone(-(pv or 0))}\">{esc(fmt_pct(pv))}</span>{esc(z_txt)}, n={esc(ref_n)})"))
+    else:
+        chips.append(_na("Now vs median", f"now {'—' if cur is None else fmt_gold(cur)}, n={r.get('n14', 0)} days"))
+    tr = r.get("trend") or {}
+    if isinstance(tr.get("slope_pct_d"), (int, float)):
+        chips.append(_chip(f"Trend <b class=\"{tone(tr['slope_pct_d'])}\">{tr['slope_pct_d']:+.2f}%/d</b> (R² {tr.get('r2', 0):.2f}, n={tr.get('n')})"))
+    else:
+        chips.append(_na("Trend", f"n={tr.get('n', 0)} days"))
+    it = r.get("intraday") or {}
+    late, prime = it.get("late") or {}, it.get("prime") or {}
+    if isinstance(it.get("late_vs_prime_pct"), (int, float)):
+        lbl = "prime" if prime.get("label") == "5–10 PM" else esc(prime.get("label") or "prime")
+        src = "our scans" if it.get("src") == "runs" else "Forever AH hourly"
+        chips.append(_chip(
+            f"Night vs {lbl} <b class=\"{tone(-it['late_vs_prime_pct'])}\">{it['late_vs_prime_pct']:+.1f}%</b> (n={late.get('n')}/{prime.get('n')})",
+            title=f"Late night 10 PM–2 AM CT avg {fmt_gold(late.get('avg'))} vs {prime.get('label')} CT avg {fmt_gold(prime.get('avg'))} · source: {src}",
+        ))
+    else:
+        chips.append(_na("Night vs prime", f"n={late.get('n', 0)}/{prime.get('n', 0)}"))
+    liq = r.get("liq") or {}
+    if isinstance(liq.get("score"), (int, float)):
+        spd = liq.get("sold_per_day")
+        spd_txt = f" · {spd:,.0f} sold/d" if isinstance(spd, (int, float)) else " · sold/d n/a"
+        chips.append(_chip(f"Liquidity <b>{liq['score']}</b>/100 ({esc(liq.get('auctions'))} auc · {esc(liq.get('qty'))} qty{esc(spd_txt)})"))
+    else:
+        chips.append(_na("Liquidity", "no live listing"))
+    tg = r.get("targets") or {}
+    if tg.get("sell") is not None:
+        net = tg.get("net")
+        chips.append(_chip(
+            f"Buy ≤ <b>{_g(tg.get('buy'))}</b> → Sell <b>{_g(tg.get('sell'))}</b> = <b class=\"{tone(net)}\">{esc(fmt_gold(net, signed=True))}</b>/u net after 5% cut",
+            "ev-tgt",
+            f"sell = min(7d med, 14d med, now median); buy cap = sell × 0.95 / 1.10 = {fmt_gold(tg.get('buy_cap'))}; ROI {fmt_pct(tg.get('roi_pct'))}",
+        ))
+    else:
+        chips.append(_na("Buy/sell targets", f"n={r.get('n7', 0)} days in 7d"))
+    ci, ccls = CONF_BAND_CLS.get(r.get("conf_band") or "low", CONF_BAND_CLS["low"])
+    agree = r.get("agree") or [0, 0]
+    chips.append(f'<span class="badge {ccls}" title="Confidence 0–100 · signals agreeing {agree[0]}/{agree[1]}">{ci} Conf {esc(r.get("conf"))}</span>')
+    return chips
+
+
+def _ev_row(label: str, value: str) -> str:
+    return f"<div><dt>{esc(label)}</dt><dd>{value}</dd></div>"
+
+
+def _gn(v, n) -> str:
+    return f"{_g(v)} <span class=\"muted\">(n={esc(n)})</span>" if v is not None else f'<span class="muted">insufficient data (n={esc(n)})</span>'
+
+
+def _evidence_details(r: dict, stats: dict | None) -> str:
+    rows: list[str] = []
+    rows.append(_ev_row("Median 7d / 14d", f"{_gn(r.get('med7'), r.get('n7'))} · {_gn(r.get('med14'), r.get('n14'))}"))
+    rows.append(_ev_row("SMA 7d / 14d", f"{_gn(r.get('sma7'), r.get('n7'))} · {_gn(r.get('sma14'), r.get('n14'))}"))
+    rows.append(_ev_row("EMA 7 / 14", f"{_gn(r.get('ema7'), r.get('n_ema'))} · {_gn(r.get('ema14'), r.get('n_ema'))}"))
+    bb = r.get("bb")
+    z = r.get("z")
+    bb_txt = (
+        f"{_g(bb['lo'])} – {_g(bb['hi'])} <span class=\"muted\">(SMA{bb['win']} ± 2σ, n={bb['n']})</span>"
+        if isinstance(bb, dict) else f'<span class="muted">insufficient data (n={esc(r.get("n14", 0))})</span>'
+    )
+    rows.append(_ev_row("Bands / z-score", bb_txt + (f" · z {z:+.2f}" if isinstance(z, (int, float)) else "")))
+    vol = r.get("vol") or {}
+    rows.append(_ev_row("Volatility", f"{vol['pct']:.1f}% daily <span class=\"muted\">(n={vol.get('n')} returns)</span>" if isinstance(vol.get("pct"), (int, float)) else f'<span class="muted">insufficient data (n={esc(vol.get("n", 0))} returns)</span>'))
+    it = r.get("intraday") or {}
+    src = {"runs": "our per-run scans", "fah_hourly": "Forever AH 14d hourly"}.get(it.get("src"), "none yet")
+    win_txt = " · ".join(
+        f"{lbl} {_gn((it.get(k) or {}).get('avg'), (it.get(k) or {}).get('n', 0))}"
+        for k, lbl in (("late", "10 PM–2 AM"), ("prime", (it.get("prime") or {}).get("label") or "5–10 PM"), ("morning", "8 AM–12 PM"))
+    )
+    rows.append(_ev_row("Intraday CT", f"{win_txt} <span class=\"muted\">· {esc(src)}</span>"))
+    rs = r.get("reset") or {}
+    rows.append(_ev_row(
+        "Tue 9 AM CT reset",
+        f"<b class=\"{tone(rs['pct'])}\">{rs['pct']:+.1f}%</b> 24h after vs before <span class=\"muted\">({rs.get('weeks')} reset(s), n={rs.get('n_pre')}/{rs.get('n_post')})</span>"
+        if isinstance(rs.get("pct"), (int, float)) else f'<span class="muted">insufficient data (0 resets with n≥2 per side; n={esc(rs.get("n_pre", 0))}/{esc(rs.get("n_post", 0))})</span>',
+    ))
+    liq = r.get("liq") or {}
+    wall = liq.get("wall_pct")
+    rows.append(_ev_row(
+        "Depth / wall",
+        f"{esc(liq.get('q5') if liq.get('q5') is not None else '—')} within 5% of min"
+        + (f" ({wall:.0f}% of supply)" if isinstance(wall, (int, float)) else "")
+        + f" · {esc(liq.get('q15') if liq.get('q15') is not None else '—')} within 15%",
+    ))
+    tg = r.get("targets") or {}
+    if tg.get("sell") is not None:
+        rows.append(_ev_row("Targets", f"buy cap {_g(tg.get('buy_cap'))} · ROI {esc(fmt_pct(tg.get('roi_pct')))} · {'buy now (min ≤ cap)' if tg.get('buy_now') else 'wait for dip to cap'}"))
+    sig = r.get("signals") or {}
+    sig_txt = " ".join(
+        f'<span class="{"pos" if v else "neg" if v is False else "muted"}">{"✓" if v else "✗" if v is False else "–"} {esc(SIGNAL_LABEL.get(k, k))}</span>'
+        for k, v in sig.items()
+    )
+    agree = r.get("agree") or [0, 0]
+    rows.append(_ev_row("Signals", f"{sig_txt} <span class=\"muted\">({agree[0]}/{agree[1]} agree)</span>"))
+    _score, _band, parts = quant_engine.confidence_from_record(r, stats)
+    parts_txt = " · ".join(f"{esc(CONF_PART_LABEL[k])} {v:g}/{quant_engine.CONF_WEIGHTS[k]}" for k, v in parts.items())
+    rows.append(_ev_row("Confidence", f"<b>{esc(r.get('conf'))}</b>/100 = {parts_txt}"))
+    rows.append(_ev_row("Data", f"{esc(r.get('days'))} days observed · {esc(r.get('runs'))} per-run snapshots · {esc(r.get('obs'))} obs in 14d"))
+    return f'<dl class="ev-grid">{"".join(rows)}</dl>'
+
+
+def evidence_body(r: dict | None, stats: dict | None) -> str:
+    """Evidence block for one quant record with a win-rate placeholder (filled per section strategy)."""
+    if not isinstance(r, dict):
+        return '<div class="ev ev-none">Evidence: insufficient data (no quant record for this item yet)</div>'
+    return (
+        f'<details class="ev"><summary>{"".join(_evidence_chips(r))}{EV_WR_TOKEN}</summary>'
+        f"{_evidence_details(r, stats)}</details>"
+    )
+
+
+# Compact quant payload for the JS-rendered tables (Full-AH, Crafts): one value array per item in this
+# field order; JS rebuilds the same nested record shape and renders it with evidenceHTML() (a mirror of
+# evidence_body), so ~300 rows cost ~80 KB instead of ~1 MB of pre-rendered HTML.
+QUANT_FIELDS = (
+    "cur", "med7", "n7", "med14", "n14", "sma7", "sma14", "ema7", "ema14", "n_ema", "pct_vs_med", "z",
+    "trend.slope_pct_d", "trend.r2", "trend.n", "vol.pct", "vol.n", "bb.lo", "bb.hi", "bb.win", "bb.n",
+    "intraday.src", "intraday.late.avg", "intraday.late.n", "intraday.prime.avg", "intraday.prime.n",
+    "intraday.prime.label", "intraday.morning.avg", "intraday.morning.n", "intraday.late_vs_prime_pct",
+    "reset.pct", "reset.weeks", "reset.n_pre", "reset.n_post",
+    "liq.score", "liq.auctions", "liq.qty", "liq.q5", "liq.q15", "liq.wall_pct", "liq.sold_per_day",
+    "targets.buy", "targets.sell", "targets.buy_cap", "targets.net", "targets.roi_pct", "targets.buy_now",
+    "signals", "agree", "conf", "conf_band", "days", "runs", "obs", "conf_parts",
+)
+
+
+def slim_quant(r: dict, stats: dict | None) -> list:
+    rec = dict(r)
+    rec["conf_parts"] = list(quant_engine.confidence_from_record(r, stats)[2].values())
+    out = []
+    for path in QUANT_FIELDS:
+        v = rec
+        for key in path.split("."):
+            v = v.get(key) if isinstance(v, dict) else None
+        out.append(v)
+    return out
+
+
+def render_evidence(r: dict | None, stats: dict | None, strategy: str | None = None) -> str:
+    strat = strategy or (r or {}).get("strategy") or "Other"
+    return evidence_body(r, stats).replace(EV_WR_TOKEN, strategy_winrate_chip(stats, strat))
+
+
+def render_watchlist(d: dict) -> str:
+    q = _quant(d)
+    stats = q.get("strategies") or {}
+    cards = []
+    for t in d.get("tracked_items") or []:
+        if not isinstance(t, dict):
+            continue
+        rec = quant_lookup(q, t.get("item_id"), t.get("name"))
+        cat = MARKET_CAT_LABEL.get(t.get("category") or "other", "Other")
+        cards.append(
+            f'<article class="wl-item"><div class="wl-head"><b>{esc(t.get("name"))}</b>'
+            f'<span class="prof-tag">{esc(cat)}</span></div>{render_evidence(rec, stats)}</article>'
+        )
+    body = "".join(cards) or '<p class="empty">No tracked items in this snapshot.</p>'
+    meta = (
+        f"History {q.get('history_days', 0)}d daily rollups + {q.get('runs_available', 0)} per-run snapshots · "
+        f"anchor {q.get('anchor_date') or '—'}"
+    )
+    return f"""
+<section id="watchlist" aria-labelledby="watchlist-h">
+  <div class="sec-head"><h2 id="watchlist-h">Tracked Watchlist — Factual Evidence</h2><p>Deterministic quant signals from observed snapshots only (no estimates). Tap a row for medians, SMA/EMA, bands, volatility, intraday CT windows, reset momentum and the confidence breakdown. {esc(meta)}</p></div>
+  <div class="card"><div class="wl-grid">{body}</div></div>
+</section>"""
+
+
 def render_overnight(d: dict, a: dict) -> str:
     oc = d.get("overnight_candidates") if isinstance(d.get("overnight_candidates"), dict) else {}
     oc_stats = oc.get("stats") if isinstance(oc.get("stats"), dict) else {}
@@ -496,6 +735,7 @@ def render_overnight(d: dict, a: dict) -> str:
         else round(bankroll * 0.60, 2)
     )
 
+    q_on = _quant(d)
     picks: list[dict] = []
     running_spend = 0.0
     for r in raw_picks:
@@ -542,8 +782,9 @@ def render_overnight(d: dict, a: dict) -> str:
             dur = str(r.get("relist_duration") or "12h")
             swin = r.get("best_sell_window_ct") or sell_win
             reason = r.get("reason") or "—"
+            ev_html = render_evidence(quant_lookup(q_on, iid, name), q_on.get("strategies"), "Overnight")
             rows_html.append(
-                f"""<tr>
+                f"""<tr class="has-ev">
   <td data-label="Item"><div class="on-val"><b>{esc(name)}</b>{id_tag}<div class="reag"><span class="badge {ccls}">{ci} {esc(conf.title())}</span></div></div></td>
   <td data-label="Buy Max (g)" class="num">{esc(buy_txt)}</td>
   <td data-label="Target Relist (g)" class="num">{esc(sell_txt)}</td>
@@ -552,7 +793,8 @@ def render_overnight(d: dict, a: dict) -> str:
   <td data-label="Relist Timer" class="num"><span class="prof-tag">{esc(dur)}</span></td>
   <td data-label="Best Sell Window (CT)" class="small">{esc(swin)}</td>
   <td data-label="Why / Risk" class="small on-why">{esc(reason)}</td>
-</tr>"""
+</tr>
+<tr class="ev-row"><td colspan="8" data-label="Evidence">{ev_html}</td></tr>"""
             )
         body_html = f"""
     <div class="on-totals">
@@ -895,6 +1137,39 @@ def render_scorecard(sc: dict, a: dict) -> str:
         for lbl, val, cls in stats
     )
 
+    by_strat = scorecard_mod.compute_strategy_breakdown(calls) if calls else (summary.get("by_strategy") or {})
+    strat_rows = []
+    for name in scorecard_mod.STRATEGIES:
+        st = by_strat.get(name) or {}
+        if not st.get("calls"):
+            continue
+        wr_s = st.get("win_rate_pct")
+        roi_s = st.get("realized_roi_pct")
+        hm = int(st.get("hits") or 0) + int(st.get("misses") or 0)
+        wr_txt_s = f"{wr_s:.1f}%" if isinstance(wr_s, (int, float)) else "insufficient data (0 hit/miss)"
+        roi_txt_s = (
+            f"{roi_s:+.1f}% <span class=\"muted small\">(n={st.get('roi_n', 0)})</span>"
+            if isinstance(roi_s, (int, float))
+            else f'<span class="muted small">n/a (n={st.get("roi_n", 0)})</span>'
+        )
+        excl = f'<div class="reag">{st.get("roi_excluded")} outlier ROI(s) excluded</div>' if st.get("roi_excluded") else ""
+        strat_rows.append(
+            f"<tr><td><b>{esc(name)}</b></td><td class=\"num\">{st.get('calls', 0)}</td>"
+            f"<td class=\"num pos\">{st.get('hits', 0)}</td><td class=\"num {'neg' if st.get('misses') else ''}\">{st.get('misses', 0)}</td>"
+            f"<td class=\"num\">{st.get('expired', 0)}</td><td class=\"num\">{st.get('open', 0)}</td>"
+            f"<td class=\"num {'pos' if isinstance(wr_s, (int, float)) and wr_s >= 50 else ''}\"><b>{esc(wr_txt_s)}</b><div class=\"reag\">{hm} graded hit/miss</div></td>"
+            f"<td class=\"num {tone(roi_s)}\">{roi_txt_s}{excl}</td></tr>"
+        )
+    strat_html = (
+        '<h3 class="card-h">By strategy</h3><div class="tbl-wrap"><table class="data" id="sc-strategy"><thead><tr>'
+        '<th>Strategy</th><th class="num">Calls</th><th class="num">Hits</th><th class="num">Misses</th>'
+        '<th class="num">Expired</th><th class="num">Open</th><th class="num">Win Rate</th><th class="num">Realized ROI</th>'
+        f'</tr></thead><tbody>{"".join(strat_rows)}</tbody></table></div>'
+        '<p class="muted small">Mapping: flip → Flips · timing (dip/reset swings) → Overnight · cooldown → Cooldowns · craft &amp; shuffle → Crafting · other → Other. '
+        'Win rate = hits / (hits + misses); realized ROI = mean graded net ROI after the 5% cut, excluding reagent-vs-product outliers outside −100…+500%.</p>'
+        if strat_rows else ""
+    )
+
     if calls:
         recent = sorted(calls, key=lambda c: c.get("graded_at_utc") or c.get("created_at_utc") or "", reverse=True)[:20]
         rows = []
@@ -931,6 +1206,7 @@ def render_scorecard(sc: dict, a: dict) -> str:
   <div class="sec-head"><h2 id="scorecard-h">Gemini Self-Grading Scorecard</h2><p>Tracks prior calls against live Forever AH prices (rolling 60d / 200 calls). Results feed back into the Gemini prompt.</p></div>
   <div class="card">
     <div class="sc-grid">{stat_html}</div>
+    {strat_html}
     {tbl}
   </div>
 </section>"""
@@ -1166,6 +1442,9 @@ def build_payload(d: dict) -> dict:
         ],
     }
 
+    q = _quant(d)
+    q_items = q.get("items") or {}
+    ev_ids: set[str] = set()
     crafts = []
     crafting = d.get("crafting") or {}
     for prof_key, rows in crafting.items():
@@ -1174,8 +1453,14 @@ def build_payload(d: dict) -> dict:
         limit = 100 if prof_key in ("alchemy", "tailoring") else 35
         for r in rows[:limit]:
             qty = r.get("crafted_quantity") or 1
+            out_id = (r.get("item") or {}).get("item_id")
+            rec = q_items.get(str(out_id)) if isinstance(out_id, int) else None
+            if rec:
+                ev_ids.add(str(out_id))
             crafts.append(
                 {
+                    "item_id": out_id if rec else None,
+                    "strat": "Cooldowns" if (rec or {}).get("strategy") == "Cooldowns" else "Crafting",
                     "recipe": r.get("recipe_name"),
                     "cat": r.get("category"),
                     "prof": r.get("profession") or prof_key.title(),
@@ -1263,6 +1548,8 @@ def build_payload(d: dict) -> dict:
             for r in fah.get(bucket) or []:
                 sig = r.get("signal") or bucket.rstrip("s")
                 sig_lbl, sig_cls = SIGNAL_META.get(sig, (sig.replace("_", " ").title(), "neutral"))
+                if str(r.get("item_id")) in q_items and sig != "buyout_wall_trap":
+                    ev_ids.add(str(r.get("item_id")))
                 fah_rows.append(
                     {
                         "item_id": r.get("item_id"),
@@ -1298,6 +1585,12 @@ def build_payload(d: dict) -> dict:
         "full_ah": fah_rows,
         "cycles": cycle_rows,
         "movers": {"h24": slim_movers(movers.get("h24")), "d7": slim_movers(movers.get("d7"))},
+        # Factual evidence for JS-rendered rows: compact value arrays (QUANT_FIELDS order) + pre-rendered
+        # per-strategy win-rate chips; rendered by evidenceHTML() in JS.
+        "qf": list(QUANT_FIELDS),
+        "q": {iid: slim_quant(q_items[iid], q.get("strategies")) for iid in sorted(ev_ids, key=int)},
+        "cw": dict(quant_engine.CONF_WEIGHTS),
+        "wr": {name: strategy_winrate_chip(q.get("strategies"), name) for name in scorecard_mod.STRATEGIES},
     }
 
 
@@ -1514,6 +1807,29 @@ table.sortable th::after{content:" ⇅";opacity:.35}
 table.sortable th.sorted.desc::after{content:" ▼";opacity:1;color:var(--gold)}
 table.sortable th.sorted.asc::after{content:" ▲";opacity:1;color:var(--gold)}
 .reag{color:var(--muted);font-size:11px;margin-top:2px}
+/* factual evidence (Wave 3) */
+.ev{margin-top:6px;font-size:12px;color:var(--ink-2)}
+.ev>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center}
+.ev>summary::-webkit-details-marker{display:none}
+.ev>summary::before{content:"▸";color:var(--gold);font-size:11px}
+.ev[open]>summary::before{content:"▾"}
+.ev-chip{display:inline-block;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:1px 7px;line-height:1.5;white-space:normal}
+.ev-chip b{color:var(--ink)}
+.ev-chip b.pos{color:var(--pos)}.ev-chip b.neg{color:var(--neg)}
+.ev-na{color:var(--muted);font-style:italic}
+.ev-wr{border-color:#3b4f6b;color:#9cc3f5}
+.ev-tgt{border-color:#4d4320}
+.ev-none{font-style:italic;color:var(--muted)}
+.ev-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px 16px;margin:8px 0 2px;padding:8px 10px;background:#151514;border:1px solid var(--line);border-radius:10px}
+.ev-grid dt{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.ev-grid dd{margin:0}
+.on-table tr.has-ev td{border-bottom:0}
+.on-table tr.ev-row td{padding-top:0}
+.on-table tr.ev-row:hover td{background:none}
+#fah-table td:first-child,#craft-table td:first-child{min-width:300px}
+.wl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:10px}
+.wl-item{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
+.wl-head{display:flex;justify-content:space-between;gap:8px;align-items:center}
 .prof-tag{font-size:11px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--ink-2);white-space:nowrap}
 
 /* patterns & flips */
@@ -1600,6 +1916,11 @@ dialog.modal::backdrop{background:rgba(0,0,0,.65)}
   .on-table td::before{content:attr(data-label);font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);text-align:left;flex:none}
   .on-val{text-align:right;min-width:0}
   .on-table td[data-label="Why / Risk"]{flex-direction:column;align-items:flex-start;text-align:left;min-width:0}
+  .on-table tr.has-ev{border-radius:10px 10px 0 0;margin-bottom:0;border-bottom:0}
+  .on-table tr.ev-row{border-radius:0 0 10px 10px;border-top:0;margin-top:-1px;padding-top:0}
+  .on-table tr.ev-row td{display:block;text-align:left}
+  .on-table tr.ev-row td::before{content:none}
+  .wl-grid{grid-template-columns:1fr}
   .chart-box{height:280px}
   input[type=search]{max-width:none}
 }
@@ -1639,6 +1960,81 @@ JS = r"""
     return dt.toLocaleDateString("en-US", {weekday:"short", month:"short", day:"numeric", timeZone:"UTC"});
   }
   function num(v){ return (typeof v === "number" && isFinite(v)) ? v : null; }
+  /* ---------------- factual evidence (mirror of build_dashboard.evidence_body) ---------------- */
+  function quantRec(id){
+    const vals = P.q && P.q[String(id)];
+    if (!vals) return null;
+    const r = {};
+    P.qf.forEach((path, i) => {
+      const keys = path.split("."); let o = r;
+      keys.slice(0, -1).forEach(k => { o = o[k] = o[k] || {}; });
+      o[keys[keys.length - 1]] = vals[i];
+    });
+    return r;
+  }
+  const EVN = v => (v === null || v === undefined) ? "—" : esc(v);
+  function chip(text, cls, title){ return '<span class="ev-chip ' + (cls || "") + '"' + (title ? ' title="' + esc(title) + '"' : "") + ">" + text + "</span>"; }
+  function na(label, n){ return chip(esc(label) + ": insufficient data (" + esc(n) + ")", "ev-na"); }
+  function gn(v, n){ return num(v) !== null ? gold(v) + ' <span class="muted">(n=' + EVN(n) + ")</span>" : '<span class="muted">insufficient data (n=' + EVN(n) + ")</span>"; }
+  function sgn(v, d){ return (v > 0 ? "+" : "") + v.toFixed(d); }
+  function evRow(l, v){ return "<div><dt>" + esc(l) + "</dt><dd>" + v + "</dd></div>"; }
+  const SIG = {value: "Value", trend: "Trend", margin: "Margin", intraday: "Night dip", zscore: "Z-score", reset: "Reset"};
+  const CPL = {sample: "Samples", depth: "Depth", liquidity: "Liquidity", volatility: "Volatility", agreement: "Agreement", track_record: "Track record"};
+  const BAND = {high: ["●", "good"], medium: ["◆", "warning"], low: ["○", "neutral"]};
+  function evidenceHTML(r, strat){
+    const c = [];
+    const useMed14 = num(r.med14) !== null;
+    const ref = useMed14 ? r.med14 : r.med7, refL = useMed14 ? "14d" : "7d", refN = useMed14 ? r.n14 : r.n7;
+    if (num(r.cur) !== null && num(ref) !== null) {
+      const z = num(r.z) !== null ? ", z " + sgn(r.z, 1) : "";
+      c.push(chip("Now <b>" + gold(r.cur) + "</b> vs " + refL + " med " + gold(ref) + ' (<span class="' + tone(-(r.pct_vs_med || 0)) + '">' + pct(r.pct_vs_med) + "</span>" + z + ", n=" + EVN(refN) + ")"));
+    } else c.push(na("Now vs median", "now " + gold(r.cur) + ", n=" + (r.n14 || 0) + " days"));
+    const tr = r.trend || {};
+    if (num(tr.slope_pct_d) !== null) c.push(chip('Trend <b class="' + tone(tr.slope_pct_d) + '">' + sgn(tr.slope_pct_d, 2) + "%/d</b> (R² " + (tr.r2 || 0).toFixed(2) + ", n=" + EVN(tr.n) + ")"));
+    else c.push(na("Trend", "n=" + (tr.n || 0) + " days"));
+    const it = r.intraday || {}, late = it.late || {}, prime = it.prime || {};
+    if (num(it.late_vs_prime_pct) !== null) {
+      const lbl = prime.label === "5–10 PM" ? "prime" : esc(prime.label || "prime");
+      const src = it.src === "runs" ? "our scans" : "Forever AH hourly";
+      c.push(chip("Night vs " + lbl + ' <b class="' + tone(-it.late_vs_prime_pct) + '">' + sgn(it.late_vs_prime_pct, 1) + "%</b> (n=" + EVN(late.n) + "/" + EVN(prime.n) + ")", "",
+        "Late night 10 PM–2 AM CT avg " + gold(late.avg) + " vs " + prime.label + " CT avg " + gold(prime.avg) + " · source: " + src));
+    } else c.push(na("Night vs prime", "n=" + (late.n || 0) + "/" + (prime.n || 0)));
+    const lq = r.liq || {};
+    if (num(lq.score) !== null) c.push(chip("Liquidity <b>" + lq.score + "</b>/100 (" + EVN(lq.auctions) + " auc · " + EVN(lq.qty) + " qty" + (num(lq.sold_per_day) !== null ? " · " + Math.round(lq.sold_per_day).toLocaleString("en-US") + " sold/d" : " · sold/d n/a") + ")"));
+    else c.push(na("Liquidity", "no live listing"));
+    const tg = r.targets || {};
+    if (num(tg.sell) !== null) c.push(chip("Buy ≤ <b>" + gold(tg.buy) + "</b> → Sell <b>" + gold(tg.sell) + '</b> = <b class="' + tone(tg.net) + '">' + gold(tg.net, true) + "</b>/u net after 5% cut", "ev-tgt",
+      "sell = min(7d med, 14d med, now median); buy cap = sell × 0.95 / 1.10 = " + gold(tg.buy_cap) + "; ROI " + pct(tg.roi_pct)));
+    else c.push(na("Buy/sell targets", "n=" + (r.n7 || 0) + " days in 7d"));
+    const b = BAND[r.conf_band] || BAND.low, ag = r.agree || [0, 0];
+    c.push('<span class="badge ' + b[1] + '" title="Confidence 0–100 · signals agreeing ' + ag[0] + "/" + ag[1] + '">' + b[0] + " Conf " + EVN(r.conf) + "</span>");
+    const d = [];
+    d.push(evRow("Median 7d / 14d", gn(r.med7, r.n7) + " · " + gn(r.med14, r.n14)));
+    d.push(evRow("SMA 7d / 14d", gn(r.sma7, r.n7) + " · " + gn(r.sma14, r.n14)));
+    d.push(evRow("EMA 7 / 14", gn(r.ema7, r.n_ema) + " · " + gn(r.ema14, r.n_ema)));
+    const bb = r.bb || {};
+    d.push(evRow("Bands / z-score", (num(bb.lo) !== null ? gold(bb.lo) + " – " + gold(bb.hi) + ' <span class="muted">(SMA' + bb.win + " ± 2σ, n=" + bb.n + ")</span>" : '<span class="muted">insufficient data (n=' + EVN(r.n14 || 0) + ")</span>") + (num(r.z) !== null ? " · z " + sgn(r.z, 2) : "")));
+    const vol = r.vol || {};
+    d.push(evRow("Volatility", num(vol.pct) !== null ? vol.pct.toFixed(1) + '% daily <span class="muted">(n=' + EVN(vol.n) + " returns)</span>" : '<span class="muted">insufficient data (n=' + EVN(vol.n || 0) + " returns)</span>"));
+    const srcL = {runs: "our per-run scans", fah_hourly: "Forever AH 14d hourly"}[it.src] || "none yet";
+    d.push(evRow("Intraday CT", [["late", "10 PM–2 AM"], ["prime", prime.label || "5–10 PM"], ["morning", "8 AM–12 PM"]].map(([k, l]) => esc(l) + " " + gn((it[k] || {}).avg, (it[k] || {}).n || 0)).join(" · ") + ' <span class="muted">· ' + esc(srcL) + "</span>"));
+    const rs = r.reset || {};
+    d.push(evRow("Tue 9 AM CT reset", num(rs.pct) !== null ? '<b class="' + tone(rs.pct) + '">' + sgn(rs.pct, 1) + '%</b> 24h after vs before <span class="muted">(' + rs.weeks + " reset(s), n=" + rs.n_pre + "/" + rs.n_post + ")</span>"
+      : '<span class="muted">insufficient data (0 resets with n≥2 per side; n=' + EVN(rs.n_pre || 0) + "/" + EVN(rs.n_post || 0) + ")</span>"));
+    d.push(evRow("Depth / wall", EVN(lq.q5) + " within 5% of min" + (num(lq.wall_pct) !== null ? " (" + Math.round(lq.wall_pct) + "% of supply)" : "") + " · " + EVN(lq.q15) + " within 15%"));
+    if (num(tg.sell) !== null) d.push(evRow("Targets", "buy cap " + gold(tg.buy_cap) + " · ROI " + pct(tg.roi_pct) + " · " + (tg.buy_now ? "buy now (min ≤ cap)" : "wait for dip to cap")));
+    const sg = r.signals || {};
+    d.push(evRow("Signals", Object.keys(sg).map(k => '<span class="' + (sg[k] === true ? "pos" : sg[k] === false ? "neg" : "muted") + '">' + (sg[k] === true ? "✓" : sg[k] === false ? "✗" : "–") + " " + esc(SIG[k] || k) + "</span>").join(" ") + ' <span class="muted">(' + ag[0] + "/" + ag[1] + " agree)</span>"));
+    const cp = r.conf_parts || [];
+    d.push(evRow("Confidence", "<b>" + EVN(r.conf) + "</b>/100 = " + Object.keys(P.cw).map((k, i) => CPL[k] + " " + (+(cp[i] || 0).toFixed(1)) + "/" + P.cw[k]).join(" · ")));
+    d.push(evRow("Data", EVN(r.days) + " days observed · " + EVN(r.runs) + " per-run snapshots · " + EVN(r.obs) + " obs in 14d"));
+    return '<details class="ev"><summary>' + c.join("") + ((P.wr && P.wr[strat]) || "") + '</summary><dl class="ev-grid">' + d.join("") + "</dl></details>";
+  }
+  function evidence(id, strat){
+    if (id === null || id === undefined) return "";
+    const r = quantRec(id);
+    return r ? evidenceHTML(r, strat) : "";
+  }
 
   /* ---------------- chart data tables ---------------- */
   function dataTable(el, labels, series, fmt){
@@ -1760,7 +2156,7 @@ JS = r"""
         const w5p = num(r.wall_ratio_5pct) !== null ? (r.wall_ratio_5pct * 100).toFixed(0) + "%" : "—";
         const wallCls = (num(r.wall_ratio_5pct) >= 0.55) ? "neg" : (num(r.wall_ratio_5pct) <= 0.2 ? "pos" : "");
         return "<tr><td><b>" + esc(r.name) + '</b> <span class="muted small">#' + esc(r.item_id) + '</span>' +
-          '<div class="reag">' + esc(r.cat_label) + " · " + esc(r.reason) + "</div></td>" +
+          '<div class="reag">' + esc(r.cat_label) + " · " + esc(r.reason) + "</div>" + evidence(r.signal === "buyout_wall_trap" ? null : r.item_id, "Flips") + "</td>" +
           '<td><span class="badge ' + esc(r.sig_cls) + '">' + esc(r.sig_label) + "</span></td>" +
           '<td class="num">' + gold(r.min_buyout) + "</td>" +
           '<td class="num">' + gold(r.ref_price) + '<div class="reag">' + esc(refLbl) + "</div></td>" +
@@ -1870,7 +2266,7 @@ JS = r"""
     }).sort(cmp(craftState.key, craftState.dir));
     craftBody.innerHTML = rows.length ? rows.map(r =>
       "<tr><td><b>" + esc(r.recipe) + "</b>" + (r.qty > 1 ? ' <span class="muted small">×' + r.qty + "</span>" : "") +
-      '<div class="reag">' + esc(r.cat || "") + (r.reagents ? " · " + esc(r.reagents) : "") + "</div></td>" +
+      '<div class="reag">' + esc(r.cat || "") + (r.reagents ? " · " + esc(r.reagents) : "") + "</div>" + evidence(r.item_id, r.strat) + "</td>" +
       '<td><span class="prof-tag">' + esc(r.prof) + "</span></td>" +
       '<td class="num">' + gold(r.cost) + '</td><td class="num">' + gold(r.value) + "</td>" +
       '<td class="num ' + tone(r.profit) + '"><b>' + gold(r.profit, true) + "</b></td>" +
@@ -2357,6 +2753,7 @@ def build_html(d: dict, a: dict, sc: dict) -> str:
 {render_capital(a)}
 {render_cycle_timing(d, a)}
 {render_scorecard(sc, a)}
+{render_watchlist(d)}
 {render_opportunity_radar(d)}
 {render_charts()}
 {render_crafts(d)}
@@ -2382,6 +2779,12 @@ def main() -> int:
         return 1
     a = load(ANALYSIS_PATH, {}) or {}
     sc = load(SCORECARD_PATH, {}) or {}
+    try:
+        # Snapshots from before Wave 3 lack it (computed in memory, not written back); the track-record
+        # term follows the scorecard as graded by the analyze step.
+        d["quant"] = quant_engine.refresh_track_record(quant_engine.ensure_quant(d, sc=sc), sc)
+    except Exception as e:  # noqa: BLE001
+        print(f"[build] WARN quant evidence unavailable ({e})", file=sys.stderr)
     OUT_PATH.write_text(build_html(d, a, sc), encoding="utf-8")
     marker = {"generated_at_utc": build_marker(d), "generated_at_ct": d.get("generated_at_ct")}
     BUILD_MARKER_PATH.write_text(json.dumps(marker, indent=2) + "\n", encoding="utf-8")

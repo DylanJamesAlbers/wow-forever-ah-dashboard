@@ -36,6 +36,7 @@ from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bnet_ah  # noqa: E402
+import quant_engine  # noqa: E402
 
 BASE_URL = "https://forever-ah.com/v1"
 HOUSE_KEY = 3
@@ -918,6 +919,11 @@ def compute_cycle_metrics(
     }
     if overnight_window is not None:
         out_cm["overnight_window"] = overnight_window
+    if use_hourly:
+        # Wave 3 quant evidence: late night 10 PM-2 AM vs prime time 5-10 PM vs morning (CT), and the
+        # Tue 9 AM CT reset momentum (24h after vs 24h before), each with its hourly sample counts.
+        out_cm["ct_windows"] = quant_engine.ct_window_stats(parsed)
+        out_cm["reset_momentum"] = quant_engine.reset_momentum(parsed, quant_engine.RESET_MIN_HOURLY_PER_SIDE)
     return out_cm
 
 
@@ -1458,6 +1464,22 @@ def select_hourly_candidates(
     return picked
 
 
+def run_snapshot_focus_ids(prev: dict, tracked_ids: list[int]) -> set[int]:
+    """Items always kept in per-run history snapshots even when below the liquid-universe filter:
+    tracked items plus everything the previous run surfaced (quant items, overnight, full-AH signals)."""
+    ids = {int(i) for i in tracked_ids}
+    ids.update(int(k) for k in ((prev.get("quant") or {}).get("items") or {}) if str(k).isdigit())
+    for c in (prev.get("overnight_candidates") or {}).get("candidates") or []:
+        if isinstance(c, dict) and isinstance(c.get("item_id"), int):
+            ids.add(c["item_id"])
+    fah = prev.get("full_ah") or {}
+    for bucket in quant_engine.FLIP_BUCKETS:
+        for r in (fah.get(bucket) or []) if isinstance(fah, dict) else []:
+            if isinstance(r, dict) and isinstance(r.get("item_id"), int):
+                ids.add(r["item_id"])
+    return ids
+
+
 def build_fah_lookup(*groups: list[dict]) -> dict[int, dict]:
     """Merge Forever AH row groups by item_id; later groups override non-null fields."""
     out: dict[int, dict] = {}
@@ -1597,6 +1619,7 @@ def main() -> int:
     prev_cycles = prev.get("cycle_metrics") or {}
     prev_history = prev.get("history") or {}
     prev_fah = build_fah_lookup(prev.get("tracked_items") or [], prev.get("expanded_market") or [])
+    run_focus_ids = run_snapshot_focus_ids(prev, tracked_ids)
 
     # ---- Phase 1: Battle.net 100% full-AH scan FIRST (seconds) as the data backbone
     bnet_client_id = os.environ.get("BNET_CLIENT_ID", "").strip()
@@ -1629,11 +1652,14 @@ def main() -> int:
             snapshot_date=now.strftime("%Y-%m-%d"),
             house_id=res.get("house_id", 111),
             region=res.get("region", "us"),
+            run_ts=now,
+            run_focus_ids=run_focus_ids,
         )
         gz_bytes = bnet_ah.save_full_ah_history(hist)
         log(
             f"full_ah_history.json.gz saved: {gz_bytes // 1024} KB "
-            f"({len(hist.get('dates') or [])}d, {len(hist.get('items') or {}):,} items)"
+            f"({len(hist.get('dates') or [])}d, {len(hist.get('items') or {}):,} items, "
+            f"{len(hist.get('runs') or [])} run snapshots)"
         )
         bnet_agg, bnet_res, bnet_stats, full_hist = agg, res, stats, hist
         catalog = bnet_ah.load_item_catalog()
@@ -2080,6 +2106,17 @@ def main() -> int:
         "deals": deals,
         "stale_sections": stale,
     }
+    t0 = time.monotonic()
+    try:
+        quant_hist = full_hist if full_hist else bnet_ah.load_full_ah_history()
+        out["quant"] = quant_engine.build_quant(
+            out, quant_hist, load_json(DATA_DIR / "scorecard.json", {}), agg=bnet_agg if bnet_ok else None, now=now
+        )
+        log(f"quant: {len(out['quant']['items'])} items, {out['quant']['runs_available']} run snapshots")
+    except Exception as e:  # noqa: BLE001
+        log(f"WARN quant engine failed ({bnet_ah.sanitize_error(e, bnet_secrets)}); dashboard computes it offline")
+    timer.record("quant_engine", time.monotonic() - t0)
+    market_scan_stats["phase_durations_s"] = dict(timer.durations)
     as_of = out["as_of"]
     if as_of:
         try:
@@ -2088,7 +2125,7 @@ def main() -> int:
         except ValueError:
             pass
 
-    OUT_PATH.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+    OUT_PATH.write_text(quant_engine.dump_latest_json(out), encoding="utf-8")
     log(
         "[phase] summary: " + ", ".join(f"{k}={v:.1f}s" for k, v in timer.durations.items())
         + f" | forever_ah total={fah_elapsed:.1f}s ({GATE.requests} requests, {GATE.backoffs} backoffs)"

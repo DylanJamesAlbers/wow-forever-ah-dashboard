@@ -8,7 +8,8 @@ Implements WoW: Forever's ruleset-based auction house endpoints (NOT
   - House index discovery (tries trailing slash and /index fallback)
   - Dual bulk downloads: regular auctions + commodities (gzip-enabled)
   - Full-AH quantity-weighted aggregation across every listed item ID
-  - Compact rolling 30-day gzipped history (data/full_ah_history.json.gz)
+  - Compact gzipped history (data/full_ah_history.json.gz): 30 days of daily
+    rollups plus ~14 days of timestamped per-run snapshots (history v4)
   - Incremental item catalog (data/item_catalog.json) with 404 miss caching
   - Full-AH Opportunity Scanner (snipes, thin-supply resets, wall traps, flips)
 
@@ -30,7 +31,7 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Callable
+from typing import Callable, Iterable
 from zoneinfo import ZoneInfo
 
 OAUTH_URL = "https://oauth.battle.net/token"
@@ -45,6 +46,19 @@ RETRY_STATUS = {429, 500, 502, 503, 504}
 AH_CUT = 0.95
 
 HISTORY_MAX_DAYS = 30
+HISTORY_VERSION = 4
+# Per-run snapshots (history v4): every scan run is stored with its UTC timestamp and CT hour/weekday so
+# intraday (late night vs prime time) and Tuesday-reset behaviour can be measured from our own scans.
+# Only the liquid universe (+ caller-supplied focus ids) is stored per run to keep the file compact;
+# the daily rollups (`dates`/`items`, unchanged v3 layout) still cover every listed item for 30 days.
+RUN_SNAPSHOT_DAYS = 14
+RUN_MAX_SNAPSHOTS = 48  # 3 scheduled runs/day x 14 days + manual runs; bursts drop the oldest runs first
+RUN_MIN_AUCTIONS = 10
+RUN_MIN_QTY = 30
+RUN_MIN_BUYOUT = 100  # copper
+# Columnar per-run encoding, all ints: item ids are delta-encoded (sorted ascending), median and auction
+# count are stored relative to min buyout / quantity because those deltas compress far better.
+RUN_COLUMNS = ["item_id_delta", "min_buyout", "median_minus_min", "total_qty", "qty_minus_auctions"]
 MAX_CATALOG_LOOKUPS = 40
 MISS_CACHE_DAYS = 14
 ITEM_LOOKUP_INTERVAL_S = 0.12
@@ -766,8 +780,12 @@ def summarize_auction_counts(
 
 
 def load_full_ah_history(path: Path = HISTORY_PATH) -> dict:
-    """Load compact gzipped full-AH history, returning an empty structure if missing."""
-    empty = {"version": 3, "house_id": DEFAULT_HOUSE_ID, "region": DEFAULT_REGION, "dates": [], "items": {}}
+    """Load compact gzipped full-AH history, returning an empty structure if missing.
+
+    Reads v3 (daily snapshots only) and v4 (daily rollups + per-run snapshots) files unchanged; v3 files
+    are upgraded on the next `update_full_ah_history` call. Use `get_runs` to read per-run snapshots
+    from either version."""
+    empty = {"version": HISTORY_VERSION, "house_id": DEFAULT_HOUSE_ID, "region": DEFAULT_REGION, "dates": [], "items": {}, "runs": []}
     if not path.exists():
         return empty
     try:
@@ -777,6 +795,8 @@ def load_full_ah_history(path: Path = HISTORY_PATH) -> dict:
             return empty
         data.setdefault("version", 3)
         data.setdefault("dates", [])
+        if not isinstance(data.get("runs"), list):
+            data.pop("runs", None)
         return data
     except (OSError, gzip.BadGzipFile, json.JSONDecodeError, UnicodeDecodeError) as e:
         log(f"WARN could not read {path.name} ({sanitize_error(e)}); starting fresh history")
@@ -799,8 +819,18 @@ def update_full_ah_history(
     max_days: int = HISTORY_MAX_DAYS,
     house_id: int = DEFAULT_HOUSE_ID,
     region: str = DEFAULT_REGION,
+    run_ts: datetime | None = None,
+    run_focus_ids: Iterable[int] | None = None,
+    run_max_days: int = RUN_SNAPSHOT_DAYS,
+    run_max_count: int = RUN_MAX_SNAPSHOTS,
 ) -> dict:
-    """Upsert a daily snapshot for all aggregated items and prune to `max_days`."""
+    """Upsert a daily rollup for all aggregated items (pruned to `max_days`) and, when `run_ts` is given,
+    append a timestamped per-run snapshot (pruned to `run_max_days` / `run_max_count`).
+
+    Daily rollups keep the v3 semantics exactly: one row per item per UTC day, holding the latest run of
+    that day, so every existing reader (baselines, screeners) sees the same data as before. Older v3
+    files are migrated in place: their daily rows become the rollups and the last day's rows, which were
+    written at `updated_at_utc`, seed the first per-run snapshot (see `get_runs`)."""
     now = datetime.now(timezone.utc)
     day = snapshot_date or now.strftime("%Y-%m-%d")
     ref_dt = _parse_iso(day) or now
@@ -868,14 +898,157 @@ def update_full_ah_history(
                 existing.append(snap)
                 existing.sort(key=lambda r: r[0])
 
+    runs = list(get_runs(history))
+    if run_ts is not None:
+        new_run = build_run_snapshot(aggregated, run_ts, focus_ids=run_focus_ids)
+        runs = [r for r in runs if r.get("ts") != new_run["ts"]] + [new_run]
+    runs = prune_runs(runs, max_days=run_max_days, max_count=run_max_count)
+
     return {
-        "version": 3,
+        "version": HISTORY_VERSION,
         "house_id": house_id,
         "region": region,
         "dates": kept_dates,
-        "updated_at_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "updated_at_utc": (run_ts.astimezone(timezone.utc) if run_ts else now).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "items": new_items,
+        "run_columns": list(RUN_COLUMNS),
+        "run_policy": {
+            "max_days": run_max_days,
+            "max_runs": run_max_count,
+            "min_auctions": RUN_MIN_AUCTIONS,
+            "min_qty": RUN_MIN_QTY,
+            "min_buyout": RUN_MIN_BUYOUT,
+        },
+        "runs": runs,
     }
+
+
+# --------------------------------------------------------------------------- per-run snapshots (history v4)
+
+
+def _run_meta(ts: datetime) -> dict:
+    """UTC timestamp plus America/Chicago date, hour and weekday (0=Mon .. 6=Sun) for a run."""
+    utc = ts.astimezone(timezone.utc) if ts.tzinfo else ts.replace(tzinfo=timezone.utc)
+    ct = utc.astimezone(CT)
+    return {
+        "ts": utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "ct_date": ct.strftime("%Y-%m-%d"),
+        "ct_hour": ct.hour,
+        "ct_wd": ct.weekday(),
+    }
+
+
+def run_universe_ok(min_buyout: int, total_qty: int, auctions: int) -> bool:
+    """Liquid-universe filter for per-run snapshots (focus ids bypass it)."""
+    return auctions >= RUN_MIN_AUCTIONS and total_qty >= RUN_MIN_QTY and min_buyout >= RUN_MIN_BUYOUT
+
+
+def _encode_run_rows(rows: dict[int, tuple[int, int, int, int]]) -> list[list[int]]:
+    ids = sorted(rows)
+    cols: list[list[int]] = [[], [], [], [], []]
+    prev = 0
+    for iid in ids:
+        mn, med, qty, auc = rows[iid]
+        cols[0].append(iid - prev)
+        cols[1].append(mn)
+        cols[2].append(med - mn)
+        cols[3].append(qty)
+        cols[4].append(qty - auc)
+        prev = iid
+    return cols
+
+
+def build_run_snapshot(aggregated: dict[int, dict], ts: datetime, focus_ids: Iterable[int] | None = None) -> dict:
+    """Encode one scan run: liquid items plus any `focus_ids` that are listed right now."""
+    focus = {int(i) for i in (focus_ids or []) if isinstance(i, int) or (isinstance(i, str) and i.isdigit())}
+    rows: dict[int, tuple[int, int, int, int]] = {}
+    for iid, row in aggregated.items():
+        try:
+            iid_i = int(iid)
+        except (TypeError, ValueError):
+            continue
+        mn = int(row.get("min_buyout") or 0)
+        if mn <= 0:
+            continue
+        med = int(row.get("median") or mn)
+        qty = int(row.get("total_qty") or 0)
+        auc = int(row.get("auction_count") or 0)
+        if iid_i in focus or run_universe_ok(mn, qty, auc):
+            rows[iid_i] = (mn, max(med, mn), qty, auc)
+    return {**_run_meta(ts), "n": len(rows), "cols": _encode_run_rows(rows)}
+
+
+def decode_run(run: dict) -> dict[int, tuple[int, int, int, int]]:
+    """Decode a per-run snapshot into {item_id: (min_buyout, median, total_qty, auction_count)}."""
+    cols = run.get("cols") if isinstance(run, dict) else None
+    if not isinstance(cols, list) or len(cols) < 5:
+        return {}
+    out: dict[int, tuple[int, int, int, int]] = {}
+    iid = 0
+    for d_id, mn, d_med, qty, d_auc in zip(*cols[:5]):
+        iid += int(d_id)
+        out[iid] = (int(mn), int(mn) + int(d_med), int(qty), int(qty) - int(d_auc))
+    return out
+
+
+def _seed_runs_from_v3(history: dict) -> list[dict]:
+    """A v3 file's newest daily rows were all written by the run at `updated_at_utc`, so they are a genuine
+    timestamped snapshot. Older v3 rows have no known run time and stay daily rollups only."""
+    dates = history.get("dates") or []
+    ts = _parse_iso(history.get("updated_at_utc"))
+    if not dates or ts is None or ts.astimezone(timezone.utc).strftime("%Y-%m-%d") != dates[-1]:
+        return []
+    last_idx = len(dates) - 1
+    rows: dict[int, tuple[int, int, int, int]] = {}
+    for key, item_rows in (history.get("items") or {}).items():
+        if not (isinstance(item_rows, list) and item_rows and str(key).isdigit()):
+            continue
+        r = item_rows[-1]
+        if isinstance(r, list) and len(r) >= 5 and r[0] == last_idx:
+            mn, med, qty, auc = int(r[1]), int(r[2]), int(r[3]), int(r[4])
+            if mn > 0 and run_universe_ok(mn, qty, auc):
+                rows[int(key)] = (mn, max(med, mn), qty, auc)
+    if not rows:
+        return []
+    return [{**_run_meta(ts), "n": len(rows), "cols": _encode_run_rows(rows), "seeded_from": "v3_daily"}]
+
+
+def get_runs(history: dict | None) -> list[dict]:
+    """Per-run snapshots, oldest first. v4: the stored `runs`; v3: one run seeded from the newest daily rows."""
+    if not isinstance(history, dict):
+        return []
+    runs = history.get("runs")
+    if isinstance(runs, list):
+        return sorted((r for r in runs if isinstance(r, dict) and isinstance(r.get("ts"), str)), key=lambda r: r["ts"])
+    if int(history.get("version") or 3) < 4:
+        return _seed_runs_from_v3(history)
+    return []
+
+
+def prune_runs(runs: list[dict], max_days: int = RUN_SNAPSHOT_DAYS, max_count: int = RUN_MAX_SNAPSHOTS) -> list[dict]:
+    """Keep runs within `max_days` of the newest run, then at most `max_count` newest runs."""
+    runs = sorted((r for r in runs if isinstance(r, dict) and _parse_iso(r.get("ts"))), key=lambda r: r["ts"])
+    if not runs:
+        return []
+    newest = _parse_iso(runs[-1]["ts"])
+    cutoff = newest - timedelta(days=max_days)
+    kept = [r for r in runs if _parse_iso(r["ts"]) >= cutoff]
+    return kept[-max_count:] if max_count > 0 else []
+
+
+def build_run_index(history: dict | None, item_ids: Iterable[int] | None = None) -> tuple[list[dict], dict[int, list[tuple]]]:
+    """Decode all runs once. Returns (run_meta_list, {item_id: [(run_idx, min, median, qty, auctions), ...]}).
+
+    `item_ids` restricts the index to the items of interest (much smaller memory footprint)."""
+    wanted = {int(i) for i in item_ids} if item_ids is not None else None
+    metas: list[dict] = []
+    index: dict[int, list[tuple]] = {}
+    for idx, run in enumerate(get_runs(history)):
+        metas.append({k: run.get(k) for k in ("ts", "ct_date", "ct_hour", "ct_wd")})
+        for iid, (mn, med, qty, auc) in decode_run(run).items():
+            if wanted is None or iid in wanted:
+                index.setdefault(iid, []).append((idx, mn, med, qty, auc))
+    return metas, index
 
 
 def get_item_history(history: dict, item_id: int | str) -> list[dict]:

@@ -37,6 +37,8 @@ REQUIRED_HTML = [
     "Full-AH Opportunity Scanner",
     "Data Source Mode",
     'id="overnight"',
+    'id="watchlist"',
+    "Tracked Watchlist — Factual Evidence",
     "Overnight Buy-Before-Bed (Central Time)",
 ]
 WORKFLOW_TEMPLATE = ROOT / "docs" / "update-ah.workflow.yml"
@@ -156,6 +158,14 @@ def main() -> int:
                         ),
                         "latest.overnight_candidates.candidates[0] has expected keys",
                     )
+        # Wave 3 quant block (optional: older snapshots are computed offline by the dashboard build)
+        if "quant" in latest:
+            q = latest.get("quant")
+            items = q.get("items") if isinstance(q, dict) else None
+            check(isinstance(items, dict), "latest.quant.items is a dict")
+            if isinstance(items, dict):
+                bad = [k for k, r in items.items() if not (isinstance(r, dict) and isinstance(r.get("conf"), int) and 0 <= r["conf"] <= 100)]
+                check(not bad, f"latest.quant: {len(items)} items with confidence in 0-100" + (f" (bad: {bad[:5]})" if bad else ""))
     elif latest is not None:
         errors.append("latest.json is not an object")
 
@@ -210,6 +220,11 @@ def main() -> int:
     if FULL_AH_HIST.exists():
         gz_bytes = FULL_AH_HIST.stat().st_size
         check(gz_bytes <= MAX_HISTORY_GZ_BYTES, f"full_ah_history.json.gz size {gz_bytes // 1024} KB <= {MAX_HISTORY_GZ_BYTES // 1024} KB")
+        hist = bnet_ah.load_full_ah_history(FULL_AH_HIST)
+        ver = hist.get("version")
+        check(ver in (3, 4), f"full_ah_history version {ver} readable (v3 daily / v4 daily rollups + per-run snapshots)")
+        runs = bnet_ah.get_runs(hist)
+        check(all(isinstance(r.get("ct_hour"), int) and isinstance(r.get("ct_wd"), int) for r in runs), f"full_ah_history per-run snapshots carry CT hour/weekday ({len(runs)} runs)")
 
     # 6. Privacy & secret check
     for path in (LATEST, ANALYSIS, SCORECARD, INDEX):
