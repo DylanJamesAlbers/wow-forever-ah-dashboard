@@ -72,11 +72,26 @@ TIER_LOW = 5  # movers & deals (slow lane)
 # tier's deadline is skipped and falls back to the previous snapshot. Higher-priority tiers
 # get later deadlines, so low-priority work can never push them out.
 FAH_DEADLINES_S = {
-    "bnet": {TIER_HOURLY: 80, TIER_DAILY: 78, TIER_CRAFTING: 78, TIER_CORE_HOURLY: 68, TIER_LOW: 60},
+    # Core hourly may start as late as crafting: strict tier order means it only ever runs after every
+    # tier-3 task started, so the batch's worst-case end (max deadline + one request) is unchanged.
+    "bnet": {TIER_HOURLY: 80, TIER_DAILY: 78, TIER_CRAFTING: 78, TIER_CORE_HOURLY: 78, TIER_LOW: 60},
     # Forever AH-only fallback mode needs the slow bulk pages
     "v2": {TIER_HOURLY: 120, TIER_DAILY: 115, TIER_CRAFTING: 115, TIER_CORE_HOURLY: 105, TIER_LOW: 100},
 }
 FAH_TOTAL_BUDGET_S = 85  # post-batch hourly top-up must start before this
+# Wave 4 stale-section fix: ~16 of the ~60 Forever AH requests were 30d *daily* histories that only gain a
+# point per UTC day, and 2 were movers that hang. Daily histories are cached (completed days never change)
+# and refetched once per UTC day, oldest first, at most DAILY_REFRESH_PER_RUN per run; today's point is the
+# live Forever AH market row from this run. Movers come from Battle.net snapshots when a baseline exists.
+DAILY_CACHE_NAME = "fah_daily_cache.json"
+DAILY_CACHE_MAX_DAYS = 31
+DAILY_REFRESH_PER_RUN = 8
+MOVER_H24_RUN_WINDOW_H = (16.0, 32.0)  # per-run snapshot accepted as the "24h ago" baseline
+MOVER_D7_TOL_DAYS = 1.5  # daily rollup accepted as the "7d ago" baseline: 7 +/- 1.5 days back
+MOVER_MIN_SOLD_PER_DAY = 5.0  # same liquidity bar as the Forever AH movers filter
+MOVER_MIN_PREV_MEDIAN = 500  # copper, same as the Forever AH movers filter
+MOVER_MIN_AUCTIONS = 3
+MOVER_TOP_N = 15
 FAH_TOTAL_BUDGET_V2_S = 150
 MAX_FAH_ITEM_LOOKUPS = 8  # Forever AH /items/{id} catalog fallbacks per run
 
@@ -731,6 +746,215 @@ def collapse_daily(raw_points: list[dict], max_days: int = 8) -> list[dict]:
             }
         )
     return out
+
+
+DAILY_POINT_FIELDS = ("ts", "min_unit", "p10_unit", "median_unit", "mean_unit", "quantity", "listings")
+
+
+def load_daily_cache(path: Path) -> dict:
+    """{"version": 1, "items": {"<id>": {"fetched_at": iso, "points": [raw daily points]}}}."""
+    data = load_json(path, {})
+    items = data.get("items") if isinstance(data, dict) else None
+    return {"version": 1, "items": items if isinstance(items, dict) else {}}
+
+
+def save_daily_cache(path: Path, cache: dict) -> None:
+    path.write_text(json.dumps(cache, separators=(",", ":"), sort_keys=True) + "\n", encoding="utf-8")
+
+
+def daily_refresh_plan(cache: dict, item_ids: list[int], now: datetime, cap: int = DAILY_REFRESH_PER_RUN) -> list[int]:
+    """Items whose 30d daily history must be fetched this run, in priority order.
+
+    Uncached items are always due (no cap: there is nothing to fall back to). A cached entry is due once per
+    UTC day -- when it was fetched before today's 00:00 UTC, its newest completed day is still partial --
+    oldest fetch first, at most `cap` per run, so a new UTC day's refresh spreads over a couple of runs."""
+    day_start = now.astimezone(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+    items = cache.get("items") or {}
+    missing, stale = [], []
+    for iid in item_ids:
+        ent = items.get(str(iid))
+        fetched = parse_ts(ent.get("fetched_at")) if isinstance(ent, dict) and ent.get("points") else None
+        if fetched is None:
+            missing.append(iid)
+        elif fetched < day_start:
+            stale.append((fetched, iid))
+    stale.sort()
+    return missing + [iid for _dt, iid in stale[: max(0, cap)]]
+
+
+def merge_daily_points(cached: list[dict] | None, fresh: list[dict] | None, live_row: dict | None, now: datetime) -> list[dict]:
+    """30d daily series = freshly fetched points (else the cached ones) with today's point replaced by the
+    live Forever AH market row of this run (same fields: min/p10/median/mean unit, quantity, listings)."""
+    base = fresh if fresh else (cached or [])
+    by_date: dict[str, dict] = {}
+    for p in base:
+        d = date_key(p.get("ts")) if isinstance(p, dict) else None
+        if d:
+            by_date[d] = {k: p.get(k) for k in DAILY_POINT_FIELDS}
+    if isinstance(live_row, dict) and best_price(live_row):
+        ts = live_row.get("ts") if parse_ts(live_row.get("ts")) else now.strftime("%Y-%m-%dT%H:%M:%SZ")
+        d = date_key(ts)
+        if d:
+            by_date[d] = {k: live_row.get(k) for k in DAILY_POINT_FIELDS}
+            by_date[d]["ts"] = ts
+    cutoff = (now - timedelta(days=DAILY_CACHE_MAX_DAYS)).strftime("%Y-%m-%d")
+    return [by_date[d] for d in sorted(by_date) if d >= cutoff]
+
+
+def bnet_daily_points(full_hist: dict, item_id: int, max_days: int = 8) -> list[dict]:
+    """Daily points (history schema) from Battle.net full-AH daily rollups: min buyout and quantity-weighted
+    median of the 100% AH scan. `price` is the median (rollups carry no p10); tagged by the caller."""
+    out = []
+    for p in bnet_ah.get_item_history(full_hist, item_id)[-max_days:]:
+        if p["median"] <= 0:
+            continue
+        out.append({"date": p["date"], "min_unit": p["min"] or None, "p10_unit": None, "median_unit": p["median"],
+                    "mean_unit": None, "quantity": p["qty"], "listings": p["auctions"], "price": p["median"]})
+    return out
+
+
+def bnet_daily_raw(full_hist: dict, item_id: int) -> list[dict]:
+    """Battle.net daily rollups as raw history points (for cycle metrics when Forever AH has none)."""
+    return [{"ts": p["date"] + "T00:00:00Z", "min_unit": p["min_unit"], "median_unit": p["median_unit"],
+             "quantity": p["quantity"], "listings": p["listings"]}
+            for p in bnet_daily_points(full_hist, item_id, max_days=bnet_ah.HISTORY_MAX_DAYS)]
+
+
+# --------------------------------------------------------------------------- Battle.net movers
+
+
+def bnet_mover_baselines(full_hist: dict, now: datetime) -> dict[str, dict | None]:
+    """Pick the "before" snapshot for each movers window from history written by earlier runs.
+
+    h24: the per-run snapshot closest to 24h ago within 16-32h; else the previous UTC day's daily rollup
+    (the last scan of that day). d7: the daily rollup closest to 7 days ago within +/-1.5 days.
+    Returns {"h24": {...} | None, "d7": {...} | None}; each baseline has kind/label/rows."""
+    now = now.astimezone(timezone.utc)
+    today = now.strftime("%Y-%m-%d")
+    out: dict[str, dict | None] = {"h24": None, "d7": None}
+    best = None
+    lo, hi = MOVER_H24_RUN_WINDOW_H
+    last_run_age_by_day: dict[str, float] = {}
+    for run in bnet_ah.get_runs(full_hist):
+        dt = bnet_ah._parse_iso(run.get("ts"))
+        if dt is None:
+            continue
+        age_h = (now - dt).total_seconds() / 3600.0
+        day = dt.astimezone(timezone.utc).strftime("%Y-%m-%d")
+        last_run_age_by_day[day] = min(age_h, last_run_age_by_day.get(day, age_h))
+        if lo <= age_h <= hi and (best is None or abs(age_h - 24) < abs(best[0] - 24)):
+            best = (age_h, run)
+    dates = [d for d in (full_hist.get("dates") or []) if isinstance(d, str) and d < today]
+    if best is not None:
+        out["h24"] = {"kind": "run", "ts": best[1].get("ts"), "age_h": round(best[0], 1),
+                      "label": f"per-run scan {best[1].get('ts')} ({best[0]:.0f}h ago)"}
+    else:
+        prev_day = (now - timedelta(days=1)).strftime("%Y-%m-%d")
+        # The rollup holds that day's last scan: reject it when that scan is known to be too recent
+        if prev_day in dates and last_run_age_by_day.get(prev_day, hi) >= lo:
+            out["h24"] = {"kind": "rollup", "date": prev_day, "label": f"{prev_day} UTC daily close"}
+    target = now - timedelta(days=7)
+    cands = []
+    for d in dates:
+        try:
+            dd = datetime.strptime(d, "%Y-%m-%d").replace(tzinfo=timezone.utc) + timedelta(hours=12)
+        except ValueError:
+            continue
+        diff = abs((dd - target).total_seconds()) / 86400.0
+        if diff <= MOVER_D7_TOL_DAYS:
+            cands.append((diff, d))
+    if cands:
+        d = min(cands)[1]
+        days_back = (datetime.strptime(today, "%Y-%m-%d") - datetime.strptime(d, "%Y-%m-%d")).days
+        out["d7"] = {"kind": "rollup", "date": d, "days_back": days_back, "label": f"{d} UTC daily close ({days_back}d back)"}
+    return out
+
+
+def _baseline_medians(full_hist: dict, baseline: dict) -> dict[int, int]:
+    if baseline.get("kind") == "run":
+        for run in bnet_ah.get_runs(full_hist):
+            if run.get("ts") == baseline.get("ts"):
+                return {iid: med for iid, (_mn, med, _q, _a) in bnet_ah.decode_run(run).items() if med > 0}
+        return {}
+    dates = full_hist.get("dates") or []
+    if baseline.get("date") not in dates:
+        return {}
+    idx = dates.index(baseline["date"])
+    out: dict[int, int] = {}
+    for key, rows in (full_hist.get("items") or {}).items():
+        if not str(key).isdigit() or not isinstance(rows, list):
+            continue
+        for row in rows:
+            if isinstance(row, list) and len(row) >= 5 and row[0] == idx and row[2] > 0:
+                out[int(key)] = int(row[2])
+                break
+    return out
+
+
+def bnet_movers(
+    bnet_agg: dict[int, dict],
+    full_hist: dict,
+    baseline: dict,
+    window_hours: int,
+    sold_per_day_by_id: dict[int, float],
+    names: dict[int, str],
+) -> dict:
+    """Movers from the 100% Battle.net scan: current listing median vs the baseline snapshot median, same
+    filters as the Forever AH movers endpoint (>= 5 sold/day from Forever AH rows, previous median >= 5s)."""
+    prev = _baseline_medians(full_hist, baseline)
+    rows = []
+    for iid, agg in bnet_agg.items():
+        try:
+            iid = int(iid)
+        except (TypeError, ValueError):
+            continue
+        med, pm, spd = num(agg.get("median")), prev.get(iid), sold_per_day_by_id.get(iid)
+        if not med or not pm or pm < MOVER_MIN_PREV_MEDIAN or spd is None or spd < MOVER_MIN_SOLD_PER_DAY:
+            continue
+        if (num(agg.get("auction_count")) or 0) < MOVER_MIN_AUCTIONS or not names.get(iid):
+            continue
+        chg = round((med - pm) / pm * 100.0, 1)
+        if chg == 0:
+            continue
+        rows.append({
+            "item_id": iid, "name": names[iid], "quality": None, "item_class": None, "item_subclass": None,
+            "median_unit": int(med), "min_unit": agg.get("min_buyout"), "quantity": agg.get("total_qty"),
+            "prev_median_unit": pm, "median_change_pct": chg, "sold_per_day": round(spd, 2), "market_value": None,
+        })
+    risers = sorted((r for r in rows if r["median_change_pct"] > 0), key=lambda r: -r["median_change_pct"])[:MOVER_TOP_N]
+    fallers = sorted((r for r in rows if r["median_change_pct"] < 0), key=lambda r: r["median_change_pct"])[:MOVER_TOP_N]
+    return {"window_hours": window_hours, "risers": risers, "fallers": fallers, "source": "bnet_full_ah",
+            "baseline": baseline.get("label")}
+
+
+# --------------------------------------------------------------------------- batch plan
+
+
+def plan_fah_batch(
+    *,
+    bnet_ok: bool,
+    n_market_chunks: int,
+    hourly_screen_ids: list[int],
+    daily_ids: list[int],
+    hourly_core_ids: list[int],
+    mover_windows: list[int],
+) -> list[tuple[str, int, str]]:
+    """The Forever AH batch as (key, tier, lane) specs in submission order (pure; main() binds the fetchers).
+
+    Daily histories are only the cache refreshes that are due (see daily_refresh_plan) and movers only the
+    windows Battle.net history cannot cover, which keeps the batch inside the ~80s budget at ~7s/request."""
+    specs: list[tuple[str, int, str]] = [("market:tracked", TIER_ESSENTIAL, "main")]
+    specs += [(f"market:candidates{n}", TIER_ESSENTIAL, "main") for n in range(n_market_chunks)]
+    if not bnet_ok:
+        specs += [(f"bulk:{label}", TIER_ESSENTIAL, "main") for label, _p in BULK_MARKET_QUERIES]
+    specs += [(f"crafting:{p}", TIER_ESSENTIAL, "main") for p in ("alchemy", "tailoring")]
+    specs += [(f"hourly:{i}", TIER_HOURLY, "main") for i in hourly_screen_ids]
+    specs += [(f"daily:{i}", TIER_DAILY, "main") for i in daily_ids]
+    specs += [(f"crafting:{p}", TIER_CRAFTING, "main") for p in CRAFTING_PROFESSIONS if p not in ("alchemy", "tailoring")]
+    specs += [(f"hourly:{i}", TIER_CORE_HOURLY, "main") for i in hourly_core_ids]
+    specs += [(f"movers:{'h24' if w == 24 else 'd7'}", TIER_LOW, "slow") for w in mover_windows]
+    specs.append(("deals", TIER_LOW, "slow"))
+    return specs
 
 
 def _trend_over_days(dated_prices: list[tuple[datetime, float]], days_back: int, tol_days: float) -> float | None:
@@ -1758,31 +1982,42 @@ def main() -> int:
         if ready:
             _mid_topup(runner)
 
-    runner = PriorityRunner(workers=FAH_WORKERS, slow_workers=SLOW_LANE_WORKERS, on_done=_on_done)
-    runner.add("market:tracked", lambda: fetch_market(id_to_key), TIER_ESSENTIAL)  # no deadline: run aborts without it
+    # Daily histories: cached per item, refreshed once per UTC day (see daily_refresh_plan)
+    daily_cache_path = DATA_DIR / DAILY_CACHE_NAME
+    daily_cache = load_daily_cache(daily_cache_path)
+    daily_due = daily_refresh_plan(daily_cache, core_ids, now)
+    # Movers: Battle.net snapshots when earlier runs left a baseline; Forever AH only for uncovered windows
+    mover_base = bnet_mover_baselines(full_hist, now) if bnet_ok else {"h24": None, "d7": None}
+    fah_mover_windows = [w for w, k in ((24, "h24"), (168, "d7")) if mover_base.get(k) is None]
+    log(
+        f"daily histories: {len(daily_due)}/{len(core_ids)} due (cache {len(daily_cache['items'])} items); "
+        f"movers: " + ", ".join(f"{k}={'bnet ' + b['label'] if b else 'forever_ah'}" for k, b in mover_base.items())
+    )
+
+    task_fns = {
+        "market:tracked": lambda: fetch_market(id_to_key),
+        "deals": fetch_deals,
+        "movers:h24": lambda: fetch_movers(24),
+        "movers:d7": lambda: fetch_movers(168),
+    }
     for n, chunk in enumerate(market_chunks):
-        runner.add(f"market:candidates{n}", (lambda c=chunk: fetch_market_rows(c)), TIER_ESSENTIAL)
-    if not bnet_ok:
-        # Bulk category pages are only needed when Battle.net is unavailable
-        for label, params in BULK_MARKET_QUERIES:
-            runner.add(f"bulk:{label}", (lambda lb=label, pr=params: fetch_bulk_market_page(lb, pr)), TIER_ESSENTIAL)
-    for prof_name in ("alchemy", "tailoring"):
-        runner.add(f"crafting:{prof_name}", (lambda pid=CRAFTING_PROFESSIONS[prof_name]: fetch_crafting(pid)), TIER_ESSENTIAL)
-    for iid in hourly_screen_ids:
-        runner.add(f"hourly:{iid}", _hourly_task(iid), TIER_HOURLY, deadline=tier_deadline[TIER_HOURLY])
-    for key in HISTORY_KEYS:
-        iid = TRACKED[key][0]
-        runner.add(f"daily:{iid}", (lambda i=iid: fetch_history_raw(i, "day", 30)), TIER_DAILY,
-                   deadline=tier_deadline[TIER_DAILY])
+        task_fns[f"market:candidates{n}"] = lambda c=chunk: fetch_market_rows(c)
+    for label, params in BULK_MARKET_QUERIES:
+        task_fns[f"bulk:{label}"] = lambda lb=label, pr=params: fetch_bulk_market_page(lb, pr)
     for prof_name, prof_id in CRAFTING_PROFESSIONS.items():
-        if prof_name not in ("alchemy", "tailoring"):
-            runner.add(f"crafting:{prof_name}", (lambda pid=prof_id: fetch_crafting(pid)), TIER_CRAFTING,
-                       deadline=tier_deadline[TIER_CRAFTING])
-    for iid in hourly_core_ids:
-        runner.add(f"hourly:{iid}", _hourly_task(iid), TIER_CORE_HOURLY, deadline=tier_deadline[TIER_CORE_HOURLY])
-    runner.add("movers:h24", lambda: fetch_movers(24), TIER_LOW, lane="slow", deadline=tier_deadline[TIER_LOW])
-    runner.add("movers:d7", lambda: fetch_movers(168), TIER_LOW, lane="slow", deadline=tier_deadline[TIER_LOW])
-    runner.add("deals", fetch_deals, TIER_LOW, lane="slow", deadline=tier_deadline[TIER_LOW])
+        task_fns[f"crafting:{prof_name}"] = lambda pid=prof_id: fetch_crafting(pid)
+    for iid in set(hourly_screen_ids) | set(hourly_core_ids):
+        task_fns[f"hourly:{iid}"] = _hourly_task(iid)
+    for iid in daily_due:
+        task_fns[f"daily:{iid}"] = lambda i=iid: fetch_history_raw(i, "day", 30)
+
+    runner = PriorityRunner(workers=FAH_WORKERS, slow_workers=SLOW_LANE_WORKERS, on_done=_on_done)
+    for key, tier, lane in plan_fah_batch(
+        bnet_ok=bnet_ok, n_market_chunks=len(market_chunks), hourly_screen_ids=hourly_screen_ids,
+        daily_ids=daily_due, hourly_core_ids=hourly_core_ids, mover_windows=fah_mover_windows,
+    ):
+        # essential tier has no deadline (the run aborts without the tracked market call)
+        runner.add(key, task_fns[key], tier, lane=lane, deadline=tier_deadline.get(tier))
     n_tasks = runner.pending()
 
     # Catalog enrichment (Blizzard item API, rarely Forever AH) overlaps the Forever AH batch
@@ -1860,26 +2095,60 @@ def main() -> int:
 
     prev_movers = prev.get("movers") or {}
     empty_movers = {"risers": [], "fallers": []}
-    movers = {
-        "h24": keep_prev(res.get("movers:h24"), "movers.h24", prev_movers.get("h24") or {"window_hours": 24, **empty_movers}),
-        "d7": keep_prev(res.get("movers:d7"), "movers.d7", prev_movers.get("d7") or {"window_hours": 168, **empty_movers}),
-    }
+    movers = {}
+    if any(mover_base.values()):
+        # Same-run reuse: Battle.net agg vs the baseline snapshot; sold/day + names from Forever AH rows
+        mover_lookup = build_fah_lookup(list(prev_fah.values()), tracked_items, candidate_rows)
+        spd_by_id = {i: float(r["sold_per_day"]) for i, r in mover_lookup.items() if num(r.get("sold_per_day")) is not None}
+        names = {int(k): v["name"] for k, v in catalog.items() if str(k).isdigit() and isinstance(v, dict) and v.get("name")}
+        names.update({i: r["name"] for i, r in mover_lookup.items() if r.get("name")})
+        for key, hours in (("h24", 24), ("d7", 168)):
+            if mover_base.get(key):
+                try:
+                    movers[key] = bnet_movers(bnet_agg, full_hist, mover_base[key], hours, spd_by_id, names)
+                except Exception as e:  # noqa: BLE001
+                    log(f"WARN Battle.net movers {key} failed ({e})")
+    for key, hours in (("h24", 24), ("d7", 168)):
+        if key not in movers:
+            movers[key] = keep_prev(res.get(f"movers:{key}"), f"movers.{key}",
+                                    prev_movers.get(key) or {"window_hours": hours, **empty_movers})
     deals = keep_prev(res.get("deals"), "deals", prev.get("deals") or [])
     log(f"movers h24={len(movers['h24']['risers'])}/{len(movers['h24']['fallers'])} d7={len(movers['d7']['risers'])}/{len(movers['d7']['fallers'])} deals={len(deals)}")
 
     # Daily history for the core tracked items (8-day compact series for charts & cooldowns)
+    # Cached completed days + fresh refreshes + today's live market row; Battle.net rollups as a fallback
     history: dict[str, dict] = {}
     daily_raw: dict[int, list | None] = {}
+    live_by_id = {it.get("item_id"): it for it in tracked_items if isinstance(it.get("item_id"), int)}
+    now_iso = now.strftime("%Y-%m-%dT%H:%M:%SZ")
     for key in HISTORY_KEYS:
         iid, name = TRACKED[key]
-        raw = res.get(f"daily:{iid}")
-        daily_raw[iid] = raw
-        if raw:
+        fresh = res.get(f"daily:{iid}")
+        ent = daily_cache["items"].get(str(iid)) or {}
+        raw = merge_daily_points(ent.get("points"), fresh, live_by_id.get(iid), now) if (fresh or ent.get("points")) else None
+        meta: dict = {}
+        if fresh:
+            daily_cache["items"][str(iid)] = {"fetched_at": now_iso, "points": [p for p in raw if date_key(p.get("ts")) != now.strftime("%Y-%m-%d")] or raw}
+            meta = {"source": "forever_ah_daily", "fetched_at": now_iso}
+        elif raw:
+            meta = {"source": "forever_ah_daily_cached+live_today", "fetched_at": ent.get("fetched_at")}
+        if raw and len(raw) >= 2:
+            daily_raw[iid] = raw
             pts = collapse_daily(raw, max_days=8)
+        elif bnet_ok and bnet_daily_points(full_hist, iid):
+            daily_raw[iid] = bnet_daily_raw(full_hist, iid)
+            pts = bnet_daily_points(full_hist, iid)
+            meta = {"source": "bnet_daily_rollup"}
         else:
+            daily_raw[iid] = None
             stale.append(f"history.{key}")
             pts = (prev_history.get(key) or {}).get("points") or []
-        history[key] = {"item_id": iid, "name": name, "points": pts}
+            meta = {"source": "previous_snapshot"}
+        history[key] = {"item_id": iid, "name": name, "points": pts, **meta}
+    try:
+        save_daily_cache(daily_cache_path, daily_cache)
+    except OSError as e:
+        log(f"WARN cannot write {DAILY_CACHE_NAME} ({e})")
     hourly_raw: dict[int, list | None] = {
         iid: res.get(f"hourly:{iid}") for iid in hourly_screen_ids + mid_topup_ids + hourly_core_ids
         if f"hourly:{iid}" not in skipped
@@ -2026,6 +2295,9 @@ def main() -> int:
             _sync_changes(cycle_metrics)
         for key in HISTORY_KEYS:
             iid = TRACKED[key][0]
+            cm_t = cycle_metrics.get(str(iid))
+            if cm_t is not None and cm_t.get("resolution") == "day" and iid not in reused_ids and history[key].get("source"):
+                cm_t["daily_source"] = history[key]["source"]
             reused = iid in reused_ids
             if str(iid) not in cycle_metrics and isinstance(prev_cycles.get(str(iid)), dict):
                 cycle_metrics[str(iid)] = prev_cycles[str(iid)]
@@ -2082,6 +2354,11 @@ def main() -> int:
         "forever_ah_requests": GATE.requests,
         "forever_ah_backoffs": GATE.backoffs,
         "phase_durations_s": dict(timer.durations),
+        "daily_history_refreshes": len(daily_due),
+        "section_sources": {
+            **{f"movers.{k}": (v.get("source") or "forever_ah") for k, v in movers.items() if isinstance(v, dict)},
+            **{f"history.{k}": v.get("source") for k, v in history.items() if v.get("source")},
+        },
     }
 
     out = {

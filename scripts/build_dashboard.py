@@ -16,10 +16,13 @@ import html
 import json
 import re
 import sys
+from datetime import timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
+import bnet_ah  # noqa: E402
+import highlights  # noqa: E402
 import quant_engine  # noqa: E402
 import scorecard as scorecard_mod  # noqa: E402
 
@@ -36,6 +39,8 @@ GH_WORKFLOW = "update-ah.yml"
 GH_ACTIONS_URL = f"https://github.com/{GH_REPO}/actions/workflows/{GH_WORKFLOW}"
 GH_PAT_NEW_URL = "https://github.com/settings/personal-access-tokens/new"
 BUILD_MARKER_PATH = ROOT / "data" / "build.json"
+# Drawer price series live next to build.json and are fetched on the first drawer open (keeps index.html lean)
+DRAWER_HISTORY_NAME = "drawer_history.json"
 
 SERIES = ["#3987e5", "#d95926", "#199e70", "#c98500", "#d55181", "#008300"]
 
@@ -349,6 +354,7 @@ def render_scan_settings() -> str:
 
 def render_nav() -> str:
     return """<nav class="quicknav" aria-label="Jump to section">
+  <a href="#highlights">Highlights</a>
   <a href="#overnight">Overnight</a>
   <a href="#plays">Top Plays</a>
   <a href="#audit">Audit Traps</a>
@@ -477,6 +483,18 @@ def _norm(name) -> str:
     return re.sub(r"[^a-z0-9]+", " ", str(name or "").lower()).strip()
 
 
+def quant_key(q: dict, item_id=None, name=None) -> int | None:
+    """Item id under which quant_lookup finds the record (for the drawer / lazy evidence)."""
+    items = q.get("items") or {}
+    if isinstance(item_id, int) and str(item_id) in items:
+        return item_id
+    key = _norm(name)
+    for k, rec in items.items():
+        if key and _norm(rec.get("name")) == key and str(k).isdigit():
+            return int(k)
+    return None
+
+
 def quant_lookup(q: dict, item_id=None, name=None) -> dict | None:
     items = q.get("items") or {}
     if isinstance(item_id, int) and str(item_id) in items:
@@ -500,6 +518,33 @@ def _na(label: str, n_txt: str) -> str:
 
 def _g(c) -> str:
     return esc(fmt_gold(c))
+
+
+def _g_to_copper(g) -> int | None:
+    return int(round(float(g) * 10000)) if isinstance(g, (int, float)) and not isinstance(g, bool) else None
+
+
+def _cost_attr(copper) -> str:
+    """data-cost (copper) read by the budget pills; rows without a known cost are never hidden."""
+    return f' data-cost="{int(copper)}"' if isinstance(copper, (int, float)) and not isinstance(copper, bool) else ""
+
+
+def _v(v) -> str:
+    """data-v sort key for server-rendered numeric cells (static-sort tables)."""
+    return f' data-v="{v:g}"' if isinstance(v, (int, float)) and not isinstance(v, bool) else ""
+
+
+def _drawer_attrs(item_id, name) -> str:
+    if not isinstance(item_id, int) or isinstance(item_id, bool):
+        return ""
+    return f' data-iid="{item_id}" data-name="{esc(name)}"'
+
+
+def _drawer_btn(item_id, name) -> str:
+    if not isinstance(item_id, int) or isinstance(item_id, bool):
+        return ""
+    return (f'<button type="button" class="dr-open" data-iid="{item_id}" aria-haspopup="dialog" aria-controls="drawer" '
+            f'aria-label="Item details: {esc(name)}" title="Price history &amp; full math">⤢</button>')
 
 
 def strategy_winrate_chip(stats: dict | None, strategy: str) -> str:
@@ -627,10 +672,18 @@ def _evidence_details(r: dict, stats: dict | None) -> str:
     return f'<dl class="ev-grid">{"".join(rows)}</dl>'
 
 
-def evidence_body(r: dict | None, stats: dict | None) -> str:
-    """Evidence block for one quant record with a win-rate placeholder (filled per section strategy)."""
+def evidence_body(r: dict | None, stats: dict | None, lazy_id: int | None = None) -> str:
+    """Evidence block for one quant record with a win-rate placeholder (filled per section strategy).
+
+    lazy_id (the record's item id) ships only the summary chips; the page JS fills the identical detail grid from the quant
+    payload ("qx") on first expand, so ~20 server-rendered cards don't each carry ~2 KB of markup."""
     if not isinstance(r, dict):
         return '<div class="ev ev-none">Evidence: insufficient data (no quant record for this item yet)</div>'
+    if isinstance(lazy_id, int) and not isinstance(lazy_id, bool):
+        return (
+            f'<details class="ev" data-ev-iid="{lazy_id}"><summary>{"".join(_evidence_chips(r))}{EV_WR_TOKEN}</summary>'
+            '<dl class="ev-grid"><div><dd class="muted">Loading evidence…</dd></div></dl></details>'
+        )
     return (
         f'<details class="ev"><summary>{"".join(_evidence_chips(r))}{EV_WR_TOKEN}</summary>'
         f"{_evidence_details(r, stats)}</details>"
@@ -649,12 +702,23 @@ QUANT_FIELDS = (
     "liq.score", "liq.auctions", "liq.qty", "liq.q5", "liq.q15", "liq.wall_pct", "liq.sold_per_day",
     "targets.buy", "targets.sell", "targets.buy_cap", "targets.net", "targets.roi_pct", "targets.buy_now",
     "signals", "agree", "conf", "conf_band", "days", "runs", "obs", "conf_parts",
+    "strategy", "bb.mid", "span_d",
 )
+
+
+SIGNAL_STATE = {True: "1", False: "0", None: "-"}
+
+
+def encode_signals(sig: dict | None) -> str:
+    """{"value": True, "trend": None} -> "value:1,trend:-" (a handful of distinct strings across all items,
+    so the payload packer dictionary-encodes the column); decoded by quantRec() in the page JS."""
+    return ",".join(f"{k}:{SIGNAL_STATE.get(v, '-')}" for k, v in (sig or {}).items())
 
 
 def slim_quant(r: dict, stats: dict | None) -> list:
     rec = dict(r)
     rec["conf_parts"] = list(quant_engine.confidence_from_record(r, stats)[2].values())
+    rec["signals"] = encode_signals(r.get("signals"))
     out = []
     for path in QUANT_FIELDS:
         v = rec
@@ -664,9 +728,122 @@ def slim_quant(r: dict, stats: dict | None) -> list:
     return out
 
 
-def render_evidence(r: dict | None, stats: dict | None, strategy: str | None = None) -> str:
+def render_evidence(r: dict | None, stats: dict | None, strategy: str | None = None, lazy_id: int | None = None) -> str:
     strat = strategy or (r or {}).get("strategy") or "Other"
-    return evidence_body(r, stats).replace(EV_WR_TOKEN, strategy_winrate_chip(stats, strat))
+    return evidence_body(r, stats, lazy_id).replace(EV_WR_TOKEN, strategy_winrate_chip(stats, strat))
+
+
+BUDGET_PILLS_G = (50, 100, 250, 500, 0)  # 0 = All
+DEFAULT_BUDGET_G = 250  # the player's current gold
+
+
+def render_budget_bar() -> str:
+    pills = "".join(
+        f'<button type="button" role="radio" data-budget="{g}" aria-checked="{"true" if g == DEFAULT_BUDGET_G else "false"}"'
+        f'{" class=\"active\"" if g == DEFAULT_BUDGET_G else ""}>{f"≤ {g}g" if g else "All"}</button>'
+        for g in BUDGET_PILLS_G
+    )
+    return f"""<div class="budget-bar" id="budget-bar">
+  <span class="budget-lbl" id="budget-lbl">Budget</span>
+  <div class="seg-toggle" role="radiogroup" aria-labelledby="budget-lbl">{pills}</div>
+  <span class="muted small" title="Rows whose required buy cost exceeds the budget are hidden. Per unit: Opportunity Radar (price), Full-AH Scanner (min buyout), Flip Candidates (buy-below). Per suggested quantity / lot: Overnight (qty × buy max = max spend), Crafting (mat cost of one craft), Live Deals (whole-lot buyout). Rows with no known cost always show.">Hides rows whose required buy cost is over budget · per unit (radar, scanner, flips) · per suggested qty/lot (overnight max spend, craft mat cost, deal buyout) ⓘ</span>
+</div>"""
+
+
+def render_drawer() -> str:
+    return """
+<div class="drawer-scrim" id="drawer-scrim" hidden></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dr-title" hidden tabindex="-1">
+  <div class="drawer-head">
+    <div><h2 id="dr-title">Item</h2><p class="muted small" id="dr-sub"></p></div>
+    <button type="button" class="btn icon-btn" id="dr-close" aria-label="Close item details (Esc)">✕</button>
+  </div>
+  <div id="dr-body"></div>
+</aside>"""
+
+
+def _hl_fact(rec: dict | None) -> str:
+    """Compact quant evidence line for a highlight row (observed numbers with n, or insufficient data)."""
+    if not isinstance(rec, dict):
+        return '<span class="ev-na">quant: insufficient data (no record)</span>'
+    parts = []
+    ref, lbl, n = (rec.get("med14"), "14d", rec.get("n14")) if rec.get("med14") is not None else (rec.get("med7"), "7d", rec.get("n7"))
+    parts.append(f"{lbl} med {esc(fmt_gold(ref))} (n={esc(n)})" if ref is not None else f"median: insufficient data (n={esc(rec.get('n7') or 0)})")
+    tr = rec.get("trend") or {}
+    parts.append(f"trend {tr['slope_pct_d']:+.2f}%/d (R² {tr.get('r2') or 0:.2f}, n={tr.get('n')})" if isinstance(tr.get("slope_pct_d"), (int, float))
+                 else f"trend: insufficient data (n={tr.get('n', 0)})")
+    ci, ccls = CONF_BAND_CLS.get(rec.get("conf_band") or "low", CONF_BAND_CLS["low"])
+    return f'{esc(" · ".join(parts))} <span class="badge {ccls}">{ci} Conf {esc(rec.get("conf"))}</span>'
+
+
+def render_highlights(d: dict) -> str:
+    q = _quant(d)
+    q_items = q.get("items") or {}
+    craft_cards = []
+    for prof in highlights.crafting_arbitrage(d, q_items):
+        rows = []
+        for r in prof["rows"]:
+            rows.append(
+                f'<li{_drawer_attrs(r["item_id"], r["name"]) if r["has_quant"] else ""}{_cost_attr(r["cost"])}>'
+                f'<div class="hl-row"><b>{esc(r["recipe"])}</b>{_drawer_btn(r["item_id"], r["name"]) if r["has_quant"] else ""}'
+                f'<span class="hl-net pos">{esc(fmt_gold(r["profit"], signed=True))}</span></div>'
+                f'<div class="reag">mats {esc(fmt_gold(r["cost"]))} → value {esc(fmt_gold(r["value"]))} × 0.95 · ROI {r["roi_pct"]:+.1f}% · {r["spd"]:g} sold/day</div>'
+                f'<div class="reag">{_hl_fact(q_items.get(str(r["item_id"])) if r["item_id"] else None)}</div></li>'
+            )
+        body = f'<ol class="hl-list">{"".join(rows)}</ol>' if rows else (
+            f'<p class="empty">No profitable {esc(prof["prof"])} recipe selling ≥{highlights.MIN_CRAFT_SOLD_PER_DAY:g}/day in this snapshot '
+            f'({prof["n_profitable"]} profitable of {prof["n_rows"]} complete rows).</p>')
+        craft_cards.append(
+            f'<div class="hl-sub"><h4>{esc(prof["prof"])} {prof["skill"]} <span class="muted small">· {prof["n_profitable"]} profitable of {prof["n_rows"]}</span></h4>{body}</div>'
+        )
+    cons = highlights.raid_consumables(q_items)
+    c_rows = []
+
+    def win_cell(avg, n) -> str:
+        return (f'{esc(fmt_gold(avg))} <span class="muted">(n={n})</span>' if avg is not None
+                else f'<span class="ev-na">insufficient data (n={n})</span>')
+
+    for c in cons:
+        if c["verdict"]:
+            win = (f'<span class="pos">Buy</span> {esc(c["buy_window"])} → <span class="info-txt">sell/use</span> {esc(c["sell_window"])}'
+                   f'<div class="reag">spread {c["spread_pct"]:+.1f}% vs {highlights.CUT_BREAKEVEN_PCT:g}% cut breakeven: {esc(c["verdict"])}</div>')
+        else:
+            win = f'<span class="ev-na">not enough samples ({c["late_n"]}/{c["prime_n"]})</span>'
+        c_rows.append(
+            f'<tr{_drawer_attrs(c["item_id"], c["name"])}{_cost_attr(c["cur"])}><td><b>{esc(c["name"])}</b>{_drawer_btn(c["item_id"], c["name"])}'
+            f'<div class="reag">{esc(c["role"])}</div></td><td class="num"{_v(c["cur"])}>{esc(fmt_gold(c["cur"]))}</td>'
+            f'<td class="num">{win_cell(c["late_avg"], c["late_n"])}</td><td class="num">{win_cell(c["prime_avg"], c["prime_n"])}</td>'
+            f'<td class="small">{win}</td></tr>'
+        )
+    missing = highlights.missing_raid_consumables(q_items)
+    miss_txt = f'<p class="muted small">Not observed on this AH: {esc(", ".join(missing))}.</p>' if missing else ""
+    rule = (f'<p class="muted small">A window needs ≥{quant_engine.RUNS_MIN_PER_WINDOW} of our scans (or ≥{quant_engine.HOURLY_MIN_PER_WINDOW} '
+            'Forever AH hourly samples) in both the late-night and prime-time CT windows (last 14 days).</p>')
+    cons_body = (
+        '<div class="tbl-wrap"><table class="data sortable static-sort hl-table"><thead><tr><th>Consumable</th><th class="num">Now (min)</th>'
+        '<th class="num">Late night 10 PM–2 AM CT</th><th class="num">Prime 5–10 PM CT</th><th>Window</th></tr></thead>'
+        f'<tbody>{"".join(c_rows)}</tbody></table></div>{rule}'
+        if c_rows else '<p class="empty">insufficient data (n=0): none of the caster consumables has observations yet.</p>'
+    )
+    return f"""
+<section id="highlights" aria-labelledby="highlights-h">
+  <div class="sec-head"><h2 id="highlights-h">Highlights</h2><p>From observed data only · net after the 5% AH cut · ⤢ opens price history &amp; the full math.</p></div>
+  <div class="hl-grid">
+    <div class="card hl-card">
+      <h3 class="card-h">⚗ Alchemy 300 / Tailoring 240 crafting arbitrage</h3>
+      <p class="muted small">Best net profit per craft (Forever AH market value × 0.95 − mats) among outputs selling ≥{highlights.MIN_CRAFT_SOLD_PER_DAY:g}/day. Verify you know the recipe at your skill.</p>
+      <div class="budget-note muted small" data-for="hl-craft"></div>
+      <div class="hl-split" data-budget="hl-craft">{"".join(craft_cards)}</div>
+    </div>
+    <div class="card hl-card">
+      <h3 class="card-h">☾ Shadow Priest raid-night consumable cycle</h3>
+      <p class="muted small">Caster flasks, elixirs, potions, runes, oils and food: observed late-night vs prime-time CT minimum buyouts with sample counts. Windows are suggested only when both sides have enough samples; a night→prime flip must beat the 5% cut.</p>
+      <div class="budget-note muted small" data-for="hl-cons"></div>
+      <div data-budget="hl-cons">{cons_body}</div>
+      {miss_txt}
+    </div>
+  </div>
+</section>"""
 
 
 def render_watchlist(d: dict) -> str:
@@ -678,9 +855,10 @@ def render_watchlist(d: dict) -> str:
             continue
         rec = quant_lookup(q, t.get("item_id"), t.get("name"))
         cat = MARKET_CAT_LABEL.get(t.get("category") or "other", "Other")
+        dr_id = t.get("item_id") if isinstance(t.get("item_id"), int) else None
         cards.append(
-            f'<article class="wl-item"><div class="wl-head"><b>{esc(t.get("name"))}</b>'
-            f'<span class="prof-tag">{esc(cat)}</span></div>{render_evidence(rec, stats)}</article>'
+            f'<article class="wl-item"{_drawer_attrs(dr_id, t.get("name"))}><div class="wl-head"><b>{esc(t.get("name"))}</b>'
+            f'<span class="wl-tags">{_drawer_btn(dr_id, t.get("name"))}<span class="prof-tag">{esc(cat)}</span></span></div>{render_evidence(rec, stats, lazy_id=quant_key(q, t.get("item_id"), t.get("name")))}</article>'
         )
     body = "".join(cards) or '<p class="empty">No tracked items in this snapshot.</p>'
     meta = (
@@ -689,7 +867,7 @@ def render_watchlist(d: dict) -> str:
     )
     return f"""
 <section id="watchlist" aria-labelledby="watchlist-h">
-  <div class="sec-head"><h2 id="watchlist-h">Tracked Watchlist — Factual Evidence</h2><p>Deterministic quant signals from observed snapshots only (no estimates). Tap a row for medians, SMA/EMA, bands, volatility, intraday CT windows, reset momentum and the confidence breakdown. {esc(meta)}</p></div>
+  <div class="sec-head"><h2 id="watchlist-h">Tracked Watchlist — Factual Evidence</h2><p>Deterministic quant signals from observed snapshots only (no estimates). Tap the evidence line for medians, SMA/EMA, bands, volatility, intraday CT windows, reset momentum and the confidence breakdown; ⤢ (or the card) opens the price-history drawer. {esc(meta)}</p></div>
   <div class="card"><div class="wl-grid">{body}</div></div>
 </section>"""
 
@@ -782,14 +960,18 @@ def render_overnight(d: dict, a: dict) -> str:
             dur = str(r.get("relist_duration") or "12h")
             swin = r.get("best_sell_window_ct") or sell_win
             reason = r.get("reason") or "—"
-            ev_html = render_evidence(quant_lookup(q_on, iid, name), q_on.get("strategies"), "Overnight")
+            rec_on = quant_lookup(q_on, iid, name)
+            dr_id = quant_key(q_on, iid, name) or (iid if isinstance(iid, int) else None)
+            ev_html = render_evidence(rec_on, q_on.get("strategies"), "Overnight", lazy_id=quant_key(q_on, iid, name))
+            # Budget filter: an overnight pick needs its whole suggested quantity -> cost = max spend (copper)
+            cost_attr = _cost_attr(_g_to_copper(r.get("max_budget_g")))
             rows_html.append(
-                f"""<tr class="has-ev">
-  <td data-label="Item"><div class="on-val"><b>{esc(name)}</b>{id_tag}<div class="reag"><span class="badge {ccls}">{ci} {esc(conf.title())}</span></div></div></td>
-  <td data-label="Buy Max (g)" class="num">{esc(buy_txt)}</td>
-  <td data-label="Target Relist (g)" class="num">{esc(sell_txt)}</td>
-  <td data-label="Qty / Max Spend" class="num"><div class="on-val">{esc(qty_txt)}<div class="reag">{esc(budget_txt)} max</div></div></td>
-  <td data-label="Est. Net Profit" class="num {tone(net_val)}"><div class="on-val"><b>{esc(net_txt)}</b>{roi_sub}</div></td>
+                f"""<tr class="has-ev"{_drawer_attrs(dr_id, name)}{cost_attr}>
+  <td data-label="Item"><div class="on-val"><b>{esc(name)}</b>{id_tag}{_drawer_btn(dr_id, name)}<div class="reag"><span class="badge {ccls}">{ci} {esc(conf.title())}</span></div></div></td>
+  <td data-label="Buy Max (g)" class="num"{_v(r.get("buy_max_g"))}>{esc(buy_txt)}</td>
+  <td data-label="Target Relist (g)" class="num"{_v(r.get("relist_target_g"))}>{esc(sell_txt)}</td>
+  <td data-label="Qty / Max Spend" class="num"{_v(r.get("max_budget_g"))}><div class="on-val">{esc(qty_txt)}<div class="reag">{esc(budget_txt)} max</div></div></td>
+  <td data-label="Est. Net Profit" class="num {tone(net_val)}"{_v(net_val)}><div class="on-val"><b>{esc(net_txt)}</b>{roi_sub}</div></td>
   <td data-label="Relist Timer" class="num"><span class="prof-tag">{esc(dur)}</span></td>
   <td data-label="Best Sell Window (CT)" class="small">{esc(swin)}</td>
   <td data-label="Why / Risk" class="small on-why">{esc(reason)}</td>
@@ -800,9 +982,10 @@ def render_overnight(d: dict, a: dict) -> str:
     <div class="on-totals">
       <span>Total max spend: <b>{esc(_fmt_g_num(total_spend))}</b> <span class="muted small">(overnight allocation {esc(_fmt_cap_g(allocation_g))} of {esc(_fmt_cap_g(bankroll))} bankroll)</span></span>
       <span>Total est. net profit (after 5% cut): <b class="{tone(total_net)}">{esc(_fmt_g_num(total_net, signed=True))}</b></span>
+      <span class="budget-note muted small" data-for="overnight"></span>
     </div>
     <div class="tbl-wrap">
-      <table class="data on-table">
+      <table class="data on-table sortable static-sort" data-budget="overnight">
         <thead><tr>
           <th>Item</th>
           <th class="num">Buy Max (g)</th>
@@ -1161,7 +1344,7 @@ def render_scorecard(sc: dict, a: dict) -> str:
             f"<td class=\"num {tone(roi_s)}\">{roi_txt_s}{excl}</td></tr>"
         )
     strat_html = (
-        '<h3 class="card-h">By strategy</h3><div class="tbl-wrap"><table class="data" id="sc-strategy"><thead><tr>'
+        '<h3 class="card-h">By strategy</h3><div class="tbl-wrap"><table class="data sortable static-sort" id="sc-strategy"><thead><tr>'
         '<th>Strategy</th><th class="num">Calls</th><th class="num">Hits</th><th class="num">Misses</th>'
         '<th class="num">Expired</th><th class="num">Open</th><th class="num">Win Rate</th><th class="num">Realized ROI</th>'
         f'</tr></thead><tbody>{"".join(strat_rows)}</tbody></table></div>'
@@ -1192,7 +1375,7 @@ def render_scorecard(sc: dict, a: dict) -> str:
 </tr>"""
             )
         tbl = (
-            '<div class="tbl-wrap tall"><table class="data"><thead><tr>'
+            '<div class="tbl-wrap tall"><table class="data sortable static-sort"><thead><tr>'
             '<th>Item / Call</th><th>Type</th><th>Status</th>'
             '<th class="num">Max Buy</th><th class="num">Target Sell</th><th class="num">Last Price</th>'
             '<th class="num">Net ROI</th><th class="num">Date</th>'
@@ -1260,7 +1443,7 @@ def render_opportunity_radar(d: dict) -> str:
 def render_charts() -> str:
     return """
 <section id="charts" aria-labelledby="charts-h">
-  <div class="sec-head"><h2 id="charts-h">7-Day Price Charts</h2><p>Daily p10 prices from Forever AH. Hover for exact values; click legend items to hide a series.</p></div>
+  <div class="sec-head"><h2 id="charts-h">7-Day Price Charts</h2><p>Daily p10 prices from Forever AH (Battle.net daily median only where a series is marked so). Hover for exact values; click legend items to hide a series. Chart.js loads when this section scrolls into view.</p></div>
   <div class="charts">
     <div class="card chart-card">
       <div class="chart-head">
@@ -1341,12 +1524,14 @@ def render_patterns_flips(a: dict) -> str:
         for f in flips:
             risk = (f.get("risk") or "medium").lower()
             ricon, rcls = RISK_META.get(risk, RISK_META["medium"])
+            buy_g = parse_gold(f.get("buy_below"))
+            # Budget filter: flip candidates are priced per unit (batch sizes are free text) -> cost = buy-below/unit
             rows.append(
-                f"""<tr><td><b>{esc(f.get("item"))}</b><div class="muted small">{esc(f.get("note"))}</div></td>
-<td class="num">{esc(f.get("buy_below"))}</td><td class="num">{esc(f.get("target_sell"))}</td><td>{esc(f.get("batch_size"))}</td>
+                f"""<tr{_cost_attr(_g_to_copper(buy_g))}><td><b>{esc(f.get("item"))}</b><div class="muted small">{esc(f.get("note"))}</div></td>
+<td class="num"{_v(buy_g)}>{esc(f.get("buy_below"))}</td><td class="num"{_v(parse_gold(f.get("target_sell")))}>{esc(f.get("target_sell"))}</td><td>{esc(f.get("batch_size"))}</td>
 <td class="num pos">{esc(f.get("est_margin"))}</td><td>{esc(f.get("posting_window"))}</td><td><span class="badge {rcls}">{ricon} {esc(risk.title())}</span></td></tr>"""
             )
-        flip_html = f"""<div class="tbl-wrap"><table class="data"><thead><tr><th>Item</th><th class="num">Buy Below</th><th class="num">Target Sell</th><th>Batch Size</th><th class="num">Est. Margin</th><th>Posting Window</th><th>Risk</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>"""
+        flip_html = f"""<p class="budget-note muted small" data-for="flipcands"></p><div class="tbl-wrap"><table class="data sortable static-sort" data-budget="flipcands"><thead><tr><th>Item</th><th class="num">Buy Below</th><th class="num">Target Sell</th><th>Batch Size</th><th class="num">Est. Margin</th><th>Posting Window</th><th>Risk</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>"""
     else:
         flip_html = '<p class="empty">No flip candidates cleared the bar this snapshot — don\'t force flips.</p>'
     note = f'<p class="flip-note">{esc(a.get("flip_market_note"))}</p>' if a.get("flip_market_note") else ""
@@ -1360,7 +1545,7 @@ def render_patterns_flips(a: dict) -> str:
     {flip_html}
   </div>
   <div class="card">
-    <h3 class="card-h">Live Filtered Market Deals <span class="muted small">≥10 sold/day · 10–80% below market value · sorted by sellable profit</span></h3>
+    <h3 class="card-h">Live Filtered Market Deals <span class="muted small">≥10 sold/day · 10–80% below market value · sorted by sellable profit · <span id="deal-count"></span></span></h3>
     <div class="tbl-wrap">
       <table class="data sortable" id="deal-table">
         <thead><tr>
@@ -1392,6 +1577,7 @@ def render_movers() -> str:
         <button type="button" data-win="d7">7d</button>
       </div>
     </div>
+    <p class="muted small" id="mover-src"></p>
     <div class="movers">
       <div><h3 class="card-h">▲ Risers</h3><div class="tbl-wrap"><table class="data" id="risers"><tbody></tbody></table></div></div>
       <div><h3 class="card-h">▼ Fallers</h3><div class="tbl-wrap"><table class="data" id="fallers"><tbody></tbody></table></div></div>
@@ -1411,7 +1597,44 @@ def render_footer() -> str:
 # --------------------------------------------------------------------------- payload
 
 
-def build_payload(d: dict) -> dict:
+DRAWER_HISTORY_DAYS = 30  # Battle.net daily rollups shipped per item for the drawer chart
+DRAWER_RUN_DAYS = 14  # per-run snapshot window (same as the quant engine's intraday window)
+
+
+def drawer_history(history: dict | None, item_ids) -> dict:
+    """Observed series for the item drawer, compact: {"dates": [...], "runs": [ts...], "items": {id: [first
+    date index, [daily median...], [daily min...], [run index...], [run min buyout...]]}}. Daily arrays are
+    aligned from the first observed date (0 = no row that day)."""
+    if not isinstance(history, dict) or not history:
+        return {"dates": [], "runs": [], "items": {}}
+    dates = list(history.get("dates") or [])[-DRAWER_HISTORY_DAYS:]
+    d_idx = {dt: i for i, dt in enumerate(dates)}
+    wanted = {int(i) for i in item_ids if str(i).isdigit()}
+    metas, run_index = bnet_ah.build_run_index(history, item_ids=wanted)
+    cutoff = ""
+    if metas and metas[-1].get("ts"):
+        last = bnet_ah._parse_iso(metas[-1]["ts"])
+        if last is not None:
+            cutoff = (last - timedelta(days=DRAWER_RUN_DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    keep_runs = [i for i, m in enumerate(metas) if (m.get("ts") or "") >= cutoff]
+    run_pos = {r: j for j, r in enumerate(keep_runs)}
+    items: dict[str, list] = {}
+    for iid in sorted(wanted):
+        pts = [p for p in bnet_ah.get_item_history(history, iid) if p["date"] in d_idx and p["median"] > 0]
+        runs = [(run_pos[idx], mn) for idx, mn, _med, _q, _a in run_index.get(iid) or [] if idx in run_pos and mn > 0]
+        if not pts and not runs:
+            continue
+        first = d_idx[pts[0]["date"]] if pts else 0
+        span = (d_idx[pts[-1]["date"]] - first + 1) if pts else 0
+        med, mn = [0] * span, [0] * span
+        for p in pts:
+            med[d_idx[p["date"]] - first] = p["median"]
+            mn[d_idx[p["date"]] - first] = p["min"]
+        items[str(iid)] = [first, med, mn, [r for r, _ in runs], [m for _, m in runs]]
+    return {"dates": dates, "runs": [metas[i].get("ts") for i in keep_runs], "items": items}
+
+
+def build_payload(d: dict, history: dict | None = None, drawer_ids=()) -> dict:
     hist = d.get("history") or {}
     cds = d.get("cooldown_margins") or {}
 
@@ -1491,6 +1714,7 @@ def build_payload(d: dict) -> dict:
 
     opp_rows = [
         {
+            "id": it.get("item_id"),
             "name": it.get("name"),
             "cat": it.get("category") or "other",
             "cat_label": MARKET_CAT_LABEL.get(it.get("category") or "other", "Other"),
@@ -1538,7 +1762,10 @@ def build_payload(d: dict) -> dict:
 
     def slim_movers(m):
         keep = ("name", "median_change_pct", "median_unit", "prev_median_unit", "sold_per_day")
-        return {side: [{k: r.get(k) for k in keep} for r in (m or {}).get(side) or []] for side in ("risers", "fallers")}
+        out = {side: [{k: r.get(k) for k in keep} for r in (m or {}).get(side) or []] for side in ("risers", "fallers")}
+        out["src"] = (m or {}).get("source") or "forever_ah"
+        out["base"] = (m or {}).get("baseline")
+        return out
 
     movers = d.get("movers") or {}
     fah = d.get("full_ah") or {}
@@ -1571,9 +1798,19 @@ def build_payload(d: dict) -> dict:
                         "total_qty": r.get("total_qty"),
                         "auction_count": r.get("auction_count"),
                         "reason": r.get("reason") or "",
-                        "anomaly_score": r.get("anomaly_score") or 0,
                     }
                 )
+
+    # Drawer: quant for server-rendered rows/cards (overnight, watchlist, highlights) not already in "q",
+    # observed price series for every drawer-able item, Forever AH daily p10 for tracked items.
+    qx_ids = sorted({str(i) for i in drawer_ids if str(i) in q_items} - ev_ids, key=int)
+    hist_ids = set(ev_ids) | set(qx_ids) | {str(r["id"]) for r in opp_rows if isinstance(r.get("id"), int)}
+    fah_daily = {}
+    for k, h in hist.items():
+        if isinstance(h, dict) and isinstance(h.get("item_id"), int):
+            pts = [p for p in h.get("points") or [] if isinstance(p, dict) and p.get("price")]
+            if pts:
+                fah_daily[str(h["item_id"])] = [[p["date"] for p in pts], [p["price"] for p in pts], h.get("source") or "forever_ah_daily"]
 
     return {
         "colors": SERIES,
@@ -1589,9 +1826,72 @@ def build_payload(d: dict) -> dict:
         # per-strategy win-rate chips; rendered by evidenceHTML() in JS.
         "qf": list(QUANT_FIELDS),
         "q": {iid: slim_quant(q_items[iid], q.get("strategies")) for iid in sorted(ev_ids, key=int)},
+        "qx": {iid: slim_quant(q_items[iid], q.get("strategies")) for iid in qx_ids},
         "cw": dict(quant_engine.CONF_WEIGHTS),
         "wr": {name: strategy_winrate_chip(q.get("strategies"), name) for name in scorecard_mod.STRATEGIES},
+        "h": drawer_history(history, hist_ids),
+        "fd": fah_daily,
+        "tgt": quant_engine.TARGET_NET_ROI * 100,
     }
+
+
+# --------------------------------------------------------------------------- payload compaction
+# Lossless, generic: lists of same-keyed dicts become column tables ({"$t": keys, "c": columns}), dicts of
+# equal-length arrays become column maps ({"$m": keys, "c": columns}), and string/bool columns with many
+# repeats become dictionaries ({"$d": distinct values, "i": indices}). unpack() (and the JS mirror in the
+# page) restores the exact original structure.
+PACK_TABLE, PACK_MAP, PACK_DICT = "$t", "$m", "$d"
+
+
+def _pack_col(vals: list):
+    if len(vals) >= 6 and all(v is None or isinstance(v, (str, bool)) for v in vals) or (
+            len(vals) >= 6 and len({json.dumps(v) for v in vals}) == 1 and not isinstance(vals[0], (dict, list))):
+        uniq = list(dict.fromkeys(vals))
+        if len(uniq) == 1:
+            return {PACK_DICT: uniq, "n": len(vals)}
+        if len(uniq) * 2 <= len(vals):
+            idx = {v: i for i, v in enumerate(uniq)}
+            return {PACK_DICT: uniq, "i": [idx[v] for v in vals]}
+    return pack(vals)  # a column of same-keyed dicts becomes a nested table
+
+
+def pack(obj):
+    if isinstance(obj, float) and obj.is_integer() and abs(obj) < 2**53:
+        return int(obj)  # 7.0 -> 7: identical once parsed by JS (and == in Python)
+    if isinstance(obj, list):
+        if len(obj) >= 3 and all(isinstance(r, dict) and r for r in obj):
+            keys = list(obj[0])
+            if all(list(r) == keys for r in obj):
+                return {PACK_TABLE: keys, "c": [_pack_col([r[k] for r in obj]) for k in keys]}
+        return [pack(v) for v in obj]
+    if isinstance(obj, dict):
+        vals = list(obj.values())
+        if len(vals) >= 3 and all(isinstance(v, list) for v in vals):
+            n = len(vals[0])
+            if n and all(len(v) == n for v in vals):
+                return {PACK_MAP: list(obj), "c": [_pack_col([v[i] for v in vals]) for i in range(n)]}
+        return {k: pack(v) for k, v in obj.items()}
+    return obj
+
+
+def _unpack_col(c):
+    if isinstance(c, dict) and PACK_DICT in c:
+        return [c[PACK_DICT][0]] * c["n"] if "n" in c else [c[PACK_DICT][i] for i in c["i"]]
+    return unpack(c)
+
+
+def unpack(obj):
+    if isinstance(obj, list):
+        return [unpack(v) for v in obj]
+    if isinstance(obj, dict):
+        if PACK_TABLE in obj:
+            cols = [_unpack_col(c) for c in obj["c"]]
+            return [dict(zip(obj[PACK_TABLE], row)) for row in zip(*cols)]
+        if PACK_MAP in obj:
+            cols = [_unpack_col(c) for c in obj["c"]]
+            return {k: [c[i] for c in cols] for i, k in enumerate(obj[PACK_MAP])}
+        return {k: unpack(v) for k, v in obj.items()}
+    return obj
 
 
 def embed_json(obj) -> str:
@@ -1845,6 +2145,54 @@ table.sortable th.sorted.asc::after{content:" ▲";opacity:1;color:var(--gold)}
 .movers{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .chg{font-weight:700}
 
+/* Wave 4: budget pills, highlights, drawer, lazy sections */
+.budget-bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:10px;padding:8px 10px;background:rgba(13,13,13,.92);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:12px}
+.budget-lbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--gold)}
+.budget-bar .muted{flex:1;min-width:220px}
+.budget-note:empty{display:none}
+[data-cost][hidden],tr.ev-row[hidden]{display:none!important}
+main>section:not(.hero):not(#highlights):not(#overnight){content-visibility:auto;contain-intrinsic-size:auto 900px}
+.hl-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:14px}
+.hl-card{margin-top:14px}
+.hl-grid>*,.hl-split>*{min-width:0}
+.hl-split{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.hl-sub h4{font-size:13px;color:var(--gold-2);margin-bottom:6px}
+.hl-list{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:13px}
+.hl-list li[data-iid]{cursor:pointer}
+.hl-table td:first-child{min-width:170px}
+.hl-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.hl-net{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}
+.wl-tags{display:inline-flex;gap:6px;align-items:center}
+tr[data-iid],.wl-item[data-iid]{cursor:pointer}
+.dr-open{font:inherit;font-size:12px;line-height:1;margin-left:6px;padding:3px 6px;min-width:26px;min-height:24px;border-radius:7px;border:1px solid var(--line);background:var(--surface-2);color:var(--gold-2);cursor:pointer;vertical-align:middle}
+.dr-open:hover{border-color:var(--gold)}
+.dr-open:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.drawer-scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(760px,100%);overflow-y:auto;z-index:41;background:var(--surface);border-left:1px solid var(--ring);box-shadow:-20px 0 60px rgba(0,0,0,.5);padding:16px 20px 28px;overscroll-behavior:contain}
+.drawer[hidden],.drawer-scrim[hidden]{display:none}
+.drawer:focus{outline:none}
+body.drawer-open{overflow:hidden}
+.drawer-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;position:sticky;top:-16px;background:var(--surface);padding:6px 0 10px;z-index:2;border-bottom:1px solid var(--line)}
+.drawer-head h2{font-size:18px}
+.drawer-head p{margin:2px 0 0}
+.dr-h{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:16px 0 8px}
+.dr-chart{position:relative}
+.dr-chart svg{width:100%;height:auto;display:block;touch-action:pan-y}
+.dr-grid-l{stroke:var(--line);stroke-width:1}
+.dr-ax{fill:var(--muted);font-size:10px;font-variant-numeric:tabular-nums}
+.dr-lbl{fill:var(--ink-2);font-size:10px}
+.dr-ref{stroke:var(--ink-2);stroke-width:1;stroke-dasharray:2 3;opacity:.7}
+.dr-band{fill:rgba(255,255,255,.05)}
+.dr-cross{stroke:var(--axis);stroke-width:1}
+.dr-tip{position:absolute;top:6px;min-width:150px;background:#0d0d0d;border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:6px 9px;font-size:12px;pointer-events:none}
+.dr-legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--ink-2);margin-top:6px}
+.sw{display:inline-block;width:14px;height:0;border-top:2px solid var(--c);margin-right:5px;vertical-align:middle}
+.sw.dash{border-top-style:dashed}
+.sw.dot{width:8px;height:8px;border:0;border-radius:50%;background:var(--c)}
+.dr-grid{grid-template-columns:1fr}
+@media (max-width:1100px){.hl-grid{grid-template-columns:1fr}}
+@media (max-width:700px){.hl-split{grid-template-columns:1fr}.drawer{padding:12px 14px 24px}.budget-bar{position:static}}
+
 footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-2)}
 footer p{margin:6px 0}
 
@@ -1931,8 +2279,83 @@ dialog.modal::backdrop{background:rgba(0,0,0,.65)}
 JS = r"""
 (function(){
   "use strict";
-  const P = JSON.parse(document.getElementById("payload").textContent);
+  /* ---------------- payload (compact columnar encoding, see build_dashboard.pack) ---------------- */
+  function unpackCol(c){
+    if (c && !Array.isArray(c) && c.$d) return c.i ? c.i.map(i => c.$d[i]) : new Array(c.n).fill(c.$d[0]);
+    return unpack(c);
+  }
+  function unpack(o){
+    if (Array.isArray(o)) return o.map(unpack);
+    if (o && typeof o === "object") {
+      if (o.$t) {
+        const cols = o.c.map(unpackCol), n = cols.length ? cols[0].length : 0, out = new Array(n);
+        for (let i = 0; i < n; i++) { const r = {}; o.$t.forEach((k, j) => { r[k] = cols[j][i]; }); out[i] = r; }
+        return out;
+      }
+      if (o.$m) {
+        const cols = o.c.map(unpackCol), out = {};
+        o.$m.forEach((k, i) => { out[k] = cols.map(c => c[i]); });
+        return out;
+      }
+      const r = {};
+      for (const k in o) r[k] = unpack(o[k]);
+      return r;
+    }
+    return o;
+  }
+  const P = unpack(JSON.parse(document.getElementById("payload").textContent));
   const C = P.colors;
+  P.q = P.q || {}; P.qx = P.qx || {};
+  let histPromise = null;
+  function loadHist(){
+    // drawer price series: data/drawer_history.json, fetched once on the first drawer open
+    if (P.h) return Promise.resolve(P.h);
+    if (!histPromise) histPromise = fetch(P.hsrc, {cache: "force-cache"})
+      .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(h => { P.h = h; return h; })
+      .catch(e => { histPromise = null; throw e; });
+    return histPromise;
+  }
+
+  /* ---------------- perf helpers: debounce + lazy (render near viewport, idle fallback) ---------------- */
+  function debounce(fn, ms){
+    let t = null;
+    return function(){ const a = arguments, self = this; clearTimeout(t); t = setTimeout(() => fn.apply(self, a), ms); };
+  }
+  const SEARCH_DEBOUNCE_MS = 150;
+  function onSearch(id, fn){
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("input", debounce(e => fn(e.target.value.trim()), SEARCH_DEBOUNCE_MS));
+  }
+  const lazyQueue = [];
+  function whenVisible(id, fn){
+    const el = document.getElementById(id);
+    if (!el) return;
+    let done = false;
+    const run = () => { if (done) return; done = true; try { fn(); } catch (e) { console.error(e); } };
+    lazyQueue.push(run);
+    if (!("IntersectionObserver" in window)) { run(); return; }
+    const io = new IntersectionObserver(entries => {
+      if (entries.some(en => en.isIntersecting)) { io.disconnect(); run(); }
+    }, {rootMargin: "600px 0px"});
+    io.observe(el);
+  }
+  function drainLazy(){
+    // safe fallback: render whatever is still pending, one section per idle slot
+    const idle = window.requestIdleCallback || (cb => setTimeout(cb, 200));
+    const next = () => { const f = lazyQueue.shift(); if (!f) return; f(); idle(next, {timeout: 2000}); };
+    idle(next, {timeout: 2000});
+  }
+  if (document.readyState === "complete") setTimeout(drainLazy, 1500);
+  else window.addEventListener("load", () => setTimeout(drainLazy, 1500));
+
+  /* ---------------- budget pills (copper; 0 = All) ---------------- */
+  const BUDGET_KEY = "fahd_budget_g";
+  let budgetG = 250;
+  try { const v = localStorage.getItem(BUDGET_KEY); if (v !== null && /^\d+$/.test(v)) budgetG = +v; } catch (e) { /* storage off */ }
+  const budgetRenders = [];
+  function overBudget(cost){ return budgetG > 0 && typeof cost === "number" && isFinite(cost) && cost > budgetG * 10000; }
+  function budgetNote(hidden){ return hidden ? hidden + " over the " + budgetG + "g budget hidden" : ""; }
 
   function gold(c, signed){
     if (c === null || c === undefined || isNaN(c)) return "—";
@@ -1962,7 +2385,7 @@ JS = r"""
   function num(v){ return (typeof v === "number" && isFinite(v)) ? v : null; }
   /* ---------------- factual evidence (mirror of build_dashboard.evidence_body) ---------------- */
   function quantRec(id){
-    const vals = P.q && P.q[String(id)];
+    const vals = P.q[String(id)] || P.qx[String(id)];
     if (!vals) return null;
     const r = {};
     P.qf.forEach((path, i) => {
@@ -1970,6 +2393,11 @@ JS = r"""
       keys.slice(0, -1).forEach(k => { o = o[k] = o[k] || {}; });
       o[keys[keys.length - 1]] = vals[i];
     });
+    if (typeof r.signals === "string") {  // "value:1,trend:-" (see build_dashboard.encode_signals)
+      const sg = {};
+      r.signals.split(",").filter(Boolean).forEach(kv => { const p = kv.split(":"); sg[p[0]] = p[1] === "1" ? true : p[1] === "0" ? false : null; });
+      r.signals = sg;
+    }
     return r;
   }
   const EVN = v => (v === null || v === undefined) ? "—" : esc(v);
@@ -2008,6 +2436,11 @@ JS = r"""
     else c.push(na("Buy/sell targets", "n=" + (r.n7 || 0) + " days in 7d"));
     const b = BAND[r.conf_band] || BAND.low, ag = r.agree || [0, 0];
     c.push('<span class="badge ' + b[1] + '" title="Confidence 0–100 · signals agreeing ' + ag[0] + "/" + ag[1] + '">' + b[0] + " Conf " + EVN(r.conf) + "</span>");
+    return '<details class="ev"><summary>' + c.join("") + ((P.wr && P.wr[strat]) || "") + '</summary><dl class="ev-grid">' + evidenceRows(r).join("") + "</dl></details>";
+  }
+  function evidenceRows(r){
+    const tr = r.trend || {}, it = r.intraday || {}, prime = it.prime || {}, lq = r.liq || {}, tg = r.targets || {};
+    const ag = r.agree || [0, 0];
     const d = [];
     d.push(evRow("Median 7d / 14d", gn(r.med7, r.n7) + " · " + gn(r.med14, r.n14)));
     d.push(evRow("SMA 7d / 14d", gn(r.sma7, r.n7) + " · " + gn(r.sma14, r.n14)));
@@ -2028,8 +2461,15 @@ JS = r"""
     const cp = r.conf_parts || [];
     d.push(evRow("Confidence", "<b>" + EVN(r.conf) + "</b>/100 = " + Object.keys(P.cw).map((k, i) => CPL[k] + " " + (+(cp[i] || 0).toFixed(1)) + "/" + P.cw[k]).join(" · ")));
     d.push(evRow("Data", EVN(r.days) + " days observed · " + EVN(r.runs) + " per-run snapshots · " + EVN(r.obs) + " obs in 14d"));
-    return '<details class="ev"><summary>' + c.join("") + ((P.wr && P.wr[strat]) || "") + '</summary><dl class="ev-grid">' + d.join("") + "</dl></details>";
+    return d;
   }
+  document.addEventListener("toggle", e => {
+    const det = e.target;
+    if (!det.matches || !det.matches("details.ev[data-ev-iid]") || !det.open || det.dataset.filled) return;
+    const r = quantRec(det.dataset.evIid), dl = det.querySelector("dl");
+    if (dl) dl.innerHTML = r ? evidenceRows(r).join("") : '<div><dd class="ev-na">insufficient data (no quant record)</dd></div>';
+    det.dataset.filled = "1";
+  }, true);
   function evidence(id, strat){
     if (id === null || id === undefined) return "";
     const r = quantRec(id);
@@ -2051,11 +2491,13 @@ JS = r"""
   dataTable(document.getElementById("table-trend"), P.trend.labels, P.trend.series, v => gold(v));
 
   /* ---------------- charts ---------------- */
-  if (typeof window.Chart === "undefined") {
+  function chartsOffline(){
     const off = document.getElementById("chart-offline");
     if (off) off.hidden = false;
     document.querySelectorAll(".chart-box").forEach(b => { b.innerHTML = '<p class="empty">Chart unavailable offline — open “View data table”.</p>'; b.style.height = "auto"; });
-  } else {
+  }
+  function initCharts(){
+    if (typeof window.Chart === "undefined") { chartsOffline(); return; }
     Chart.defaults.color = "#c3c2b7";
     Chart.defaults.font.family = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
     Chart.defaults.borderColor = "#2c2c2a";
@@ -2113,49 +2555,68 @@ JS = r"""
     });
   }
 
+  whenVisible("charts", () => {
+    if (typeof window.Chart !== "undefined") { initCharts(); return; }
+    const sc = document.createElement("script");
+    sc.src = "__CHART_JS__";
+    sc.async = true;
+    sc.onload = initCharts;
+    sc.onerror = chartsOffline;
+    document.head.appendChild(sc);
+  });
+
   /* ---------------- sortable helper ---------------- */
+  function markSorted(table, th, dir){
+    table.querySelectorAll("th").forEach(x => { x.classList.remove("sorted", "asc", "desc"); if (x.hasAttribute("aria-sort")) x.setAttribute("aria-sort", "none"); });
+    th.classList.add("sorted", dir);
+    th.setAttribute("aria-sort", dir === "asc" ? "ascending" : "descending");
+  }
   function sortable(table, state, render){
     if (!table) return;
     table.querySelectorAll("th[data-key]").forEach(th => {
       th.tabIndex = 0;
+      th.setAttribute("aria-sort", th.dataset.key === state.key ? (state.dir === "asc" ? "ascending" : "descending") : "none");
       const go = () => {
         const k = th.dataset.key;
         state.dir = (state.key === k && state.dir === "desc") ? "asc" : "desc";
         state.key = k;
-        table.querySelectorAll("th").forEach(x => x.classList.remove("sorted", "asc", "desc"));
-        th.classList.add("sorted", state.dir);
+        markSorted(table, th, state.dir);
         render();
       };
       th.addEventListener("click", go);
       th.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
     });
   }
-  function cmp(key, dir){
-    return (a, b) => {
-      const x = a[key], y = b[key];
-      let r;
-      if (typeof x === "number" || typeof y === "number") r = (num(x) ?? -Infinity) - (num(y) ?? -Infinity);
-      else r = String(x || "").localeCompare(String(y || ""));
-      return dir === "asc" ? r : -r;
-    };
+  function cmpVals(x, y, dir){
+    const nx = x === null || x === undefined || x === "" || (typeof x === "number" && !isFinite(x));
+    const ny = y === null || y === undefined || y === "" || (typeof y === "number" && !isFinite(y));
+    if (nx || ny) return nx === ny ? 0 : (nx ? 1 : -1);  // missing values sort last in both directions
+    const r = (typeof x === "number" && typeof y === "number") ? x - y : String(x).localeCompare(String(y), "en", {numeric: true, sensitivity: "base"});
+    return dir === "asc" ? r : -r;
   }
+  function cmp(key, dir){ return (a, b) => cmpVals(a[key], b[key], dir); }
+  function drBtn(id, name){
+    return (id === null || id === undefined) ? "" : '<button type="button" class="dr-open" data-iid="' + esc(id) + '" aria-haspopup="dialog" aria-controls="drawer" aria-label="Item details: ' + esc(name) + '" title="Price history &amp; full math">⤢</button>';
+  }
+  function drAttrs(id, name){ return (id === null || id === undefined) ? "" : ' data-iid="' + esc(id) + '" data-name="' + esc(name) + '"'; }
 
   /* ---------------- full-AH opportunity scanner ---------------- */
   const fahTable = document.getElementById("fah-table");
-  if (fahTable && P.full_ah && P.full_ah.length) {
+  if (fahTable && P.full_ah && P.full_ah.length) whenVisible("full-ah", () => {
     const fahState = {key: "spread_pct", dir: "desc", sig: "all", q: ""};
     const fahBody = fahTable.querySelector("tbody");
     function renderFah(){
       const q = fahState.q.toLowerCase();
+      let hidden = 0;
       const rows = P.full_ah.filter(r =>
         (fahState.sig === "all" || r.signal === fahState.sig) &&
         (!q || (r.name + " " + r.cat_label + " #" + r.item_id + " " + r.reason).toLowerCase().includes(q))
-      ).sort(cmp(fahState.key, fahState.dir));
+      ).filter(r => overBudget(r.min_buyout) ? (hidden++, false) : true).sort(cmp(fahState.key, fahState.dir));
       fahBody.innerHTML = rows.length ? rows.map(r => {
         const refLbl = r.ref_source === "14d_median" ? "14d med" : "AH med";
         const w5p = num(r.wall_ratio_5pct) !== null ? (r.wall_ratio_5pct * 100).toFixed(0) + "%" : "—";
         const wallCls = (num(r.wall_ratio_5pct) >= 0.55) ? "neg" : (num(r.wall_ratio_5pct) <= 0.2 ? "pos" : "");
-        return "<tr><td><b>" + esc(r.name) + '</b> <span class="muted small">#' + esc(r.item_id) + '</span>' +
+        return "<tr" + drAttrs(r.item_id, r.name) + "><td><b>" + esc(r.name) + '</b> <span class="muted small">#' + esc(r.item_id) + '</span>' + drBtn(r.item_id, r.name) +
           '<div class="reag">' + esc(r.cat_label) + " · " + esc(r.reason) + "</div>" + evidence(r.signal === "buyout_wall_trap" ? null : r.item_id, "Flips") + "</td>" +
           '<td><span class="badge ' + esc(r.sig_cls) + '">' + esc(r.sig_label) + "</span></td>" +
           '<td class="num">' + gold(r.min_buyout) + "</td>" +
@@ -2166,8 +2627,9 @@ JS = r"""
           '<td class="num ' + tone(r.net_unit_profit) + '"><b>' + gold(r.net_unit_profit, true) + '</b><div class="reag">' + pct(r.net_roi_pct) + "</div></td></tr>";
       }).join("") : '<tr><td colspan="8" class="empty">No Full-AH signals match this filter.</td></tr>';
       const cnt = document.getElementById("fah-count");
-      if (cnt) cnt.textContent = rows.length + " signals";
+      if (cnt) cnt.textContent = rows.length + " signals" + (hidden ? " · " + budgetNote(hidden) : "");
     }
+    budgetRenders.push(renderFah);
     sortable(fahTable, fahState, renderFah);
     const ftabs = document.getElementById("fah-tabs");
     if (ftabs) ftabs.addEventListener("click", e => {
@@ -2175,14 +2637,13 @@ JS = r"""
       ftabs.querySelectorAll("button").forEach(b => b.classList.toggle("active", b === btn));
       fahState.sig = btn.dataset.sig; renderFah();
     });
-    const fs = document.getElementById("fah-search");
-    if (fs) fs.addEventListener("input", e => { fahState.q = e.target.value.trim(); renderFah(); });
+    onSearch("fah-search", v => { fahState.q = v; renderFah(); });
     renderFah();
-  }
+  });
 
   /* ---------------- cycle timing table ---------------- */
   const cycleTable = document.getElementById("cycle-table");
-  if (cycleTable && P.cycles && P.cycles.length) {
+  if (cycleTable && P.cycles && P.cycles.length) whenVisible("cycles", () => {
     const cycleState = {key: "peak_prem", dir: "desc", q: ""};
     const cycleBody = cycleTable.querySelector("tbody");
     function renderCycles(){
@@ -2206,28 +2667,28 @@ JS = r"""
       }).join("") : '<tr><td colspan="10" class="empty">No cycle items match.</td></tr>';
     }
     sortable(cycleTable, cycleState, renderCycles);
-    const cs = document.getElementById("cycle-search");
-    if (cs) cs.addEventListener("input", e => { cycleState.q = e.target.value.trim(); renderCycles(); });
+    onSearch("cycle-search", v => { cycleState.q = v; renderCycles(); });
     renderCycles();
-  }
+  });
 
   /* ---------------- expanded market opportunity radar ---------------- */
   const oppTable = document.getElementById("opp-table");
-  if (oppTable && P.opp && P.opp.length) {
+  if (oppTable && P.opp && P.opp.length) whenVisible("opportunity-radar", () => {
     const oppState = {key: "spd", dir: "desc", cat: "all", q: "", flagsOnly: false};
     const oppBody = oppTable.querySelector("tbody");
     function renderOpp(){
       const q = oppState.q.toLowerCase();
+      let hidden = 0;
       const rows = P.opp.filter(r =>
         (oppState.cat === "all" || r.cat === oppState.cat) &&
         (!oppState.flagsOnly || r.in_deals || r.in_movers) &&
         (!q || (r.name + " " + r.cat_label).toLowerCase().includes(q))
-      ).sort(cmp(oppState.key, oppState.dir));
+      ).filter(r => overBudget(r.price) ? (hidden++, false) : true).sort(cmp(oppState.key, oppState.dir));
       oppBody.innerHTML = rows.length ? rows.map(r => {
         const flags = (r.is_tracked ? '<span class="flag-mini trk">CORE</span>' : "") +
           (r.in_deals ? '<span class="flag-mini deal">DEAL</span>' : "") +
           (r.in_movers ? '<span class="flag-mini mover">MOVER</span>' : "");
-        return "<tr><td><b>" + esc(r.name) + "</b>" + flags + "</td>" +
+        return "<tr" + drAttrs(r.id, r.name) + "><td><b>" + esc(r.name) + "</b>" + flags + drBtn(r.id, r.name) + "</td>" +
           '<td><span class="prof-tag">' + esc(r.cat_label) + "</span></td>" +
           '<td class="num">' + gold(r.price) + "</td>" +
           '<td class="num">' + gold(r.mv) + "</td>" +
@@ -2238,8 +2699,9 @@ JS = r"""
           '<td class="num">' + (num(r.qty) !== null ? r.qty.toLocaleString("en-US") : "—") + "</td></tr>";
       }).join("") : '<tr><td colspan="9" class="empty">No scanned items match.</td></tr>';
       const cnt = document.getElementById("opp-count");
-      if (cnt) cnt.textContent = rows.length + " items";
+      if (cnt) cnt.textContent = rows.length + " items" + (hidden ? " · " + budgetNote(hidden) : "");
     }
+    budgetRenders.push(renderOpp);
     sortable(oppTable, oppState, renderOpp);
     const tabs = document.getElementById("opp-tabs");
     if (tabs) tabs.addEventListener("click", e => {
@@ -2249,45 +2711,52 @@ JS = r"""
     });
     const flg = document.getElementById("opp-flags");
     if (flg) flg.addEventListener("change", e => { oppState.flagsOnly = e.target.checked; renderOpp(); });
-    const os = document.getElementById("opp-search");
-    if (os) os.addEventListener("input", e => { oppState.q = e.target.value.trim(); renderOpp(); });
+    onSearch("opp-search", v => { oppState.q = v; renderOpp(); });
     renderOpp();
-  }
+  });
 
   /* ---------------- crafts ---------------- */
+  if (document.getElementById("craft-table")) whenVisible("crafts", () => {
   const craftState = {key: "profit", dir: "desc", prof: "core", q: ""};
   const craftBody = document.querySelector("#craft-table tbody");
   function renderCrafts(){
     const q = craftState.q.toLowerCase();
+    let hidden = 0;
     const rows = P.crafts.filter(r => {
       if (craftState.prof === "core" && r.prof !== "Alchemy" && r.prof !== "Tailoring") return false;
       if (craftState.prof !== "core" && craftState.prof !== "all" && r.prof !== craftState.prof) return false;
       return !q || (r.recipe + " " + r.reagents + " " + (r.cat || "")).toLowerCase().includes(q);
-    }).sort(cmp(craftState.key, craftState.dir));
+    }).filter(r => overBudget(r.cost) ? (hidden++, false) : true).sort(cmp(craftState.key, craftState.dir));
     craftBody.innerHTML = rows.length ? rows.map(r =>
-      "<tr><td><b>" + esc(r.recipe) + "</b>" + (r.qty > 1 ? ' <span class="muted small">×' + r.qty + "</span>" : "") +
+      "<tr" + drAttrs(r.item_id, r.recipe) + "><td><b>" + esc(r.recipe) + "</b>" + (r.qty > 1 ? ' <span class="muted small">×' + r.qty + "</span>" : "") + drBtn(r.item_id, r.recipe) +
       '<div class="reag">' + esc(r.cat || "") + (r.reagents ? " · " + esc(r.reagents) : "") + "</div>" + evidence(r.item_id, r.strat) + "</td>" +
       '<td><span class="prof-tag">' + esc(r.prof) + "</span></td>" +
       '<td class="num">' + gold(r.cost) + '</td><td class="num">' + gold(r.value) + "</td>" +
       '<td class="num ' + tone(r.profit) + '"><b>' + gold(r.profit, true) + "</b></td>" +
       '<td class="num">' + (num(r.spd) !== null ? r.spd.toLocaleString("en-US", {maximumFractionDigits: 1}) : "—") + "</td></tr>").join("")
       : '<tr><td colspan="6" class="empty">No recipes match.</td></tr>';
-    document.getElementById("craft-count").textContent = rows.length + " recipes";
+    document.getElementById("craft-count").textContent = rows.length + " recipes" + (hidden ? " · " + budgetNote(hidden) : "");
   }
+  budgetRenders.push(renderCrafts);
   sortable(document.getElementById("craft-table"), craftState, renderCrafts);
   document.getElementById("craft-tabs").addEventListener("click", e => {
     const btn = e.target.closest("button"); if (!btn) return;
     document.querySelectorAll("#craft-tabs button").forEach(b => b.classList.toggle("active", b === btn));
     craftState.prof = btn.dataset.prof; renderCrafts();
   });
-  document.getElementById("craft-search").addEventListener("input", e => { craftState.q = e.target.value.trim(); renderCrafts(); });
+  onSearch("craft-search", v => { craftState.q = v; renderCrafts(); });
   renderCrafts();
+  });
 
   /* ---------------- deals ---------------- */
+  if (document.getElementById("deal-table")) whenVisible("radar", () => {
   const dealState = {key: "profit", dir: "desc"};
   const dealBody = document.querySelector("#deal-table tbody");
   function renderDeals(){
-    const rows = P.deals.slice().sort(cmp(dealState.key, dealState.dir));
+    let hidden = 0;
+    const rows = P.deals.filter(r => overBudget(r.buyout) ? (hidden++, false) : true).sort(cmp(dealState.key, dealState.dir));
+    const dn = document.getElementById("deal-count");
+    if (dn) dn.textContent = budgetNote(hidden);
     dealBody.innerHTML = rows.length ? rows.map(r =>
       "<tr><td><b>" + esc(r.name) + "</b>" + (r.time_left ? '<div class="reag">' + esc(r.time_left.replace("_", " ").toLowerCase()) + " time left</div>" : "") + "</td>" +
       '<td class="num">' + esc(r.quantity) + '</td><td class="num">' + gold(r.buyout) + '</td><td class="num">' + gold(r.unit) + "</td>" +
@@ -2296,8 +2765,10 @@ JS = r"""
       '<td class="num">' + (num(r.spd) !== null ? r.spd.toFixed(0) : "—") + '</td><td class="num">' + (num(r.dts) !== null ? r.dts.toFixed(1) + "d" : "—") + "</td></tr>").join("")
       : '<tr><td colspan="9" class="empty">No liquid deals passed the filters in this snapshot.</td></tr>';
   }
+  budgetRenders.push(renderDeals);
   sortable(document.getElementById("deal-table"), dealState, renderDeals);
   renderDeals();
+  });
 
   /* ---------------- movers ---------------- */
   function moverRows(rows){
@@ -2314,13 +2785,296 @@ JS = r"""
     const m = P.movers[win] || {};
     document.getElementById("risers").innerHTML = moverRows(m.risers);
     document.getElementById("fallers").innerHTML = moverRows(m.fallers);
+    const src = document.getElementById("mover-src");
+    if (src) src.textContent = m.src === "bnet_full_ah"
+      ? "Source: Battle.net 100% AH scan median now vs " + (m.base || "baseline snapshot") + "; sold/day from Forever AH."
+      : "Source: Forever AH movers endpoint.";
   }
-  document.getElementById("mover-tabs").addEventListener("click", e => {
-    const btn = e.target.closest("button"); if (!btn) return;
-    document.querySelectorAll("#mover-tabs button").forEach(b => b.classList.toggle("active", b === btn));
-    renderMovers(btn.dataset.win);
+  if (document.getElementById("mover-tabs")) whenVisible("movers", () => {
+    document.getElementById("mover-tabs").addEventListener("click", e => {
+      const btn = e.target.closest("button"); if (!btn) return;
+      document.querySelectorAll("#mover-tabs button").forEach(b => b.classList.toggle("active", b === btn));
+      renderMovers(btn.dataset.win);
+    });
+    renderMovers("h24");
   });
-  renderMovers("h24");
+
+  /* ---------------- server-rendered tables: accessible, numeric-aware sort ---------------- */
+  function cellKey(td){
+    if (!td) return null;
+    if (td.dataset.v !== undefined) return +td.dataset.v;
+    const t = td.textContent.trim();
+    if (!t || t === "—") return null;
+    if (/^\d{4}-\d{2}-\d{2}/.test(t)) return t;
+    const g = t.match(/^([+-])?\s*(?:([\d,]+)g)?\s*(?:(\d+)s)?\s*(?:(\d+)c)?(?=\s|$)/);
+    if (g && (g[2] || g[3] || g[4])) {
+      const v = (+(g[2] || "0").replace(/,/g, "")) * 10000 + (+(g[3] || 0)) * 100 + (+(g[4] || 0));
+      return g[1] === "-" ? -v : v;
+    }
+    const n = t.match(/^[×x]?([+-]?[\d,]*\.?\d+)/);
+    if (n) return parseFloat(n[1].replace(/,/g, ""));
+    return t.toLowerCase();
+  }
+  function enhanceStatic(table){
+    const head = table.tHead && table.tHead.rows[0];
+    if (!head) return;
+    const state = {col: -1, dir: "desc"};
+    Array.from(head.cells).forEach((th, ci) => {
+      th.tabIndex = 0;
+      th.setAttribute("aria-sort", "none");
+      const go = () => {
+        state.dir = (state.col === ci && state.dir === "desc") ? "asc" : "desc";
+        state.col = ci;
+        markSorted(table, th, state.dir);
+        const body = table.tBodies[0];
+        if (!body) return;
+        const groups = [];
+        Array.from(body.rows).forEach(tr => {
+          if (tr.classList.contains("ev-row") && groups.length) groups[groups.length - 1].push(tr);  // evidence row follows its item
+          else groups.push([tr]);
+        });
+        groups.sort((a, b) => cmpVals(cellKey(a[0].cells[ci]), cellKey(b[0].cells[ci]), state.dir));
+        const frag = document.createDocumentFragment();
+        groups.forEach(gr => gr.forEach(tr => frag.appendChild(tr)));
+        body.appendChild(frag);
+      };
+      th.addEventListener("click", go);
+      th.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+    });
+  }
+  document.querySelectorAll("table.static-sort").forEach(enhanceStatic);
+
+  /* ---------------- budget pills: static rows + JS tables ---------------- */
+  function applyStaticBudget(){
+    document.querySelectorAll("[data-budget]:not(button)").forEach(scope => {
+      let hidden = 0;
+      scope.querySelectorAll("[data-cost]").forEach(row => {
+        const over = overBudget(+row.dataset.cost);
+        row.hidden = over;
+        if (over) hidden++;
+        const nx = row.nextElementSibling;
+        if (nx && nx.classList.contains("ev-row")) nx.hidden = over;
+      });
+      const note = document.querySelector('.budget-note[data-for="' + scope.dataset.budget + '"]');
+      if (note) note.textContent = budgetNote(hidden);
+    });
+  }
+  const budgetBar = document.getElementById("budget-bar");
+  const pills = budgetBar ? Array.from(budgetBar.querySelectorAll("button[data-budget]")) : [];
+  if (!pills.some(b => +b.dataset.budget === budgetG)) budgetG = 250;
+  function setBudget(g, save){
+    budgetG = g;
+    pills.forEach(b => {
+      const on = +b.dataset.budget === g;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-checked", on ? "true" : "false");
+      b.tabIndex = on ? 0 : -1;
+    });
+    if (save) { try { localStorage.setItem(BUDGET_KEY, String(g)); } catch (e) { /* storage off */ } }
+    applyStaticBudget();
+    budgetRenders.forEach(f => f());
+  }
+  if (budgetBar) {
+    budgetBar.addEventListener("click", e => { const b = e.target.closest("button[data-budget]"); if (b) setBudget(+b.dataset.budget, true); });
+    budgetBar.addEventListener("keydown", e => {
+      const i = pills.indexOf(document.activeElement);
+      if (i < 0) return;
+      const step = (e.key === "ArrowRight" || e.key === "ArrowDown") ? 1 : (e.key === "ArrowLeft" || e.key === "ArrowUp") ? -1 : 0;
+      if (!step) return;
+      e.preventDefault();
+      const nb = pills[(i + step + pills.length) % pills.length];
+      setBudget(+nb.dataset.budget, true);
+      nb.focus();
+    });
+  }
+  setBudget(budgetG, false);
+
+  /* ---------------- item drawer: real history chart + full factual math ---------------- */
+  const SER = {med: C[0], fd: C[1], min: C[2], run: C[3]};
+  function drawerSeries(id){
+    const H = P.h || {dates: [], runs: [], items: {}, fd: {}};
+    const h = H.items[String(id)], fd = (H.fd || {})[String(id)];
+    const out = {med: [], min: [], run: [], fd: [], fdSrc: fd ? fd[2] : null};
+    const ts = d => Date.parse(d + "T12:00:00Z");
+    if (h) {
+      const first = h[0];
+      h[1].forEach((v, i) => { const d = H.dates[first + i]; if (v > 0 && d) out.med.push({t: ts(d), v: v, d: d}); });
+      h[2].forEach((v, i) => { const d = H.dates[first + i]; if (v > 0 && d) out.min.push({t: ts(d), v: v, d: d}); });
+      h[3].forEach((ri, j) => { const r = H.runs[ri]; if (r) out.run.push({t: Date.parse(r), v: h[4][j], d: r.replace("T", " ").replace(/:\d\dZ$/, " UTC")}); });
+    }
+    if (fd) fd[0].forEach((d, i) => { if (num(fd[1][i]) !== null) out.fd.push({t: ts(d), v: fd[1][i], d: d}); });
+    return out;
+  }
+  function chartSVG(s, r, width){
+    const all = s.med.concat(s.min, s.run, s.fd);
+    const n = all.length;
+    if (n < 2) return '<p class="ev-na">Price history: insufficient data (n=' + n + " observations)</p>";
+    const tg = (r && r.targets) || {}, bb = (r && r.bb) || {};
+    const refs = [];
+    if (num(tg.buy) !== null) refs.push({v: tg.buy, l: "buy ≤ " + gold(tg.buy)});
+    if (num(tg.sell) !== null) refs.push({v: tg.sell, l: "sell " + gold(tg.sell)});
+    const vals = all.map(p => p.v).concat(refs.map(x => x.v), num(bb.lo) !== null ? [bb.lo, bb.hi] : []);
+    let lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+    if (hi === lo) { hi += 1; lo = Math.max(0, lo - 1); }
+    const padV = (hi - lo) * 0.08; lo = Math.max(0, lo - padV); hi += padV;
+    let t0 = Math.min.apply(null, all.map(p => p.t)), t1 = Math.max.apply(null, all.map(p => p.t));
+    if (t1 === t0) { t0 -= 43200000; t1 += 43200000; }
+    // drawn at the drawer's real width so 10px labels stay 10px on phones
+    const W = Math.round(Math.max(300, Math.min(720, width || 640))), H = W < 480 ? 210 : 230, L = 52, R = W < 480 ? 74 : 92, T = 12, B = 26;
+    const x = t => L + (t - t0) / (t1 - t0) * (W - L - R), y = v => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+    const line = pts => pts.map((p, i) => (i ? "L" : "M") + x(p.t).toFixed(1) + " " + y(p.v).toFixed(1)).join(" ");
+    let g = "";
+    for (let i = 0; i <= 3; i++) {  // recessive grid + y ticks
+      const v = lo + (hi - lo) * i / 3, yy = y(v).toFixed(1);
+      g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '" class="dr-grid-l"/><text x="' + (L - 6) + '" y="' + yy + '" class="dr-ax" text-anchor="end" dy="3">' + esc(goldTick(v)) + "</text>";
+    }
+    if (num(bb.lo) !== null) g += '<rect x="' + L + '" width="' + (W - L - R) + '" y="' + y(bb.hi).toFixed(1) + '" height="' + Math.max(1, y(bb.lo) - y(bb.hi)).toFixed(1) + '" class="dr-band"><title>Bollinger SMA' + esc(bb.win) + " ± 2σ: " + esc(gold(bb.lo)) + " – " + esc(gold(bb.hi)) + "</title></rect>";
+    refs.forEach(rf => { const yy = y(rf.v).toFixed(1); g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '" class="dr-ref"/><text x="' + (W - R + 4) + '" y="' + yy + '" dy="3" class="dr-ax">' + esc(rf.l) + "</text>"; });
+    const ends = [];
+    const ser = (pts, key, dash, label) => {
+      if (!pts.length) return "";
+      let out = pts.length > 1 ? '<path d="' + line(pts) + '" fill="none" stroke="' + SER[key] + '" stroke-width="2"' + (dash ? ' stroke-dasharray="5 4"' : "") + ' stroke-linejoin="round" stroke-linecap="round"/>' : "";
+      const last = pts[pts.length - 1];
+      out += '<circle cx="' + x(last.t).toFixed(1) + '" cy="' + y(last.v).toFixed(1) + '" r="4" fill="' + SER[key] + '" stroke="#1a1a19" stroke-width="2"/>';
+      ends.push({y: y(last.v), l: label});
+      return out;
+    };
+    g += ser(s.med, "med", false, "median");
+    g += ser(s.min, "min", true, "min");
+    g += ser(s.fd, "fd", false, "FAH p10");
+    s.run.forEach(p => { g += '<circle cx="' + x(p.t).toFixed(1) + '" cy="' + y(p.v).toFixed(1) + '" r="4" fill="' + SER.run + '" stroke="#1a1a19" stroke-width="2"/>'; });
+    ends.sort((a, b) => a.y - b.y);  // direct end labels, nudged apart
+    for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 12) ends[i].y = ends[i - 1].y + 12;
+    if (!refs.length) ends.forEach(e => { g += '<text x="' + (W - R + 8) + '" y="' + e.y.toFixed(1) + '" dy="3" class="dr-lbl">' + esc(e.l) + "</text>"; });
+    const fmtD = t => new Date(t).toLocaleDateString("en-US", {month: "short", day: "numeric", timeZone: "America/Chicago"});
+    g += '<text x="' + L + '" y="' + (H - 6) + '" class="dr-ax">' + esc(fmtD(t0)) + '</text><text x="' + (W - R) + '" y="' + (H - 6) + '" class="dr-ax" text-anchor="end">' + esc(fmtD(t1)) + "</text>";
+    g += '<line class="dr-cross" x1="0" x2="0" y1="' + T + '" y2="' + (H - B) + '" visibility="hidden"/>';
+    g += '<rect class="dr-hit" x="' + L + '" y="' + T + '" width="' + (W - L - R) + '" height="' + (H - T - B) + '" fill="transparent"/>';
+    const legend = [["med", "Battle.net daily median", ""], ["min", "Battle.net daily min buyout", "dash"], ["run", "Per-run min buyout (scans)", "dot"], ["fd", "Forever AH daily p10" + (s.fdSrc && s.fdSrc !== "forever_ah_daily" ? " (" + s.fdSrc.replace(/_/g, " ") + ")" : ""), ""]]
+      .filter(l => s[l[0]].length).map(l => '<span class="dr-leg"><i class="sw ' + l[2] + '" style="--c:' + SER[l[0]] + '"></i>' + esc(l[1]) + " (n=" + s[l[0]].length + ")</span>").join("");
+    const pts = all.slice().sort((a, b) => a.t - b.t).map(p => ({t: p.t, px: x(p.t)}));
+    return {html: '<div class="dr-chart"><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Observed price history">' + g + '</svg><div class="dr-tip" hidden></div></div><div class="dr-legend">' + legend + "</div>", pts: pts, x: x, W: W};
+  }
+  function tipFor(s, t){
+    const rows = [];
+    [["med", "Daily median"], ["min", "Daily min"], ["fd", "FAH p10"], ["run", "Scan min"]].forEach(([k, l]) => {
+      const p = s[k].find(q => Math.abs(q.t - t) < (k === "run" ? 60000 : 43200001));
+      if (p) rows.push("<div><i class='sw' style='--c:" + SER[k] + "'></i>" + esc(l) + " <b>" + esc(gold(p.v)) + "</b></div>");
+    });
+    const p0 = s.med.concat(s.min, s.fd, s.run).find(q => q.t === t);
+    return "<div class='muted'>" + esc(p0 ? p0.d : "") + "</div>" + rows.join("");
+  }
+  function dataTableHTML(s){
+    const dates = Array.from(new Set(s.med.concat(s.min, s.fd).map(p => p.d))).sort();
+    const at = (arr, d) => { const p = arr.find(q => q.d === d); return p ? gold(p.v) : "—"; };
+    let h = '<table class="data"><thead><tr><th>Date (UTC)</th><th class="num">Median</th><th class="num">Min</th><th class="num">FAH p10</th></tr></thead><tbody>';
+    dates.forEach(d => { h += "<tr><td>" + esc(d) + '</td><td class="num">' + at(s.med, d) + '</td><td class="num">' + at(s.min, d) + '</td><td class="num">' + at(s.fd, d) + "</td></tr>"; });
+    s.run.forEach(p => { h += "<tr><td>Scan " + esc(p.d) + '</td><td class="num">—</td><td class="num">' + gold(p.v) + '</td><td class="num">—</td></tr>'; });
+    return h + "</tbody></table>";
+  }
+  function drawerRows(r){
+    const d = [], tr = r.trend || {}, tg = r.targets || {}, lq = r.liq || {}, it = r.intraday || {}, bb = r.bb || {};
+    const ins = n => '<span class="muted">insufficient data (n=' + EVN(n) + ")</span>";
+    d.push(evRow("Now (min buyout)", num(r.cur) !== null ? "<b>" + gold(r.cur) + "</b>" : ins("0 live listings")));
+    d.push(evRow("Trend 14d (log-linear)", num(tr.slope_pct_d) !== null ? '<b class="' + tone(tr.slope_pct_d) + '">' + sgn(tr.slope_pct_d, 2) + "%/day</b> · R² " + (tr.r2 || 0).toFixed(2) + ' <span class="muted">(n=' + EVN(tr.n) + " days)</span>" : ins((tr.n || 0) + " days")));
+    d.push(evRow("Z-score vs median", num(r.z) !== null ? sgn(r.z, 2) + ' <span class="muted">(now ' + pct(r.pct_vs_med) + " vs " + (num(r.med14) !== null ? "14d" : "7d") + " median)</span>" : ins(r.n14 || 0)));
+    d.push(evRow("Bollinger mid / bands", num(bb.mid) !== null ? gold(bb.mid) + " · " + gold(bb.lo) + " – " + gold(bb.hi) + ' <span class="muted">(SMA' + EVN(bb.win) + " ± 2σ, n=" + EVN(bb.n) + ")</span>" : ins(r.n14 || 0)));
+    d.push(evRow("Intraday CT spread", num(it.late_vs_prime_pct) !== null ? '<b class="' + tone(-it.late_vs_prime_pct) + '">' + sgn(it.late_vs_prime_pct, 1) + "%</b> late night 10 PM–2 AM vs " + esc((it.prime || {}).label || "5–10 PM") + ' CT <span class="muted">(n=' + EVN((it.late || {}).n) + "/" + EVN((it.prime || {}).n) + ")</span>" : ins(((it.late || {}).n || 0) + "/" + ((it.prime || {}).n || 0))));
+    d.push(evRow("Liquidity", num(lq.score) !== null ? "<b>" + lq.score + "</b>/100 · " + EVN(lq.auctions) + " auctions · " + EVN(lq.qty) + " qty · " + (num(lq.sold_per_day) !== null ? Math.round(lq.sold_per_day).toLocaleString("en-US") + " sold/day" : "sold/day n/a") : ins("0 live listings")));
+    // net identity uses the stored integers: round(sell × 0.95) = net + buy exactly (no JS re-rounding)
+    d.push(evRow("Net after 5% AH cut", num(tg.sell) !== null && num(tg.net) !== null
+      ? "sell " + gold(tg.sell) + " × 0.95 = " + gold(tg.net + tg.buy) + " − buy " + gold(tg.buy) + ' = <b class="' + tone(tg.net) + '">' + gold(tg.net, true) + "</b>/unit · ROI " + pct(tg.roi_pct)
+      : ins((r.n7 || 0) + " days in 7d")));
+    const b = BAND[r.conf_band] || BAND.low;
+    d.push(evRow("Confidence band", '<span class="badge ' + b[1] + '">' + b[0] + " " + esc(r.conf_band || "low") + " · " + EVN(r.conf) + "/100</span> " + '<span class="muted">(high ≥70, medium ≥45)</span>'));
+    d.push(evRow("Strategy win rate", (P.wr && P.wr[r.strategy || "Other"]) || ins(0)));
+    d.push(evRow("Observation span", num(r.span_d) !== null ? EVN(r.span_d) + " days between first and last observation" : ins(0)));
+    return d.concat(evidenceRows(r));
+  }
+  const drawer = document.getElementById("drawer"), scrim = document.getElementById("drawer-scrim");
+  let drawerReturn = null;
+  let drawerSeq = 0;
+  function openDrawer(id, name){
+    if (!drawer || id === null || id === undefined || id === "") return;
+    const seq = ++drawerSeq;
+    if (!P.h) {
+      renderDrawer(id, name, "loading");
+      loadHist().then(() => { if (seq === drawerSeq && !drawer.hidden) renderDrawer(id, name); })
+        .catch(() => { if (seq === drawerSeq && !drawer.hidden) renderDrawer(id, name, "failed"); });
+    } else renderDrawer(id, name);
+  }
+  function renderDrawer(id, name, histState){
+    const r = quantRec(id), s = drawerSeries(id);
+    document.getElementById("dr-title").textContent = name || (P.names && P.names[id]) || ("Item #" + id);
+    document.getElementById("dr-sub").textContent = "#" + id + (r ? " · strategy " + (r.strategy || "Other") + " · " + EVN(r.days) + " days · " + EVN(r.runs) + " scans" : " · no quant record yet");
+    const ch = histState === "loading" ? '<p class="muted">Loading observed price history…</p>'
+      : histState === "failed" ? '<p class="ev-na">Price history could not be loaded (' + esc(P.hsrc.split("?")[0]) + " — offline?). The math below is from the embedded quant data.</p>"
+      : chartSVG(s, r, drawer.clientWidth ? drawer.clientWidth - 40 : (window.innerWidth < 760 ? window.innerWidth - 30 : 700));
+    const chartHTML = typeof ch === "string" ? ch : ch.html;
+    const nObs = s.med.length + s.min.length + s.run.length + s.fd.length;
+    document.getElementById("dr-body").innerHTML =
+      '<h3 class="dr-h">Price history (observed)</h3>' + chartHTML +
+      (nObs ? '<details class="table-view"><summary>View data table</summary><div class="tbl-wrap">' + dataTableHTML(s) + "</div></details>" : "") +
+      '<h3 class="dr-h">Full math</h3>' +
+      (r ? '<dl class="ev-grid dr-grid">' + drawerRows(r).join("") + "</dl>" : '<p class="ev-none">Quant: insufficient data (no quant record for this item yet)</p>');
+    if (typeof ch !== "string") {
+      const wrap = drawer.querySelector(".dr-chart"), svg = wrap.querySelector("svg"), tip = wrap.querySelector(".dr-tip"), cross = svg.querySelector(".dr-cross");
+      const move = ev => {
+        const box = svg.getBoundingClientRect(), px = (ev.clientX - box.left) / box.width * ch.W;
+        let best = ch.pts[0];
+        ch.pts.forEach(p => { if (Math.abs(p.px - px) < Math.abs(best.px - px)) best = p; });
+        cross.setAttribute("x1", best.px); cross.setAttribute("x2", best.px); cross.setAttribute("visibility", "visible");
+        tip.innerHTML = tipFor(s, best.t); tip.hidden = false;
+        const left = best.px / ch.W * box.width;
+        tip.style.left = Math.min(Math.max(0, left + 10), box.width - 170) + "px";
+      };
+      svg.addEventListener("pointermove", move);
+      svg.addEventListener("pointerdown", move);
+      svg.addEventListener("pointerleave", () => { tip.hidden = true; cross.setAttribute("visibility", "hidden"); });
+    }
+    if (drawer.hidden) {
+      drawerReturn = document.activeElement;
+      drawer.hidden = false; scrim.hidden = false;
+      document.body.classList.add("drawer-open");
+      drawer.scrollTop = 0;
+      document.getElementById("dr-close").focus();
+    }
+  }
+  function closeDrawer(){
+    if (!drawer || drawer.hidden) return;
+    drawer.hidden = true; scrim.hidden = true;
+    document.body.classList.remove("drawer-open");
+    if (drawerReturn && document.contains(drawerReturn) && drawerReturn.focus) drawerReturn.focus();
+  }
+  if (drawer) {
+    document.getElementById("dr-close").addEventListener("click", closeDrawer);
+    scrim.addEventListener("click", closeDrawer);
+    document.addEventListener("keydown", e => {
+      if (drawer.hidden) return;
+      if (e.key === "Escape") { e.preventDefault(); closeDrawer(); return; }
+      if (e.key === "Tab") {  // keep focus inside the open drawer
+        const f = Array.from(drawer.querySelectorAll("button,summary,a[href],[tabindex]:not([tabindex='-1'])")).filter(el => el.offsetParent !== null);
+        if (!f.length) return;
+        if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+        else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+      }
+    });
+    document.addEventListener("click", e => {
+      const btn = e.target.closest(".dr-open");
+      if (btn) {
+        e.preventDefault();
+        const host = btn.closest("[data-iid]:not(.dr-open)");
+        openDrawer(btn.dataset.iid, host ? host.dataset.name : btn.getAttribute("aria-label").replace(/^Item details: /, ""));
+        return;
+      }
+      if (e.target.closest("a,button,input,select,textarea,label,summary,details,dialog,.drawer")) return;
+      if (window.getSelection && String(window.getSelection()).length) return;  // selecting text, not opening
+      const row = e.target.closest("[data-iid]");
+      if (row) openDrawer(row.dataset.iid, row.dataset.name);
+    });
+  }
+  window.__fahd = {unpack: unpack, cmpVals: cmpVals, cellKey: cellKey, overBudget: c => overBudget(c), setBudget: setBudget,
+                   debounce: debounce, openDrawer: openDrawer, closeDrawer: closeDrawer, drawerSeries: drawerSeries, quantRec: quantRec};
 })();
 """
 
@@ -2723,28 +3477,31 @@ SCAN_JS = r"""
 """.replace("__GH_REPO__", GH_REPO).replace("__GH_WORKFLOW__", GH_WORKFLOW)
 
 
-def build_html(d: dict, a: dict, sc: dict) -> str:
-    payload = embed_json(build_payload(d))
-    desc = "WoW: Forever v3 hybrid gold dashboard for US PvE Alliance (us-111): Battle.net 100% Full-AH + Forever AH, Gemini screen + adversarial audit, 14-30d cycle timing, and self-grading scorecard."
-    return f"""<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0d0d0d">
-<meta name="description" content="{esc(desc)}">
-<meta name="fahd-generated-at" content="{esc(build_marker(d))}">
-<title>{esc(TITLE)}</title>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<style>{CSS}</style>
-</head>
-<body>
-<div class="wrap">
-{render_header(d, a)}
-{render_nav()}
-<main>
-{render_hero(d, a)}
+def minify_js(src: str) -> str:
+    """Strip indentation, blank lines and whole-line /* ... */ comments. Newlines are kept, so automatic
+    semicolon insertion behaves exactly as in the source (the page JS has no template literals)."""
+    out = []
+    for line in src.splitlines():
+        t = line.strip()
+        if not t or (t.startswith("/*") and t.endswith("*/")):
+            continue
+        out.append(t)
+    return "\n".join(out)
+
+
+JS_MIN = minify_js(JS.replace("__CHART_JS__", CHART_JS))
+SCAN_JS_MIN = minify_js(SCAN_JS)
+CSS_MIN = minify_js(CSS)  # same line rules are safe for this stylesheet (no multi-line strings)
+
+
+def build_html(d: dict, a: dict, sc: dict, history: dict | None = None) -> str:
+    return build_page(d, a, sc, history)[0]
+
+
+def build_page(d: dict, a: dict, sc: dict, history: dict | None = None) -> tuple[str, dict]:
+    """(index.html text, drawer history dict for data/drawer_history.json)."""
+    main_html = f"""{render_hero(d, a)}
+{render_highlights(d)}
 {render_kpis(d, sc)}
 {render_overnight(d, a)}
 {render_actions(a)}
@@ -2758,18 +3515,46 @@ def build_html(d: dict, a: dict, sc: dict) -> str:
 {render_charts()}
 {render_crafts(d)}
 {render_patterns_flips(a)}
-{render_movers()}
+{render_movers()}"""
+    drawer_ids = set(re.findall(r'data-(?:ev-)?iid="(\d+)"', main_html))
+    payload_obj = build_payload(d, history, drawer_ids)
+    drawer_hist = payload_obj.pop("h")
+    drawer_hist["fd"] = payload_obj.pop("fd")
+    payload_obj["hsrc"] = f"data/{DRAWER_HISTORY_NAME}?v={re.sub(r'[^0-9A-Za-z]', '', build_marker(d))}"
+    payload_obj["hn"] = len(drawer_hist["items"])
+    payload = embed_json(pack(payload_obj))
+    desc = "WoW: Forever v3 hybrid gold dashboard for US PvE Alliance (us-111): Battle.net 100% Full-AH + Forever AH, Gemini screen + adversarial audit, 14-30d cycle timing, and self-grading scorecard."
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0d0d0d">
+<meta name="description" content="{esc(desc)}">
+<meta name="fahd-generated-at" content="{esc(build_marker(d))}">
+<title>{esc(TITLE)}</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<style>{CSS_MIN}</style>
+</head>
+<body>
+<div class="wrap">
+{render_header(d, a)}
+{render_nav()}
+{render_budget_bar()}
+<main>
+{main_html}
 </main>
 {render_footer()}
 </div>
 {render_scan_settings()}
-<script>{SCAN_JS}</script>
+{render_drawer()}
+<script>{SCAN_JS_MIN}</script>
 <script id="payload" type="application/json">{payload}</script>
-<script src="{CHART_JS}"></script>
-<script>{JS}</script>
+<script>{JS_MIN}</script>
 </body>
 </html>
-"""
+""", drawer_hist
 
 
 def main() -> int:
@@ -2782,10 +3567,19 @@ def main() -> int:
     try:
         # Snapshots from before Wave 3 lack it (computed in memory, not written back); the track-record
         # term follows the scorecard as graded by the analyze step.
-        d["quant"] = quant_engine.refresh_track_record(quant_engine.ensure_quant(d, sc=sc), sc)
+        history = bnet_ah.load_full_ah_history()
+    except Exception as e:  # noqa: BLE001
+        print(f"[build] WARN full-AH history unavailable ({e})", file=sys.stderr)
+        history = {}
+    try:
+        d["quant"] = quant_engine.refresh_track_record(quant_engine.ensure_quant(d, history=history or None, sc=sc), sc)
+        # Raid-consumable highlight items missing from an older stored quant block: same offline engine
+        quant_engine.add_missing_records(d["quant"], d, [i for i, _n, _r in quant_engine.RAID_CONSUMABLES], history)
     except Exception as e:  # noqa: BLE001
         print(f"[build] WARN quant evidence unavailable ({e})", file=sys.stderr)
-    OUT_PATH.write_text(build_html(d, a, sc), encoding="utf-8")
+    page, drawer_hist = build_page(d, a, sc, history)
+    OUT_PATH.write_text(page, encoding="utf-8")
+    (BUILD_MARKER_PATH.parent / DRAWER_HISTORY_NAME).write_text(json.dumps(drawer_hist, separators=(",", ":")) + "\n", encoding="utf-8")
     marker = {"generated_at_utc": build_marker(d), "generated_at_ct": d.get("generated_at_ct")}
     BUILD_MARKER_PATH.write_text(json.dumps(marker, indent=2) + "\n", encoding="utf-8")
     print(f"[build] wrote index.html ({OUT_PATH.stat().st_size // 1024} KB)", file=sys.stderr)

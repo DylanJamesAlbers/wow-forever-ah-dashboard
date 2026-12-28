@@ -21,6 +21,28 @@ Pure Python 3 standard library. No `pip install`, no build step.
    trend slope, intraday CT spread (with n), liquidity, buy target → sell target → net profit after the 5% cut,
    confidence badge and the strategy's scorecard win rate (see [Quant engine](#quant-engine--factual-evidence)).
 10. **Scorecard by strategy** – hit rate and realized ROI for Flips / Overnight / Cooldowns / Crafting / Other.
+11. **Highlights** (top of the page) – best profitable **Alchemy 300 / Tailoring 240** crafts (Forever AH net profit
+    after the 5% cut, outputs selling ≥1/day, with quant evidence) and a **Shadow Priest raid-night consumable cycle**
+    table (caster flasks/elixirs/potions/runes/oils/food that exist in the data: late night 10 PM–2 AM vs prime
+    5–10 PM CT minimum buyouts with n; a buy/sell window only when both windows meet the quant engine's sample
+    minimums, and a night→prime flip only when the spread beats the 5.26% cut breakeven).
+12. **Budget pills** – ≤50g / ≤100g / ≤250g (default, the current bankroll) / ≤500g / All, remembered in
+    localStorage (`fahd_budget_g`). A row is hidden when its required buy cost is over budget: **per unit** for the
+    Opportunity Radar (price), Full-AH Scanner (min buyout), Flip Candidates (buy-below) and raid consumables (now);
+    **per suggested quantity / lot** for Overnight picks (qty × buy max = max spend), crafts (mat cost of one craft)
+    and Live Deals (whole-lot buyout). Rows without a known cost are never hidden; each table says how many were hidden.
+13. **Item drawer** – click/tap a row or card (or its ⤢ button; Esc/✕ closes) for an inline-SVG chart of the observed
+    history (Battle.net daily median + min, per-run scan mins, Forever AH daily p10 for tracked items, Bollinger
+    band and buy/sell target lines, hover crosshair, data table) and the full math from `latest.json["quant"]`.
+    Every column header is sortable (click / Enter / Space toggles ▼/▲, numeric-aware, missing values last, `aria-sort`).
+
+**Frontend speed (Wave 4).** Search/filter inputs are debounced (150 ms); JS tables, movers and the Chart.js charts
+render only when their section comes within 600px of the viewport (IntersectionObserver; the rest render one per idle
+slot shortly after load, or immediately without IntersectionObserver); Chart.js is loaded on demand instead of
+blocking first paint; offscreen server-rendered sections use `content-visibility:auto`; watchlist/overnight evidence
+grids are filled from the quant payload on first expand. The inline JSON payload is packed losslessly (column tables,
+column maps, dictionary-encoded repeated strings, see `build_dashboard.pack`/`unpack`) and unused fields are dropped;
+drawer price series live in `data/drawer_history.json`, fetched on the first drawer open.
 
 ## Pipeline
 
@@ -29,7 +51,7 @@ Pure Python 3 standard library. No `pip install`, no build step.
 | Fetch | `scripts/fetch_ah_data.py` | `data/latest.json`, `data/item_ids_cache.json` |
 | Quant | `scripts/quant_engine.py` (called by fetch; `--write` recomputes offline) | `latest.json["quant"]` |
 | Analyze | `scripts/analyze_with_gemini.py` | `data/gemini_analysis.json` |
-| Build | `scripts/build_dashboard.py` | `index.html` |
+| Build | `scripts/build_dashboard.py` | `index.html`, `data/build.json`, `data/drawer_history.json` |
 | Verify | `scripts/verify.py` | exit code 0 / 1 |
 
 ```bash
@@ -55,19 +77,35 @@ Fetch order (each phase's duration is logged as `[phase] ...` and stored in `mar
 2. **Preliminary screen** (in-process) — overnight + full-AH screeners pick the items that need 14-day hourly histories.
 3. **One Forever AH batch** — strict priority tiers on 3 main workers: (0) tracked items, candidate market rows,
    alchemy/tailoring → (1) the candidates' 14-day hourly histories → (2) 30-day daily history for the core tracked
-   items (8 days kept for charts) → (3) the other 5 crafting professions → (4) hourly histories for tracked items.
+   items **that are due** (see below; 8 days kept for charts) → (3) the other 5 crafting professions → (4) hourly
+   histories for tracked items.
    As soon as the candidate market rows land, the screen is re-run with fresh sold/day and any new candidates' hourly
    histories are queued at tier 1 inside the same batch. Movers and deals run on a separate slow-lane worker (10s
    timeout, no retry), so a hanging movers call can never hold a main worker; once that lane is done, its worker helps
    with main-lane tasks.
+
+   **Stale-section fix (Wave 4).** At the measured ~7s/request only ~45 of the old ~60 requests fit the ~80s batch, so the
+   budget guard skipped the lowest tiers (other crafting professions, flask daily histories, tracked hourlies, movers).
+   Two request sinks are now reused instead of refetched, which frees ~18 requests without changing workers or limits:
+   - *Daily histories* are cached in `data/fah_daily_cache.json`. Completed UTC days never change, so an item is
+     refetched only once per UTC day (oldest first, at most 8 per run; uncached items always), and **today's point is
+     this run's live Forever AH market row** (same min/p10/median/quantity/listings fields). If neither exists, the
+     Battle.net daily rollups are used (`history.<key>.source = "bnet_daily_rollup"`); only then is a section stale.
+   - *Movers* are derived from the same run's 100% Battle.net scan: current listing median vs the per-run snapshot
+     ~24h ago (16–32h) or the previous UTC day's close, and vs the daily close 7 ± 1.5 days back, with the Forever AH
+     endpoint's filters (≥5 sold/day from Forever AH rows, previous median ≥5s). The Forever AH movers endpoint is only
+     called for a window without a Battle.net baseline (first days of history / no Battle.net).
+   Section provenance is in `market_scan_stats.section_sources`; anything that still falls back is listed in
+   `stale_sections` and on the page. `scripts/test_stale_sections.py` simulates the batch at 5/6/7s per request.
 4. **Top-up + rescreen** — hourly histories for final overnight candidates the earlier rounds missed, then the overnight
    screen is re-run with cycle metrics (`overnight_candidates.stats.with_cycle_metrics_count`).
 
 Forever AH etiquette: ≥0.5s between request starts across all threads, 15s timeout (25s for heavy listing calls,
 10s for movers/deals), one fast retry (none for movers/deals, two for the run-critical tracked-items call) with
 1.5s/3s backoff, `Retry-After` honoured but capped at 10s, and a shared backoff that pauses every worker on
-429/5xx/timeouts before a retry. Each tier has a start-by deadline (candidate hourlies 80s, daily/crafting 78s,
-tracked hourlies 68s, movers/deals 60s; the post-batch top-up must start by 85s), so lower-priority work can never
+429/5xx/timeouts before a retry. Each tier has a start-by deadline (candidate hourlies 80s, daily/crafting/tracked
+hourlies 78s, movers/deals 60s; the post-batch top-up must start by 85s; strict tier order means the worst-case batch
+end is unchanged), so lower-priority work can never
 push out higher-priority work. Skipped or failed sections reuse the previous snapshot and are flagged on the page. Without Battle.net
 credentials (or if Battle.net fails) the Forever AH-only path, including the bulk category pages, is used.
 
@@ -100,7 +138,8 @@ Size on current data: 360 KB (v3, 7 days) → 377 KB right after migration; stea
 Forever AH 14-day hourly cycle metrics and sold/day, `data/scorecard.json`). If a metric lacks its minimum sample
 count it is `null` and the dashboard shows **"insufficient data (n=…)"** — nothing is estimated or filled in.
 Results are stored compactly in `latest.json["quant"]["items"][id]` for overnight candidates, full-AH
-snipes/resets/flips, crafting outputs, tracked items and cooldown items (~300 items, not the whole AH).
+snipes/resets/flips, crafting outputs, tracked items, cooldown items and the observed Shadow Priest raid consumables
+(`RAID_CONSUMABLES`, strategy "Other") — ~300 items, not the whole AH.
 
 | Metric | Definition (minimum samples) |
 |---|---|
@@ -113,7 +152,7 @@ snipes/resets/flips, crafting outputs, tracked items and cooldown items (~300 it
 | `liq` | 35·min(1, log10(1+auctions)/2) + 25·min(1, log10(1+qty)/3) + 40·min(1, log10(1+sold/day)/log10(501)), × wall factor (share of supply within 5% of min above 50% scales down to ×0.5 at 100%) |
 | `intraday` | mean price late night 10 PM–2 AM vs prime time 5–10 PM vs morning 8 AM–12 PM CT, with n per window: our per-run snapshots (≥3 runs/window) else Forever AH hourly (≥6 samples/window; pre-Wave-3 cycle data only has "day 10 AM–9 PM", labelled as such) |
 | `reset` | Tue 9:00 AM CT: mean price 24 h after vs 24 h before each reset, median across resets, with resets and n pre/post (runs ≥2 per side, hourly ≥6) |
-| `targets` | sell = min(med7, med14, current listing median); buy cap = ⌊sell × 0.95 / 1.10⌋ (≥10% net ROI after the 5% cut); buy = min(now, cap); net/unit = round(sell × 0.95) − buy |
+| `targets` | sell = min(med7, med14, current listing median); buy cap = ⌊sell × 0.95 / 1.10⌋ (≥10% net ROI after the 5% cut); buy = min(now, cap); buy and sell are stored as integers and net/unit = round(sell × 0.95) − buy, ROI = net / buy, computed from those displayed integers |
 
 **Confidence (0–100)** = Σ weight × sub-score, each sub-score clamped to [0, 1]:
 

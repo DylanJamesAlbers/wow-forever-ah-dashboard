@@ -36,7 +36,7 @@ Per item (`compute_item_quant`):
                      (%), median across resets; runs need >= 2 snapshots per side, hourly >= 6 per side
   targets            sell = min(med7, med14, current listing median) (observed, conservative)
                      buy cap = floor(sell * 0.95 / 1.10)  (>= 10% net ROI after the 5% AH cut)
-                     buy = min(current min buyout, buy cap); net/unit = round(sell * 0.95) - buy
+                     buy = min(current min buyout, buy cap); net/unit = round(round(sell) * 0.95) - round(buy)
   confidence         0-100, see `confidence_score` (formula documented there and in README)
 
 Pure Python 3.12 standard library.
@@ -102,6 +102,24 @@ CRAFT_CORE_LIMITS = {"alchemy": 100, "tailoring": 100}  # = rows shown in the cr
 CRAFT_OTHER_LIMIT = 8  # top profitable cross-market recipes per other profession
 FLIP_BUCKETS = ("underpriced_snipes", "thin_supply_resets", "high_velocity_flips")
 BUY_SIDE_STRATEGIES = frozenset({"Flips", "Overnight"})
+# Shadow Priest / caster raid-night consumables (Classic item ids; only those observed on the AH get a record)
+RAID_CONSUMABLES = (
+    (13512, "Flask of Supreme Power", "Flask"),
+    (13511, "Flask of Distilled Wisdom", "Flask"),
+    (13454, "Greater Arcane Elixir", "Elixir"),
+    (9264, "Elixir of Shadow Power", "Elixir"),
+    (9179, "Elixir of Greater Intellect", "Elixir"),
+    (9155, "Arcane Elixir", "Elixir"),
+    (13444, "Major Mana Potion", "Potion"),
+    (13443, "Superior Mana Potion", "Potion"),
+    (20520, "Dark Rune", "Rune"),
+    (12662, "Demonic Rune", "Rune"),
+    (20749, "Brilliant Wizard Oil", "Oil"),
+    (20750, "Wizard Oil", "Oil"),
+    (20748, "Brilliant Mana Oil", "Oil"),
+    (13931, "Nightfin Soup", "Food"),
+    (18254, "Runn Tum Tuber Surprise", "Food"),
+)
 
 
 # --------------------------------------------------------------------------- small stats helpers
@@ -516,13 +534,15 @@ def compute_item_quant(
         sell = min(sell_basis + ([cur_med] if cur_med is not None else []))
         buy_cap = math.floor(sell * AH_CUT / (1.0 + TARGET_NET_ROI))
         buy = min(cur_min, buy_cap) if cur_min is not None else buy_cap
-        net = int(round(sell * AH_CUT)) - int(round(buy))
+        # net/roi are derived from the displayed integer buy/sell so the card arithmetic adds up exactly
+        buy_i, sell_i = _ri(buy), _ri(sell)
+        net = int(round(sell_i * AH_CUT)) - buy_i
         targets = {
-            "buy": _ri(buy),
-            "sell": _ri(sell),
+            "buy": buy_i,
+            "sell": sell_i,
             "buy_cap": int(buy_cap),
             "net": net,
-            "roi_pct": _r(net / buy * 100.0) if buy else None,
+            "roi_pct": _r(net / buy_i * 100.0) if buy_i else None,
             "buy_now": (cur_min <= buy_cap) if cur_min is not None else None,
         }
 
@@ -736,6 +756,8 @@ def build_quant(
     now = now or datetime.now(timezone.utc)
     history = history if isinstance(history, dict) else {}
     targets = collect_targets(latest)
+    for iid, name, _role in RAID_CONSUMABLES:  # Shadow Priest raid-night highlight (strategy "Other" unless traded)
+        targets.setdefault(iid, {"name": name, "contexts": set(), "strategy": "Other"})["contexts"].add("raid_consumable")
     run_metas, run_index = bnet_ah.build_run_index(history, item_ids=targets.keys())
     offline_rows = current_rows_from_latest(latest) if agg is None else {}
     spd = _sold_per_day_lookup(latest)
@@ -750,6 +772,8 @@ def build_quant(
             cur = agg.get(iid) or agg.get(str(iid)) or {}
         else:
             cur = {**_history_current(history, iid), **{k: v for k, v in (offline_rows.get(iid) or {}).items() if v is not None}}
+        if t["contexts"] == {"raid_consumable"} and not cur and not bnet_ah.get_item_history(history, iid):
+            continue  # never observed on this AH: no record (the highlight shows "insufficient data")
         items[str(iid)] = compute_item_quant(
             iid,
             history=history,
@@ -791,11 +815,44 @@ def refresh_track_record(q: dict, sc: dict | None) -> dict:
     return q
 
 
+def normalize_targets(q: dict) -> dict:
+    """Re-derive targets net/roi from the stored integer buy/sell (idempotent). Snapshots written before the
+    rounding fix computed net from the unrounded sell, which could disagree with the displayed values by 1c."""
+    for rec in (q.get("items") or {}).values():
+        t = rec.get("targets") if isinstance(rec, dict) else None
+        if not isinstance(t, dict) or not isinstance(t.get("sell"), int) or not isinstance(t.get("buy"), int):
+            continue
+        t["net"] = int(round(t["sell"] * AH_CUT)) - t["buy"]
+        t["roi_pct"] = _r(t["net"] / t["buy"] * 100.0) if t["buy"] else None
+    return q
+
+
+def add_missing_records(q: dict, latest: dict, item_ids, history: dict | None = None) -> list[str]:
+    """Compute records for `item_ids` that a stored quant block lacks (e.g. a snapshot written before the
+    raid-consumable context existed), with the same offline inputs as build_quant. Returns added ids."""
+    missing = [i for i in item_ids if str(i) not in (q.get("items") or {})]
+    if not missing:
+        return []
+    if history is None:
+        history = bnet_ah.load_full_ah_history()
+    sub = dict(latest)
+    sub.pop("quant", None)
+    full = build_quant(sub, history, None)
+    added = []
+    for i in missing:
+        rec = full["items"].get(str(i))
+        if rec is not None:
+            rec["conf"], rec["conf_band"], _p = confidence_from_record(rec, q.get("strategies"))
+            q.setdefault("items", {})[str(i)] = rec
+            added.append(str(i))
+    return added
+
+
 def ensure_quant(latest: dict, history: dict | None = None, sc: dict | None = None) -> dict:
     """Return latest["quant"], computing it offline from data files when the snapshot predates Wave 3."""
     q = latest.get("quant")
     if isinstance(q, dict) and isinstance(q.get("items"), dict):
-        return q
+        return normalize_targets(q)
     if history is None:
         history = bnet_ah.load_full_ah_history()
     if sc is None:
