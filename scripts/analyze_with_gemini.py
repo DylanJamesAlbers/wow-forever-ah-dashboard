@@ -23,9 +23,11 @@ Backends, tried in order:
   3. `gemini` CLI
 
 The whole step runs inside one wall-clock budget (GEMINI_STEP_BUDGET_S, default 230s): every request's timeout is
-clamped to what is left (a hard total bound, not urllib's per-read timeout), non-flash models keep FLASH_RESERVE_S
-in reserve for a flash fallback, and models that cannot get a useful time slice are skipped. When nothing succeeds
-in time the prior brief is preserved as "cached" (or the rule-based fallback is used), never relabelled as new.
+clamped to what is left (a hard total bound, not urllib's per-read timeout), low-thinking calls get a short slice
+(TUNED_GENERATE_TIMEOUT) and default-thinking calls a long one (GENERATE_TIMEOUT), non-flash models keep
+FLASH_RESERVE_S in reserve for the flash fallbacks, and models that cannot get a useful time slice are skipped. When
+nothing succeeds in time the prior brief is preserved as "cached" (or the rule-based fallback is used), never
+relabelled as new.
 
 Pure Python 3.12 standard library. Never prints, logs, or commits any API key.
 Output: data/gemini_analysis.json (and updates data/scorecard.json).
@@ -62,18 +64,24 @@ CT = ZoneInfo("America/Chicago")
 
 GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta"
 LIST_TIMEOUT = 30
-GENERATE_TIMEOUT = 150
+GENERATE_TIMEOUT = 150  # default-thinking (legacy body) slice: those successes took ~110s
+TUNED_GENERATE_TIMEOUT = 60  # low-thinking slice: see the step budget note below
 LIST_MAX_PAGES = 5
 MAX_API_CANDIDATES = 10
 TRANSIENT_STATUS = {500, 502, 503, 504}
 TRANSIENT_RETRY_DELAYS = (5,)  # one short retry on a 5xx; a timeout fails over at once (no retry)
 
-# Step budget (live run 52228668333 spent 17m47s here: 503s, 150s read timeouts and 429s across 9 models). A normal
-# success takes ~110s, so the first attempt keeps the full GENERATE_TIMEOUT; after that, non-flash models only get
-# what is left above FLASH_RESERVE_S and are skipped below MIN_MODEL_ATTEMPT_S, so a fast flash call always fits.
-# Worst case ~ GEMINI_STEP_BUDGET_S + a few seconds of scorecard/quant work.
+# Step budget (live run 52228668333 spent 17m47s here: 503s, 150s read timeouts and 429s across 9 models). Non-flash
+# models only get what is left above FLASH_RESERVE_S and are skipped below MIN_MODEL_ATTEMPT_S, so the flash
+# fallbacks always fit. Worst case ~ GEMINI_STEP_BUDGET_S + a few seconds of scorecard/quant work.
+# Slice per call, from only two live low-thinking samples, so deliberately simple: run 52232653801 (gemini-4-helium,
+# thinking=low) succeeded in 20.2s; run 52236561559 hung on the same model for its whole 150s slice, so every other
+# strong model was skipped and gemini-3.8-flash hung for the last 80s (the brief stayed cached after 230s). A tuned call
+# now gets TUNED_GENERATE_TIMEOUT (~3x the one success), which in 230s leaves room for two strong models
+# (60 + 60) and two flash models (60 + ~50) even if every one of them hangs. A legacy-body call (default thinking,
+# ~110s) keeps the GENERATE_TIMEOUT cap and gets it whenever the budget above the reserve allows.
 GEMINI_STEP_BUDGET_S = float(os.environ.get("GEMINI_STEP_BUDGET_S") or 230)
-FLASH_RESERVE_S = 70.0
+FLASH_RESERVE_S = 85.0  # one full tuned flash slice + a second flash try of >= MIN_FLASH_ATTEMPT_S
 MIN_MODEL_ATTEMPT_S = 60.0  # a non-flash call shorter than this would almost surely time out
 MIN_FLASH_ATTEMPT_S = 25.0
 DISCOVERY_MAX_S = 15.0  # models.list normally takes ~1s; never let it eat the call budget
@@ -1455,11 +1463,12 @@ def call_gemini_api(
 ) -> str:
     """Call Gemini REST generateContent inside the step budget.
 
-    Each attempt's timeout = min(GENERATE_TIMEOUT, budget left - reserve_s) and is a hard total bound (http_request);
-    below the model's minimum useful slice the model is given up (prompt failover). A 5xx gets one short retry,
-    a timeout none, 403/404/429/400 fail over at once. tuned=None -> use the thinking-level/maxOutputTokens body
-    unless disabled or already rejected by this model; a 400 or a MAX_TOKENS finish with the tuned body falls back
-    to the legacy body (not counted as a retry, still inside the budget)."""
+    Each attempt's timeout = min(TUNED_GENERATE_TIMEOUT, or GENERATE_TIMEOUT for the legacy body, budget left -
+    reserve_s) and is a hard total bound (http_request); below the model's minimum useful slice the model is given
+    up (prompt failover). A 5xx gets one short retry, a timeout none, 403/404/429/400 fail over at once.
+    tuned=None -> use the thinking-level/maxOutputTokens body unless disabled or already rejected by this model;
+    a 400 or a MAX_TOKENS finish with the tuned body falls back to the legacy body (not counted as a retry, still
+    inside the budget, with the legacy slice)."""
     budget = budget or StepBudget(GENERATE_TIMEOUT * (len(TRANSIENT_RETRY_DELAYS) + 2))
     tuned = tuned_enabled(model) if tuned is None else tuned
     url = f"{GEMINI_API_BASE}/models/{urllib.parse.quote(model, safe='.-_')}:generateContent"
@@ -1468,7 +1477,7 @@ def call_gemini_api(
     last_err: Exception | None = None
     attempt = 0
     while attempt <= len(TRANSIENT_RETRY_DELAYS):
-        timeout = min(float(GENERATE_TIMEOUT), budget.remaining() - reserve_s)
+        timeout = min(float(TUNED_GENERATE_TIMEOUT if tuned else GENERATE_TIMEOUT), budget.remaining() - reserve_s)
         if timeout < min_slice:
             why = f"step budget: {budget.remaining():.0f}s left ({reserve_s:.0f}s reserved), needs >= {min_slice:.0f}s"
             raise GeminiAPIError(f"{why}; last error: {last_err}" if last_err else why, prompt_failover=True)

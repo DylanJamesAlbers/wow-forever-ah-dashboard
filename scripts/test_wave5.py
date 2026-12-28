@@ -583,8 +583,11 @@ class TestGeminiStepBudget(unittest.TestCase):
         self.clk = tsp.FakeClock()
         self._log = mock.patch.object(gem, "log")
         self._log.start()
+        self._lvl = mock.patch.object(gem, "GEMINI_THINKING_LEVEL", "low")
+        self._lvl.start()
 
     def tearDown(self):
+        self._lvl.stop()
         self._log.stop()
         gem._TUNED_REJECTED.clear()
 
@@ -601,13 +604,32 @@ class TestGeminiStepBudget(unittest.TestCase):
             res = gem.run_with_backends("p", candidates or self.CANDIDATES, "k", gem.validate_single, "t", budget=budget)
         return res, fake
 
-    def test_first_attempt_gets_the_full_timeout_and_succeeds_at_110s(self):
+    def test_tuned_first_attempt_gets_the_short_slice_and_succeeds_at_20s(self):
+        # run 52232653801: gemini-4-helium, thinking=low, 20.2s
         b = self.budget()
-        (engine, parsed), fake = self.run_backends({"gemini-4-helium": [(110, self.ok())]}, b)
+        (engine, parsed), fake = self.run_backends({"gemini-4-helium": [(20.2, self.ok())]}, b)
         self.assertEqual(engine, "gemini-4-helium (API)")
-        self.assertEqual(fake.requests, [("gemini-4-helium", float(gem.GENERATE_TIMEOUT))])
-        self.assertGreaterEqual(gem.GENERATE_TIMEOUT, 110 + 30)  # head room over a normal call
+        self.assertEqual(fake.requests, [("gemini-4-helium", float(gem.TUNED_GENERATE_TIMEOUT))])
+        self.assertTrue(60 <= gem.TUNED_GENERATE_TIMEOUT <= 75)
+        self.assertGreaterEqual(gem.TUNED_GENERATE_TIMEOUT, 2.5 * 20.2)  # head room over the one live success
+        self.assertAlmostEqual(b.elapsed(), 20.2)
+
+    def test_legacy_body_first_attempt_still_gets_time_for_a_110s_call(self):
+        b = self.budget()
+        with mock.patch.object(gem, "GEMINI_THINKING_LEVEL", "off"):
+            (engine, parsed), fake = self.run_backends({"gemini-4-helium": [(110, self.ok())]}, b)
+        self.assertEqual(engine, "gemini-4-helium (API)")
+        self.assertGreaterEqual(fake.requests[0][1], 110 + 30)  # head room over a default-thinking call
+        self.assertLessEqual(fake.requests[0][1], gem.GENERATE_TIMEOUT)
         self.assertAlmostEqual(b.elapsed(), 110)
+
+    def test_tuned_400_falls_back_to_the_legacy_body_with_the_long_slice(self):
+        b = self.budget()
+        (engine, parsed), fake = self.run_backends({"gemini-4-helium": [(1, 400), (110, self.ok())]}, b)
+        self.assertEqual(engine, "gemini-4-helium (API)")
+        self.assertEqual(fake.requests[0][1], gem.TUNED_GENERATE_TIMEOUT)
+        self.assertGreaterEqual(fake.requests[1][1], 110 + 30)
+        self.assertEqual(gem.CALL_LOG[-1]["thinking_level"], None)
 
     def test_replay_of_run_52228668333_is_bounded_and_reaches_flash(self):
         b = self.budget()
@@ -637,10 +659,53 @@ class TestGeminiStepBudget(unittest.TestCase):
         with mock.patch.object(gem, "run_cli", side_effect=AssertionError("CLI must not run without budget")):
             (engine, parsed), fake = self.run_backends(script, b, cli="/usr/bin/agy")
         self.assertEqual((engine, parsed), (None, None))
-        self.assertEqual([m for m, _t in fake.requests], ["gemini-4-helium", "gemini-3.8-flash"])  # no retry of a timeout
-        self.assertEqual(fake.requests[0][1], gem.GENERATE_TIMEOUT)
+        # no retry of a timeout; two strong models and two flash models each get a try
+        self.assertEqual([m for m, _t in fake.requests],
+                         ["gemini-4-helium", "gemini-helium", "gemini-3.8-flash", "gemini-3.7-flash"])
+        self.assertEqual(fake.requests[0][1], gem.TUNED_GENERATE_TIMEOUT)
         self.assertLessEqual(b.elapsed(), b.total_s)
-        self.assertGreaterEqual(fake.requests[1][1], gem.MIN_FLASH_ATTEMPT_S)  # the reserve really was kept
+        self.assertGreaterEqual(fake.requests[3][1], gem.MIN_FLASH_ATTEMPT_S)  # the reserve really was kept
+
+    def test_replay_of_run_52236561559_hung_helium_leaves_room_for_more_models(self):
+        # Live: gemini-4-helium (thinking=low) hung for its whole 150s slice, every other strong model was skipped,
+        # gemini-3.8-flash hung for the last 80s, 3.7/3.6-flash were never tried, the brief stayed cached at 230s.
+        cands = self.CANDIDATES + ["gemini-3.6-flash"]
+        hang = [(999, "timeout")]
+        script = {m: list(hang) for m in cands}
+        script["gemini-3.7-flash"] = [(20, self.ok())]
+        b = self.budget()
+        (engine, parsed), fake = self.run_backends(script, b, candidates=cands)
+        self.assertEqual(engine, "gemini-3.7-flash (API)")
+        self.assertTrue(parsed["top_actions"])
+        self.assertEqual([m for m, _t in fake.requests],
+                         ["gemini-4-helium", "gemini-helium", "gemini-3.8-flash", "gemini-3.7-flash"])
+        timeouts = [t for _m, t in fake.requests]
+        self.assertEqual(timeouts[:3], [gem.TUNED_GENERATE_TIMEOUT] * 3)  # one hang costs a short slice, not 150s
+        self.assertGreaterEqual(timeouts[3], 40)  # second flash try still has 2x the 20s tuned success
+        self.assertLessEqual(b.elapsed(), 230)
+
+    def test_replay_of_run_52236561559_all_hanging_through_main_stays_cached_within_budget(self):
+        hang = {m: [(999, "timeout")] * 3 for m in gem.STATIC_MODELS}
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            prev = {**tsp._valid_analysis_json(), "status": "live", "generated_at_utc": "2026-12-27T05:00:00Z",
+                    "generated_at_ct": "2026-12-26 23:00 CST"}
+            (tmp / "gemini_analysis.json").write_text(json.dumps(prev), encoding="utf-8")
+            t0 = self.clk.t
+            with mock.patch.object(gem, "GEMINI_STEP_BUDGET_S", 230.0):
+                out, fake = self.run_main(tmp, hang, return_transport=True)
+            sc = json.loads((tmp / "scorecard.json").read_text(encoding="utf-8"))
+        self.assertLessEqual(self.clk.t - t0, 230)
+        self.assertEqual([m for m, _t in fake.requests],
+                         ["gemini-4-helium", "gemini-helium", "gemini-3.8-flash", "gemini-3.7-flash"])
+        self.assertEqual(out["status"], "cached")
+        self.assertEqual(out["generated_at_utc"], "2026-12-27T05:00:00Z")
+        self.assertNotIn("gemini_calls", out)
+        self.assertEqual({c.get("created_at_utc") for c in sc.get("calls") or []}, {"2026-12-27T05:00:00Z"})
+
+    def test_budget_defaults_stay_bounded(self):
+        self.assertLessEqual(gem.GEMINI_STEP_BUDGET_S, 230)
+        self.assertGreaterEqual(gem.FLASH_RESERVE_S, gem.TUNED_GENERATE_TIMEOUT + gem.MIN_FLASH_ATTEMPT_S)
 
     def test_quota_models_fail_over_immediately_and_are_not_retried_by_a_later_stage(self):
         b = self.budget()
@@ -683,7 +748,7 @@ class TestGeminiStepBudget(unittest.TestCase):
                 gem.http_request(urllib.request.Request("https://example.invalid/x"), 5)
         self.assertEqual(cm.exception.code, 503)
 
-    def run_main(self, tmp: Path, script: dict) -> dict:
+    def run_main(self, tmp: Path, script: dict, return_transport: bool = False):
         latest = json.loads((ROOT / "data" / "latest.json").read_text(encoding="utf-8"))
         (tmp / "latest.json").write_text(json.dumps(latest), encoding="utf-8")
         fake = ScriptedTransport(self.clk, script)
@@ -697,7 +762,8 @@ class TestGeminiStepBudget(unittest.TestCase):
                 mock.patch.object(gem, "http_request", side_effect=fake), \
                 mock.patch.dict("os.environ", {"GEMINI_API_KEY": "fake-key", "GEMINI_MODEL": "", "GEMINI_TWO_PASS": ""}):
             self.assertEqual(gem.main(), 0)
-        return json.loads((tmp / "gemini_analysis.json").read_text(encoding="utf-8"))
+        out = json.loads((tmp / "gemini_analysis.json").read_text(encoding="utf-8"))
+        return (out, fake) if return_transport else out
 
     def test_main_all_fail_preserves_prior_brief_as_cached_without_recording_calls(self):
         hang = {m: [(999, "timeout")] * 3 for m in gem.STATIC_MODELS}

@@ -256,12 +256,17 @@ stored in `gemini_analysis.json["gemini_calls"]`.
 **Step budget (Wave 5).** Live run 52228668333 spent 17m47s here (503s, 150s timeouts and 429s across 9 models). The
 whole step now runs inside one wall-clock budget, `GEMINI_STEP_BUDGET_S` (default 230s, so the worst case is about
 4 minutes):
-- The first call gets the full 150s timeout (a normal call takes ~110s).
+- A low-thinking call gets a 60s slice, a default-thinking (legacy body) call up to 150s. This rests on only two live
+  low-thinking samples: run 52232653801 succeeded in 20.2s, run 52236561559 hung on `gemini-4-helium` for the old 150s
+  slice, which left only one flash try and a cached brief. With 60s slices a run where every model hangs still tries
+  two strong models and two flash models within 230s. Default-thinking successes took ~110s, so a legacy-body
+  fallback still gets its long slice whenever the budget above the flash reserve allows.
 - Every request's timeout is clamped to what is left of the budget. It is a real total bound: the request runs in a
   daemon thread and is abandoned at the deadline, because urllib's timeout applies to each read, not the whole request.
 - A 5xx gets one 5s retry; a timeout, 429/403/404 or legacy 400 fails over at once. Models that hit quota or timed
   out are not tried again by a later stage.
-- Non-flash models keep 70s in reserve for a flash fallback and are skipped when less than 60s would be left to them.
+- Non-flash models keep 85s in reserve for the flash fallbacks (one 60s flash slice plus a second flash try) and are
+  skipped when less than 60s would be left to them.
 - Model discovery is capped at 15s, and the CLI fallbacks' timeouts are clamped to the budget.
 
 ### Backtest (`scripts/backtest.py`)

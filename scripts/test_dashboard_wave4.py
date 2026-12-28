@@ -316,6 +316,10 @@ class TestPageJsInNode(unittest.TestCase):
         got = self.out["unpacked"]
         got.pop("hsrc")
         got.pop("hn")
+        if "hmsrc" in got:
+            hmsrc = got.pop("hmsrc")
+            self.assertIsInstance(hmsrc, str)
+            self.assertTrue(hmsrc.startswith("data/hourly_heatmap.json?v="), hmsrc)
         self.assertEqual(got, expected)
 
     def test_numeric_aware_sort_missing_last(self):
