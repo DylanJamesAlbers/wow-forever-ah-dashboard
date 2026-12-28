@@ -3698,9 +3698,9 @@
  "6587": {
   "name": "Scouting Trousers",
   "category": "cloth_leather",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 1146,
-  "source": "bnet_classic1x"
+  "source": "forever_ah"
  },
  "6593": {
   "name": "Battleforge Cloak",
@@ -3917,7 +3917,7 @@
   "category": "elementals",
   "quality": null,
   "vendor_sell": null,
-  "source": "forever_ah_reagent"
+  "source": "forever_ah"
  },
  "7070": {
   "name": "Elemental Water",
@@ -3986,7 +3986,7 @@
   "name": "Essence of Air",
   "category": "elementals",
   "quality": "UNCOMMON",
-  "vendor_sell": null,
+  "vendor_sell": 400,
   "source": "forever_ah"
  },
  "7148": {
@@ -4206,6 +4206,13 @@
   "vendor_sell": 3660,
   "source": "forever_ah"
  },
+ "7448": {
+  "name": "Sentinel Girdle",
+  "category": "cloth_leather",
+  "quality": "UNCOMMON",
+  "vendor_sell": 2076,
+  "source": "forever_ah"
+ },
  "7457": {
   "name": "Knight's Gauntlets",
   "category": "other",
@@ -4250,7 +4257,7 @@
  },
  "7544": {
   "name": "Champion's Cape",
-  "category": "cloth_leather",
+  "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": 4296,
   "source": "forever_ah"
@@ -4379,7 +4386,7 @@
   "category": "metals",
   "quality": "UNCOMMON",
   "vendor_sell": null,
-  "source": "forever_ah_craft"
+  "source": "forever_ah"
  },
  "7937": {
   "name": "Ornate Mithril Helm",
@@ -5119,9 +5126,9 @@
  "9288": {
   "name": "Field Plate Girdle",
   "category": "other",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 2414,
-  "source": "bnet_classic1x"
+  "source": "forever_ah"
  },
  "9292": {
   "name": "Field Plate Pauldrons",
@@ -5280,9 +5287,9 @@
  "9776": {
   "name": "Bandit Boots",
   "category": "cloth_leather",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 547,
-  "source": "bnet_classic1x"
+  "source": "forever_ah"
  },
  "9777": {
   "name": "Bandit Bracers",
@@ -5315,9 +5322,9 @@
  "9796": {
   "name": "Ivycloth Mantle",
   "category": "cloth_leather",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 1038,
-  "source": "bnet_classic1x"
+  "source": "forever_ah"
  },
  "9797": {
   "name": "Ivycloth Pants",
@@ -5891,6 +5898,13 @@
   "category": "cloth_leather",
   "quality": "UNCOMMON",
   "vendor_sell": 1976,
+  "source": "forever_ah"
+ },
+ "10408": {
+  "name": "Banded Helm",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": 2390,
   "source": "forever_ah"
  },
  "10499": {
@@ -9466,9 +9480,9 @@
  "16735": {
   "name": "Bracers of Valor",
   "category": "other",
-  "quality": "Rare",
+  "quality": "RARE",
   "vendor_sell": 8738,
-  "source": "bnet_classic1x"
+  "source": "forever_ah"
  },
  "16766": {
   "name": "Undermine Clam Chowder",
@@ -10390,9 +10404,9 @@
  "21213": {
   "name": "Preserved Holly",
   "category": "other",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 0,
-  "source": "bnet_forever"
+  "source": "forever_ah"
  },
  "21217": {
   "name": "Sagefish Delight",
@@ -10755,7 +10769,7 @@
   "name": "Waylaid Crate: Artisan Textiles",
   "category": "consumables",
   "quality": "COMMON",
-  "vendor_sell": null,
+  "vendor_sell": 0,
   "source": "forever_ah"
  },
  "248699": {
@@ -10774,7 +10788,7 @@
  },
  "248704": {
   "name": "Waylaid Crate: Apprentice Parts",
-  "category": "consumables",
+  "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": 0,
   "source": "forever_ah"
@@ -10804,7 +10818,7 @@
   "name": "Waylaid Crate: Expert Ingots",
   "category": "consumables",
   "quality": "UNCOMMON",
-  "vendor_sell": null,
+  "vendor_sell": 0,
   "source": "forever_ah"
  },
  "248710": {
@@ -10923,7 +10937,7 @@
   "name": "Pyrite",
   "category": "metals",
   "quality": "UNCOMMON",
-  "vendor_sell": null,
+  "vendor_sell": 100,
   "source": "forever_ah"
  },
  "249399": {
@@ -10949,7 +10963,7 @@
  },
  "249424": {
   "name": "Rosecap",
-  "category": "herbs",
+  "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": 95,
   "source": "forever_ah"
