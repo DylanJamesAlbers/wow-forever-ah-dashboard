@@ -30,7 +30,6 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -49,19 +48,35 @@ CT = ZoneInfo("America/Chicago")
 # global (all-threads) stagger between request starts with shared backoff on 429/5xx.
 TIMEOUT_S = 15
 SLOW_TIMEOUT_S = 25  # heavy listing endpoints (bulk class pages, multi-id market rows)
+LOW_PRIORITY_TIMEOUT_S = 10  # movers/deals: known to hang; fail fast, never retry
 MAX_RETRIES = 1  # 2 attempts total
 CRITICAL_RETRIES = 2  # tracked-items market call (the run aborts without it)
 BACKOFF_BASE_S = 1.5
 RETRY_AFTER_CAP_S = 10.0
 MIN_INTERVAL_S = 0.5  # min gap between request starts across all worker threads
-FAH_WORKERS = 3
+FAH_WORKERS = 3  # main-lane workers (market, crafting, histories) in priority order
+SLOW_LANE_WORKERS = 1  # movers/deals run here only, so they can never block a main worker
 RETRY_STATUS = {429, 500, 502, 503, 504}
 
-# Runtime budgets (seconds since the Forever AH phase started). Tasks not yet started when
-# their budget expires are skipped and fall back to the previous snapshot.
-FAH_CORE_BUDGET_S = 80
-FAH_TOTAL_BUDGET_S = 100
-FAH_TOTAL_BUDGET_V2_S = 150  # Forever AH-only fallback mode needs the slow bulk pages
+# Forever AH task tiers (lower runs first). Slow-lane tasks use their own worker; once the
+# slow lane is empty that worker helps with main-lane tasks in the same order.
+TIER_ESSENTIAL = 0  # tracked market, candidate market lookups, alchemy/tailoring (+ v2 bulk pages)
+TIER_HOURLY = 1  # candidate 14d hourly histories (overnight & flip screeners' cycle metrics)
+TIER_DAILY = 2  # tracked 30d daily histories (charts, cooldown margins)
+TIER_CRAFTING = 3  # the 5 non-core professions
+TIER_CORE_HOURLY = 4  # hourly for tracked items (daily-resolution cycle metrics otherwise)
+TIER_LOW = 5  # movers & deals (slow lane)
+
+# Start-by deadlines (seconds since the Forever AH phase started). A task not started by its
+# tier's deadline is skipped and falls back to the previous snapshot. Higher-priority tiers
+# get later deadlines, so low-priority work can never push them out.
+FAH_DEADLINES_S = {
+    "bnet": {TIER_HOURLY: 80, TIER_DAILY: 78, TIER_CRAFTING: 78, TIER_CORE_HOURLY: 68, TIER_LOW: 60},
+    # Forever AH-only fallback mode needs the slow bulk pages
+    "v2": {TIER_HOURLY: 120, TIER_DAILY: 115, TIER_CRAFTING: 115, TIER_CORE_HOURLY: 105, TIER_LOW: 100},
+}
+FAH_TOTAL_BUDGET_S = 85  # post-batch hourly top-up must start before this
+FAH_TOTAL_BUDGET_V2_S = 150
 MAX_FAH_ITEM_LOOKUPS = 8  # Forever AH /items/{id} catalog fallbacks per run
 
 MAX_EXPANDED_ITEMS = 240
@@ -71,10 +86,11 @@ BNET_EXPANDED_FILL = 120  # Battle.net-only rows offered to the expanded_market 
 
 # Candidate-aware 14d hourly histories (feed overnight & flip screeners' cycle metrics)
 HOURLY_MAX_ITEMS = 24  # first round: screener candidates first, then core tracked items
-HOURLY_SCREEN_SLOTS = 18  # of which reserved for overnight/flip screener candidates
+HOURLY_SCREEN_SLOTS = 16  # of which reserved for overnight/flip screener candidates
 HOURLY_FLIP_SLOTS = 5
-HOURLY_TOPUP_MAX = 8  # second round: final candidates that the first round missed
-HOURLY_HARD_CAP = 32
+HOURLY_MID_TOPUP_MAX = 6  # in-batch: candidates surfaced by fresh Forever AH sold/day
+HOURLY_TOPUP_MAX = 6  # post-batch: final candidates that earlier rounds missed
+HOURLY_HARD_CAP = 36
 SCREEN_POOL_SIZE = 40  # candidates kept from the preliminary overnight screen
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -240,6 +256,113 @@ def safe_get(path: str, params: dict | None = None, default=None, timeout: float
         return default
 
 
+class PriorityRunner:
+    """Bounded, priority-ordered task runner with an isolated slow lane.
+
+    - Main-lane tasks run on `workers` threads strictly in (tier, submission) order.
+    - Slow-lane tasks (hang-prone, low priority) run only on `slow_workers` dedicated
+      threads, so they can never occupy a main worker; when the slow lane is empty those
+      threads help with main-lane work. With slow_workers=0 slow tasks join the main lane.
+    - `deadline` (time.monotonic) is a start-by time: a task not started by then is
+      skipped (result None). Exceptions are logged and yield None.
+    - `on_done(key, result, runner)` runs after each task and may `add()` more tasks.
+    """
+
+    def __init__(self, workers: int = FAH_WORKERS, slow_workers: int = 0, on_done=None, clock=time.monotonic):
+        self.workers = max(1, int(workers))
+        self.slow_workers = max(0, int(slow_workers))
+        self.on_done = on_done
+        self.clock = clock
+        self.results: dict = {}
+        self.skipped: list = []
+        self.started: list = []  # keys in actual start order
+        self._pending: list = []  # (tier, seq, key, fn, lane, deadline)
+        self._seq = 0
+        self._in_flight = 0
+        self._cv = threading.Condition()
+
+    def add(self, key, fn, tier: int = 0, lane: str = "main", deadline: float | None = None) -> None:
+        with self._cv:
+            if lane == "slow" and self.slow_workers == 0:
+                lane = "main"
+            self._pending.append((tier, self._seq, key, fn, lane, deadline))
+            self._seq += 1
+            self._pending.sort(key=lambda t: (t[0], t[1]))
+            self._cv.notify_all()
+
+    def pending(self) -> int:
+        with self._cv:
+            return len(self._pending)
+
+    def _take(self, home_lane: str):
+        """Pop the next runnable task for a worker (caller holds the lock)."""
+        lanes = ("slow", "main") if home_lane == "slow" else ("main",)
+        for lane in lanes:
+            for i, t in enumerate(self._pending):
+                if t[4] != lane:
+                    continue
+                del self._pending[i]
+                deadline = t[5]
+                if deadline is not None and self.clock() > deadline:
+                    self.skipped.append(t[2])
+                    self.results[t[2]] = None
+                    return "skip"
+                return t
+        return None
+
+    def _worker(self, home_lane: str) -> None:
+        while True:
+            with self._cv:
+                while True:
+                    task = self._take(home_lane)
+                    if task == "skip":
+                        continue
+                    if task is not None:
+                        self._in_flight += 1
+                        self.started.append(task[2])
+                        break
+                    if self._in_flight == 0:
+                        # Nothing runnable and nothing running that could add work
+                        self._cv.notify_all()
+                        return
+                    self._cv.wait()
+            _tier, _seq, key, fn, _lane, _deadline = task
+            try:
+                value = fn()
+            except Exception as e:  # noqa: BLE001
+                log(f"WARN task {key} failed: {e}")
+                value = None
+            with self._cv:
+                self.results[key] = value
+            if self.on_done is not None:
+                try:
+                    self.on_done(key, value, self)
+                except Exception as e:  # noqa: BLE001
+                    log(f"WARN on_done({key}) failed: {e}")
+            with self._cv:
+                self._in_flight -= 1
+                self._cv.notify_all()
+
+    def run(self) -> tuple[dict, list]:
+        with self._cv:
+            has_slow = any(t[4] == "slow" for t in self._pending)
+            if not has_slow:
+                self.slow_workers = 0  # later slow-lane add()s join the main lane
+            n_main = min(self.workers, max(1, len(self._pending)))
+        homes = ["main"] * n_main + ["slow"] * self.slow_workers
+        threads = [
+            threading.Thread(target=self._worker, args=(h,), name=f"fah-{h}{i}", daemon=True)
+            for i, h in enumerate(homes)
+        ]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        if self.skipped:
+            log(f"budget guard: skipped {len(self.skipped)} task(s): {', '.join(map(str, self.skipped[:12]))}")
+        return self.results, list(self.skipped)
+
+
 def run_concurrent(
     tasks: dict,
     max_workers: int = FAH_WORKERS,
@@ -252,32 +375,12 @@ def run_concurrent(
     unless listed in `no_deadline`. Exceptions are logged and yield None.
     Returns (results_by_key, skipped_keys).
     """
-    results: dict = {}
-    skipped: list = []
     if not tasks:
-        return results, skipped
-    lock = threading.Lock()
-
-    def _run(key, fn):
-        if deadline is not None and key not in no_deadline and time.monotonic() > deadline:
-            with lock:
-                skipped.append(key)
-            return key, None
-        try:
-            return key, fn()
-        except Exception as e:  # noqa: BLE001
-            log(f"WARN task {key} failed: {e}")
-            return key, None
-
-    workers = max(1, min(int(max_workers), len(tasks)))
-    with ThreadPoolExecutor(max_workers=workers, thread_name_prefix="fah") as ex:
-        futures = [ex.submit(_run, k, fn) for k, fn in tasks.items()]
-        for fut in as_completed(futures):
-            k, v = fut.result()
-            results[k] = v
-    if skipped:
-        log(f"budget guard: skipped {len(skipped)} task(s): {', '.join(map(str, skipped[:12]))}")
-    return results, skipped
+        return {}, []
+    runner = PriorityRunner(workers=min(int(max_workers), len(tasks)))
+    for k, fn in tasks.items():
+        runner.add(k, fn, deadline=None if k in no_deadline else deadline)
+    return runner.run()
 
 
 # --------------------------------------------------------------------------- helpers
@@ -977,7 +1080,9 @@ def mover_row(row: dict) -> dict:
 
 
 def fetch_movers(window: int) -> dict | None:
-    data = safe_get(f"/houses/{HOUSE_KEY}/movers", {"window": window, "limit": 50})
+    data = safe_get(
+        f"/houses/{HOUSE_KEY}/movers", {"window": window, "limit": 50}, timeout=LOW_PRIORITY_TIMEOUT_S, retries=0
+    )
     if not data:
         return None
 
@@ -999,7 +1104,9 @@ def fetch_movers(window: int) -> dict | None:
 
 
 def fetch_deals() -> list | None:
-    data = safe_get(f"/houses/{HOUSE_KEY}/deals", {"mode": "market", "limit": 100})
+    data = safe_get(
+        f"/houses/{HOUSE_KEY}/deals", {"mode": "market", "limit": 100}, timeout=LOW_PRIORITY_TIMEOUT_S, retries=0
+    )
     if not data:
         return None
     rows = []
@@ -1572,35 +1679,85 @@ def main() -> int:
             prelim_hourly_ids = core_ids[:HOURLY_MAX_ITEMS]
         timer.record("preliminary_screen", time.monotonic() - t0)
 
-    # ---- Phase 3: one polite concurrent Forever AH batch (priority order, time budget)
+    # ---- Phase 3: one polite concurrent Forever AH batch (strict tiers, isolated slow lane)
     fah_start = time.monotonic()
     total_budget = FAH_TOTAL_BUDGET_S if bnet_ok else FAH_TOTAL_BUDGET_V2_S
-    tasks: dict = {"market:tracked": lambda: fetch_market(id_to_key)}
+    tier_deadline = {t: fah_start + d for t, d in FAH_DEADLINES_S["bnet" if bnet_ok else "v2"].items()}
     market_chunks = [
         market_lookup_ids[i : i + MARKET_IDS_CHUNK] for i in range(0, len(market_lookup_ids), MARKET_IDS_CHUNK)
     ]
+    market_keys = {"market:tracked"} | {f"market:candidates{n}" for n in range(len(market_chunks))}
+    hourly_screen_ids = [i for i in prelim_hourly_ids if i not in core_ids]
+    hourly_core_ids = [i for i in prelim_hourly_ids if i in core_ids]
+    mid_topup_ids: list[int] = []
+    mid_state = {"waiting": set(market_keys), "rows": {}}
+    mid_lock = threading.Lock()
+
+    def _hourly_task(iid: int):
+        return lambda: fetch_history_raw(iid, "hour", 14)
+
+    def _mid_topup(runner: PriorityRunner) -> None:
+        """Re-screen with fresh Forever AH sold/day as soon as the market lookups land and queue
+        hourly histories for new candidates inside this batch (no extra sequential round)."""
+        t_mid = time.monotonic()
+        rows = mid_state["rows"]
+        fresh = list((rows.get("market:tracked") or ([], {}))[0])
+        for n in range(len(market_chunks)):
+            fresh.extend(rows.get(f"market:candidates{n}") or [])
+        lookup = build_fah_lookup(list(prev_fah.values()), fresh)
+        mid_full = bnet_ah.scan_full_ah_opportunities(
+            bnet_agg, full_hist, catalog, meta=bnet_res, ah_stats=bnet_stats, forever_ah_by_id=lookup
+        )
+        mid_overnight = bnet_ah.screen_overnight_candidates(
+            bnet_agg, full_hist, catalog, forever_ah_by_id=lookup, cycle_metrics={},
+            now_ct=now_ct_dt, bankroll_g=250.0, max_candidates=SCREEN_POOL_SIZE,
+        )
+        ids = select_hourly_candidates(
+            mid_overnight, mid_full, [], cap=HOURLY_MID_TOPUP_MAX, screen_slots=HOURLY_MID_TOPUP_MAX,
+            exclude=set(prelim_hourly_ids),
+        )
+        for iid in ids:
+            mid_topup_ids.append(iid)
+            runner.add(f"hourly:{iid}", _hourly_task(iid), TIER_HOURLY, deadline=tier_deadline[TIER_HOURLY])
+        timer.record("mid_batch_rescreen", time.monotonic() - t_mid)
+        log(f"mid-batch re-screen: +{len(ids)} hourly histories queued for fresh candidates")
+
+    def _on_done(key, value, runner: PriorityRunner) -> None:
+        if not bnet_ok or key not in market_keys:
+            return
+        with mid_lock:
+            mid_state["rows"][key] = value
+            mid_state["waiting"].discard(key)
+            ready = not mid_state["waiting"]
+        if ready:
+            _mid_topup(runner)
+
+    runner = PriorityRunner(workers=FAH_WORKERS, slow_workers=SLOW_LANE_WORKERS, on_done=_on_done)
+    runner.add("market:tracked", lambda: fetch_market(id_to_key), TIER_ESSENTIAL)  # no deadline: run aborts without it
     for n, chunk in enumerate(market_chunks):
-        tasks[f"market:candidates{n}"] = (lambda c=chunk: fetch_market_rows(c))
+        runner.add(f"market:candidates{n}", (lambda c=chunk: fetch_market_rows(c)), TIER_ESSENTIAL)
     if not bnet_ok:
         # Bulk category pages are only needed when Battle.net is unavailable
         for label, params in BULK_MARKET_QUERIES:
-            tasks[f"bulk:{label}"] = (lambda lb=label, pr=params: fetch_bulk_market_page(lb, pr))
+            runner.add(f"bulk:{label}", (lambda lb=label, pr=params: fetch_bulk_market_page(lb, pr)), TIER_ESSENTIAL)
     for prof_name in ("alchemy", "tailoring"):
-        tasks[f"crafting:{prof_name}"] = (lambda pid=CRAFTING_PROFESSIONS[prof_name]: fetch_crafting(pid))
-    for key in HISTORY_KEYS:
-        tasks[f"daily:{TRACKED[key][0]}"] = (lambda iid=TRACKED[key][0]: fetch_history_raw(iid, "day", 30))
-    tasks["movers:h24"] = lambda: fetch_movers(24)
-    tasks["movers:d7"] = lambda: fetch_movers(168)
-    tasks["deals"] = fetch_deals
-    hourly_screen_ids = [i for i in prelim_hourly_ids if i not in core_ids]
-    hourly_core_ids = [i for i in prelim_hourly_ids if i in core_ids]
+        runner.add(f"crafting:{prof_name}", (lambda pid=CRAFTING_PROFESSIONS[prof_name]: fetch_crafting(pid)), TIER_ESSENTIAL)
     for iid in hourly_screen_ids:
-        tasks[f"hourly:{iid}"] = (lambda i=iid: fetch_history_raw(i, "hour", 14))
+        runner.add(f"hourly:{iid}", _hourly_task(iid), TIER_HOURLY, deadline=tier_deadline[TIER_HOURLY])
+    for key in HISTORY_KEYS:
+        iid = TRACKED[key][0]
+        runner.add(f"daily:{iid}", (lambda i=iid: fetch_history_raw(i, "day", 30)), TIER_DAILY,
+                   deadline=tier_deadline[TIER_DAILY])
     for prof_name, prof_id in CRAFTING_PROFESSIONS.items():
         if prof_name not in ("alchemy", "tailoring"):
-            tasks[f"crafting:{prof_name}"] = (lambda pid=prof_id: fetch_crafting(pid))
+            runner.add(f"crafting:{prof_name}", (lambda pid=prof_id: fetch_crafting(pid)), TIER_CRAFTING,
+                       deadline=tier_deadline[TIER_CRAFTING])
     for iid in hourly_core_ids:
-        tasks[f"hourly:{iid}"] = (lambda i=iid: fetch_history_raw(i, "hour", 14))
+        runner.add(f"hourly:{iid}", _hourly_task(iid), TIER_CORE_HOURLY, deadline=tier_deadline[TIER_CORE_HOURLY])
+    runner.add("movers:h24", lambda: fetch_movers(24), TIER_LOW, lane="slow", deadline=tier_deadline[TIER_LOW])
+    runner.add("movers:d7", lambda: fetch_movers(168), TIER_LOW, lane="slow", deadline=tier_deadline[TIER_LOW])
+    runner.add("deals", fetch_deals, TIER_LOW, lane="slow", deadline=tier_deadline[TIER_LOW])
+    n_tasks = runner.pending()
 
     # Catalog enrichment (Blizzard item API, rarely Forever AH) overlaps the Forever AH batch
     fah_lookups_left = [MAX_FAH_ITEM_LOOKUPS]
@@ -1637,11 +1794,12 @@ def main() -> int:
             enrich_thread = threading.Thread(target=_enrich, name="catalog-enrich", daemon=True)
             enrich_thread.start()
 
-    log(f"Forever AH batch: {len(tasks)} requests on {FAH_WORKERS} workers (>= {MIN_INTERVAL_S}s stagger)")
-    t0 = time.monotonic()
-    res, skipped = run_concurrent(
-        tasks, deadline=fah_start + FAH_CORE_BUDGET_S, no_deadline={"market:tracked", "crafting:alchemy", "crafting:tailoring"}
+    log(
+        f"Forever AH batch: {n_tasks} requests on {FAH_WORKERS}+{SLOW_LANE_WORKERS} workers "
+        f"(slow lane: movers/deals; >= {MIN_INTERVAL_S}s stagger)"
     )
+    t0 = time.monotonic()
+    res, skipped = runner.run()
     timer.record("forever_ah_batch", time.monotonic() - t0)
 
     tracked_items, market_raw = res.get("market:tracked") or ([], {})
@@ -1697,8 +1855,13 @@ def main() -> int:
             pts = (prev_history.get(key) or {}).get("points") or []
         history[key] = {"item_id": iid, "name": name, "points": pts}
     hourly_raw: dict[int, list | None] = {
-        iid: res.get(f"hourly:{iid}") for iid in prelim_hourly_ids if f"hourly:{iid}" not in skipped
+        iid: res.get(f"hourly:{iid}") for iid in hourly_screen_ids + mid_topup_ids + hourly_core_ids
+        if f"hourly:{iid}" not in skipped
     }
+    log(
+        f"hourly histories: {sum(1 for v in hourly_raw.values() if v)} fetched "
+        f"({len(hourly_screen_ids)} screen + {len(mid_topup_ids)} mid-batch + {len(hourly_core_ids)} tracked queued)"
+    )
 
     if enrich_thread is not None:
         enrich_thread.join(timeout=max(5.0, total_budget - (time.monotonic() - fah_start)))
@@ -1819,12 +1982,13 @@ def main() -> int:
             [] if bnet_ok else core_ids,
             cap=topup_cap,
             screen_slots=topup_cap if bnet_ok else min(topup_cap, HOURLY_SCREEN_SLOTS),
-            exclude=set(prelim_hourly_ids) | set(hourly_raw),
+            exclude=set(prelim_hourly_ids) | set(mid_topup_ids) | set(hourly_raw),
         )
         if topup_ids:
             log(f"hourly top-up for {len(topup_ids)} screener candidate(s) missed by the first round")
             top_res, top_skipped = run_concurrent(
                 {iid: (lambda i=iid: fetch_history_raw(i, "hour", 14)) for iid in topup_ids},
+                max_workers=FAH_WORKERS + SLOW_LANE_WORKERS,
                 deadline=fah_start + total_budget,
             )
             for iid in topup_ids:

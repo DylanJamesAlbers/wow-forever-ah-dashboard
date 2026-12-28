@@ -47,15 +47,22 @@ Fetch order (each phase's duration is logged as `[phase] ...` and stored in `mar
    are skipped; `expanded_market` is built from Battle.net aggregates + catalog names + Forever AH rows for the
    screener candidates (`/market?ids=`, which supplies real sold/day).
 2. **Preliminary screen** (in-process) — overnight + full-AH screeners pick the items that need 14-day hourly histories.
-3. **One Forever AH batch** — tracked items, candidate market rows, 7 crafting professions, movers, deals, daily
-   history for the core tracked items (8 days kept for charts) and the candidates' hourly histories, run on 3 worker threads in priority order.
-4. **Top-up + rescreen** — hourly histories for final overnight candidates the first round missed, then the overnight
+3. **One Forever AH batch** — strict priority tiers on 3 main workers: (0) tracked items, candidate market rows,
+   alchemy/tailoring → (1) the candidates' 14-day hourly histories → (2) 30-day daily history for the core tracked
+   items (8 days kept for charts) → (3) the other 5 crafting professions → (4) hourly histories for tracked items.
+   As soon as the candidate market rows land, the screen is re-run with fresh sold/day and any new candidates' hourly
+   histories are queued at tier 1 inside the same batch. Movers and deals run on a separate slow-lane worker (10s
+   timeout, no retry), so a hanging movers call can never hold a main worker; once that lane is done, its worker helps
+   with main-lane tasks.
+4. **Top-up + rescreen** — hourly histories for final overnight candidates the earlier rounds missed, then the overnight
    screen is re-run with cycle metrics (`overnight_candidates.stats.with_cycle_metrics_count`).
 
-Forever AH etiquette: ≥0.5s between request starts across all threads, 15s timeout (25s for heavy listing calls), one
-fast retry (two for the run-critical tracked-items call) with 1.5s/3s backoff, `Retry-After` honoured but capped at 10s,
-and a shared backoff that pauses every worker on 429/5xx/timeouts. Tasks not started within the time budget are
-skipped. If an endpoint fails, the previous snapshot's section is reused and flagged on the page. Without Battle.net
+Forever AH etiquette: ≥0.5s between request starts across all threads, 15s timeout (25s for heavy listing calls,
+10s for movers/deals), one fast retry (none for movers/deals, two for the run-critical tracked-items call) with
+1.5s/3s backoff, `Retry-After` honoured but capped at 10s, and a shared backoff that pauses every worker on
+429/5xx/timeouts before a retry. Each tier has a start-by deadline (candidate hourlies 80s, daily/crafting 78s,
+tracked hourlies 68s, movers/deals 60s; the post-batch top-up must start by 85s), so lower-priority work can never
+push out higher-priority work. Skipped or failed sections reuse the previous snapshot and are flagged on the page. Without Battle.net
 credentials (or if Battle.net fails) the Forever AH-only path, including the bulk category pages, is used.
 
 Cooldown margins use daily p10 prices (falling back to min, then median):

@@ -4,15 +4,19 @@
 Covers: dead Gemini model removal, single-pass Gemini flow, the thread-safe Forever AH
 request gate + bounded concurrency helper, retry/backoff limits, Battle.net-first fetch
 that skips bulk market pages, candidate-aware hourly history selection, and cycle
-metrics reaching the overnight screener.
+metrics reaching the overnight screener. Wave 1.1: strict priority tiers (candidate
+hourlies before daily/crafting/movers), slow-lane isolation of hanging movers/deals,
+per-tier start-by deadlines, and the mid-batch re-screen top-up.
 
 Run:  python3 scripts/test_speed_pipeline.py
 """
 
 from __future__ import annotations
 
+import contextlib
 import io
 import json
+import socket
 import tempfile
 import threading
 import time
@@ -246,6 +250,97 @@ class TestRunConcurrent(unittest.TestCase):
         self.assertEqual(skipped, ["optional"])
 
 
+class TestPriorityRunner(unittest.TestCase):
+    def test_strict_tier_order_regardless_of_add_order(self):
+        r = fad.PriorityRunner(workers=1)
+        for key, tier in (("core_hourly", fad.TIER_CORE_HOURLY), ("daily", fad.TIER_DAILY), ("craft", fad.TIER_CRAFTING),
+                          ("hourly1", fad.TIER_HOURLY), ("market", fad.TIER_ESSENTIAL), ("hourly2", fad.TIER_HOURLY)):
+            r.add(key, (lambda k=key: k), tier)
+        res, skipped = r.run()
+        self.assertEqual(r.started, ["market", "hourly1", "hourly2", "daily", "craft", "core_hourly"])
+        self.assertEqual(res["daily"], "daily")
+        self.assertEqual(skipped, [])
+
+    def test_hanging_slow_lane_never_blocks_main_workers(self):
+        lock = threading.Lock()
+        slow_in_flight = [0]
+        slow_peak = [0]
+        main_done_at: list[float] = []
+
+        def slow():
+            with lock:
+                slow_in_flight[0] += 1
+                slow_peak[0] = max(slow_peak[0], slow_in_flight[0])
+            time.sleep(0.25)  # "hanging" movers/deals
+            with lock:
+                slow_in_flight[0] -= 1
+            return None
+
+        def main_task(i):
+            def _fn():
+                time.sleep(0.01)
+                with lock:
+                    main_done_at.append(time.monotonic())
+                return i
+            return _fn
+
+        t0 = time.monotonic()
+        r = fad.PriorityRunner(workers=3, slow_workers=1)
+        for k in ("movers:h24", "movers:d7", "deals"):
+            r.add(k, slow, fad.TIER_LOW, lane="slow")
+        for i in range(30):
+            r.add(f"hourly:{i}", main_task(i), fad.TIER_HOURLY, deadline=t0 + 0.3)
+        res, skipped = r.run()
+        self.assertEqual(slow_peak[0], 1, "slow calls may occupy at most one worker")
+        self.assertEqual(skipped, [], "high-priority tasks must not be skipped because slow calls ran")
+        self.assertEqual(sorted(res[f"hourly:{i}"] for i in range(30)), list(range(30)))
+        # 30 x 10ms on 3 main workers finishes long before the 3 x 250ms slow lane
+        self.assertLess(max(main_done_at) - t0, 0.5)
+        self.assertGreaterEqual(time.monotonic() - t0, 0.75 - 0.05)
+
+    def test_per_tier_deadlines_skip_only_late_low_priority(self):
+        now = time.monotonic()
+        r = fad.PriorityRunner(workers=2)
+        r.add("market:tracked", lambda: "m", fad.TIER_ESSENTIAL)
+        r.add("hourly:1", lambda: "h", fad.TIER_HOURLY, deadline=now + 60)
+        r.add("crafting:cooking", lambda: "c", fad.TIER_CRAFTING, deadline=now + 60)
+        r.add("hourly:99", lambda: "core", fad.TIER_CORE_HOURLY, deadline=now - 1)
+        res, skipped = r.run()
+        self.assertEqual(skipped, ["hourly:99"])
+        self.assertEqual((res["market:tracked"], res["hourly:1"], res["crafting:cooking"]), ("m", "h", "c"))
+        self.assertIsNone(res["hourly:99"])
+        # Deadlines in config: candidate hourlies outlast every lower tier
+        for mode in ("bnet", "v2"):
+            dl = fad.FAH_DEADLINES_S[mode]
+            self.assertTrue(all(dl[fad.TIER_HOURLY] >= dl[t] for t in dl), mode)
+            self.assertLess(dl[fad.TIER_LOW], dl[fad.TIER_CRAFTING])
+        self.assertLessEqual(fad.FAH_DEADLINES_S["bnet"][fad.TIER_HOURLY], 80)
+        self.assertLessEqual(fad.FAH_TOTAL_BUDGET_S, 90)
+
+    def test_on_done_injects_tasks_ahead_of_lower_tiers(self):
+        r = fad.PriorityRunner(workers=1)
+
+        def on_done(key, value, runner):
+            if key == "market:tracked":
+                runner.add("hourly:new", lambda: "n", fad.TIER_HOURLY)
+
+        r.on_done = on_done
+        r.add("market:tracked", lambda: "m", fad.TIER_ESSENTIAL)
+        r.add("daily:1", lambda: "d", fad.TIER_DAILY)
+        r.add("hourly:old", lambda: "o", fad.TIER_HOURLY)
+        res, _ = r.run()
+        self.assertEqual(r.started, ["market:tracked", "hourly:old", "hourly:new", "daily:1"])
+        self.assertEqual(res["hourly:new"], "n")
+
+    def test_slow_tasks_join_main_lane_without_slow_workers(self):
+        r = fad.PriorityRunner(workers=1, slow_workers=0)
+        r.add("deals", lambda: "x", fad.TIER_LOW, lane="slow")
+        r.add("daily:1", lambda: "d", fad.TIER_DAILY)
+        res, _ = r.run()
+        self.assertEqual(r.started, ["daily:1", "deals"])
+        self.assertEqual(res["deals"], "x")
+
+
 class TestRetryLimits(unittest.TestCase):
     def setUp(self):
         self.clk = FakeClock()
@@ -294,6 +389,21 @@ class TestRetryLimits(unittest.TestCase):
         self.assertEqual(len(attempts), fad.CRITICAL_RETRIES + 1)
         self.assertLessEqual(fad.CRITICAL_RETRIES, 2)
         self.assertEqual(self.backoffs, [3.0, 3.0])  # Retry-After honoured (below the cap)
+
+    def test_movers_and_deals_fail_fast_without_retry_or_shared_backoff(self):
+        attempts: list[tuple[str, float]] = []
+
+        def hang(req, timeout=None):
+            attempts.append((req.full_url, timeout))
+            raise socket.timeout("timed out")
+
+        with mock.patch("urllib.request.urlopen", side_effect=hang):
+            self.assertIsNone(fad.fetch_movers(24))
+            self.assertIsNone(fad.fetch_movers(168))
+            self.assertIsNone(fad.fetch_deals())
+        self.assertEqual(len(attempts), 3, "exactly one attempt per low-priority endpoint")
+        self.assertTrue(all(t == fad.LOW_PRIORITY_TIMEOUT_S <= 12 for _u, t in attempts), attempts)
+        self.assertEqual(self.backoffs, [], "a hanging low-priority call must not pause the other workers")
 
     def test_non_retryable_status_raises_immediately_and_retry_then_success(self):
         n = [0]
@@ -448,7 +558,7 @@ class FakeForeverAH:
 
 
 class TestFetchPipelineEndToEnd(unittest.TestCase):
-    def _run(self, bnet_env: bool, bnet_ok: bool = True) -> tuple[dict, FakeForeverAH]:
+    def _run(self, bnet_env: bool, bnet_ok: bool = True, urlopen=None, patches=()) -> tuple[dict, FakeForeverAH]:
         router = FakeForeverAH({7777: "Test Herb"})
         bnet_payload = {
             "region": "us", "namespace": "dynamic-forever-us", "ruleset_id": 2, "ruleset_name": "Normal",
@@ -465,14 +575,17 @@ class TestFetchPipelineEndToEnd(unittest.TestCase):
                     mock.patch.object(fad, "OUT_PATH", tmp / "latest.json"), \
                     mock.patch.object(fad, "CACHE_PATH", cache), \
                     mock.patch.object(fad.GATE, "min_interval", 0.0), \
-                    mock.patch("urllib.request.urlopen", side_effect=router), \
+                    mock.patch("urllib.request.urlopen", side_effect=urlopen(router) if urlopen else router), \
                     mock.patch.object(bnet_ah, "fetch_full_ah", fetch_mock), \
                     mock.patch.object(bnet_ah, "load_full_ah_history", return_value={}), \
                     mock.patch.object(bnet_ah, "save_full_ah_history", return_value=0), \
                     mock.patch.object(bnet_ah, "load_item_catalog", return_value={"7777": {"name": "Test Herb", "category": "herbs"}}), \
                     mock.patch.object(bnet_ah, "save_item_catalog", return_value=None), \
                     mock.patch.object(bnet_ah, "enrich_item_catalog", return_value=0), \
-                    mock.patch.dict("os.environ", env):
+                    mock.patch.dict("os.environ", env), \
+                    contextlib.ExitStack() as stack:
+                for pt in patches:
+                    stack.enter_context(pt)
                 rc = fad.main()
                 self.assertEqual(rc, 0)
                 out = json.loads((tmp / "latest.json").read_text(encoding="utf-8"))
@@ -506,6 +619,89 @@ class TestFetchPipelineEndToEnd(unittest.TestCase):
         self.assertEqual(out["stale_sections"], [])
         bnet_rows = [r for r in out["expanded_market"] if r["item_id"] == 7777]
         self.assertEqual(bnet_rows[0]["bnet_min_buyout"], 1000)
+
+    @staticmethod
+    def _main_lane(urls: list[str]) -> list[str]:
+        return [u for u in urls if "/movers" not in u and "/deals" not in u]
+
+    def test_candidate_hourlies_scheduled_before_daily_crafting_and_movers(self):
+        out, router = self._run(bnet_env=True, patches=(mock.patch.object(fad, "FAH_WORKERS", 1),))
+        lane = self._main_lane(router.urls)
+        core = {str(fad.TRACKED[k][0]) for k in fad.HISTORY_KEYS}
+
+        def idx(pred):
+            return [i for i, u in enumerate(lane) if pred(u)]
+
+        def hourly_of(u):
+            return u.split("/items/")[1].split("/")[0] if "resolution=hour" in u else None
+
+        essential = idx(lambda u: "/market?" in u or "profession=171" in u or "profession=197" in u)
+        cand_hourly = idx(lambda u: hourly_of(u) is not None and hourly_of(u) not in core)
+        daily = idx(lambda u: "resolution=day" in u)
+        extra_craft = idx(lambda u: "/crafting" in u and "profession=171" not in u and "profession=197" not in u)
+        core_hourly = idx(lambda u: hourly_of(u) in core)
+        self.assertEqual(len(daily), 16)
+        self.assertEqual(len(extra_craft), 5)
+        self.assertTrue(cand_hourly, "candidate hourly history fetched")
+        self.assertLess(max(essential), min(cand_hourly))
+        self.assertLess(max(cand_hourly), min(daily), "candidate hourlies before tracked daily histories")
+        self.assertLess(max(daily), min(extra_craft))
+        self.assertLess(max(extra_craft), min(core_hourly))
+        self.assertEqual(out["stale_sections"], [])
+
+    def test_mid_batch_rescreen_queues_fresh_candidates_inside_the_batch(self):
+        real_screen = bnet_ah.screen_overnight_candidates
+        calls = [0]
+        lock = threading.Lock()
+
+        def screen(*a, **kw):
+            res = real_screen(*a, **kw)
+            with lock:
+                calls[0] += 1
+                n = calls[0]
+            if n == 2:  # the mid-batch re-screen (fresh Forever AH sold/day) surfaces a new candidate
+                res = dict(res, candidates=list(res.get("candidates") or []) + [{"item_id": 6666, "score": 99}])
+            return res
+
+        out, router = self._run(bnet_env=True, patches=(
+            mock.patch.object(fad, "FAH_WORKERS", 1),
+            mock.patch.object(bnet_ah, "screen_overnight_candidates", side_effect=screen),
+        ))
+        lane = self._main_lane(router.urls)
+        mid = [i for i, u in enumerate(lane) if "/items/6666/history" in u and "resolution=hour" in u]
+        daily = [i for i, u in enumerate(lane) if "resolution=day" in u]
+        self.assertEqual(len(mid), 1)
+        self.assertLess(mid[0], min(daily), "mid-batch candidate hourly runs at candidate priority")
+        self.assertEqual(out["cycle_metrics"]["6666"]["resolution"], "hour")
+        self.assertEqual(out["overnight_candidates"]["stats"]["hourly_histories_fetched"], 18)
+        self.assertIn("mid_batch_rescreen", out["market_scan_stats"]["phase_durations_s"])
+
+    def test_hanging_movers_do_not_starve_histories_or_crafting(self):
+        attempts: list[str] = []
+
+        def wrap(router):
+            def _open(req, timeout=None):
+                if "/movers" in req.full_url or "/deals" in req.full_url:
+                    attempts.append(req.full_url)
+                    time.sleep(0.3)  # hangs until (scaled) timeout
+                    raise socket.timeout("timed out")
+                time.sleep(0.005)
+                return router(req, timeout)
+            return _open
+
+        tight = {fad.TIER_HOURLY: 0.6, fad.TIER_DAILY: 0.6, fad.TIER_CRAFTING: 0.6, fad.TIER_CORE_HOURLY: 0.6,
+                 fad.TIER_LOW: 0.6}
+        out, _router = self._run(bnet_env=True, urlopen=wrap, patches=(
+            mock.patch.dict(fad.FAH_DEADLINES_S, {"bnet": tight}),
+        ))
+        self.assertEqual(len(attempts), len(set(attempts)), "no retries for hanging movers/deals")
+        self.assertLessEqual(len(attempts), 3)
+        self.assertTrue(set(out["stale_sections"]) <= {"movers.h24", "movers.d7", "deals"}, out["stale_sections"])
+        self.assertIn("movers.h24", out["stale_sections"])
+        scan = out["market_scan_stats"]
+        self.assertEqual(scan["hourly_history_items_count"], 17)  # 1 candidate + 16 tracked, none skipped
+        self.assertEqual(len(scan["professions_scanned"]), 7)
+        self.assertEqual(scan["forever_ah_backoffs"], 0)
 
     def test_forever_ah_fallback_when_bnet_unavailable(self):
         for bnet_env, bnet_ok in ((False, True), (True, False)):
