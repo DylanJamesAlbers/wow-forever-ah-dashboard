@@ -118,6 +118,13 @@
   "vendor_sell": null,
   "source": "forever_ah_craft"
  },
+ "791": {
+  "name": "Gnarled Ash Staff",
+  "category": "other",
+  "quality": "RARE",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "814": {
   "name": "Flask of Oil",
   "category": "consumables",
@@ -908,6 +915,13 @@
   "quality": "COMMON",
   "vendor_sell": null,
   "source": "forever_ah_craft"
+ },
+ "2686": {
+  "name": "Thunder Ale",
+  "category": "other",
+  "quality": "COMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
  },
  "2687": {
   "name": "Dry Pork Ribs",
@@ -3473,7 +3487,7 @@
  },
  "6393": {
   "name": "Silver-thread Gloves",
-  "category": "cloth_leather",
+  "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": 760,
   "source": "forever_ah"
@@ -4237,9 +4251,9 @@
  "7544": {
   "name": "Champion's Cape",
   "category": "cloth_leather",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 4296,
-  "source": "bnet_classic1x"
+  "source": "forever_ah"
  },
  "7553": {
   "name": "Band of the Unicorn",
@@ -4852,6 +4866,13 @@
  },
  "8489": {
   "name": "Cat Carrier (White Kitten)",
+  "category": "other",
+  "quality": "COMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "8499": {
+  "name": "Tiny Crimson Whelpling",
   "category": "other",
   "quality": "COMMON",
   "vendor_sell": null,
@@ -6427,7 +6448,7 @@
  },
  "11733": {
   "name": "Libram of Constitution",
-  "category": "recipes",
+  "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": null,
   "source": "forever_ah"
@@ -7363,6 +7384,13 @@
   "vendor_sell": null,
   "source": "forever_ah"
  },
+ "13022": {
+  "name": "Gryphonwing Long Bow",
+  "category": "other",
+  "quality": "RARE",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "13024": {
   "name": "Beazel's Basher",
   "category": "other",
@@ -7498,6 +7526,13 @@
  },
  "13118": {
   "name": "Serpentine Sash",
+  "category": "other",
+  "quality": "RARE",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "13121": {
+  "name": "Wing of the Whelpling",
   "category": "other",
   "quality": "RARE",
   "vendor_sell": null,
@@ -8119,6 +8154,13 @@
   "vendor_sell": 368,
   "source": "bnet_classic1x"
  },
+ "14178": {
+  "name": "Watcher's Cap",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "14189": {
   "name": "Raincaller Cap",
   "category": "other",
@@ -8401,6 +8443,13 @@
  },
  "14969": {
   "name": "Glorious Headdress",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "14981": {
+  "name": "Exalted Epaulets",
   "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": null,
@@ -8756,6 +8805,13 @@
   "vendor_sell": null,
   "source": "forever_ah"
  },
+ "15365": {
+  "name": "Trickster's Handwraps",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "15407": {
   "name": "Cured Rugged Hide",
   "category": "cloth_leather",
@@ -8875,6 +8931,13 @@
   "vendor_sell": null,
   "source": "forever_ah"
  },
+ "15540": {
+  "name": "Wicked Chain Helmet",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "15549": {
   "name": "Thick Scale Belt",
   "category": "cloth_leather",
@@ -8933,6 +8996,20 @@
  },
  "15579": {
   "name": "Sparkleshell Cloak",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "15612": {
+  "name": "Bonelink Gauntlets",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "15622": {
+  "name": "Gryphon Mail Breastplate",
   "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": null,
@@ -9682,7 +9759,7 @@
  },
  "18332": {
   "name": "Libram of Rapidity",
-  "category": "recipes",
+  "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": null,
   "source": "forever_ah"
@@ -10394,6 +10471,13 @@
   "vendor_sell": null,
   "source": "forever_ah_craft"
  },
+ "22309": {
+  "name": "Pattern: Big Bag of Enchantment",
+  "category": "recipes",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "22383": {
   "name": "Sageblade",
   "category": "other",
@@ -10427,7 +10511,7 @@
   "category": "cloth_leather",
   "quality": "COMMON",
   "vendor_sell": 7,
-  "source": "forever_ah_craft"
+  "source": "forever_ah"
  },
  "210781": {
   "name": "Phoenix Bindings",
@@ -10973,7 +11057,7 @@
   "category": "consumables",
   "quality": "COMMON",
   "vendor_sell": null,
-  "source": "forever_ah"
+  "source": "forever_ah_craft"
  },
  "249869": {
   "name": "Sunny Tea",
@@ -10987,7 +11071,7 @@
   "category": "consumables",
   "quality": "COMMON",
   "vendor_sell": null,
-  "source": "forever_ah_craft"
+  "source": "forever_ah"
  },
  "249871": {
   "name": "Venomous Smoothie",
@@ -11885,6 +11969,13 @@
   "vendor_sell": null,
   "source": "forever_ah"
  },
+ "252895": {
+  "name": "Pattern: Ironfeather Leggings",
+  "category": "recipes",
+  "quality": "EPIC",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "252936": {
   "name": "Pattern: Charged Scorpid Boots",
   "category": "recipes",
@@ -12419,7 +12510,7 @@
  },
  "264027": {
   "name": "Craftsman's Writ: Big Bronze Knife",
-  "category": "consumables",
+  "category": "other",
   "quality": "RARE",
   "vendor_sell": null,
   "source": "forever_ah"
@@ -13119,6 +13210,13 @@
  },
  "273092": {
   "name": "Blueprint: Repair Bot",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "273102": {
+  "name": "Blueprint: Cookie's Feast",
   "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": null,
@@ -14138,6 +14236,13 @@
   "quality": "COMMON",
   "vendor_sell": null,
   "source": "forever_ah_craft"
+ },
+ "280697": {
+  "name": "Plagued Cockroach",
+  "category": "other",
+  "quality": "COMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
  },
  "280797": {
   "name": "Rabbit Crate (Arctic)",
