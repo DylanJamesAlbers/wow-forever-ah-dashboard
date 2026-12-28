@@ -25,10 +25,12 @@ import json
 import os
 import socket
 import sys
+import threading
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -40,19 +42,40 @@ BASE_URL = "https://forever-ah.com/v1"
 HOUSE_KEY = 3
 REALM_LABEL = "US PvE Alliance (us-111)"
 USER_AGENT = "wow-forever-ah-dashboard/3.0"
-TIMEOUT_S = 35
-MIN_INTERVAL_S = 1.25
-MAX_RETRIES = 4
-RETRY_STATUS = {429, 500, 502, 503, 504}
 AH_CUT = 0.95
 CT = ZoneInfo("America/Chicago")
 
-# Runtime safety guards (stay well under GitHub Actions 30-minute timeout)
-HISTORY_BUDGET_S = 540  # stop fetching extra histories after 9 min elapsed
-TOTAL_SCAN_BUDGET_S = 660  # hard cap for non-critical optional requests (11 min)
+# Forever AH HTTP etiquette: short timeouts, one fast retry, capped Retry-After, and a
+# global (all-threads) stagger between request starts with shared backoff on 429/5xx.
+TIMEOUT_S = 15
+SLOW_TIMEOUT_S = 25  # heavy listing endpoints (bulk class pages, multi-id market rows)
+MAX_RETRIES = 1  # 2 attempts total
+CRITICAL_RETRIES = 2  # tracked-items market call (the run aborts without it)
+BACKOFF_BASE_S = 1.5
+RETRY_AFTER_CAP_S = 10.0
+MIN_INTERVAL_S = 0.5  # min gap between request starts across all worker threads
+FAH_WORKERS = 3
+RETRY_STATUS = {429, 500, 502, 503, 504}
+
+# Runtime budgets (seconds since the Forever AH phase started). Tasks not yet started when
+# their budget expires are skipped and fall back to the previous snapshot.
+FAH_CORE_BUDGET_S = 80
+FAH_TOTAL_BUDGET_S = 100
+FAH_TOTAL_BUDGET_V2_S = 150  # Forever AH-only fallback mode needs the slow bulk pages
+MAX_FAH_ITEM_LOOKUPS = 8  # Forever AH /items/{id} catalog fallbacks per run
+
 MAX_EXPANDED_ITEMS = 240
-MAX_HOURLY_CYCLE_ITEMS = 32  # 16 core tracked + up to 16 top liquid expanded items
-HYBRID_MAX_HOURLY_CYCLE_ITEMS = 22  # leaner cap when Battle.net full-AH covers whole AH
+MARKET_LOOKUP_MAX_IDS = 60  # screener candidates priced via /market?ids= (replaces bulk pages)
+MARKET_IDS_CHUNK = 20  # same shape as the proven tracked-items /market?ids= call
+BNET_EXPANDED_FILL = 120  # Battle.net-only rows offered to the expanded_market selector
+
+# Candidate-aware 14d hourly histories (feed overnight & flip screeners' cycle metrics)
+HOURLY_MAX_ITEMS = 24  # first round: screener candidates first, then core tracked items
+HOURLY_SCREEN_SLOTS = 18  # of which reserved for overnight/flip screener candidates
+HOURLY_FLIP_SLOTS = 5
+HOURLY_TOPUP_MAX = 8  # second round: final candidates that the first round missed
+HOURLY_HARD_CAP = 32
+SCREEN_POOL_SIZE = 40  # candidates kept from the preliminary overnight screen
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
@@ -101,38 +124,92 @@ LATE_NIGHT_HOURS_CT = {22, 23, 0, 1}  # 10 PM - 2 AM CT
 DAYTIME_HOURS_CT = set(range(10, 21))  # 10 AM - 9 PM CT
 MORNING_HOURS_CT = {8, 9, 10, 11}  # 8 AM - 12 PM CT
 
-_last_request_at = 0.0
+_log_lock = threading.Lock()
+
+
+def _display_path(path: Path) -> str:
+    try:
+        return str(path.relative_to(ROOT))
+    except ValueError:
+        return str(path)
 
 
 def log(msg: str) -> None:
-    print(f"[fetch] {msg}", file=sys.stderr, flush=True)
+    with _log_lock:
+        print(f"[fetch] {msg}", file=sys.stderr, flush=True)
 
 
 # --------------------------------------------------------------------------- HTTP
 
 
-def _throttle() -> None:
-    global _last_request_at
-    wait = MIN_INTERVAL_S - (time.monotonic() - _last_request_at)
-    if wait > 0:
-        time.sleep(wait)
-    _last_request_at = time.monotonic()
+class RequestGate:
+    """Thread-safe pacer shared by every Forever AH request.
+
+    - Staggers request *starts* by at least `min_interval` seconds across all threads.
+    - `backoff(s)` pauses every thread (shared backoff) after a 429/5xx/timeout.
+    """
+
+    def __init__(self, min_interval: float = MIN_INTERVAL_S, clock=time.monotonic, sleep=time.sleep):
+        self.min_interval = min_interval
+        self.clock = clock
+        self.sleep = sleep
+        self._lock = threading.Lock()
+        self._next_start = 0.0
+        self._paused_until = 0.0
+        self.requests = 0
+        self.backoffs = 0
+
+    def wait_turn(self) -> float:
+        waited = 0.0
+        while True:
+            with self._lock:
+                now = self.clock()
+                start = max(now, self._next_start, self._paused_until)
+                if start <= now:
+                    self._next_start = now + self.min_interval
+                    self.requests += 1
+                    return waited
+                # Reserve nothing yet: re-check after sleeping (a backoff may have started meanwhile)
+                wait = start - now
+            self.sleep(wait)
+            waited += wait
+
+    def backoff(self, seconds: float) -> None:
+        with self._lock:
+            self.backoffs += 1
+            self._paused_until = max(self._paused_until, self.clock() + max(0.0, seconds))
+
+    def reset(self) -> None:
+        with self._lock:
+            self._next_start = 0.0
+            self._paused_until = 0.0
+            self.requests = 0
+            self.backoffs = 0
 
 
-def api_get(path: str, params: dict | None = None):
-    """GET a Forever AH endpoint sequentially with retries and backoff."""
+GATE = RequestGate()
+
+
+def _retry_delay(attempt: int, retry_after: float) -> float:
+    """Short exponential backoff that honours Retry-After but never exceeds the cap."""
+    return min(max(BACKOFF_BASE_S * (2 ** attempt), retry_after), RETRY_AFTER_CAP_S)
+
+
+def api_get(path: str, params: dict | None = None, timeout: float | None = None, retries: int | None = None):
+    """GET a Forever AH endpoint through the shared gate with one fast retry (by default)."""
+    max_retries = MAX_RETRIES if retries is None else max(0, min(int(retries), CRITICAL_RETRIES))
     url = f"{BASE_URL}{path}"
     if params:
         url += "?" + urllib.parse.urlencode(params, safe=",:-")
     last_err: Exception | None = None
-    for attempt in range(MAX_RETRIES + 1):
-        _throttle()
+    for attempt in range(max_retries + 1):
+        GATE.wait_turn()
         req = urllib.request.Request(
             url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"}
         )
         retry_after = 0.0
         try:
-            with urllib.request.urlopen(req, timeout=TIMEOUT_S) as resp:
+            with urllib.request.urlopen(req, timeout=timeout or TIMEOUT_S) as resp:
                 payload = json.loads(resp.read().decode("utf-8"))
             if isinstance(payload, dict) and set(payload) == {"error"} and "busy" in str(payload["error"]).lower():
                 raise RuntimeError(f"server busy: {payload['error']}")
@@ -142,25 +219,65 @@ def api_get(path: str, params: dict | None = None):
                 raise
             last_err = e
             try:
-                retry_after = float(e.headers.get("Retry-After") or 0)
-            except ValueError:
+                retry_after = float((e.headers or {}).get("Retry-After") or 0)
+            except (TypeError, ValueError):
                 retry_after = 0.0
         except (urllib.error.URLError, TimeoutError, socket.timeout, ConnectionError, RuntimeError) as e:
             last_err = e
-        if attempt == MAX_RETRIES:
+        if attempt == max_retries:
             break
-        delay = min(max(2 ** (attempt + 1), retry_after), 45)
-        log(f"retry {attempt + 1}/{MAX_RETRIES} in {delay:.0f}s for {path} ({last_err})")
-        time.sleep(delay)
+        delay = _retry_delay(attempt, retry_after)
+        log(f"retry {attempt + 1}/{max_retries} in {delay:.1f}s for {path} ({last_err})")
+        GATE.backoff(delay)
     raise RuntimeError(f"giving up on {url}: {last_err}")
 
 
-def safe_get(path: str, params: dict | None = None, default=None):
+def safe_get(path: str, params: dict | None = None, default=None, timeout: float | None = None, retries: int | None = None):
     try:
-        return api_get(path, params)
+        return api_get(path, params, timeout=timeout, retries=retries)
     except Exception as e:  # noqa: BLE001
         log(f"WARN {path} failed: {e}")
         return default
+
+
+def run_concurrent(
+    tasks: dict,
+    max_workers: int = FAH_WORKERS,
+    deadline: float | None = None,
+    no_deadline: set | frozenset = frozenset(),
+) -> tuple[dict, list]:
+    """Run independent callables on a small thread pool, in submission (priority) order.
+
+    Tasks that have not started by `deadline` (time.monotonic) are skipped (result None)
+    unless listed in `no_deadline`. Exceptions are logged and yield None.
+    Returns (results_by_key, skipped_keys).
+    """
+    results: dict = {}
+    skipped: list = []
+    if not tasks:
+        return results, skipped
+    lock = threading.Lock()
+
+    def _run(key, fn):
+        if deadline is not None and key not in no_deadline and time.monotonic() > deadline:
+            with lock:
+                skipped.append(key)
+            return key, None
+        try:
+            return key, fn()
+        except Exception as e:  # noqa: BLE001
+            log(f"WARN task {key} failed: {e}")
+            return key, None
+
+    workers = max(1, min(int(max_workers), len(tasks)))
+    with ThreadPoolExecutor(max_workers=workers, thread_name_prefix="fah") as ex:
+        futures = [ex.submit(_run, k, fn) for k, fn in tasks.items()]
+        for fut in as_completed(futures):
+            k, v = fut.result()
+            results[k] = v
+    if skipped:
+        log(f"budget guard: skipped {len(skipped)} task(s): {', '.join(map(str, skipped[:12]))}")
+    return results, skipped
 
 
 # --------------------------------------------------------------------------- helpers
@@ -385,7 +502,9 @@ def market_row_to_item(row: dict, key: str | None = None) -> dict:
 
 def fetch_market(id_to_key: dict) -> tuple[list, dict]:
     ids = ",".join(str(i) for i in id_to_key)
-    data = safe_get(f"/houses/{HOUSE_KEY}/market", {"ids": ids}, default={}) or {}
+    data = safe_get(
+        f"/houses/{HOUSE_KEY}/market", {"ids": ids}, default={}, timeout=SLOW_TIMEOUT_S, retries=CRITICAL_RETRIES
+    ) or {}
     rows = data.get("rows") or []
     items = []
     for row in rows:
@@ -394,30 +513,79 @@ def fetch_market(id_to_key: dict) -> tuple[list, dict]:
     return items, data
 
 
-def fetch_bulk_market_pages(run_start: float) -> tuple[list[dict], list[str]]:
-    """Scan major AH categories via bulk /market endpoints (numeric class filters)."""
-    # WoW numeric class IDs: 0=Consumable, 7=Trade Goods, 9=Recipe
-    queries = [
-        ("consumables_listings", {"class": 0, "sort": "listings", "limit": 100}),
-        ("trade_goods_listings", {"class": 7, "sort": "listings", "limit": 100}),
-        ("trade_goods_quantity", {"class": 7, "sort": "quantity", "limit": 100}),
-        ("recipes_listings", {"class": 9, "sort": "listings", "limit": 50}),
-    ]
-    rows: list[dict] = []
-    sources_ok: list[str] = []
-    for label, params in queries:
-        if time.monotonic() - run_start > TOTAL_SCAN_BUDGET_S:
-            log(f"budget guard: skipping bulk market scan {label}")
-            break
-        data = safe_get(f"/houses/{HOUSE_KEY}/market", params, default=None)
-        if data and isinstance(data.get("rows"), list):
-            got = [market_row_to_item(r, None) for r in data["rows"] if (r.get("item") or {}).get("item_id")]
-            rows.extend(got)
-            sources_ok.append(f"market:{label}({len(got)})")
-            log(f"bulk market {label}: {len(got)} rows (total={data.get('total')})")
-        else:
-            log(f"WARN bulk market {label} returned empty")
-    return rows, sources_ok
+def fetch_market_rows(ids: list[int]) -> list[dict] | None:
+    """Forever AH market rows (sold/day, market value, trend) for an explicit id list."""
+    if not ids:
+        return []
+    data = safe_get(
+        f"/houses/{HOUSE_KEY}/market", {"ids": ",".join(str(i) for i in ids)}, default=None, timeout=SLOW_TIMEOUT_S
+    )
+    if not data or not isinstance(data.get("rows"), list):
+        return None
+    return [market_row_to_item(r, None) for r in data["rows"] if (r.get("item") or {}).get("item_id")]
+
+
+# WoW numeric class IDs: 0=Consumable, 7=Trade Goods, 9=Recipe
+BULK_MARKET_QUERIES = [
+    ("consumables_listings", {"class": 0, "sort": "listings", "limit": 100}),
+    ("trade_goods_listings", {"class": 7, "sort": "listings", "limit": 100}),
+    ("trade_goods_quantity", {"class": 7, "sort": "quantity", "limit": 100}),
+    ("recipes_listings", {"class": 9, "sort": "listings", "limit": 50}),
+]
+
+
+def fetch_bulk_market_page(label: str, params: dict) -> list[dict] | None:
+    """One bulk /market category page (only used when Battle.net full-AH is unavailable)."""
+    data = safe_get(f"/houses/{HOUSE_KEY}/market", params, default=None, timeout=SLOW_TIMEOUT_S)
+    if not data or not isinstance(data.get("rows"), list):
+        log(f"WARN bulk market {label} returned empty")
+        return None
+    got = [market_row_to_item(r, None) for r in data["rows"] if (r.get("item") or {}).get("item_id")]
+    log(f"bulk market {label}: {len(got)} rows (total={data.get('total')})")
+    return got
+
+
+def bnet_market_rows(bnet_agg: dict[int, dict], catalog: dict, exclude: set[int], limit: int = BNET_EXPANDED_FILL) -> list[dict]:
+    """Battle.net aggregates + catalog names in market_row_to_item shape (for expanded_market).
+
+    Only real snapshot fields are filled; Forever AH-only stats (sold/day, market value,
+    trend) stay None.
+    """
+    pool = []
+    for iid, agg in bnet_agg.items():
+        if not isinstance(iid, int) or iid in exclude:
+            continue
+        entry = catalog.get(str(iid)) if isinstance(catalog.get(str(iid)), dict) else {}
+        name = str(entry.get("name") or "").strip()
+        category = str(entry.get("category") or "").lower()
+        if not name or category not in bnet_ah.OVERNIGHT_LIQUID_CATEGORIES:
+            continue
+        if (agg.get("min_buyout") or 0) <= 0 or (agg.get("total_qty") or 0) < bnet_ah.OVERNIGHT_MIN_TOTAL_QTY:
+            continue
+        pool.append((agg.get("total_value_copper") or 0, iid, agg, entry, name, category))
+    pool.sort(key=lambda x: (x[0], x[1]), reverse=True)
+    rows = []
+    for _val, iid, agg, entry, name, category in pool[:limit]:
+        rows.append(
+            {
+                "key": None,
+                "item_id": iid,
+                "name": name,
+                "quality": entry.get("quality"),
+                "category": category,
+                "vendor_sell": entry.get("vendor_sell"),
+                "min_unit": agg.get("min_buyout"),
+                "p10_unit": agg.get("p10"),
+                "median_unit": agg.get("median"),
+                "quantity": agg.get("total_qty"),
+                "listings": agg.get("auction_count"),
+                "price": agg.get("p10") or agg.get("min_buyout"),
+                "market_value": None,
+                "sold_per_day": None,
+                "source": "bnet",
+            }
+        )
+    return rows
 
 
 # --------------------------------------------------------------------------- history & cycle metrics
@@ -485,7 +653,7 @@ def compute_cycle_metrics(
     item_id: int,
     name: str,
     category: str,
-    est_daily_vol: float,
+    est_daily_vol: float | None,
     hourly_points: list[dict] | None = None,
     daily_points: list[dict] | None = None,
 ) -> dict | None:
@@ -641,7 +809,7 @@ def compute_cycle_metrics(
         "p75_copper": int(round(p75)) if p75 is not None else None,
         "min_copper": int(round(prices_sorted[0])),
         "max_copper": int(round(prices_sorted[-1])),
-        "est_daily_volume": round(est_daily_vol, 2),
+        "est_daily_volume": round(float(est_daily_vol), 2) if est_daily_vol is not None else None,
         "best_buy_window": buy_hint,
         "best_sell_window": sell_hint,
     }
@@ -905,7 +1073,7 @@ def build_expanded_market(
         mv = num(src.get("market_value"))
         if not is_tracked and (price is None or price < 100):  # skip <1s junk
             return None
-        spd = num(src.get("sold_per_day")) or 0.0
+        spd = num(src.get("sold_per_day"))  # None = unknown (e.g. Battle.net-only rows), never 0
         disc = num(src.get("discount_pct"))
         if disc is None and price and mv and mv > 0:
             disc = round((1.0 - price / mv) * 100.0, 1)
@@ -922,7 +1090,7 @@ def build_expanded_market(
             "p10_unit": int(round(num(src.get("p10_unit")))) if num(src.get("p10_unit")) else None,
             "median_unit": int(round(num(src.get("median_unit")))) if num(src.get("median_unit")) else None,
             "market_value": int(round(mv)) if mv else None,
-            "sold_per_day": round(float(spd), 2),
+            "sold_per_day": round(float(spd), 2) if spd is not None else None,
             "quantity": src.get("quantity"),
             "listings": src.get("listings"),
             "trend_pct": round(float(src["trend_pct"]), 1) if num(src.get("trend_pct")) is not None else None,
@@ -1018,6 +1186,11 @@ def build_expanded_market(
                 if r:
                     by_id[iid] = r
 
+    def _liquidity_key(r: dict) -> tuple:
+        # Known sold/day first (highest first), then Battle.net-only rows by listed quantity
+        spd_v = r.get("sold_per_day")
+        return (1 if spd_v is not None else 0, spd_v or 0, num(r.get("quantity")) or 0)
+
     # Balanced selection up to MAX_EXPANDED_ITEMS: keep all tracked, deals, movers first,
     # then top liquid representatives per category, then highest sold_per_day overall.
     selected: dict[int, dict] = {}
@@ -1029,14 +1202,14 @@ def build_expanded_market(
     per_cat_quota = 22
     for cat in cats:
         pool = [r for iid, r in by_id.items() if iid not in selected and r["category"] == cat]
-        pool.sort(key=lambda x: x["sold_per_day"], reverse=True)
+        pool.sort(key=_liquidity_key, reverse=True)
         for r in pool[:per_cat_quota]:
             if len(selected) >= MAX_EXPANDED_ITEMS:
                 break
             selected[r["item_id"]] = r
 
     remaining = [r for iid, r in by_id.items() if iid not in selected]
-    remaining.sort(key=lambda x: x["sold_per_day"], reverse=True)
+    remaining.sort(key=_liquidity_key, reverse=True)
     for r in remaining:
         if len(selected) >= MAX_EXPANDED_ITEMS:
             break
@@ -1044,7 +1217,7 @@ def build_expanded_market(
 
     items_out = sorted(
         selected.values(),
-        key=lambda x: (1 if x["is_tracked"] else 0, 1 if x["in_deals"] else 0, x["sold_per_day"]),
+        key=lambda x: (1 if x["is_tracked"] else 0, 1 if x["in_deals"] else 0, x["sold_per_day"] or 0),
         reverse=True,
     )
     cat_counts: dict[str, int] = {}
@@ -1098,15 +1271,208 @@ def _fallback_agg_from_forever_ah(expanded_market: list[dict], tracked_items: li
     return agg
 
 
+# --------------------------------------------------------------------------- candidate-aware hourly selection
+
+
+def _row_id(row) -> int | None:
+    iid = row.get("item_id") if isinstance(row, dict) else None
+    return iid if isinstance(iid, int) and not isinstance(iid, bool) and iid > 0 else None
+
+
+def screen_candidate_ids(overnight: dict | None, full_ah: dict | None, limit: int = MARKET_LOOKUP_MAX_IDS, exclude=()) -> list[int]:
+    """Item ids that feed the overnight & full-AH screeners (to price via /market?ids=)."""
+    out: list[int] = []
+    seen = set(exclude)
+    oc = (overnight or {}).get("candidates") or []
+    fa = full_ah or {}
+    sources = [
+        oc,
+        fa.get("high_velocity_flips") or [],
+        fa.get("underpriced_snipes") or [],
+        fa.get("thin_supply_resets") or [],
+    ]
+    # Round-robin so every screener gets coverage before any one of them fills the cap
+    max_len = max((len(x) for x in sources), default=0)
+    for i in range(max_len):
+        for src in sources:
+            if i < len(src):
+                iid = _row_id(src[i])
+                if iid is not None and iid not in seen:
+                    seen.add(iid)
+                    out.append(iid)
+                    if len(out) >= limit:
+                        return out
+    return out
+
+
+def select_hourly_candidates(
+    overnight: dict | None,
+    full_ah: dict | None,
+    tracked_priority: list[int],
+    cap: int = HOURLY_MAX_ITEMS,
+    screen_slots: int = HOURLY_SCREEN_SLOTS,
+    flip_slots: int = HOURLY_FLIP_SLOTS,
+    exclude=(),
+) -> list[int]:
+    """Choose items for 14d hourly histories: overnight candidates (by score) and top
+    high-velocity flips first, then core tracked items to fill the remaining cap."""
+    picked: list[int] = []
+    seen = set(exclude)
+
+    def add(iid) -> bool:
+        if isinstance(iid, int) and not isinstance(iid, bool) and iid > 0 and iid not in seen and len(picked) < cap:
+            seen.add(iid)
+            picked.append(iid)
+            return True
+        return False
+
+    cands = [c for c in ((overnight or {}).get("candidates") or []) if _row_id(c) is not None]
+    cands.sort(key=lambda c: (c.get("score") or 0, c.get("est_net_profit_g") or 0), reverse=True)
+    flips = [f for f in ((full_ah or {}).get("high_velocity_flips") or []) if _row_id(f) is not None]
+    screen_slots = min(screen_slots, cap)
+    flip_quota = min(flip_slots, len(flips), screen_slots)
+    overnight_quota = screen_slots - flip_quota
+
+    n = 0
+    for c in cands:
+        if n >= overnight_quota:
+            break
+        n += add(c["item_id"])
+    for f in flips:
+        if len(picked) >= screen_slots:
+            break
+        add(f["item_id"])
+    for c in cands:  # unused flip slots go back to overnight candidates
+        if len(picked) >= screen_slots:
+            break
+        add(c["item_id"])
+    for iid in tracked_priority:
+        add(iid)
+    return picked
+
+
+def build_fah_lookup(*groups: list[dict]) -> dict[int, dict]:
+    """Merge Forever AH row groups by item_id; later groups override non-null fields."""
+    out: dict[int, dict] = {}
+    for grp in groups:
+        for it in grp or []:
+            iid = _row_id(it)
+            if iid is None:
+                continue
+            if iid in out:
+                merged = dict(out[iid])
+                for k, v in it.items():
+                    if v is not None or k not in merged:
+                        merged[k] = v
+                out[iid] = merged
+            else:
+                out[iid] = dict(it)
+    return out
+
+
+def run_overnight_screen(
+    bnet_agg: dict[int, dict],
+    full_hist: dict,
+    catalog: dict,
+    fah_lookup: dict[int, dict],
+    cycle_metrics: dict,
+    now_ct: datetime,
+    expanded_market: list[dict],
+    tracked_items: list[dict],
+    max_candidates: int = 15,
+) -> dict:
+    if bnet_agg:
+        res = bnet_ah.screen_overnight_candidates(
+            bnet_agg, full_hist, catalog,
+            forever_ah_by_id=fah_lookup, cycle_metrics=cycle_metrics,
+            now_ct=now_ct, bankroll_g=250.0, max_candidates=max_candidates,
+        )
+        res.setdefault("stats", {})["source_mode"] = "bnet_full_ah"
+    else:
+        fb_agg = _fallback_agg_from_forever_ah(expanded_market, tracked_items)
+        res = bnet_ah.screen_overnight_candidates(
+            fb_agg, {}, {},
+            forever_ah_by_id=fah_lookup, cycle_metrics=cycle_metrics,
+            now_ct=now_ct, bankroll_g=250.0, max_candidates=max_candidates,
+        )
+        res.setdefault("stats", {})["source_mode"] = "forever_ah_fallback"
+    return res
+
+
+def compute_all_cycle_metrics(
+    item_meta: dict[int, tuple[str, str, float | None]],
+    daily_raw: dict[int, list | None],
+    hourly_raw: dict[int, list | None],
+    prev_cycles: dict,
+) -> tuple[dict[str, dict], list[int]]:
+    """Cycle metrics for every item with a daily and/or hourly history attempt.
+
+    Returns (cycle_metrics, ids_reused_from_previous_snapshot)."""
+    out: dict[str, dict] = {}
+    reused: list[int] = []
+    for iid in list(dict.fromkeys(list(daily_raw) + list(hourly_raw))):
+        name, cat, spd_v = item_meta.get(iid) or (f"Item {iid}", "other", None)
+        cm = compute_cycle_metrics(
+            iid, name, cat, spd_v, hourly_points=hourly_raw.get(iid), daily_points=daily_raw.get(iid)
+        )
+        if cm:
+            out[str(iid)] = cm
+        elif isinstance(prev_cycles.get(str(iid)), dict):
+            out[str(iid)] = prev_cycles[str(iid)]
+            reused.append(iid)
+    return out, reused
+
+
+def _empty_overnight(now_ct_dt: datetime, reason: str) -> dict:
+    return {
+        "generated_at_ct": now_ct_dt.strftime("%Y-%m-%d %H:%M %Z"),
+        "buy_window_ct": bnet_ah.OVERNIGHT_BUY_WINDOW_CT,
+        "sell_window_ct": bnet_ah.OVERNIGHT_SELL_WINDOW_DEFAULT_CT,
+        "bankroll_g": 250,
+        "candidates": [],
+        "rejected": [],
+        "stats": {
+            "items_screened": 0,
+            "candidates_found": 0,
+            "candidates_returned": 0,
+            "history_days_count": 0,
+            "overnight_allocation_g": round(250.0 * bnet_ah.OVERNIGHT_ALLOCATION_PCT, 2),
+            "error": reason,
+        },
+    }
+
+
 # --------------------------------------------------------------------------- main
+
+
+class PhaseTimer:
+    def __init__(self) -> None:
+        self.durations: dict[str, float] = {}
+        self._lock = threading.Lock()
+
+    def run(self, name: str, fn, *args, **kwargs):
+        t0 = time.monotonic()
+        try:
+            return fn(*args, **kwargs)
+        finally:
+            self.record(name, time.monotonic() - t0)
+
+    def record(self, name: str, seconds: float) -> None:
+        with self._lock:
+            self.durations[name] = round(self.durations.get(name, 0.0) + seconds, 1)
+        log(f"[phase] {name}: {seconds:.1f}s")
 
 
 def main() -> int:
     run_start = time.monotonic()
+    timer = PhaseTimer()
+    GATE.reset()
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     now = datetime.now(timezone.utc)
+    now_ct_dt = now.astimezone(CT)
     prev = load_json(OUT_PATH, {})
     stale: list[str] = []
+    scan_sources: list[str] = []
 
     def keep_prev(fresh, section: str, prev_value):
         if fresh is not None:
@@ -1119,51 +1485,16 @@ def main() -> int:
     id_to_key = {iid: key for key, (iid, _name) in TRACKED.items()}
     for name, iid in extras.items():
         id_to_key.setdefault(iid, name.lower().replace(" ", "_"))
+    tracked_ids = list(id_to_key)
+    core_ids = [TRACKED[k][0] for k in HISTORY_KEYS]
+    prev_cycles = prev.get("cycle_metrics") or {}
+    prev_history = prev.get("history") or {}
+    prev_fah = build_fah_lookup(prev.get("tracked_items") or [], prev.get("expanded_market") or [])
 
-    tracked_items, market_raw = fetch_market(id_to_key)
-    if not tracked_items:
-        log("ERROR: market endpoint returned no rows")
-        return 1
-    current = {it["key"]: it for it in tracked_items if it.get("key")}
-    current_by_id = {it["item_id"]: it for it in tracked_items if isinstance(it.get("item_id"), int)}
-
-    # 1. Bulk market scan across major categories
-    bulk_items, scan_sources = fetch_bulk_market_pages(run_start)
-
-    # 2. Multi-profession crafting scan (keeps alchemy & tailoring compatible)
-    prev_craft = prev.get("crafting") or {}
-    crafting: dict[str, list] = {}
-    professions_scanned: list[str] = []
-    for prof_name, prof_id in CRAFTING_PROFESSIONS.items():
-        if prof_name not in ("alchemy", "tailoring") and time.monotonic() - run_start > TOTAL_SCAN_BUDGET_S:
-            log(f"budget guard: skipping crafting.{prof_name}")
-            crafting[prof_name] = prev_craft.get(prof_name) or []
-            continue
-        rows = keep_prev(fetch_crafting(prof_id), f"crafting.{prof_name}", prev_craft.get(prof_name) or [])
-        crafting[prof_name] = rows
-        if rows:
-            professions_scanned.append(prof_name)
-    log(
-        "crafting: " + ", ".join(f"{k}={len(v)}" for k, v in crafting.items())
-    )
-
-    # 3. Movers & Deals
-    prev_movers = prev.get("movers") or {}
-    empty_movers = {"risers": [], "fallers": []}
-    movers = {
-        "h24": keep_prev(fetch_movers(24), "movers.h24", prev_movers.get("h24") or {"window_hours": 24, **empty_movers}),
-        "d7": keep_prev(fetch_movers(168), "movers.d7", prev_movers.get("d7") or {"window_hours": 168, **empty_movers}),
-    }
-    deals = keep_prev(fetch_deals(), "deals", prev.get("deals") or [])
-    log(f"movers h24={len(movers['h24']['risers'])}/{len(movers['h24']['fallers'])} d7={len(movers['d7']['risers'])}/{len(movers['d7']['fallers'])} deals={len(deals)}")
-
-    # 4. Build expanded market list (150-240 high-volume items)
-    expanded_market, category_counts = build_expanded_market(tracked_items, bulk_items, movers, deals, crafting)
-    log(f"expanded_market: {len(expanded_market)} unique items {category_counts}")
-
-    # 4b. Optional v3 Hybrid 100% Full-AH Blizzard Battle.net bulk scan
+    # ---- Phase 1: Battle.net 100% full-AH scan FIRST (seconds) as the data backbone
     bnet_client_id = os.environ.get("BNET_CLIENT_ID", "").strip()
     bnet_client_secret = os.environ.get("BNET_CLIENT_SECRET", "").strip()
+    bnet_secrets = (bnet_client_id, bnet_client_secret)
     data_source_mode = "forever_ah_v2"
     full_ah_summary: dict = {
         "enabled": False,
@@ -1171,35 +1502,225 @@ def main() -> int:
         "note": "Set BNET_CLIENT_ID and BNET_CLIENT_SECRET to enable 100% full-AH Blizzard Battle.net bulk scanning.",
     }
     bnet_agg: dict[int, dict] = {}
+    bnet_res: dict = {}
+    bnet_stats: dict = {}
     full_hist: dict = {}
     catalog: dict = {}
-    forever_ah_by_id: dict[int, dict] = {}
+
+    def _bnet_scan() -> None:
+        nonlocal bnet_agg, bnet_res, bnet_stats, full_hist, catalog
+        log("starting Blizzard Battle.net 100% full-AH bulk scan (us-111)...")
+        res = bnet_ah.fetch_full_ah(bnet_client_id, bnet_client_secret, house_id=111, region="us")
+        reg_aucs = res.pop("regular_auctions", [])
+        comm_aucs = res.pop("commodity_auctions", [])
+        agg = bnet_ah.aggregate_auctions(reg_aucs, comm_aucs)
+        stats = bnet_ah.summarize_auction_counts(reg_aucs, comm_aucs, agg)
+        del reg_aucs, comm_aucs
+        hist = bnet_ah.update_full_ah_history(
+            bnet_ah.load_full_ah_history(),
+            agg,
+            snapshot_date=now.strftime("%Y-%m-%d"),
+            house_id=res.get("house_id", 111),
+            region=res.get("region", "us"),
+        )
+        gz_bytes = bnet_ah.save_full_ah_history(hist)
+        log(
+            f"full_ah_history.json.gz saved: {gz_bytes // 1024} KB "
+            f"({len(hist.get('dates') or [])}d, {len(hist.get('items') or {}):,} items)"
+        )
+        bnet_agg, bnet_res, bnet_stats, full_hist = agg, res, stats, hist
+        catalog = bnet_ah.load_item_catalog()
+
     if bnet_client_id and bnet_client_secret:
         try:
-            log("starting Blizzard Battle.net 100% full-AH bulk scan (us-111)...")
-            bnet_res = bnet_ah.fetch_full_ah(bnet_client_id, bnet_client_secret, house_id=111, region="us")
-            reg_aucs = bnet_res.pop("regular_auctions", [])
-            comm_aucs = bnet_res.pop("commodity_auctions", [])
-            bnet_agg = bnet_ah.aggregate_auctions(reg_aucs, comm_aucs)
-            bnet_stats = bnet_ah.summarize_auction_counts(reg_aucs, comm_aucs, bnet_agg)
-            del reg_aucs, comm_aucs
+            timer.run("bnet_full_ah_scan", _bnet_scan)
+            data_source_mode = "bnet_full_ah_hybrid"
+        except Exception as e:  # noqa: BLE001
+            reason = bnet_ah.sanitize_error(e, bnet_secrets)
+            log(f"WARN Battle.net full-AH failed ({reason}); falling back to Forever AH v2 scan")
+            bnet_agg, full_hist, catalog = {}, {}, {}
+            full_ah_summary = {"enabled": False, "mode": "forever_ah_v2", "fallback_reason": reason}
+            stale.append("bnet_full_ah")
+    else:
+        log("BNET_CLIENT_ID/BNET_CLIENT_SECRET not set; running Forever AH v2 240-item scan")
+    bnet_ok = bool(bnet_agg)
 
-            # Rolling 30-day gzipped full-AH history
-            full_hist = bnet_ah.load_full_ah_history()
-            full_hist = bnet_ah.update_full_ah_history(
-                full_hist,
-                bnet_agg,
-                snapshot_date=now.strftime("%Y-%m-%d"),
-                house_id=bnet_res.get("house_id", 111),
-                region=bnet_res.get("region", "us"),
+    # ---- Phase 2: preliminary in-process screen (Battle.net + previous-snapshot sold/day)
+    prelim_overnight: dict = {}
+    prelim_full_ah: dict = {}
+    market_lookup_ids: list[int] = []
+    prelim_hourly_ids: list[int] = []
+    if bnet_ok:
+        t0 = time.monotonic()
+        try:
+            prelim_full_ah = bnet_ah.scan_full_ah_opportunities(
+                bnet_agg, full_hist, catalog, meta=bnet_res, ah_stats=bnet_stats, forever_ah_by_id=prev_fah
             )
-            gz_bytes = bnet_ah.save_full_ah_history(full_hist)
+            prelim_overnight = bnet_ah.screen_overnight_candidates(
+                bnet_agg, full_hist, catalog, forever_ah_by_id=prev_fah, cycle_metrics={},
+                now_ct=now_ct_dt, bankroll_g=250.0, max_candidates=SCREEN_POOL_SIZE,
+            )
+            market_lookup_ids = screen_candidate_ids(prelim_overnight, prelim_full_ah, exclude=set(tracked_ids))
+            prelim_hourly_ids = select_hourly_candidates(prelim_overnight, prelim_full_ah, core_ids)
             log(
-                f"full_ah_history.json.gz saved: {gz_bytes // 1024} KB "
-                f"({len(full_hist.get('dates') or [])}d, {len(full_hist.get('items') or {}):,} items)"
+                f"preliminary screen: {len(prelim_overnight.get('candidates') or [])} overnight, "
+                f"{len(prelim_full_ah.get('high_velocity_flips') or [])} flips -> "
+                f"{len(market_lookup_ids)} market lookups, {len(prelim_hourly_ids)} hourly histories"
             )
+        except Exception as e:  # noqa: BLE001
+            log(f"WARN preliminary screen failed ({bnet_ah.sanitize_error(e, bnet_secrets)}); hourly = core tracked only")
+            prelim_hourly_ids = core_ids[:HOURLY_MAX_ITEMS]
+        timer.record("preliminary_screen", time.monotonic() - t0)
 
-            # Enrich core tracked & expanded_market rows with live Battle.net stats
+    # ---- Phase 3: one polite concurrent Forever AH batch (priority order, time budget)
+    fah_start = time.monotonic()
+    total_budget = FAH_TOTAL_BUDGET_S if bnet_ok else FAH_TOTAL_BUDGET_V2_S
+    tasks: dict = {"market:tracked": lambda: fetch_market(id_to_key)}
+    market_chunks = [
+        market_lookup_ids[i : i + MARKET_IDS_CHUNK] for i in range(0, len(market_lookup_ids), MARKET_IDS_CHUNK)
+    ]
+    for n, chunk in enumerate(market_chunks):
+        tasks[f"market:candidates{n}"] = (lambda c=chunk: fetch_market_rows(c))
+    if not bnet_ok:
+        # Bulk category pages are only needed when Battle.net is unavailable
+        for label, params in BULK_MARKET_QUERIES:
+            tasks[f"bulk:{label}"] = (lambda lb=label, pr=params: fetch_bulk_market_page(lb, pr))
+    for prof_name in ("alchemy", "tailoring"):
+        tasks[f"crafting:{prof_name}"] = (lambda pid=CRAFTING_PROFESSIONS[prof_name]: fetch_crafting(pid))
+    for key in HISTORY_KEYS:
+        tasks[f"daily:{TRACKED[key][0]}"] = (lambda iid=TRACKED[key][0]: fetch_history_raw(iid, "day", 30))
+    tasks["movers:h24"] = lambda: fetch_movers(24)
+    tasks["movers:d7"] = lambda: fetch_movers(168)
+    tasks["deals"] = fetch_deals
+    hourly_screen_ids = [i for i in prelim_hourly_ids if i not in core_ids]
+    hourly_core_ids = [i for i in prelim_hourly_ids if i in core_ids]
+    for iid in hourly_screen_ids:
+        tasks[f"hourly:{iid}"] = (lambda i=iid: fetch_history_raw(i, "hour", 14))
+    for prof_name, prof_id in CRAFTING_PROFESSIONS.items():
+        if prof_name not in ("alchemy", "tailoring"):
+            tasks[f"crafting:{prof_name}"] = (lambda pid=prof_id: fetch_crafting(pid))
+    for iid in hourly_core_ids:
+        tasks[f"hourly:{iid}"] = (lambda i=iid: fetch_history_raw(i, "hour", 14))
+
+    # Catalog enrichment (Blizzard item API, rarely Forever AH) overlaps the Forever AH batch
+    fah_lookups_left = [MAX_FAH_ITEM_LOOKUPS]
+    lookup_lock = threading.Lock()
+
+    def _fah_item_lookup(item_id: int) -> dict | None:
+        with lookup_lock:
+            if fah_lookups_left[0] <= 0 or time.monotonic() - fah_start > total_budget:
+                return None
+            fah_lookups_left[0] -= 1
+        res = safe_get(f"/items/{item_id}", default=None)
+        return res if isinstance(res, dict) else None
+
+    enrich_result = {"lookups": 0}
+    enrich_thread: threading.Thread | None = None
+    if bnet_ok and prelim_full_ah:
+        unknown_ids = bnet_ah.collect_priority_unknown_ids(prelim_full_ah, catalog, limit=bnet_ah.MAX_CATALOG_LOOKUPS)
+
+        def _enrich() -> None:
+            t0 = time.monotonic()
+            try:
+                enrich_result["lookups"] = bnet_ah.enrich_item_catalog(
+                    enrich_catalog, unknown_ids,
+                    client_id=bnet_client_id, client_secret=bnet_client_secret, region="us",
+                    max_lookups=bnet_ah.MAX_CATALOG_LOOKUPS, forever_ah_lookup=_fah_item_lookup,
+                )
+            except Exception as e:  # noqa: BLE001
+                log(f"WARN catalog enrichment failed ({bnet_ah.sanitize_error(e, bnet_secrets)})")
+            timer.record("catalog_enrich(overlapped)", time.monotonic() - t0)
+
+        # Private working copy so the main thread never sees a half-mutated catalog
+        enrich_catalog = {k: (dict(v) if isinstance(v, dict) else v) for k, v in catalog.items()}
+        if unknown_ids:
+            enrich_thread = threading.Thread(target=_enrich, name="catalog-enrich", daemon=True)
+            enrich_thread.start()
+
+    log(f"Forever AH batch: {len(tasks)} requests on {FAH_WORKERS} workers (>= {MIN_INTERVAL_S}s stagger)")
+    t0 = time.monotonic()
+    res, skipped = run_concurrent(
+        tasks, deadline=fah_start + FAH_CORE_BUDGET_S, no_deadline={"market:tracked", "crafting:alchemy", "crafting:tailoring"}
+    )
+    timer.record("forever_ah_batch", time.monotonic() - t0)
+
+    tracked_items, market_raw = res.get("market:tracked") or ([], {})
+    if not tracked_items:
+        log("ERROR: market endpoint returned no rows")
+        return 1
+    current = {it["key"]: it for it in tracked_items if it.get("key")}
+
+    candidate_rows: list[dict] = []
+    for n in range(len(market_chunks)):
+        candidate_rows.extend(res.get(f"market:candidates{n}") or [])
+    if market_chunks:
+        scan_sources.append(f"market:screen_candidates({len(candidate_rows)}/{len(market_lookup_ids)})")
+
+    bulk_items: list[dict] = []
+    if not bnet_ok:
+        for label, _params in BULK_MARKET_QUERIES:
+            rows = res.get(f"bulk:{label}")
+            if rows:
+                bulk_items.extend(rows)
+                scan_sources.append(f"market:{label}({len(rows)})")
+
+    prev_craft = prev.get("crafting") or {}
+    crafting: dict[str, list] = {}
+    professions_scanned: list[str] = []
+    for prof_name in CRAFTING_PROFESSIONS:
+        rows = keep_prev(res.get(f"crafting:{prof_name}"), f"crafting.{prof_name}", prev_craft.get(prof_name) or [])
+        crafting[prof_name] = rows
+        if rows:
+            professions_scanned.append(prof_name)
+    log("crafting: " + ", ".join(f"{k}={len(v)}" for k, v in crafting.items()))
+
+    prev_movers = prev.get("movers") or {}
+    empty_movers = {"risers": [], "fallers": []}
+    movers = {
+        "h24": keep_prev(res.get("movers:h24"), "movers.h24", prev_movers.get("h24") or {"window_hours": 24, **empty_movers}),
+        "d7": keep_prev(res.get("movers:d7"), "movers.d7", prev_movers.get("d7") or {"window_hours": 168, **empty_movers}),
+    }
+    deals = keep_prev(res.get("deals"), "deals", prev.get("deals") or [])
+    log(f"movers h24={len(movers['h24']['risers'])}/{len(movers['h24']['fallers'])} d7={len(movers['d7']['risers'])}/{len(movers['d7']['fallers'])} deals={len(deals)}")
+
+    # Daily history for the core tracked items (8-day compact series for charts & cooldowns)
+    history: dict[str, dict] = {}
+    daily_raw: dict[int, list | None] = {}
+    for key in HISTORY_KEYS:
+        iid, name = TRACKED[key]
+        raw = res.get(f"daily:{iid}")
+        daily_raw[iid] = raw
+        if raw:
+            pts = collapse_daily(raw, max_days=8)
+        else:
+            stale.append(f"history.{key}")
+            pts = (prev_history.get(key) or {}).get("points") or []
+        history[key] = {"item_id": iid, "name": name, "points": pts}
+    hourly_raw: dict[int, list | None] = {
+        iid: res.get(f"hourly:{iid}") for iid in prelim_hourly_ids if f"hourly:{iid}" not in skipped
+    }
+
+    if enrich_thread is not None:
+        enrich_thread.join(timeout=max(5.0, total_budget - (time.monotonic() - fah_start)))
+        if enrich_thread.is_alive():
+            log("WARN catalog enrichment still running at budget; keeping catalog without new lookups")
+        else:
+            catalog = enrich_catalog
+
+    # ---- Phase 4: expanded market (Battle.net aggregates + catalog names + Forever AH rows)
+    t0 = time.monotonic()
+    if bnet_ok:
+        exclude = set(tracked_ids) | {r["item_id"] for r in candidate_rows if isinstance(r.get("item_id"), int)}
+        bnet_rows = bnet_market_rows(bnet_agg, catalog, exclude)
+        bulk_items = candidate_rows + bnet_rows
+        scan_sources.insert(
+            0, f"bnet_full_ah:{bnet_stats.get('total_unique_items', 0)}items/{bnet_stats.get('total_live_auctions', 0)}aucs"
+        )
+    expanded_market, category_counts = build_expanded_market(tracked_items, bulk_items, movers, deals, crafting)
+    log(f"expanded_market: {len(expanded_market)} unique items {category_counts}")
+
+    if bnet_ok:
+        try:
             for grp in (tracked_items, expanded_market):
                 for it in grp:
                     iid = it.get("item_id")
@@ -1214,119 +1735,39 @@ def main() -> int:
                     it["bnet_spread_ratio"] = agg["spread_ratio"]
                     it["bnet_anomaly_score"] = agg["anomaly_score"]
 
-            # Seed incremental item catalog from TRACKED, item_ids_cache, and Forever AH run data
-            catalog = bnet_ah.load_item_catalog()
             id_cache = load_json(CACHE_PATH, {})
             seeded = bnet_ah.seed_item_catalog(
                 catalog,
                 tracked=TRACKED,
                 item_ids_cache=id_cache if isinstance(id_cache, dict) else {},
-                forever_ah_items=tracked_items + expanded_market,
+                forever_ah_items=tracked_items + expanded_market + candidate_rows,
                 crafting=crafting,
                 deals=deals,
                 movers=movers,
             )
-
-            forever_ah_by_id = {
-                it["item_id"]: it for it in expanded_market if isinstance(it.get("item_id"), int)
-            }
+            forever_ah_by_id = build_fah_lookup(candidate_rows, expanded_market)
             full_ah_summary = bnet_ah.scan_full_ah_opportunities(
-                bnet_agg,
-                full_hist,
-                catalog,
-                meta=bnet_res,
-                ah_stats=bnet_stats,
-                forever_ah_by_id=forever_ah_by_id,
+                bnet_agg, full_hist, catalog, meta=bnet_res, ah_stats=bnet_stats, forever_ah_by_id=forever_ah_by_id
             )
-
-            # Enrich top newly-flagged unknown items (capped at 40 lookups/run)
-            unknown_ids = bnet_ah.collect_priority_unknown_ids(
-                full_ah_summary, catalog, limit=bnet_ah.MAX_CATALOG_LOOKUPS
-            )
-
-            def _fah_item_lookup(item_id: int) -> dict | None:
-                res = safe_get(f"/items/{item_id}", default=None)
-                return res if isinstance(res, dict) else None
-
-            lookups_done = bnet_ah.enrich_item_catalog(
-                catalog,
-                unknown_ids,
-                client_id=bnet_client_id,
-                client_secret=bnet_client_secret,
-                region="us",
-                max_lookups=bnet_ah.MAX_CATALOG_LOOKUPS,
-                forever_ah_lookup=_fah_item_lookup,
-            )
-            full_ah_summary["catalog_lookups_performed"] = lookups_done
+            full_ah_summary["catalog_lookups_performed"] = enrich_result["lookups"]
             bnet_ah.attach_catalog_metadata(full_ah_summary, catalog)
             bnet_ah.save_item_catalog(catalog)
-
-            data_source_mode = "bnet_full_ah_hybrid"
-            scan_sources.insert(
-                0,
-                f"bnet_full_ah:{bnet_stats['total_unique_items']}items/{bnet_stats['total_live_auctions']}aucs",
-            )
             log(
                 f"full-AH hybrid OK: {bnet_stats['total_unique_items']:,} unique items, "
                 f"{bnet_stats['total_live_auctions']:,} live auctions, "
-                f"catalog seeded={seeded} lookups={lookups_done}, "
+                f"catalog seeded={seeded} lookups={enrich_result['lookups']}, "
                 f"opps={full_ah_summary['opportunity_counts']}"
             )
         except Exception as e:  # noqa: BLE001
-            reason = bnet_ah.sanitize_error(e, (bnet_client_id, bnet_client_secret))
-            log(f"WARN Battle.net full-AH failed ({reason}); falling back to Forever AH v2 scan")
+            reason = bnet_ah.sanitize_error(e, bnet_secrets)
+            log(f"WARN Battle.net post-processing failed ({reason}); disabling full-AH section")
             data_source_mode = "forever_ah_v2"
-            full_ah_summary = {
-                "enabled": False,
-                "mode": "forever_ah_v2",
-                "fallback_reason": reason,
-            }
+            full_ah_summary = {"enabled": False, "mode": "forever_ah_v2", "fallback_reason": reason}
             stale.append("bnet_full_ah")
-    else:
-        log("BNET_CLIENT_ID/BNET_CLIENT_SECRET not set; running Forever AH v2 240-item scan")
+            bnet_agg = {}
+    timer.record("expanded_market_and_full_ah_scan", time.monotonic() - t0)
 
-    # 5. History + 14-30d cycle metrics (respecting HISTORY_BUDGET_S)
-    history: dict[str, dict] = {}
-    cycle_metrics: dict[str, dict] = {}
-    prev_cycles = prev.get("cycle_metrics") or {}
-    prev_history = prev.get("history") or {}
-
-    # 5a. Core 16 tracked items: fetch 30d daily (compact 8d stored in `history`) + 14d hourly for cycle_metrics
-    daily_cache: dict[int, list[dict]] = {}
-    for key in HISTORY_KEYS:
-        iid, name = TRACKED[key]
-        cat = (current_by_id.get(iid) or {}).get("category") or classify_item(name)
-        spd = sold_per_day(current_by_id.get(iid) or {})
-
-        if time.monotonic() - run_start > HISTORY_BUDGET_S:
-            log(f"history budget reached; reusing prev for {name}")
-            pts = (prev_history.get(key) or {}).get("points") or []
-            history[key] = {"item_id": iid, "name": name, "points": pts}
-            if str(iid) in prev_cycles:
-                cycle_metrics[str(iid)] = prev_cycles[str(iid)]
-            continue
-
-        raw_daily = fetch_history_raw(iid, "day", 30)
-        if raw_daily:
-            daily_cache[iid] = raw_daily
-            pts = collapse_daily(raw_daily, max_days=8)
-        else:
-            stale.append(f"history.{key}")
-            pts = (prev_history.get(key) or {}).get("points") or []
-        history[key] = {"item_id": iid, "name": name, "points": pts}
-
-        raw_hourly = None
-        if time.monotonic() - run_start <= HISTORY_BUDGET_S:
-            raw_hourly = fetch_history_raw(iid, "hour", 14)
-        cm = compute_cycle_metrics(iid, name, cat, spd, hourly_points=raw_hourly, daily_points=raw_daily)
-        if cm:
-            cycle_metrics[str(iid)] = cm
-            log(f"cycle {name}: {cm['resolution']} ({cm['points_count']} pts, {cm['days_covered']}d) iqr={cm['volatility_iqr_pct']}%")
-        elif str(iid) in prev_cycles:
-            cycle_metrics[str(iid)] = prev_cycles[str(iid)]
-            stale.append(f"cycle_metrics.{key}")
-
-    # 7d change from history onto tracked_items & matching expanded_market rows
+    # 7d change from compact daily history onto tracked items
     chg7_by_id: dict[int, float] = {}
     for it in tracked_items:
         pts = history.get(it.get("key") or "", {}).get("points") or []
@@ -1336,119 +1777,95 @@ def main() -> int:
             if isinstance(it.get("item_id"), int) and c7 is not None:
                 chg7_by_id[it["item_id"]] = c7
 
-    # 5b. Extra top liquid items across expanded categories (14d hourly) while within budget
-    tracked_id_set = {iid for iid, _ in TRACKED.values()}
-    extra_candidates = [
-        it for it in expanded_market
-        if it["item_id"] not in tracked_id_set
-        and it["sold_per_day"] >= 20
-        and it["category"] in ("consumables", "enchanting", "elementals", "metals", "cloth_leather", "herbs")
-    ]
-    extra_cap = HYBRID_MAX_HOURLY_CYCLE_ITEMS if data_source_mode == "bnet_full_ah_hybrid" else MAX_HOURLY_CYCLE_ITEMS
-    extra_slots = max(0, extra_cap - len(tracked_id_set))
-    per_cat_extra = 1 if data_source_mode == "bnet_full_ah_hybrid" else 3
-    picked_extras: list[dict] = []
-    seen_extra: set[int] = set()
-    for cat in ("consumables", "enchanting", "elementals", "metals", "cloth_leather", "herbs"):
-        cat_rows = sorted([x for x in extra_candidates if x["category"] == cat], key=lambda x: x["sold_per_day"], reverse=True)
-        for r in cat_rows[:per_cat_extra]:
-            if r["item_id"] not in seen_extra:
-                picked_extras.append(r)
-                seen_extra.add(r["item_id"])
-    for r in picked_extras[:extra_slots]:
-        if time.monotonic() - run_start > HISTORY_BUDGET_S:
-            log("history budget reached; stopping extra hourly cycle fetches")
-            break
-        iid = r["item_id"]
-        raw_hourly = fetch_history_raw(iid, "hour", 14)
-        cm = compute_cycle_metrics(iid, r["name"], r["category"], r["sold_per_day"], hourly_points=raw_hourly)
-        if cm:
-            cycle_metrics[str(iid)] = cm
-            if cm.get("trend_7d_pct") is not None:
-                chg7_by_id[iid] = cm["trend_7d_pct"]
-            log(f"cycle+ {r['name']} [{r['category']}]: {cm['resolution']} ({cm['points_count']} pts)")
-        elif str(iid) in prev_cycles:
-            cycle_metrics[str(iid)] = prev_cycles[str(iid)]
+    fah_lookup = build_fah_lookup(tracked_items, candidate_rows, expanded_market)
 
-    # Sync 7d trend onto expanded_market rows
-    for it in expanded_market:
-        iid = it["item_id"]
-        if it.get("change_7d_pct") is None and iid in chg7_by_id:
-            it["change_7d_pct"] = chg7_by_id[iid]
-        elif it.get("change_7d_pct") is None and str(iid) in cycle_metrics:
-            it["change_7d_pct"] = cycle_metrics[str(iid)].get("trend_7d_pct")
+    def _item_meta(iid: int) -> tuple[str, str, float | None]:
+        row = fah_lookup.get(iid) or {}
+        cat_entry = catalog.get(str(iid)) if isinstance(catalog.get(str(iid)), dict) else {}
+        name = row.get("name") or cat_entry.get("name") or f"Item {iid}"
+        category = row.get("category") or cat_entry.get("category") or classify_item(name)
+        spd_v = num(row.get("sold_per_day"))
+        return str(name), str(category), (float(spd_v) if spd_v is not None else None)
 
-    # 5c. Overnight Buy-Before-Bed (CT) candidate screening (never crashes fetch)
-    now_ct_dt = now.astimezone(CT)
-    try:
-        fah_lookup = {
-            it["item_id"]: it for it in list(tracked_items) + list(expanded_market)
-            if isinstance(it, dict) and isinstance(it.get("item_id"), int)
-        }
-        # Prefer expanded_market entries when present (contain synced 7d trend + bnet enrichments)
-        # while preserving tracked_items fields like vendor_sell when omitted from slim rows.
+    def _sync_changes(cycles: dict) -> None:
+        for iid_s, cm in cycles.items():
+            if cm.get("trend_7d_pct") is not None and iid_s.isdigit() and int(iid_s) not in chg7_by_id:
+                chg7_by_id[int(iid_s)] = cm["trend_7d_pct"]
         for it in expanded_market:
-            if isinstance(it, dict) and isinstance(it.get("item_id"), int):
-                iid = it["item_id"]
-                if iid in fah_lookup:
-                    merged = dict(fah_lookup[iid])
-                    for k, v in it.items():
-                        if v is not None or k not in merged:
-                            merged[k] = v
-                    fah_lookup[iid] = merged
-                else:
-                    fah_lookup[iid] = it
-        if bnet_agg:
-            overnight_candidates = bnet_ah.screen_overnight_candidates(
-                bnet_agg,
-                full_hist,
-                catalog,
-                forever_ah_by_id=fah_lookup,
-                cycle_metrics=cycle_metrics,
-                now_ct=now_ct_dt,
-                bankroll_g=250.0,
-                max_candidates=15,
+            iid = it["item_id"]
+            if it.get("change_7d_pct") is None and iid in chg7_by_id:
+                it["change_7d_pct"] = chg7_by_id[iid]
+        for iid, row in fah_lookup.items():
+            if row.get("change_7d_pct") is None and iid in chg7_by_id:
+                row["change_7d_pct"] = chg7_by_id[iid]
+
+    # ---- Phase 5: candidate-aware hourly histories (screen -> top-up fetch -> rescreen)
+    t0 = time.monotonic()
+    cycle_metrics, reused_ids = compute_all_cycle_metrics(
+        {iid: _item_meta(iid) for iid in set(daily_raw) | set(hourly_raw)}, daily_raw, hourly_raw, prev_cycles
+    )
+    _sync_changes(cycle_metrics)
+    overnight_candidates: dict
+    try:
+        screen1 = run_overnight_screen(
+            bnet_agg, full_hist, catalog, fah_lookup, cycle_metrics, now_ct_dt,
+            expanded_market, tracked_items, max_candidates=SCREEN_POOL_SIZE,
+        )
+        # bnet mode: top up final candidates the speculative first round missed.
+        # v2 mode: this is the only hourly round (candidates first, then core tracked).
+        topup_cap = max(0, min(HOURLY_HARD_CAP - len(hourly_raw), HOURLY_TOPUP_MAX if bnet_ok else HOURLY_MAX_ITEMS))
+        topup_ids = select_hourly_candidates(
+            screen1, full_ah_summary if bnet_ok else {},
+            [] if bnet_ok else core_ids,
+            cap=topup_cap,
+            screen_slots=topup_cap if bnet_ok else min(topup_cap, HOURLY_SCREEN_SLOTS),
+            exclude=set(prelim_hourly_ids) | set(hourly_raw),
+        )
+        if topup_ids:
+            log(f"hourly top-up for {len(topup_ids)} screener candidate(s) missed by the first round")
+            top_res, top_skipped = run_concurrent(
+                {iid: (lambda i=iid: fetch_history_raw(i, "hour", 14)) for iid in topup_ids},
+                deadline=fah_start + total_budget,
             )
-            overnight_candidates.setdefault("stats", {})["source_mode"] = "bnet_full_ah"
-        else:
-            fb_agg = _fallback_agg_from_forever_ah(expanded_market, tracked_items)
-            overnight_candidates = bnet_ah.screen_overnight_candidates(
-                fb_agg,
-                {},
-                {},
-                forever_ah_by_id=fah_lookup,
-                cycle_metrics=cycle_metrics,
-                now_ct=now_ct_dt,
-                bankroll_g=250.0,
-                max_candidates=15,
+            for iid in topup_ids:
+                if iid not in top_skipped:
+                    hourly_raw[iid] = top_res.get(iid)
+            cycle_metrics, reused_ids = compute_all_cycle_metrics(
+                {iid: _item_meta(iid) for iid in set(daily_raw) | set(hourly_raw)}, daily_raw, hourly_raw, prev_cycles
             )
-            overnight_candidates.setdefault("stats", {})["source_mode"] = "forever_ah_fallback"
+            _sync_changes(cycle_metrics)
+        for key in HISTORY_KEYS:
+            iid = TRACKED[key][0]
+            reused = iid in reused_ids
+            if str(iid) not in cycle_metrics and isinstance(prev_cycles.get(str(iid)), dict):
+                cycle_metrics[str(iid)] = prev_cycles[str(iid)]
+                reused = True
+            if reused:
+                stale.append(f"cycle_metrics.{key}")
+        overnight_candidates = run_overnight_screen(
+            bnet_agg, full_hist, catalog, fah_lookup, cycle_metrics, now_ct_dt,
+            expanded_market, tracked_items, max_candidates=15,
+        )
+        oc_stats = overnight_candidates.setdefault("stats", {})
+        oc_stats["hourly_histories_fetched"] = sum(1 for v in hourly_raw.values() if v)
         log(
             f"overnight candidates: {len(overnight_candidates.get('candidates') or [])} selected, "
-            f"{len(overnight_candidates.get('rejected') or [])} top traps "
-            f"(source={overnight_candidates.get('stats', {}).get('source_mode')})"
+            f"{len(overnight_candidates.get('rejected') or [])} top traps, "
+            f"with_cycle_metrics={oc_stats.get('with_cycle_metrics_count')} "
+            f"(source={oc_stats.get('source_mode')})"
         )
     except Exception as e:  # noqa: BLE001
-        reason = bnet_ah.sanitize_error(e, (bnet_client_id, bnet_client_secret))
+        reason = bnet_ah.sanitize_error(e, bnet_secrets)
         log(f"WARN overnight candidate screening failed ({reason}); storing empty structure")
-        overnight_candidates = {
-            "generated_at_ct": now_ct_dt.strftime("%Y-%m-%d %H:%M %Z"),
-            "buy_window_ct": bnet_ah.OVERNIGHT_BUY_WINDOW_CT,
-            "sell_window_ct": bnet_ah.OVERNIGHT_SELL_WINDOW_DEFAULT_CT,
-            "bankroll_g": 250,
-            "candidates": [],
-            "rejected": [],
-            "stats": {
-                "items_screened": 0,
-                "candidates_found": 0,
-                "candidates_returned": 0,
-                "history_days_count": 0,
-                "overnight_allocation_g": round(250.0 * bnet_ah.OVERNIGHT_ALLOCATION_PCT, 2),
-                "error": reason,
-            },
-        }
+        overnight_candidates = _empty_overnight(now_ct_dt, reason)
+    timer.record("hourly_topup_and_screens", time.monotonic() - t0)
+    for iid in hourly_raw:
+        cm = cycle_metrics.get(str(iid))
+        if cm:
+            log(f"cycle {cm.get('name')}: {cm['resolution']} ({cm['points_count']} pts, {cm['days_covered']}d)")
 
     cooldowns = build_cooldown_margins(history, current, crafting.get("alchemy") or [])
+    fah_elapsed = round(time.monotonic() - fah_start, 1)
     fetch_duration_s = round(time.monotonic() - run_start, 1)
     hourly_count = sum(1 for c in cycle_metrics.values() if c.get("resolution") == "hour")
 
@@ -1471,11 +1888,15 @@ def main() -> int:
         "professions_scanned": professions_scanned,
         "scan_sources": scan_sources,
         "fetch_duration_s": fetch_duration_s,
+        "forever_ah_duration_s": fah_elapsed,
+        "forever_ah_requests": GATE.requests,
+        "forever_ah_backoffs": GATE.backoffs,
+        "phase_durations_s": dict(timer.durations),
     }
 
     out = {
         "generated_at_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "generated_at_ct": now.astimezone(CT).strftime("%Y-%m-%d %H:%M %Z"),
+        "generated_at_ct": now_ct_dt.strftime("%Y-%m-%d %H:%M %Z"),
         "realm": REALM_LABEL,
         "house": market_raw.get("house") or {"house_key": HOUSE_KEY},
         "as_of": market_raw.get("as_of"),
@@ -1505,7 +1926,11 @@ def main() -> int:
 
     OUT_PATH.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
     log(
-        f"wrote {OUT_PATH.relative_to(ROOT)} ({OUT_PATH.stat().st_size // 1024} KB) "
+        "[phase] summary: " + ", ".join(f"{k}={v:.1f}s" for k, v in timer.durations.items())
+        + f" | forever_ah total={fah_elapsed:.1f}s ({GATE.requests} requests, {GATE.backoffs} backoffs)"
+    )
+    log(
+        f"wrote {_display_path(OUT_PATH)} ({OUT_PATH.stat().st_size // 1024} KB) "
         f"items={len(expanded_market)} cycles={len(cycle_metrics)} ({hourly_count} hourly) "
         f"duration={fetch_duration_s:.1f}s"
     )

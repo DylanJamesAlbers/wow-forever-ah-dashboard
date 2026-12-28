@@ -27,7 +27,7 @@ Pure Python 3 standard library. No `pip install`, no build step.
 | Verify | `scripts/verify.py` | exit code 0 / 1 |
 
 ```bash
-python3 scripts/fetch_ah_data.py        # ~1-7 min depending on API load
+python3 scripts/fetch_ah_data.py        # ~1-2 min (time-budgeted)
 python3 scripts/analyze_with_gemini.py
 python3 scripts/build_dashboard.py
 python3 scripts/verify.py
@@ -38,10 +38,25 @@ Or all at once, with locking, logging, commit and push: `scripts/run_daily.sh`
 
 ### Data source & API etiquette
 
-All market data comes from the [Forever AH](https://forever-ah.com) REST API (`https://forever-ah.com/v1`, `house_key=3`).
-Requests are strictly sequential, ≥1.25s apart, 30s timeout, `User-Agent: wow-forever-ah-dashboard/1.0`, with
-exponential backoff (2s, 4s, 8s, 16s, 32s; up to 5 retries) on 429/5xx and network timeouts. If an endpoint still
-fails, the previous snapshot's section is reused and flagged on the page.
+Market data comes from the Blizzard Battle.net API (100% full-AH snapshot, when `BNET_CLIENT_ID` /
+`BNET_CLIENT_SECRET` are set) and the [Forever AH](https://forever-ah.com) REST API (`https://forever-ah.com/v1`, `house_key=3`).
+
+Fetch order (each phase's duration is logged as `[phase] ...` and stored in `market_scan_stats.phase_durations_s`):
+
+1. **Battle.net full-AH scan first** (~2s) — the data backbone. When it succeeds, the Forever AH bulk category pages
+   are skipped; `expanded_market` is built from Battle.net aggregates + catalog names + Forever AH rows for the
+   screener candidates (`/market?ids=`, which supplies real sold/day).
+2. **Preliminary screen** (in-process) — overnight + full-AH screeners pick the items that need 14-day hourly histories.
+3. **One Forever AH batch** — tracked items, candidate market rows, 7 crafting professions, movers, deals, daily
+   history for the core tracked items (8 days kept for charts) and the candidates' hourly histories, run on 3 worker threads in priority order.
+4. **Top-up + rescreen** — hourly histories for final overnight candidates the first round missed, then the overnight
+   screen is re-run with cycle metrics (`overnight_candidates.stats.with_cycle_metrics_count`).
+
+Forever AH etiquette: ≥0.5s between request starts across all threads, 15s timeout (25s for heavy listing calls), one
+fast retry (two for the run-critical tracked-items call) with 1.5s/3s backoff, `Retry-After` honoured but capped at 10s,
+and a shared backoff that pauses every worker on 429/5xx/timeouts. Tasks not started within the time budget are
+skipped. If an endpoint fails, the previous snapshot's section is reused and flagged on the page. Without Battle.net
+credentials (or if Battle.net fails) the Forever AH-only path, including the bulk category pages, is used.
 
 Cooldown margins use daily p10 prices (falling back to min, then median):
 
@@ -51,9 +66,14 @@ Cooldown margins use daily p10 prices (falling back to min, then median):
 
 ### Gemini brief
 
+By default a single merged **screen + adversarial audit** call: the model screens 10-15 candidate plays from a compact
+pipe-table digest of the data and audits them in the same response (output schema unchanged). It must only cite numbers
+present in the supplied data. Set `GEMINI_TWO_PASS=1` for the legacy Pass 1 → Pass 2 flow.
+
 Backends are tried in order:
 
-1. `GEMINI_API_KEY` set → Gemini REST API (`gemini-2.5-flash`, JSON mode).
+1. `GEMINI_API_KEY` set → Gemini REST API (discovered models, `gemini-4-helium` first; known-dead models such as
+   `gemini-4-argon` are never attempted), JSON mode.
 2. `agy` CLI → model "Gemini Helium (Medium)".
 3. `gemini` CLI.
 

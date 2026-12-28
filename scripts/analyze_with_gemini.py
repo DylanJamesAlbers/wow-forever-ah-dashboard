@@ -1,24 +1,24 @@
 #!/usr/bin/env python3
-"""Two-pass deep-analysis WoW: Forever AH strategist via Gemini + Scorecard.
+"""Deep-analysis WoW: Forever AH strategist via Gemini + Scorecard.
 
 Pipeline:
   0. Grade prior open calls in data/scorecard.json against data/latest.json.
-  1. Pass 1 (Market Screener): feeds expanded market scan, 14-30d cycle_metrics,
-     multi-profession crafting/shuffle spreads, and scorecard track record to
-     nominate 10-15 high-potential plays.
-  2. Pass 2 (Adversarial Risk Auditor & Capital Allocator): stress-tests every
-     Pass 1 candidate against thin supply, fake buyout walls, falling knives,
-     5% AH cut + deposits, and daily sell-through. Rejects traps into
-     `rejected_traps` and outputs high-conviction `top_actions`, `capital_plan`
-     (250g / 500g / 1,000g+), and `cycle_timing_playbook`.
-  3. Record new top recommendations into data/scorecard.json.
+  1. Default: ONE merged "screen + adversarial audit" call. The model silently screens
+     10-15 candidate plays from a compact pipe-table digest (tracked items, cooldowns,
+     overnight screener, Battle.net full-AH buckets, cycle metrics, crafting, movers,
+     deals, expanded market), audits each against thin supply, fake buyout walls,
+     falling knives, 5% AH cut + deposits and daily sell-through, then outputs the
+     audited `top_actions`, `rejected_traps`, `capital_plan`, `cycle_timing_playbook`,
+     overnight picks, etc. (same output schema as the legacy Pass 2).
+     Set GEMINI_TWO_PASS=1 to use the legacy Pass 1 (screener) -> Pass 2 (auditor) flow.
+  2. Record new top recommendations into data/scorecard.json.
 
 Backends, tried in order:
   1. Gemini REST API (env GEMINI_API_KEY). Live model discovery from
-     /v1beta/models, filtering out non-text models, ranked strongest-first
-     (Gemini 4 priority list -> Gemini Pro/Flash 3.x -> rest). Up to 10
-     candidates tried (+ flash fallback at tail if absent); 2 short retries
-     (5s, 15s) on 5xx/timeouts, prompt failover on 403 / quota-exhausted 429.
+     /v1beta/models, filtering out non-text and known-dead models (DEAD_MODELS,
+     e.g. gemini-4-argon), ranked strongest-first (gemini-4-helium first).
+     Up to 10 candidates tried (+ flash fallback at tail if absent); 2 short
+     retries (5s, 15s) on 5xx/timeouts, prompt failover on 403/404/quota 429.
   2. `agy` CLI ("Gemini Helium (Medium)")
   3. `gemini` CLI
 
@@ -61,9 +61,12 @@ MAX_API_CANDIDATES = 10
 TRANSIENT_STATUS = {500, 502, 503, 504}
 TRANSIENT_RETRY_DELAYS = (5, 15)  # 2 retries before falling over to next model
 
-# Exact priority order requested for v2 (strongest advanced models first).
+# Models that are known dead (HTTP 404) and must never be attempted, even if
+# models.list discovery or GEMINI_MODEL still mention them.
+DEAD_MODELS = frozenset({"gemini-4-argon"})
+
+# Priority order (strongest working models first; gemini-4-helium preferred).
 PRIORITY_MODELS = [
-    "gemini-4-argon",
     "gemini-4-helium",
     "gemini-helium",
     "gemini-4-neon",
@@ -110,8 +113,9 @@ EXCLUDED_MODEL_TERMS = (
 )
 
 AGY_MODEL = "Gemini Helium (Medium)"
-PASS1_SUMMARY_MAX_BYTES = 24000
-PASS2_SUMMARY_MAX_BYTES = 16000
+SINGLE_PASS_SUMMARY_MAX_BYTES = 18000
+PASS1_SUMMARY_MAX_BYTES = 18000
+PASS2_SUMMARY_MAX_BYTES = 12000
 
 ANALYSIS_KEYS = [
     "market_verdict",
@@ -133,6 +137,13 @@ OVERNIGHT_CONFIDENCES = {"high", "medium"}
 OVERNIGHT_DURATIONS = {"12h", "24h"}
 PATTERNS = {"dip_rebound", "steady_floor", "falling_knife", "breakout", "range_bound"}
 RISKS = {"low", "medium", "high"}
+
+
+def _display_path(path: Path) -> str:
+    try:
+        return str(path.relative_to(ROOT))
+    except ValueError:
+        return str(path)
 
 
 def log(msg: str) -> None:
@@ -213,127 +224,209 @@ def _trim_lines(lines: list[str], max_bytes: int) -> str:
     return text
 
 
+def gv(copper) -> str:
+    """Compact gold value for tables (no unit; legend says gold)."""
+    if not isinstance(copper, (int, float)) or isinstance(copper, bool):
+        return "-"
+    v = copper / 10000
+    return f"{v:.2f}" if abs(v) < 100 else f"{v:.0f}"
+
+
+def pv(v, signed: bool = True) -> str:
+    """Percent without the % sign: 1 decimal under 10, whole numbers above."""
+    if not isinstance(v, (int, float)) or isinstance(v, bool):
+        return "-"
+    prec = 1 if abs(v) < 10 else 0
+    return f"{v:+.{prec}f}" if signed else f"{v:.{prec}f}"
+
+
+def nv(v) -> str:
+    if not isinstance(v, (int, float)) or isinstance(v, bool):
+        return "-"
+    return f"{v:.0f}"
+
+
+def _cell(v, limit: int = 40) -> str:
+    s = "-" if v is None or v == "" else str(v)
+    return s.replace("|", "/").replace("\n", " ")[:limit]
+
+
+def table(title: str, header: str, rows: list[list]) -> list[str]:
+    """Pipe-separated table block: '### title', header row, data rows."""
+    if not rows:
+        return []
+    return [f"### {title}", header] + ["|".join(_cell(c) for c in r) for r in rows]
+
+
+SELL_WINDOW_ABBR = (
+    ("tue 9:00 am", "RESET"),
+    ("raid peak", "PEAK"),
+    ("morning/prime", "AM"),
+)
+
+
+def _abbr_window(text) -> str:
+    t = str(text or "").lower()
+    for needle, abbr in SELL_WINDOW_ABBR:
+        if needle in t:
+            return abbr
+    return _cell(text, 24)
+
+
+TABLE_LEGEND = (
+    "Format: pipe-separated tables with a header row. Prices in gold (g). '-' = not available (do NOT guess it). "
+    "%=percent. sold/d=units sold per day. Sell windows: AM=Morning/Prime 10AM-7PM CT, RESET=Tue 9AM-12PM CT reset, "
+    "PEAK=Raid Peak 7PM-1AM CT."
+)
+
+
 def format_full_ah_digest(full_ah: dict | None, bucket_limits: dict[str, int] | None = None) -> list[str]:
-    """Render compact Battle.net 100% Full-AH Opportunity Scanner digest for Gemini."""
+    """Compact Battle.net 100% Full-AH Opportunity Scanner digest (pipe tables)."""
     if not isinstance(full_ah, dict) or not full_ah.get("enabled"):
         mode = (full_ah or {}).get("mode") or "forever_ah_v2"
         return [f"Data source mode: {mode} (240-item Forever AH scan; Battle.net Full-AH disabled this run)"]
 
     limits = bucket_limits or {
-        "underpriced_snipes": 10,
-        "thin_supply_resets": 8,
+        "underpriced_snipes": 8,
+        "thin_supply_resets": 6,
         "high_velocity_flips": 8,
-        "buyout_wall_traps": 8,
+        "buyout_wall_traps": 6,
     }
     counts = full_ah.get("opportunity_counts") or {}
     lines = [
         "\n## Battle.net 100% Full-AH Scanner (US PvE Alliance)",
         (
-            f"Coverage: {full_ah.get('total_unique_items', 0):,} unique items | "
-            f"{full_ah.get('total_live_auctions', 0):,} live auctions "
-            f"(reg={full_ah.get('regular_auctions', 0):,}, comm={full_ah.get('commodity_auctions', 0):,}, "
-            f"bid_only={full_ah.get('bid_only_auctions', 0):,}) | "
-            f"{full_ah.get('total_units_listed', 0):,} units listed | "
-            f"ruleset={full_ah.get('ruleset_id')} house={full_ah.get('house_id')} | "
-            f"history={full_ah.get('history_days_count', 0)}d | "
+            f"Coverage: {full_ah.get('total_unique_items', 0):,} items, {full_ah.get('total_live_auctions', 0):,} auctions, "
+            f"{full_ah.get('total_units_listed', 0):,} units | history={full_ah.get('history_days_count', 0)}d | "
             f"signals: snipes={counts.get('underpriced_snipes', 0)} resets={counts.get('thin_supply_resets', 0)} "
             f"flips={counts.get('high_velocity_flips', 0)} traps={counts.get('buyout_wall_traps', 0)}"
         ),
+        "ref=14d median when history>=3d else snapshot median (src 14d/snap). w5/w15=units within 5%/15% of min; "
+        "wall%=w5 share of supply.",
     ]
+    header = "item|id|cat|min|ref|src|disc%|net/u|roi%|qty|w5|wall%|w15|auc|sold/d"
 
-    def _fmt_bucket(title: str, key: str) -> None:
-        rows = (full_ah.get(key) or [])[: limits.get(key, 8)]
-        if not rows:
-            return
-        lines.append(f"### {title}")
-        for r in rows:
-            wall_pct = (r.get("wall_ratio_5pct") or 0) * 100.0
-            spd_txt = f" | {spd(r.get('sold_per_day'))}" if isinstance(r.get("sold_per_day"), (int, float)) else ""
-            ref_lbl = "14d" if r.get("ref_source") == "14d_median" else "med"
-            lines.append(
-                f"- {r.get('name')} (#{r.get('item_id')}, {r.get('category')}): "
-                f"min {g(r.get('min_buyout'))} vs {ref_lbl} {g(r.get('ref_price'))} "
-                f"(disc {r.get('discount_pct')}%, net {g(r.get('net_unit_profit'))} / {pct(r.get('net_roi_pct'))}) | "
-                f"qty {r.get('total_qty')} (w5={r.get('qty_within_5pct')}/{wall_pct:.0f}%, w15={r.get('qty_within_15pct')}, auc={r.get('auction_count')})"
-                f"{spd_txt} | {r.get('reason')}"
-            )
+    def _bucket(title: str, key: str) -> None:
+        rows = []
+        for r in (full_ah.get(key) or [])[: limits.get(key, 8)]:
+            rows.append([
+                _cell(r.get("name"), 36), r.get("item_id"), r.get("category"),
+                gv(r.get("min_buyout")), gv(r.get("ref_price")),
+                "14d" if r.get("ref_source") == "14d_median" else "snap",
+                pv(r.get("discount_pct"), False), gv(r.get("net_unit_profit")), pv(r.get("net_roi_pct")),
+                r.get("total_qty"), r.get("qty_within_5pct"), pv((r.get("wall_ratio_5pct") or 0) * 100, False),
+                r.get("qty_within_15pct"), r.get("auction_count"), nv(r.get("sold_per_day")),
+            ])
+        lines.extend(table(title, header, rows))
 
-    _fmt_bucket("Full-AH Underpriced Snipes (potential buys — verify walls & velocity!)", "underpriced_snipes")
-    _fmt_bucket("Full-AH Thin-Supply Resets (potential squeeze/reset targets)", "thin_supply_resets")
-    _fmt_bucket("Full-AH High-Velocity Flips (liquid commodities/markets)", "high_velocity_flips")
-    _fmt_bucket("Full-AH Buyout-Wall Traps (AVOID / DO NOT CHASE)", "buyout_wall_traps")
+    _bucket("Full-AH Underpriced Snipes (potential buys - verify walls & velocity)", "underpriced_snipes")
+    _bucket("Full-AH Thin-Supply Resets", "thin_supply_resets")
+    _bucket("Full-AH High-Velocity Flips", "high_velocity_flips")
+    _bucket("Full-AH Buyout-Wall Traps (AVOID / DO NOT CHASE)", "buyout_wall_traps")
     return lines
 
 
 def format_overnight_digest(oc: dict | None, limit: int = 12) -> list[str]:
-    """Render compact Overnight Buy-Before-Bed (CT) screener digest for Gemini."""
+    """Compact Overnight Buy-Before-Bed (CT) screener digest (pipe tables)."""
     if not isinstance(oc, dict):
         return []
-    cands = (oc.get("candidates") or [])[:limit]
-    rejs = (oc.get("rejected") or [])[:5]
+    cands = [r for r in (oc.get("candidates") or [])[:limit] if isinstance(r, dict)]
+    rejs = [r for r in (oc.get("rejected") or [])[:5] if isinstance(r, dict) and r.get("item_name")]
     if not cands and not rejs:
         return []
+    st = oc.get("stats") or {}
     lines = [
         "\n## Overnight Buy-Before-Bed Screener (Central Time)",
         (
-            f"Window: buy {oc.get('buy_window_ct') or '10 PM-2 AM CT'} -> "
-            f"sell {oc.get('sell_window_ct') or 'Morning/Prime 10 AM-7 PM CT'} | "
-            f"bankroll {oc.get('bankroll_g') or 250}g | candidates={len(cands)}"
+            f"buy {oc.get('buy_window_ct') or '10 PM-2 AM CT'} -> sell {oc.get('sell_window_ct') or 'AM'} | "
+            f"bankroll {oc.get('bankroll_g') or 250}g, per-item cap {st.get('per_item_cap_g', '-')}g, "
+            f"overnight allocation {st.get('overnight_allocation_g', '-')}g | found={st.get('candidates_found', len(cands))} "
+            f"(with hourly cycle data: {st.get('with_cycle_metrics_count', 0)})"
         ),
     ]
+    rows = []
     for r in cands:
-        if not isinstance(r, dict):
-            continue
-        spd_txt = f" | {spd(r.get('sold_per_day'))}" if isinstance(r.get("sold_per_day"), (int, float)) else ""
-        dip_txt = f" | night={pct(r.get('overnight_dip_pct'))}" if isinstance(r.get("overnight_dip_pct"), (int, float)) else ""
-        lines.append(
-            f"- {r.get('item_name')} (#{r.get('item_id')}, {r.get('category')}): "
-            f"buy<={r.get('buy_max_g')}g -> sell {r.get('relist_target_g')}g "
-            f"x{r.get('suggested_qty')} (budget {r.get('max_budget_g')}g, net +{r.get('est_net_profit_g')}g / {pct(r.get('est_net_roi_pct'))}) | "
-            f"{r.get('relist_duration') or '12h'} | {r.get('best_sell_window_ct') or ''} | "
-            f"{r.get('confidence') or 'medium'}{spd_txt}{dip_txt} | {r.get('reason') or ''}"
-        )
+        rows.append([
+            _cell(r.get("item_name"), 36), r.get("item_id"), r.get("category"),
+            r.get("buy_max_g"), r.get("relist_target_g"), r.get("suggested_qty"), r.get("max_budget_g"),
+            r.get("est_net_profit_g"), pv(r.get("est_net_roi_pct")), r.get("relist_duration") or "12h",
+            _abbr_window(r.get("best_sell_window_ct")), r.get("confidence") or "medium",
+            nv(r.get("sold_per_day")), pv(r.get("discount_vs_baseline_pct"), False),
+            "14d" if r.get("baseline_source") == "14d_median" else "snap",
+            pv(r.get("overnight_dip_pct")), "Y" if r.get("fits_overnight_budget") else "N",
+        ])
+    lines.extend(table(
+        "Screener candidates (buy<=/relist/budget/net in gold)",
+        "item|id|cat|buy<=|relist|qty|budget|net|roi%|dur|sell|conf|sold/d|disc%|base|night_vs_day%|fits_budget",
+        rows,
+    ))
     if rejs:
         lines.append("### Screener-Rejected Overnight Traps")
         for r in rejs:
-            if isinstance(r, dict) and r.get("item_name"):
-                lines.append(f"- {r.get('item_name')}: {r.get('reason') or r.get('flag') or 'rejected'}")
+            lines.append(f"- {r.get('item_name')}: {r.get('reason') or r.get('flag') or 'rejected'}")
     return lines
+
+
+def _cycle_rows(d: dict, limit: int) -> list[list]:
+    cycles = d.get("cycle_metrics") or {}
+    if not cycles:
+        return []
+    # Overnight candidates & core tracked items first, then by daily volume
+    oc_ids = {str(c.get("item_id")) for c in ((d.get("overnight_candidates") or {}).get("candidates") or []) if isinstance(c, dict)}
+    tracked_ids = {str(t.get("item_id")) for t in d.get("tracked_items") or [] if isinstance(t, dict)}
+
+    def rank(item):
+        iid, cm = item
+        return (iid in oc_ids, iid in tracked_ids, cm.get("resolution") == "hour", cm.get("est_daily_volume") or 0)
+
+    rows = []
+    for _iid, cm in sorted(cycles.items(), key=rank, reverse=True)[:limit]:
+        pvo = cm.get("peak_vs_offpeak") or {}
+        ow = cm.get("overnight_window") or {}
+        rows.append([
+            _cell(cm.get("name"), 32), (cm.get("resolution") or "-")[:1], cm.get("days_covered"),
+            gv(cm.get("p25_copper")), gv(cm.get("p50_copper")), gv(cm.get("p75_copper")),
+            pv(cm.get("volatility_iqr_pct"), False), pv(cm.get("trend_7d_pct")), pv(cm.get("trend_14d_pct")),
+            pv(cm.get("trend_30d_pct")), pv(pvo.get("peak_premium_pct")), pv(pvo.get("reset_vs_midweek_pct")),
+            pv(ow.get("late_night_vs_daytime_pct")), nv(cm.get("est_daily_volume")),
+            _cell(cm.get("best_buy_window"), 30), _cell(cm.get("best_sell_window"), 30),
+        ])
+    return rows
 
 
 def build_summary(
     d: dict,
-    max_bytes: int = PASS1_SUMMARY_MAX_BYTES,
+    max_bytes: int = 18000,
     include_expanded: bool = True,
     include_full_ah: bool = True,
     full_ah_limits: dict[str, int] | None = None,
     include_overnight: bool = True,
     overnight_limit: int = 12,
+    cycle_limit: int = 22,
 ) -> str:
+    """Compact, fact-only market digest for Gemini (pipe tables, gold units)."""
     lines: list[str] = []
     scan = d.get("market_scan_stats") or {}
     mode = d.get("data_source_mode") or ("bnet_full_ah_hybrid" if (d.get("full_ah") or {}).get("enabled") else "forever_ah_v2")
-    lines.append(
-        f"Snapshot: {d.get('as_of_ct') or d.get('as_of')} | realm {d.get('realm')} | mode={mode} | prices in gold (p10 unit unless noted)"
-    )
+    lines.append(f"Snapshot: {d.get('as_of_ct') or d.get('as_of')} | realm {d.get('realm')} | mode={mode}")
+    lines.append(TABLE_LEGEND)
     if scan:
-        cats = ", ".join(f"{k}:{v}" for k, v in (scan.get("category_counts") or {}).items())
         lines.append(
-            f"Scan coverage: {scan.get('total_unique_items_scanned', 0)} unique items ({cats}) | "
-            f"cycle history items: {scan.get('history_items_count', 0)}"
+            f"Scan coverage: {scan.get('total_unique_items_scanned', 0)} unique items | "
+            f"cycle history items: {scan.get('history_items_count', 0)} ({scan.get('hourly_history_items_count', 0)} hourly)"
         )
 
-    lines.append("\n## Core tracked items (p10 | med | 7d | sold/d | listed qty)")
-    for it in d.get("tracked_items", []):
-        lines.append(
-            f"- {it.get('name')}: {g(it.get('price'))} | med {g(it.get('median_unit'))} | 7d {pct(it.get('change_7d_pct'))}"
-            f" | {spd(it.get('sold_per_day'))} | qty {it.get('quantity')}"
-        )
+    lines.append("\n## Core tracked items (Forever AH; p10 is the realistic unit price)")
+    lines.extend(table("Tracked", "item|p10|median|7d%|sold/d|qty", [
+        [it.get("name"), gv(it.get("price")), gv(it.get("median_unit")), pv(it.get("change_7d_pct")),
+         nv(it.get("sold_per_day")), it.get("quantity")]
+        for it in d.get("tracked_items", [])
+    ]))
 
-    lines.append("\n## Cooldown net margins after 5% AH cut (7d daily series, gold)")
+    lines.append("\n## Cooldown net margins after 5% AH cut (gold; 7d daily series oldest->newest)")
     for cd in (d.get("cooldown_margins") or {}).values():
-        series = ", ".join(f"{s['net'] / 10000:.1f}" for s in cd.get("series", []))
-        lines.append(f"- {cd.get('label')} [{cd.get('formula')}]: now {g(cd.get('current_net'))}; 7d: {series}")
+        series = ",".join(f"{s['net'] / 10000:.1f}" for s in cd.get("series", []) if isinstance(s.get("net"), (int, float)))
+        lines.append(f"- {cd.get('label')} [{cd.get('formula')}]: now {gv(cd.get('current_net'))}; 7d: {series or '-'}")
 
     if include_overnight:
         lines.extend(format_overnight_digest(d.get("overnight_candidates"), limit=overnight_limit))
@@ -341,115 +434,82 @@ def build_summary(
     if include_full_ah:
         lines.extend(format_full_ah_digest(d.get("full_ah"), bucket_limits=full_ah_limits))
 
-    lines.append("\n## 7-day daily p10 series (oldest->newest, gold)")
-    for key, h in (d.get("history") or {}).items():
+    lines.append("\n## 7-day daily p10 series (gold, oldest->newest)")
+    for _key, h in (d.get("history") or {}).items():
         pts = [p.get("price") for p in h.get("points", []) if p.get("price")]
         if pts:
-            lines.append(f"- {h.get('name')}: " + ", ".join(f"{p / 10000:.2f}" for p in pts))
+            lines.append(f"- {h.get('name')}: " + ",".join(gv(p) for p in pts))
 
-    # 14-30d hourly cycle & raid-night timing metrics
-    cycles = d.get("cycle_metrics") or {}
-    if cycles:
-        lines.append("\n## 14-30d Cycle & Raid-Night Timing (CT; peak=7PM-1AM CT, reset=Tue 6AM-12PM CT vs Wed-Fri)")
-        items_sorted = sorted(
-            cycles.values(),
-            key=lambda x: x.get("est_daily_volume") or 0,
-            reverse=True,
-        )
-        for cm in items_sorted[:24]:
-            pvo = cm.get("peak_vs_offpeak") or {}
-            pk_str = (
-                f"pk/off={pvo.get('peak_to_offpeak_ratio'):.2f}x ({pct(pvo.get('peak_premium_pct'))})"
-                if isinstance(pvo.get("peak_to_offpeak_ratio"), (int, float))
-                else "pk/off=n/a"
-            )
-            rst_str = (
-                f"reset/midwk={pvo.get('reset_vs_midweek_ratio'):.2f}x"
-                if isinstance(pvo.get("reset_vs_midweek_ratio"), (int, float))
-                else ""
-            )
-            dow = cm.get("day_of_week_avg") or {}
-            dow_short = " ".join(
-                f"{day}:{dow[day]['rel_pct']:+.0f}%"
-                for day in ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
-                if day in dow and isinstance(dow[day].get("rel_pct"), (int, float))
-            )
-            lines.append(
-                f"- {cm.get('name')} [{cm.get('resolution')},{cm.get('days_covered')}d]: "
-                f"p25={g(cm.get('p25_copper'))} p50={g(cm.get('p50_copper'))} p75={g(cm.get('p75_copper'))} "
-                f"IQR={cm.get('volatility_iqr_pct')}% | 7d={pct(cm.get('trend_7d_pct'))} "
-                f"14d={pct(cm.get('trend_14d_pct'))} 30d={pct(cm.get('trend_30d_pct'))} | "
-                f"{pk_str} {rst_str} | {spd(cm.get('est_daily_volume'))} | "
-                f"buy={cm.get('best_buy_window')} sell={cm.get('best_sell_window')} | {dow_short}"
-            )
-
-    def craft_lines(rows, n):
-        for r in rows[:n]:
-            reag = "; ".join(f"{x.get('quantity')}x {x.get('name')} @{g(x.get('unit_price'))}" for x in r.get("reagents", []))
-            lines.append(
-                f"- {r.get('recipe_name')} ({r.get('category')}): val {g(r.get('unit_value'))}, cost {g(r.get('cost'))},"
-                f" net {g(r.get('profit'))}, {spd(r.get('sold_per_day'))} | {reag}"
-            )
+    cyc = _cycle_rows(d, cycle_limit)
+    if cyc:
+        lines.append("\n## 14-30d Cycle & Raid-Night Timing (CT; peak=7PM-1AM, reset=Tue 6AM-12PM vs Wed-Fri, night=10PM-2AM vs 10AM-9PM)")
+        lines.extend(table(
+            "Cycle metrics (res h=hourly d=daily)",
+            "item|res|days|p25|p50|p75|iqr%|7d%|14d%|30d%|peak_prem%|reset_vs_midwk%|night_vs_day%|sold/d|best_buy|best_sell",
+            cyc,
+        ))
 
     crafting = d.get("crafting") or {}
-    lines.append("\n## Top Alchemy crafts (Alchemy 300, net after 5% cut)")
-    craft_lines(crafting.get("alchemy", []), 10)
-    lines.append("\n## Top Tailoring crafts (player Tailoring 240 — verify reqs!)")
-    craft_lines(crafting.get("tailoring", []), 8)
+
+    def craft_rows(rows, n):
+        out = []
+        for r in rows[:n]:
+            reag = "; ".join(
+                f"{x.get('quantity')}x {x.get('name')}@{gv(x.get('unit_price'))}" for x in r.get("reagents", [])
+            )
+            out.append([_cell(r.get("recipe_name"), 40), gv(r.get("unit_value")), gv(r.get("cost")),
+                        gv(r.get("profit")), nv(r.get("sold_per_day")), _cell(reag, 120)])
+        return out
+
+    lines.append("\n## Crafting (net after 5% cut, gold)")
+    lines.extend(table("Alchemy (player Alchemy 300)", "recipe|value|cost|net|sold/d|reagents", craft_rows(crafting.get("alchemy", []), 10)))
+    lines.extend(table("Tailoring (player Tailoring 240 - verify reqs)", "recipe|value|cost|net|sold/d|reagents", craft_rows(crafting.get("tailoring", []), 8)))
 
     if include_expanded:
-        other_profs = [k for k in crafting.keys() if k not in ("alchemy", "tailoring") and crafting.get(k)]
-        if other_profs:
-            lines.append("\n## Cross-profession shuffle / market-spread signals (other profs — for input/output demand)")
-            for pk in other_profs[:5]:
-                top_rows = [r for r in (crafting.get(pk) or []) if (r.get("profit") or 0) > 0 and (r.get("sold_per_day") or 0) >= 5][:4]
-                for r in top_rows:
-                    lines.append(
-                        f"- [{pk.title()}] {r.get('recipe_name')}: val {g(r.get('unit_value'))}, cost {g(r.get('cost'))}, "
-                        f"net {g(r.get('profit'))}, {spd(r.get('sold_per_day'))}"
-                    )
+        other = []
+        for pk in [k for k in crafting if k not in ("alchemy", "tailoring") and crafting.get(k)][:5]:
+            for r in [r for r in (crafting.get(pk) or []) if (r.get("profit") or 0) > 0 and (r.get("sold_per_day") or 0) >= 5][:3]:
+                other.append([pk, _cell(r.get("recipe_name"), 40), gv(r.get("unit_value")), gv(r.get("cost")),
+                              gv(r.get("profit")), nv(r.get("sold_per_day"))])
+        lines.extend(table("Other professions (demand signals for inputs/outputs)", "prof|recipe|value|cost|net|sold/d", other))
 
     movers = d.get("movers") or {}
+    mrows = []
     for label, key in (("24h", "h24"), ("7d", "d7")):
         m = movers.get(key) or {}
         for side in ("risers", "fallers"):
-            rows = (m.get(side) or [])[:6]
-            if rows:
-                lines.append(f"\n## {label} {side} (med chg, med, sold/d)")
-                for r in rows:
-                    lines.append(f"- {r.get('name')}: {pct(r.get('median_change_pct'))}, {g(r.get('median_unit'))}, {spd(r.get('sold_per_day'))}")
+            for r in (m.get(side) or [])[:5]:
+                mrows.append([label, side[:-1], _cell(r.get("name"), 36), pv(r.get("median_change_pct")),
+                              gv(r.get("median_unit")), nv(r.get("sold_per_day"))])
+    if mrows:
+        lines.append("\n## Market movers (median price change)")
+        lines.extend(table("Movers", "window|side|item|chg%|median|sold/d", mrows))
 
     deals = d.get("deals") or []
-    lines.append("\n## Liquid market deals (buyout below mkt value, >=10 sold/d)")
+    lines.append("\n## Liquid market deals (buyout below market value, >=10 sold/d)")
     if not deals:
         lines.append("- none passed filters")
-    for r in deals[:15]:
-        lines.append(
-            f"- {r.get('name')} x{r.get('quantity')}: unit {g(r.get('unit_buyout'))} vs mkt {g(r.get('market_value'))}"
-            f" ({r.get('discount_pct')}% off), est profit {g(r.get('sellable_profit'))}, {spd(r.get('sold_per_day'))},"
-            f" ~{(r.get('days_to_sell') or 0):.1f}d to sell"
-        )
+    lines.extend(table("Deals", "item|qty|unit|mkt|disc%|est_profit|sold/d|days_to_sell", [
+        [_cell(r.get("name"), 36), r.get("quantity"), gv(r.get("unit_buyout")), gv(r.get("market_value")),
+         pv(r.get("discount_pct"), False), gv(r.get("sellable_profit")), nv(r.get("sold_per_day")),
+         f"{r.get('days_to_sell'):.1f}" if isinstance(r.get("days_to_sell"), (int, float)) else "-"]
+        for r in deals[:10]
+    ]))
 
     if include_expanded:
         exp = d.get("expanded_market") or []
         if exp:
             by_cat: dict[str, list[dict]] = {}
             for it in exp:
-                c = it.get("category") or "other"
-                by_cat.setdefault(c, []).append(it)
-            lines.append("\n## Expanded market scan highlights by category (top liquid items)")
+                by_cat.setdefault(it.get("category") or "other", []).append(it)
+            erows = []
             for cat in ("consumables", "enchanting", "elementals", "metals", "cloth_leather", "herbs", "event_mats", "recipes"):
-                rows = sorted(by_cat.get(cat) or [], key=lambda x: x.get("sold_per_day") or 0, reverse=True)[:8]
-                if not rows:
-                    continue
-                lines.append(f"### {cat}")
-                for it in rows:
-                    disc = f" disc={it.get('discount_pct'):.0f}%" if isinstance(it.get("discount_pct"), (int, float)) else ""
-                    tr = f" trend={pct(it.get('trend_pct'))}" if isinstance(it.get("trend_pct"), (int, float)) else ""
-                    lines.append(
-                        f"- {it.get('name')}: {g(it.get('price'))} (mv {g(it.get('market_value'))}), "
-                        f"{spd(it.get('sold_per_day'))}, qty {it.get('quantity')}{disc}{tr}"
-                    )
+                for it in sorted(by_cat.get(cat) or [], key=lambda x: x.get("sold_per_day") or 0, reverse=True)[:5]:
+                    erows.append([cat, _cell(it.get("name"), 36), gv(it.get("price")), gv(it.get("market_value")),
+                                  nv(it.get("sold_per_day")), it.get("quantity"), pv(it.get("discount_pct"), False),
+                                  pv(it.get("trend_pct"))])
+            lines.append("\n## Expanded market highlights (top liquid items per category)")
+            lines.extend(table("Expanded", "cat|item|price|mkt|sold/d|qty|disc%|trend%", erows))
 
     return _trim_lines(lines, max_bytes)
 
@@ -469,177 +529,178 @@ FOREVER_RULES = """VERIFIED WoW: FOREVER RULES (these differ from Classic Era; o
    buy dips mid-week (Wed-Fri) when raiders are stocked."""
 
 
-PASS1_PROMPT_TEMPLATE = """You are Pass 1 (Market Screener) in a two-pass World of Warcraft: Forever gold-making engine.
-Your job: cast a wide, sharp net across the entire scanned market and nominate 10-15 high-potential candidate plays
-for Pass 2 (the Adversarial Risk Auditor) to stress-test.
+GROUNDING_RULES = """DATA GROUNDING (mandatory)
+- Cite ONLY numbers that appear in MARKET DATA below, or simple arithmetic on them (x0.95 AH cut, qty x price, sums).
+- A '-' cell means the value is unknown: say so or skip the item; NEVER invent prices, sold/day, trends or quantities.
+- Use exact item names from the data. Gold amounts as e.g. "12.50g"."""
+
+
+OVERNIGHT_ITEM_SCHEMA = """{{"item_name": str, "item_id": int|null, "buy_max_g": number, "relist_target_g": number,
+      "suggested_qty": int, "max_budget_g": number, "est_net_profit_g": number, "relist_duration": "12h"|"24h",
+      "best_sell_window_ct": str, "confidence": "high"|"medium", "reason": str}}"""
+
+
+ANALYSIS_SCHEMA = """{{
+  "candidates_screened": int,
+  "market_verdict": {{"headline": str, "summary": str, "sentiment": "bullish"|"neutral"|"cautious"|"bearish", "top_play_now": str}},
+  "top_actions": [
+    {{"title": str, "item_name": str, "category": "cooldown"|"craft"|"flip"|"shuffle"|"timing"|"farm",
+      "max_buy": str, "target_sell": str, "expected_profit": str, "batch_size": str, "buy_window": str,
+      "sell_window": str, "hold_time": str, "confidence": "high"|"medium"|"low", "roi_note": str}}
+  ],
+  "rejected_traps": [
+    {{"item": str, "candidate_play": str, "rejection_reason": str,
+      "risk_flag": "thin_liquidity"|"falling_knife"|"fake_wall"|"margin_after_cut"|"skill_lock"|"overpriced_entry"|"capital_trap"}}
+  ],
+  "capital_plan": {{"starting_capital": "250g", "reserve_gold": str,
+    "allocations": [{{"bucket": str, "amount_gold": str, "play": str, "expected_return": str, "risk": "low"|"medium"|"high"}}],
+    "tier_250g": str, "tier_500g": str, "tier_1000g": str, "scale_up_rule": str}},
+  "cycle_timing_playbook": [{{"window": str, "phase": "buy"|"sell"|"hold"|"cooldown", "targets": str, "rationale": str}}],
+  "pattern_calls": [{{"item": str, "pattern": "dip_rebound"|"steady_floor"|"falling_knife"|"breakout"|"range_bound", "signal": str, "action": str}}],
+  "flip_candidates": [{{"item": str, "buy_below": str, "target_sell": str, "batch_size": str, "est_margin": str,
+      "posting_window": str, "risk": "low"|"medium"|"high", "note": str}}],
+  "flip_market_note": str,
+  "watchouts": [3-4 str],
+  "overnight_buy_before_bed": [
+    """ + OVERNIGHT_ITEM_SCHEMA + """
+  ],
+  "overnight_rejected_traps": [{{"item_name": str, "reason": str}}]
+}}"""
+
+
+AUDIT_CHECKLIST = """ADVERSARIAL AUDIT (apply to every candidate before promoting it)
+1. Liquidity: can sold/d absorb the batch within hold_time? Unknown sold/d ('-') = treat as unproven.
+2. Fake walls / outliers: is the discount one odd listing or a stacked wall (w5, wall%)?
+3. Falling knife: 7d/14d/30d trend sharply negative (cycle metrics, movers, daily series)?
+4. Real net after 5% AH cut + deposits, worth the capital?
+5. Skill/cooldown accuracy (Alchemy 300 / Tailoring 240; Mooncloth IS unlocked).
+6. Capital fit within ~250g (<= ~55g per overnight item, keep a reserve, never starve cooldown uptime).
+7. Overnight: late-night dip (10 PM-2 AM CT) -> morning/prime or Tue reset rebound, liquid, low deposit risk."""
+
+
+SINGLE_PASS_PROMPT_TEMPLATE = """You are a World of Warcraft: Forever gold-making strategist acting as BOTH market screener and
+adversarial risk auditor in ONE response. Step 1 (silently): screen the data for 10-15 distinct candidate plays across
+cooldowns, Alchemy/Tailoring crafts, liquid flips, reagent shuffles, cross-market demand and weekly/raid-night timing,
+plus overnight buy-before-bed picks. Step 2: audit every candidate with the checklist, reject traps, and allocate capital
+only to the strongest survivors. Output ONLY the audited result.
 
 {rules}
 
-PAST SCORECARD TRACK RECORD (learn from hits & avoid repeating misses)
+{grounding}
+
+PAST SCORECARD TRACK RECORD (learn from hits; do not repeat misses)
 {scorecard}
 
-MARKET DATA (live Forever AH, US PvE Alliance us-111)
+MARKET DATA (live Forever AH + Battle.net full-AH, US PvE Alliance us-111)
+{summary}
+
+{checklist}
+
+OUTPUT RULES
+- "candidates_screened": how many candidate plays you screened in step 1 (10-15).
+- 4-6 "top_actions" ranked #1 = highest conviction now; 2-5 "rejected_traps" (what step 1 pitched and why it fails).
+- 5-8 vetted "overnight_buy_before_bed" picks (prefer the screener's candidates and its numbers) + overnight traps.
+- Up to 5 each of cycle_timing_playbook, pattern_calls, flip_candidates. Strings <= 160 chars.
+
+Respond with STRICT JSON only (no markdown, no prose outside the object):
+""" + ANALYSIS_SCHEMA + "\n"
+
+
+PASS1_PROMPT_TEMPLATE = """You are Pass 1 (Market Screener) in a two-pass World of Warcraft: Forever gold-making engine.
+Nominate 10-15 high-potential candidate plays for Pass 2 (the Adversarial Risk Auditor) to stress-test.
+
+{rules}
+
+{grounding}
+
+PAST SCORECARD TRACK RECORD
+{scorecard}
+
+MARKET DATA (live Forever AH + Battle.net full-AH, US PvE Alliance us-111)
 {summary}
 
 INSTRUCTIONS
-- Nominate 10-15 DISTINCT candidate plays spanning: cooldowns, Alchemy/Tailoring crafts, liquid flips,
-  reagent shuffles/transmutes, cross-market demand plays, and weekly cycle/raid-night timing plays.
-- Also nominate 5-10 Overnight Buy-Before-Bed candidates (buy 10 PM-2 AM CT dip, relist into next morning/prime
-  10 AM-7 PM CT or Tue 9 AM CT reset) in "overnight_buy_before_bed" using liquid consumables/herbs/mats only.
-- Include exact gold numbers (buy_price, sell_price, expected_profit AFTER 5% AH cut), batch sizes, and CT timing windows.
-- Be ambitious enough to surface non-obvious plays from the expanded market scan (enchanting, elementals,
-  metals, cloth/leather, herbs, consumables, recipes), while flagging any risks you notice in risk_notes.
-- Keep strings concise (<= 180 chars).
+- 10-15 DISTINCT candidates spanning cooldowns, Alchemy/Tailoring crafts, liquid flips, reagent shuffles,
+  cross-market demand and weekly/raid-night timing; exact gold numbers (profit AFTER 5% AH cut), batch sizes, CT windows.
+- 5-10 Overnight Buy-Before-Bed candidates (liquid consumables/herbs/mats only). Strings <= 160 chars.
 
-Respond with STRICT JSON only (no markdown, no prose outside the object):
+Respond with STRICT JSON only:
 {{
   "market_overview": str,
   "cycle_observations": [2-4 str],
   "candidates": [
-    {{
-      "title": str,
-      "item_name": str,
-      "category": "cooldown"|"craft"|"flip"|"shuffle"|"timing"|"farm",
-      "buy_price": str,
-      "sell_price": str,
-      "batch_size": str,
-      "expected_profit": str,
-      "buy_window": str,
-      "sell_window": str,
-      "hold_time": str,
-      "reasoning": str,
-      "risk_notes": str
-    }}
+    {{"title": str, "item_name": str, "category": "cooldown"|"craft"|"flip"|"shuffle"|"timing"|"farm",
+      "buy_price": str, "sell_price": str, "batch_size": str, "expected_profit": str, "buy_window": str,
+      "sell_window": str, "hold_time": str, "reasoning": str, "risk_notes": str}}
   ],
   "overnight_buy_before_bed": [
-    {{
-      "item_name": str,
-      "item_id": int|null,
-      "buy_max_g": number,
-      "relist_target_g": number,
-      "suggested_qty": int,
-      "max_budget_g": number,
-      "est_net_profit_g": number,
-      "relist_duration": "12h"|"24h",
-      "best_sell_window_ct": str,
-      "confidence": "high"|"medium",
-      "reason": str
-    }}
+    """ + OVERNIGHT_ITEM_SCHEMA + """
   ]
 }}
 """
 
 
 PASS2_PROMPT_TEMPLATE = """You are Pass 2 (Adversarial Risk Auditor & Capital Allocator) in a two-pass WoW: Forever gold-making engine.
-Your job: ruthlessly stress-test EVERY candidate nominated by Pass 1, reject weak/trap plays, and allocate capital
-only into the highest-conviction plays with realistic fill rates and positive net ROI after the 5% AH cut + deposits.
+Stress-test EVERY Pass 1 candidate, reject weak/trap plays, and allocate capital only to the highest-conviction plays.
 
 {rules}
 
-PAST SCORECARD TRACK RECORD (pay special attention to misses & expired calls!)
+{grounding}
+
+PAST SCORECARD TRACK RECORD (pay special attention to misses & expired calls)
 {scorecard}
 
 PASS 1 CANDIDATES TO AUDIT
 {pass1_json}
 
-RAW MARKET, LIQUIDITY & CYCLE DATA (verify Pass 1's claims directly against this!)
+RAW MARKET DATA (verify Pass 1's claims against this)
 {summary}
 
-ADVERSARIAL AUDIT CHECKLIST (apply to EVERY Pass 1 candidate)
-1. Thin supply / illiquidity: is sold_per_day too low to exit within hold_time?
-2. Fake buyout walls / outlier discount illusions: is the discount just 1 overpriced market_value or weird stack?
-3. Falling-knife risk: is the 7d/14d/30d trend falling sharply (herb/flask nerfs, patch shocks)?
-4. Real net profit: after 5% AH cut + listing deposit fees, is the profit worth tying up capital?
-5. Skill / cooldown accuracy: can Alchemy 300 / Tailoring 240 ACTUALLY craft it? Remember Mooncloth (230) IS unlocked!
-6. Capital fit: can a ~250g bankroll execute this without starving cooldown uptime or reserve?
-7. Overnight Buy-Before-Bed audit: stress-test Pass 1's overnight picks for late-night dip (10 PM-2 AM CT) ->
-   next morning/prime (10 AM-7 PM CT) or Tuesday 9 AM CT reset rebound, high liquidity, low deposit risk,
-   net profit after 5% AH cut, and per-item budget cap within ~250g total bankroll (<= ~55g per item).
+{checklist}
 
-Reject weak/risky/illiquid/mispriced candidates into "rejected_traps" (aim to catch at least 2-5 traps!).
-Promote only the strongest 4-6 surviving plays into "top_actions" (ranked #1 = highest conviction right now).
-Promote top 5-8 vetted overnight flips into "overnight_buy_before_bed" and put rejected overnight traps into "overnight_rejected_traps".
+Reject 2-5 traps into "rejected_traps"; promote the strongest 4-6 into "top_actions"; 5-8 vetted overnight picks.
+"candidates_screened" = number of Pass 1 candidates audited.
 
 Respond with STRICT JSON only (no markdown, no prose outside the object):
-{{
-  "market_verdict": {{
-    "headline": str,
-    "summary": str,
-    "sentiment": "bullish"|"neutral"|"cautious"|"bearish",
-    "top_play_now": str
-  }},
-  "top_actions": [
-    {{
-      "title": str,
-      "item_name": str,
-      "category": "cooldown"|"craft"|"flip"|"shuffle"|"timing"|"farm",
-      "max_buy": str,
-      "target_sell": str,
-      "expected_profit": str,
-      "batch_size": str,
-      "buy_window": str,
-      "sell_window": str,
-      "hold_time": str,
-      "confidence": "high"|"medium"|"low",
-      "roi_note": str
-    }}
-  ],
-  "rejected_traps": [
-    {{
-      "item": str,
-      "candidate_play": str,
-      "rejection_reason": str,
-      "risk_flag": "thin_liquidity"|"falling_knife"|"fake_wall"|"margin_after_cut"|"skill_lock"|"overpriced_entry"|"capital_trap"
-    }}
-  ],
-  "capital_plan": {{
-    "starting_capital": "250g",
-    "reserve_gold": str,
-    "allocations": [
-      {{"bucket": str, "amount_gold": str, "play": str, "expected_return": str, "risk": "low"|"medium"|"high"}}
-    ],
-    "tier_250g": str,
-    "tier_500g": str,
-    "tier_1000g": str,
-    "scale_up_rule": str
-  }},
-  "cycle_timing_playbook": [
-    {{
-      "window": str,
-      "phase": "buy"|"sell"|"hold"|"cooldown",
-      "targets": str,
-      "rationale": str
-    }}
-  ],
-  "pattern_calls": [
-    {{"item": str, "pattern": "dip_rebound"|"steady_floor"|"falling_knife"|"breakout"|"range_bound", "signal": str, "action": str}}
-  ],
-  "flip_candidates": [
-    {{"item": str, "buy_below": str, "target_sell": str, "batch_size": str, "est_margin": str,
-      "posting_window": str, "risk": "low"|"medium"|"high", "note": str}}
-  ],
-  "flip_market_note": str,
-  "watchouts": [3-4 str],
-  "overnight_buy_before_bed": [
-    {{
-      "item_name": str,
-      "item_id": int|null,
-      "buy_max_g": number,
-      "relist_target_g": number,
-      "suggested_qty": int,
-      "max_budget_g": number,
-      "est_net_profit_g": number,
-      "relist_duration": "12h"|"24h",
-      "best_sell_window_ct": str,
-      "confidence": "high"|"medium",
-      "reason": str
-    }}
-  ],
-  "overnight_rejected_traps": [
-    {{ "item_name": str, "reason": str }}
-  ]
-}}
-"""
+""" + ANALYSIS_SCHEMA + "\n"
+
+
+def single_pass_prompt(data: dict, sc_summary: str) -> str:
+    summary = build_summary(
+        data,
+        max_bytes=SINGLE_PASS_SUMMARY_MAX_BYTES,
+        include_expanded=True,
+        include_full_ah=True,
+        include_overnight=True,
+        overnight_limit=12,
+    )
+    return SINGLE_PASS_PROMPT_TEMPLATE.format(
+        rules=FOREVER_RULES, grounding=GROUNDING_RULES, scorecard=sc_summary, summary=summary, checklist=AUDIT_CHECKLIST
+    )
+
+
+def pass1_prompt(data: dict, sc_summary: str) -> str:
+    summary = build_summary(data, max_bytes=PASS1_SUMMARY_MAX_BYTES, include_expanded=True)
+    return PASS1_PROMPT_TEMPLATE.format(rules=FOREVER_RULES, grounding=GROUNDING_RULES, scorecard=sc_summary, summary=summary)
+
+
+def pass2_prompt(data: dict, sc_summary: str, p1_result: dict) -> str:
+    summary = build_summary(
+        data,
+        max_bytes=PASS2_SUMMARY_MAX_BYTES,
+        include_expanded=False,
+        full_ah_limits={"underpriced_snipes": 6, "thin_supply_resets": 5, "high_velocity_flips": 6, "buyout_wall_traps": 6},
+        overnight_limit=8,
+        cycle_limit=16,
+    )
+    return PASS2_PROMPT_TEMPLATE.format(
+        rules=FOREVER_RULES,
+        grounding=GROUNDING_RULES,
+        scorecard=sc_summary,
+        pass1_json=json.dumps(p1_result, ensure_ascii=False, separators=(",", ":")),
+        summary=summary,
+        checklist=AUDIT_CHECKLIST,
+    )
 
 
 # --------------------------------------------------------------------------- parsing & validation
@@ -991,6 +1052,16 @@ def validate(a: dict) -> dict:
     }
 
 
+def validate_single(obj: dict) -> dict:
+    """Validate a merged screen+audit response; keeps the audited candidate count."""
+    clean = validate(obj)
+    screened = _parse_int_num(obj.get("candidates_screened")) if isinstance(obj, dict) else None
+    if screened is None or not 0 < screened <= 40:
+        screened = len(clean["top_actions"]) + len(clean["rejected_traps"])
+    clean["candidates_screened"] = screened
+    return clean
+
+
 def build_overnight_fallback(data: dict, max_items: int = 8) -> list[dict]:
     """Deterministically convert latest.json overnight_candidates into overnight_buy_before_bed."""
     if not isinstance(data, dict):
@@ -1093,9 +1164,14 @@ def strip_model_prefix(name: str) -> str:
     return name[len("models/") :] if name.startswith("models/") else name
 
 
+def is_dead_model(name: str) -> bool:
+    n = strip_model_prefix(str(name or "")).lower()
+    return any(n == d or n.startswith(d + "-") for d in DEAD_MODELS)
+
+
 def is_text_model(name: str) -> bool:
     n = name.lower()
-    return n.startswith("gemini") and not any(t in n for t in EXCLUDED_MODEL_TERMS)
+    return n.startswith("gemini") and not any(t in n for t in EXCLUDED_MODEL_TERMS) and not is_dead_model(n)
 
 
 def model_rank_key(m: dict) -> tuple:
@@ -1113,7 +1189,7 @@ def model_rank_key(m: dict) -> tuple:
     num = re.match(r"gemini-(\d+(?:\.\d+)?)(?:-|$)", name)
     if num:
         gen = float(num.group(1))
-    elif any(t in tokens for t in ("argon", "helium", "neon", "carbon", "hydrogen")):
+    elif any(t in tokens for t in ("helium", "neon", "carbon", "hydrogen")):
         gen = 4.0
     else:
         gen = 0.0
@@ -1162,8 +1238,11 @@ def api_candidates(key: str) -> list[str]:
         log(f"model discovery failed ({describe_error(e)}); using static priority list")
         ranked = list(STATIC_MODELS)
 
+    ranked = [m for m in ranked if not is_dead_model(m)]
     picks: list[str] = []
-    if override:
+    if override and is_dead_model(override):
+        log(f"GEMINI_MODEL override {override} is a known-dead model; ignoring")
+    elif override:
         log(f"GEMINI_MODEL override: {override}")
         picks.append(override)
     for m in ranked:
@@ -1500,75 +1579,55 @@ def main() -> int:
 
     key = os.environ.get("GEMINI_API_KEY", "").strip()
     candidates = api_candidates(key) if key else []
-
-    p1_summary = build_summary(
-        data,
-        max_bytes=PASS1_SUMMARY_MAX_BYTES,
-        include_expanded=True,
-        include_full_ah=True,
-        full_ah_limits={
-            "underpriced_snipes": 10,
-            "thin_supply_resets": 8,
-            "high_velocity_flips": 8,
-            "buyout_wall_traps": 8,
-        },
-        include_overnight=True,
-        overnight_limit=12,
-    )
-    p1_prompt = PASS1_PROMPT_TEMPLATE.format(rules=FOREVER_RULES, scorecard=sc_summary, summary=p1_summary)
-    log(f"Pass 1 prompt {len(p1_prompt.encode('utf-8'))} bytes")
-
-    p1_engine, p1_result = run_with_backends(p1_prompt, candidates, key, validate_pass1, stage="pass1", temperature=0.5)
+    two_pass_mode = os.environ.get("GEMINI_TWO_PASS", "").strip().lower() in ("1", "true", "yes")
 
     final_analysis = None
-    pass1_model = p1_engine or "none"
+    pass1_model = "none"
     pass2_model = "none"
     two_pass_completed = False
     candidates_screened = 0
     status = "fallback"
     engine = "rule-based"
     overnight_source = "heuristic"
+    analysis_mode = "two_pass" if two_pass_mode else "single_pass_audit"
+    t_start = time.monotonic()
 
-    if p1_result:
-        candidates_screened = len(p1_result["candidates"])
-        p2_summary = build_summary(
-            data,
-            max_bytes=PASS2_SUMMARY_MAX_BYTES,
-            include_expanded=False,
-            include_full_ah=True,
-            full_ah_limits={
-                "underpriced_snipes": 8,
-                "thin_supply_resets": 6,
-                "high_velocity_flips": 6,
-                "buyout_wall_traps": 8,
-            },
-            include_overnight=True,
-            overnight_limit=8,
-        )
-        p2_prompt = PASS2_PROMPT_TEMPLATE.format(
-            rules=FOREVER_RULES,
-            scorecard=sc_summary,
-            pass1_json=json.dumps(p1_result, ensure_ascii=False, indent=1),
-            summary=p2_summary,
-        )
-        log(f"Pass 2 prompt {len(p2_prompt.encode('utf-8'))} bytes ({candidates_screened} candidates)")
-        p2_engine, p2_result = run_with_backends(p2_prompt, candidates, key, validate, stage="pass2", temperature=0.3)
-
-        if p2_result:
-            final_analysis = p2_result
-            pass2_model = p2_engine
-            two_pass_completed = True
+    if not two_pass_mode:
+        # One merged screen + adversarial-audit call (same output schema as Pass 2)
+        prompt = single_pass_prompt(data, sc_summary)
+        log(f"single-pass prompt {len(prompt.encode('utf-8'))} bytes")
+        sp_engine, sp_result = run_with_backends(prompt, candidates, key, validate_single, stage="screen+audit", temperature=0.35)
+        if sp_result:
+            candidates_screened = int(sp_result.pop("candidates_screened", 0) or 0)
+            final_analysis = sp_result
+            pass1_model = pass2_model = engine = sp_engine
             status = "live"
-            engine = f"{pass2_model}"
             overnight_source = _apply_overnight_fallback(final_analysis, data, preferred_source="gemini")
-        else:
-            log("Pass 2 failed on all backends; gracefully converting Pass 1 candidates")
-            final_analysis = pass1_to_fallback_analysis(p1_result, data)
-            pass2_model = "pass1-fallback"
-            two_pass_completed = False
-            status = "live"
-            engine = f"{pass1_model} (Pass 1 only)"
-            overnight_source = _apply_overnight_fallback(final_analysis, data, preferred_source="gemini")
+    else:
+        p1_prompt = pass1_prompt(data, sc_summary)
+        log(f"Pass 1 prompt {len(p1_prompt.encode('utf-8'))} bytes")
+        p1_engine, p1_result = run_with_backends(p1_prompt, candidates, key, validate_pass1, stage="pass1", temperature=0.5)
+        pass1_model = p1_engine or "none"
+        if p1_result:
+            candidates_screened = len(p1_result["candidates"])
+            p2_prompt = pass2_prompt(data, sc_summary, p1_result)
+            log(f"Pass 2 prompt {len(p2_prompt.encode('utf-8'))} bytes ({candidates_screened} candidates)")
+            p2_engine, p2_result = run_with_backends(p2_prompt, candidates, key, validate, stage="pass2", temperature=0.3)
+            if p2_result:
+                final_analysis = p2_result
+                pass2_model = p2_engine
+                two_pass_completed = True
+                status = "live"
+                engine = f"{pass2_model}"
+                overnight_source = _apply_overnight_fallback(final_analysis, data, preferred_source="gemini")
+            else:
+                log("Pass 2 failed on all backends; gracefully converting Pass 1 candidates")
+                final_analysis = pass1_to_fallback_analysis(p1_result, data)
+                pass2_model = "pass1-fallback"
+                status = "live"
+                engine = f"{pass1_model} (Pass 1 only)"
+                overnight_source = _apply_overnight_fallback(final_analysis, data, preferred_source="gemini")
+    log(f"[phase] gemini ({analysis_mode}): {time.monotonic() - t_start:.1f}s")
 
     if final_analysis is None:
         # Preserve prior valid brief if available (cached), else rule-based fallback
@@ -1613,6 +1672,7 @@ def main() -> int:
         "pass1_model": pass1_model,
         "pass2_model": pass2_model,
         "two_pass_completed": two_pass_completed,
+        "analysis_mode": analysis_mode,
         "candidates_screened": candidates_screened,
         "traps_rejected": len(final_analysis.get("rejected_traps") or []),
         "overnight_source": overnight_source,
@@ -1639,7 +1699,7 @@ def main() -> int:
 
     write(out)
     log(
-        f"wrote {OUT_PATH.relative_to(ROOT)} status={status} two_pass={two_pass_completed} "
+        f"wrote {_display_path(OUT_PATH)} status={status} two_pass={two_pass_completed} "
         f"pass1={pass1_model} pass2={pass2_model} screened={candidates_screened} traps={out['traps_rejected']}"
     )
     return 0

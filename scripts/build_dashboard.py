@@ -219,7 +219,13 @@ def render_header(d: dict, a: dict) -> str:
     elif isinstance(fah, dict) and fah.get("enabled"):
         scan_badge += f'<div class="engine small">{dur_txt.lstrip(" · ")}</div>' if dur_txt else ""
 
-    if p1 or p2:
+    if a.get("analysis_mode") == "single_pass_audit" and status == "live":
+        model_html = (
+            f'<span class="badge good" title="Brief generated {esc(brief_time)}">● {esc(label)} · Screen + Audit</span> '
+            f'<div class="engine small">Model: {esc(engine)}'
+            f'{f" · {screened} screened, {rejected} rejected" if screened else ""}</div>'
+        )
+    elif p1 or p2:
         tp_cls = "good" if two_pass else "warning"
         tp_lbl = "2-Pass Audit" if two_pass else "Single-Pass"
         model_html = (
@@ -242,7 +248,7 @@ def render_header(d: dict, a: dict) -> str:
     <div class="coin" aria-hidden="true">g</div>
     <div>
       <h1>WoW: Forever Gold Dashboard <span class="vpill">v3</span> <span class="realm">· US PvE Alliance (us-111)</span></h1>
-      <p class="tag">Hybrid Battle.net 100% Full-AH + Forever AH · two-pass AI strategy · 14–30d cycle timing · self-grading scorecard</p>
+      <p class="tag">Hybrid Battle.net 100% Full-AH + Forever AH · screen + adversarial-audit AI strategy · 14–30d cycle timing · self-grading scorecard</p>
     </div>
   </div>
   <dl class="meta">
@@ -376,7 +382,8 @@ def render_overnight(d: dict, a: dict) -> str:
     if a_picks:
         raw_picks = a_picks
         is_gemini = str(a.get("overnight_source") or "gemini").lower() == "gemini"
-        badge_txt = "Gemini two-pass" if is_gemini else "Heuristic fallback"
+        gem_lbl = "Gemini screen+audit" if a.get("analysis_mode") == "single_pass_audit" else "Gemini two-pass"
+        badge_txt = gem_lbl if is_gemini else "Heuristic fallback"
         badge_cls = "good" if is_gemini else "warning"
     elif oc_picks:
         raw_picks = oc_picks
@@ -561,7 +568,7 @@ def render_actions(a: dict) -> str:
     body = "".join(cards) or '<p class="empty">No plays in the current brief.</p>'
     return f"""
 <section id="plays" aria-labelledby="plays-h">
-  <div class="sec-head"><h2 id="plays-h">Two-Pass High-Conviction Plays</h2><p>Pass 1 screens the full market; Pass 2 stress-tests liquidity, trends, and 5% AH cut. NA reset: Tue 9:00 AM CT · peak 7 PM – 1 AM CT.</p></div>
+  <div class="sec-head"><h2 id="plays-h">Audited High-Conviction Plays</h2><p>Gemini screens the full market, then stress-tests liquidity, trends, and 5% AH cut. NA reset: Tue 9:00 AM CT · peak 7 PM – 1 AM CT.</p></div>
   <div class="actions">{body}</div>
 </section>"""
 
@@ -657,17 +664,17 @@ def render_audit_traps(a: dict) -> str:
     <h3>{esc(t.get("item"))}</h3>
     <span class="badge critical">✕ {esc(flbl)}</span>
   </div>
-  {f'<p class="trap-play"><b>Pass 1 pitched:</b> {esc(t.get("candidate_play"))}</p>' if t.get("candidate_play") else ''}
-  <p class="trap-reason"><b>Why Pass 2 killed it:</b> {esc(t.get("rejection_reason"))}</p>
+  {f'<p class="trap-play"><b>Pitched:</b> {esc(t.get("candidate_play"))}</p>' if t.get("candidate_play") else ''}
+  <p class="trap-reason"><b>Why the audit killed it:</b> {esc(t.get("rejection_reason"))}</p>
 </article>"""
             )
         body = f'<div class="traps">{"".join(cards)}</div>'
     else:
-        body = '<p class="empty">No rejected traps recorded in this brief (run the v2 two-pass analyzer to populate adversarial audit findings).</p>'
+        body = '<p class="empty">No rejected traps recorded in this brief (run the Gemini analyzer to populate adversarial audit findings).</p>'
     sub = (
         f"Screened {screened} candidates and rejected {len(traps)} trap(s) before allocating capital."
         if screened
-        else "What Pass 1 nominated and why Pass 2 rejected it (thin supply, falling knives, fake buyout walls, weak net margins)."
+        else "What the screen nominated and why the audit rejected it (thin supply, falling knives, fake buyout walls, weak net margins)."
     )
     return f"""
 <section id="audit" aria-labelledby="audit-h">
@@ -839,7 +846,7 @@ def render_scorecard(sc: dict, a: dict) -> str:
 
     return f"""
 <section id="scorecard" aria-labelledby="scorecard-h">
-  <div class="sec-head"><h2 id="scorecard-h">Gemini Self-Grading Scorecard</h2><p>Tracks prior calls against live Forever AH prices (rolling 60d / 200 calls). Results feed back into Pass 1 &amp; Pass 2 prompts.</p></div>
+  <div class="sec-head"><h2 id="scorecard-h">Gemini Self-Grading Scorecard</h2><p>Tracks prior calls against live Forever AH prices (rolling 60d / 200 calls). Results feed back into the Gemini prompt.</p></div>
   <div class="card">
     <div class="sc-grid">{stat_html}</div>
     {tbl}
@@ -1802,7 +1809,7 @@ JS = r"""
 
 def build_html(d: dict, a: dict, sc: dict) -> str:
     payload = embed_json(build_payload(d))
-    desc = "WoW: Forever v3 hybrid gold dashboard for US PvE Alliance (us-111): Battle.net 100% Full-AH + Forever AH, two-pass Gemini audit, 14-30d cycle timing, and self-grading scorecard."
+    desc = "WoW: Forever v3 hybrid gold dashboard for US PvE Alliance (us-111): Battle.net 100% Full-AH + Forever AH, Gemini screen + adversarial audit, 14-30d cycle timing, and self-grading scorecard."
     return f"""<!doctype html>
 <html lang="en">
 <head>
