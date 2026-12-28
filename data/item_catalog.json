@@ -3593,9 +3593,9 @@
  "6554": {
   "name": "Bard's Gloves",
   "category": "cloth_leather",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 229,
-  "source": "bnet_classic1x"
+  "source": "forever_ah"
  },
  "6556": {
   "name": "Bard's Bracers",
@@ -3637,6 +3637,13 @@
   "category": "cloth_leather",
   "quality": "Uncommon",
   "vendor_sell": 393,
+  "source": "bnet_classic1x"
+ },
+ "6577": {
+  "name": "Defender Gauntlets",
+  "category": "other",
+  "quality": "Uncommon",
+  "vendor_sell": 649,
   "source": "bnet_classic1x"
  },
  "6581": {
@@ -3733,9 +3740,9 @@
  "6604": {
   "name": "Dervish Cape",
   "category": "cloth_leather",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 1200,
-  "source": "bnet_classic1x"
+  "source": "forever_ah"
  },
  "6605": {
   "name": "Dervish Gloves",
@@ -3944,7 +3951,7 @@
   "name": "Globe of Water",
   "category": "elementals",
   "quality": "COMMON",
-  "vendor_sell": null,
+  "vendor_sell": 400,
   "source": "forever_ah"
  },
  "7080": {
@@ -4386,7 +4393,7 @@
   "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": null,
-  "source": "forever_ah"
+  "source": "forever_ah_craft"
  },
  "7943": {
   "name": "Wicked Mithril Blade",
@@ -5123,6 +5130,13 @@
   "vendor_sell": null,
   "source": "forever_ah"
  },
+ "9312": {
+  "name": "Blue Firework",
+  "category": "other",
+  "quality": "COMMON",
+  "vendor_sell": null,
+  "source": "forever_ah_craft"
+ },
  "9313": {
   "name": "Green Firework",
   "category": "other",
@@ -5238,9 +5252,9 @@
  "9775": {
   "name": "Bandit Cinch",
   "category": "cloth_leather",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 315,
-  "source": "bnet_classic1x"
+  "source": "forever_ah"
  },
  "9776": {
   "name": "Bandit Boots",
@@ -5252,9 +5266,9 @@
  "9777": {
   "name": "Bandit Bracers",
   "category": "cloth_leather",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 318,
-  "source": "bnet_classic1x"
+  "source": "forever_ah"
  },
  "9780": {
   "name": "Bandit Gloves",
@@ -5314,7 +5328,7 @@
  },
  "9807": {
   "name": "Superior Shoulders",
-  "category": "other",
+  "category": "cloth_leather",
   "quality": "UNCOMMON",
   "vendor_sell": 1255,
   "source": "forever_ah"
@@ -5350,9 +5364,9 @@
  "9822": {
   "name": "Durable Cape",
   "category": "cloth_leather",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 1192,
-  "source": "bnet_classic1x"
+  "source": "forever_ah"
  },
  "9827": {
   "name": "Scaled Leather Belt",
@@ -6632,7 +6646,7 @@
   "name": "Prairie Ring",
   "category": "other",
   "quality": "UNCOMMON",
-  "vendor_sell": null,
+  "vendor_sell": 1064,
   "source": "forever_ah"
  },
  "12008": {
@@ -6736,9 +6750,9 @@
  "12040": {
   "name": "Forest Pendant",
   "category": "other",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 4164,
-  "source": "bnet_classic1x"
+  "source": "forever_ah"
  },
  "12042": {
   "name": "Marsh Chain",
@@ -8180,7 +8194,7 @@
   "category": "enchanting",
   "quality": null,
   "vendor_sell": null,
-  "source": "forever_ah_reagent"
+  "source": "forever_ah"
  },
  "14344": {
   "name": "Large Brilliant Shard",
@@ -9013,7 +9027,7 @@
   "category": "metals",
   "quality": "UNCOMMON",
   "vendor_sell": null,
-  "source": "forever_ah_craft"
+  "source": "forever_ah"
  },
  "15992": {
   "name": "Dense Blasting Powder",
@@ -9286,6 +9300,13 @@
   "category": "other",
   "quality": "RARE",
   "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "16692": {
+  "name": "Devout Gloves",
+  "category": "cloth_leather",
+  "quality": "RARE",
+  "vendor_sell": 9372,
   "source": "forever_ah"
  },
  "16696": {
@@ -10601,7 +10622,7 @@
   "name": "Waylaid Crate: Flowering Expert Herbs",
   "category": "consumables",
   "quality": "COMMON",
-  "vendor_sell": null,
+  "vendor_sell": 0,
   "source": "forever_ah"
  },
  "248692": {
@@ -10670,9 +10691,9 @@
  "248704": {
   "name": "Waylaid Crate: Apprentice Parts",
   "category": "consumables",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 0,
-  "source": "bnet_forever"
+  "source": "forever_ah"
  },
  "248705": {
   "name": "Waylaid Crate: Journeyman Fabrics",
@@ -10952,7 +10973,7 @@
   "category": "consumables",
   "quality": "COMMON",
   "vendor_sell": null,
-  "source": "forever_ah_craft"
+  "source": "forever_ah"
  },
  "249869": {
   "name": "Sunny Tea",
@@ -12946,7 +12967,7 @@
   "name": "Craftsman's Writ: Wicked Leather Bracers",
   "category": "cloth_leather",
   "quality": "RARE",
-  "vendor_sell": null,
+  "vendor_sell": 1,
   "source": "forever_ah"
  },
  "264148": {
@@ -14129,7 +14150,7 @@
   "name": "Scroll: DOST OREM",
   "category": "metals",
   "quality": "COMMON",
-  "vendor_sell": null,
+  "vendor_sell": 15,
   "source": "forever_ah"
  },
  "286152": {
@@ -14142,6 +14163,7 @@
  "_misses": {
   "278991": "2026-12-22T06:04:38Z",
   "279537": "2026-12-22T06:04:38Z",
+  "286977": "2026-12-28T01:23:39Z",
   "286981": "2026-12-23T03:17:38Z"
  }
 }

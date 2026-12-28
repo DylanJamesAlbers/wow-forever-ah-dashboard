@@ -8,439 +8,445 @@
   "candidates_screened": 15,
   "traps_rejected": 5,
   "overnight_source": "gemini",
-  "generated_at_utc": "2026-12-28T00:53:25Z",
-  "generated_at_ct": "2026-12-27 18:53 CST",
+  "generated_at_utc": "2026-12-28T01:27:41Z",
+  "generated_at_ct": "2026-12-27 19:27 CST",
   "market_verdict": {
-    "headline": "Cooldowns + Crate Snipes Lead While Raid Walls Trap Chasers",
-    "summary": "Mooncloth CD (32.88g) and Arcanite CD (8.80g) anchor cashflow. Avoid buyout walls on Flask of Natural Aggression and Mooncloth flips; deploy 84.03g overnight.",
+    "headline": "Run Mooncloth & Arcanite CDs, snipe thin-wall dips, skip Flask walls",
+    "summary": "Sun evening before Tue 9AM CT reset. Cooldowns yield 41.68g net (100% win 14/14). Avoid 70-99% buyout walls on Flasks/Bars/Mooncloth flips.",
     "sentiment": "cautious",
-    "top_play_now": "Craft Mooncloth CD (unlocked at Tailoring 230) for 32.88g net per 95h CD, then run Transmute: Arcanite (8.80g net per 47h CD)."
+    "top_play_now": "Mooncloth 95h CD (32.88g net) + Transmute: Arcanite 47h CD (8.80g net)"
   },
   "top_actions": [
     {
-      "title": "Mooncloth Cooldown (Already Unlocked)",
+      "title": "Craft Mooncloth on 95h CD (Unlocked at 230)",
       "item_name": "Mooncloth",
       "category": "cooldown",
-      "max_buy": "1.25g/Felcloth (2.50g total)",
-      "target_sell": "37.24g (p10)",
-      "expected_profit": "32.88g net",
-      "batch_size": "1 Mooncloth (2 Felcloth)",
-      "buy_window": "Buy Felcloth dips (Mon low)",
-      "sell_window": "Mon evening-Tue reset / 7 PM-1 AM CT",
-      "hold_time": "95h CD + <1 day sell",
+      "max_buy": "2.50g total (2x Felcloth <=1.25g)",
+      "target_sell": "37.24g (watch 36.02g wall)",
+      "expected_profit": "32.88g",
+      "batch_size": "1 craft (2x Felcloth)",
+      "buy_window": "Now or 10PM-2AM CT dip (<=1.21g)",
+      "sell_window": "Mon 7PM-1AM CT peak",
+      "hold_time": "95h CD (~4d)",
       "confidence": "high",
-      "roi_note": "+1315% net on 2.50g input; 649 sold/d. Note: skip flipping Mooncloth due to 81% buyout wall at 36.22g.",
-      "buy_target": "1.25g/Felcloth (2.50g total)",
-      "sell_target": "37.24g (p10)",
-      "posting_window": "Mon evening-Tue reset / 7 PM-1 AM CT"
+      "roi_note": "CD net 32.88g (7d 32.0-35.1g), CDs 100% win(14/14); Felcloth now 1.22g vs med14 1.40g(n7), night -11%(n44/55), conf 67.",
+      "buy_target": "2.50g total (2x Felcloth <=1.25g)",
+      "sell_target": "37.24g (watch 36.02g wall)",
+      "posting_window": "Mon 7PM-1AM CT peak"
     },
     {
-      "title": "Arcanite Transmute (Beats Legionite)",
+      "title": "Transmute: Arcanite (Beats Legionite on Shared 47h CD)",
       "item_name": "Arcanite Bar",
       "category": "cooldown",
-      "max_buy": "15.08g Crystal + 0.24g Bar (15.32g)",
-      "target_sell": "25.39g (p10)",
-      "expected_profit": "8.80g net",
-      "batch_size": "1 Arcanite Bar (47h shared CD)",
-      "buy_window": "Fri dip (Crystal low) / Tue (Thorium)",
-      "sell_window": "Sun-Mon peak 7 PM-1 AM CT",
-      "hold_time": "47h CD + <1 day sell",
+      "max_buy": "15.32g (Crystal 15.08g + Bar 0.24g)",
+      "target_sell": "25.39g (watch 25.00g wall)",
+      "expected_profit": "8.80g",
+      "batch_size": "1 transmute",
+      "buy_window": "Now (or Tue/Wed dips)",
+      "sell_window": "Mon 7PM-1AM CT peak",
+      "hold_time": "47h CD (~2d)",
       "confidence": "high",
-      "roi_note": "+57.4% net, 1074 sold/d. Beats Legionite (8.63g net, 21.84g cost, 168 sold/d) on shared 47h CD. No procs.",
-      "buy_target": "15.08g Crystal + 0.24g Bar (15.32g)",
-      "sell_target": "25.39g (p10)",
-      "posting_window": "Sun-Mon peak 7 PM-1 AM CT"
+      "roi_note": "Arcanite 8.80g vs Legionite 8.63g net; cost 15.32g vs 21.84g; sold/d 1074 vs 168; CDs 100% win(14/14); med14 25.09g(n7), conf 65.",
+      "buy_target": "15.32g (Crystal 15.08g + Bar 0.24g)",
+      "sell_target": "25.39g (watch 25.00g wall)",
+      "posting_window": "Mon 7PM-1AM CT peak"
     },
     {
-      "title": "Overnight Reset Flip: Green Winter Clothes",
-      "item_name": "Green Winter Clothes",
-      "category": "timing",
-      "max_buy": "1.70g",
-      "target_sell": "4.70g (cycle p75: 4.89g)",
-      "expected_profit": "19.33g net (7 units)",
-      "batch_size": "7 units (11.90g)",
-      "buy_window": "10 PM-2 AM CT (night -25%)",
-      "sell_window": "Tue 9 AM-12 PM CT reset (+208%)",
-      "hold_time": "24h-36h into reset",
-      "confidence": "medium",
-      "roi_note": "+162% net; 198 sold/d, 7d trend +75%. Scale out near p50 3.00g if competition enters before Tue reset.",
-      "buy_target": "1.70g",
-      "sell_target": "4.70g (cycle p75: 4.89g)",
-      "posting_window": "Tue 9 AM-12 PM CT reset (+208%)"
-    },
-    {
-      "title": "High-Liquidity Overnight: Expert Parts Crate",
-      "item_name": "Waylaid Crate: Expert Parts",
+      "title": "Snipe Underpriced Waylaid Crate: Earthly Expert Herbs",
+      "item_name": "Waylaid Crate: Earthly Expert Herbs",
       "category": "flip",
-      "max_buy": "0.29g",
-      "target_sell": "0.43g (cycle p50: 0.42g)",
-      "expected_profit": "9.58g net (79 units)",
-      "batch_size": "79 units (22.83g)",
-      "buy_window": "10 PM-2 AM CT (night -8.7%)",
-      "sell_window": "Morning/Prime 10 AM-7 PM CT",
+      "max_buy": "0.25g (up to 0.29g w15)",
+      "target_sell": "0.67g",
+      "expected_profit": "0.39g/unit (+155% net)",
+      "batch_size": "1-9 units (w5=1, w15=9)",
+      "buy_window": "Snipe now / 10PM-2AM CT",
+      "sell_window": "AM-PEAK or Tue reset",
       "hold_time": "12h-24h",
       "confidence": "high",
-      "roi_note": "+42% net; tight 16% IQR (p25 0.39g to p75 0.46g), 910 sold/d. Clean mean-reversion pick.",
-      "buy_target": "0.29g",
-      "sell_target": "0.43g (cycle p50: 0.42g)",
-      "posting_window": "Morning/Prime 10 AM-7 PM CT"
+      "roi_note": "now 0.25g vs med14 1.00g(n7), z -10.02, night -10%(n44/55), reset +4.6%(wk2), wall 0.1%, sold/d 1246, conf 67, Flips 67% win.",
+      "buy_target": "0.25g (up to 0.29g w15)",
+      "sell_target": "0.67g",
+      "posting_window": "AM-PEAK or Tue reset"
     },
     {
-      "title": "Proven Dip Rebound: Flask of Distilled Wisdom",
-      "item_name": "Flask of Distilled Wisdom",
-      "category": "timing",
-      "max_buy": "24.35g (strict cap)",
-      "target_sell": "31.27g (median)",
-      "expected_profit": "10.72g net (2 flasks)",
-      "batch_size": "2 flasks (48.70g)",
-      "buy_window": "Dips <=24.35g pre-reset",
-      "sell_window": "Mon peak 7 PM-1 AM CT / Tue reset",
-      "hold_time": "12h-36h",
-      "confidence": "medium",
-      "roi_note": "+22.0% net (past hit: +20.9% at 24.35g->31.00g). Thin qty (40), 681 sold/d. Watch Black Lotus (-26% 7d).",
-      "buy_target": "24.35g (strict cap)",
-      "sell_target": "31.27g (median)",
-      "posting_window": "Mon peak 7 PM-1 AM CT / Tue reset"
-    },
-    {
-      "title": "Repeat Winner Overnight: Potion of Beast Slaying",
+      "title": "Repeat Winner: Potion of Beast Slaying Overnight/Peak",
       "item_name": "Potion of Beast Slaying",
       "category": "flip",
-      "max_buy": "0.11g",
-      "target_sell": "0.30g (take partials 0.18g+)",
-      "expected_profit": "3.70g net (21 units)",
-      "batch_size": "21 units (2.31g)",
-      "buy_window": "10 PM-2 AM CT / off-peak",
-      "sell_window": "Raid Peak 7 PM-1 AM CT (+6.5%)",
-      "hold_time": "12h-24h",
+      "max_buy": "0.12g",
+      "target_sell": "0.30g (0.19g cycle p75)",
+      "expected_profit": "15.55g/95u (+134% net)",
+      "batch_size": "50-95 units (11.65g)",
+      "buy_window": "10PM-2AM CT / Sun off-peak",
+      "sell_window": "PEAK 7PM-1AM CT (Thu best)",
+      "hold_time": "24h",
       "confidence": "high",
-      "roi_note": "+160% net at 0.30g; 2519 sold/d, 7d +15%. 3 recent hits at <=0.11g; cycle p75 is 0.19g so ladder exits.",
-      "buy_target": "0.11g",
-      "sell_target": "0.30g (take partials 0.18g+)",
-      "posting_window": "Raid Peak 7 PM-1 AM CT (+6.5%)"
+      "roi_note": "Screener +134%(15.55g/95u), 7d +15%, sold/d 2519, night -2.3%, 3 recent scorecard HITs (55.5%-159.1% net), Flips 67% win.",
+      "buy_target": "0.12g",
+      "sell_target": "0.30g (0.19g cycle p75)",
+      "posting_window": "PEAK 7PM-1AM CT (Thu best)"
+    },
+    {
+      "title": "Thin-Wall Dip Snipe: Bandit Cinch",
+      "item_name": "Bandit Cinch",
+      "category": "flip",
+      "max_buy": "0.05g",
+      "target_sell": "0.41g",
+      "expected_profit": "0.34g/unit (+664% net)",
+      "batch_size": "2 units (w5=2, wall 1.3%)",
+      "buy_window": "Snipe now",
+      "sell_window": "12h-24h Peak CT",
+      "hold_time": "24h-48h",
+      "confidence": "medium",
+      "roi_note": "now 0.05g vs med14 0.41g(n7), slope +6.3%/d(R2 0.49), z -4.95, sold/d 149, wall 1.3%, conf 67; night n0/2 (insuff data).",
+      "buy_target": "0.05g",
+      "sell_target": "0.41g",
+      "posting_window": "12h-24h Peak CT"
+    },
+    {
+      "title": "Raid-Reset Herb Dip Snipe: Dreamfoil",
+      "item_name": "Dreamfoil",
+      "category": "timing",
+      "max_buy": "0.23g",
+      "target_sell": "0.35g",
+      "expected_profit": "0.10g/unit (+41% net)",
+      "batch_size": "7-50 units at <=0.23g",
+      "buy_window": "10PM-2AM CT dip snipe",
+      "sell_window": "Tue 9AM CT reset / PEAK",
+      "hold_time": "24h-48h",
+      "confidence": "high",
+      "roi_note": "now 0.23g vs med14 0.35g(n7), z -2.51, night -5.6%(n44/55), reset +2.2%(wk2), liq 100, sold/d 31387, agree 5/5, conf 65.",
+      "buy_target": "0.23g",
+      "sell_target": "0.35g",
+      "posting_window": "Tue 9AM CT reset / PEAK"
     }
   ],
   "rejected_traps": [
     {
+      "item": "Flask of Distilled Wisdom",
+      "candidate_play": "Buy dip 24.35g -> sell 31.27g",
+      "rejection_reason": "Full-AH wall: 288 units (70% of 414) at 19.97g vs 14d ref 18.18g (-14% ROI). Core p10 lags live wall.",
+      "risk_flag": "fake_wall"
+    },
+    {
       "item": "Mooncloth",
-      "candidate_play": "Buy and flip Mooncloth at 36.22g min",
-      "rejection_reason": "Full-AH buyout wall: 199 of 245 units (81% wall%) sit within 5% of min, leaving +0.64g (+1.8% ROI). Craft CD instead.",
+      "candidate_play": "Flip AH listings 36.02g -> 38.80g",
+      "rejection_reason": "Buyout wall: 250 units (81% of 307) at 36.02g, only +2.3% (0.84g) net after cut. Craft CD instead (32.88g net).",
       "risk_flag": "fake_wall"
-    },
-    {
-      "item": "Flask of Natural Aggression",
-      "candidate_play": "Flip at 36.00g or craft for 1.39g net",
-      "rejection_reason": "100% buyout wall (174/174 units at 36.00g, -0.94g net). Live Demonsage p10 is 2.00g vs 1.72g table cost.",
-      "risk_flag": "fake_wall"
-    },
-    {
-      "item": "Mooncloth Gloves",
-      "candidate_play": "Tailoring craft for 60.22g net",
-      "rejection_reason": "Costs 240g on a 250g bankroll, shows 0 sold/d, and Tailoring req above 240 is unverified.",
-      "risk_flag": "capital_trap"
-    },
-    {
-      "item": "Wastewander Water Pouch",
-      "candidate_play": "High-velocity flip (0.02g to 0.07g)",
-      "rejection_reason": "Flagged falling knife: 7d trend -42.1% with no rebound confirmation despite 3016 sold/d.",
-      "risk_flag": "falling_knife"
     },
     {
       "item": "Flask of Natural Accuracy",
-      "candidate_play": "Alchemy craft for 3.40g net",
-      "rejection_reason": "Recipe assumes 12x Demonsage at 1.72g; live p10 is 2.00g (+3.36g cost), erasing net margin. 7d trend -8.2%.",
+      "candidate_play": "Alchemy 300 craft (+3.40g table net)",
+      "rejection_reason": "Live Demonsage p10 is 2.00g vs 1.72g table (+3.36g cost on 12x), erasing the 3.40g net margin before deposits.",
       "risk_flag": "margin_after_cut"
+    },
+    {
+      "item": "Mooncloth Gloves",
+      "candidate_play": "Tailoring craft (+60.22g net)",
+      "rejection_reason": "240g craft cost drains 250g bankroll, sold/d is 0, and skill req above Tailoring 240 is unverified.",
+      "risk_flag": "capital_trap"
+    },
+    {
+      "item": "Bandit Jerkin",
+      "candidate_play": "Full-AH snipe 0.17g -> 0.94g (+425%)",
+      "rejection_reason": "Screener-flagged falling knife: 7d trend -30.1% without rebound confirmation.",
+      "risk_flag": "falling_knife"
     }
   ],
   "capital_plan": {
     "starting_capital": "250g",
-    "reserve_gold": "99.45g",
+    "reserve_gold": "75.00g",
     "allocations": [
       {
-        "bucket": "Profession Cooldowns",
-        "amount_gold": "17.82g",
-        "play": "Mooncloth CD (2.50g) + Transmute: Arcanite (15.32g)",
-        "expected_return": "41.68g net per CD cycle",
+        "bucket": "Cooldown Inputs + Buffer",
+        "amount_gold": "25.00g",
+        "play": "Mooncloth 95h (2.50g) + Arcanite 47h (15.32g) + drift buffer",
+        "expected_return": "41.68g net (32.88g + 8.80g)",
         "risk": "low"
       },
       {
-        "bucket": "Pre-Reset Flask Rebound",
-        "amount_gold": "48.70g",
-        "play": "2x Flask of Distilled Wisdom <=24.35g -> 31.27g",
-        "expected_return": "10.72g net",
+        "bucket": "Overnight Buy-Before-Bed",
+        "amount_gold": "69.09g",
+        "play": "7 vetted screener picks (cap 55g/item, 150g ceiling)",
+        "expected_return": "63.03g est net",
         "risk": "medium"
       },
       {
-        "bucket": "Overnight Screener Basket",
-        "amount_gold": "84.03g",
-        "play": "8 vetted overnight picks (<=31.07g per item)",
-        "expected_return": "69.74g net (at relist targets)",
+        "bucket": "High-Velocity Snipes & Flips",
+        "amount_gold": "55.91g",
+        "play": "Earthly Expert Crates, Bandit Cinch, Spinel/Basalt/Jacinth, Magestaff",
+        "expected_return": "25.00g-50.00g est net",
         "risk": "medium"
+      },
+      {
+        "bucket": "Reset/Peak Raid Herb Dips",
+        "amount_gold": "25.00g",
+        "play": "Dreamfoil <=0.23g, Felcloth <=1.21g dip stock",
+        "expected_return": "6.00g-12.00g est net",
+        "risk": "low"
       }
     ],
-    "tier_250g": "Keep 99.45g reserve for deposits & dip buys; fund both CDs first, run 84.03g overnight, cap Flask exposure at 2 units.",
-    "tier_500g": "Hold extra Arcane Crystals & Felcloth bought on Fri/Mon dips; add 120g-150g of high-velocity Waylaid Crate flips.",
-    "tier_1000g": "Target reached: stock 2+ weeks of CD reagents, diversify Flasks on reset dips, avoid thin-volume >200g gear crafts.",
-    "scale_up_rule": "Never starve Mooncloth/Arcanite CDs, cap any overnight item at 55.0g, and cut losers at -25% stop-loss."
+    "tier_250g": "Fund Mooncloth (32.88g) & Arcanite (8.80g) CDs first, deploy 69.09g overnight & small w5 snipes, hold 75.00g cash.",
+    "tier_500g": "Pre-stock 2-3 cycles of Felcloth (<=1.21g) & Arcane Crystal dips; scale overnight to 150.00g cap, flips to 120.00g.",
+    "tier_1000g": "At 900g+ goal: hold 200.00g CD/reagent buffer, expand Tue-reset herb blocks (Dreamfoil/Rosecap), keep gear lots small.",
+    "scale_up_rule": "Never starve CDs or reserve. Double flip lot only after 2+ realized hits on that item; enforce -25% stop-loss."
   },
   "cycle_timing_playbook": [
     {
-      "window": "10 PM-2 AM CT (Overnight)",
+      "window": "Sun Night (Now, 10PM-2AM CT)",
       "phase": "buy",
-      "targets": "Expert Parts, Earthly Expert Herbs, Green Winter Clothes, Devout Belt",
-      "rationale": "Overnight discounts run -8.7% to -36% vs daytime. Post 12h/24h relists for AM and Tue reset rebound."
+      "targets": "Waylaid Crates, Potion of Beast Slaying, Dreamfoil <=0.23g, Felcloth <=1.21g",
+      "rationale": "Night dips: Apprentice -16%, Felcloth -11%, Journeyman -8.9%, Dreamfoil -5.6%. Fill CD inputs & overnight basket."
     },
     {
-      "window": "10 AM-7 PM CT (Morning/Prime)",
+      "window": "Mon Evening Peak (7PM-1AM CT)",
       "phase": "sell",
-      "targets": "Waylaid Crates, Sealed Artisan's Writ, Adventurer's Cape",
-      "rationale": "Screener tags AM as peak exit for crates/writs; avoid relisting too deep when supply surges."
+      "targets": "Mooncloth, Arcanite Bar, Dreamfoil, Potion of Beast Slaying",
+      "rationale": "Best weekly sell window. Cycle tags Mon 7PM-1AM CT best_sell for Mooncloth, Arcanite Bar, Mountain Silversage."
     },
     {
-      "window": "Mon 7 PM CT - Tue 9 AM CT Reset",
+      "window": "Tue Reset (9AM-12PM CT)",
       "phase": "sell",
-      "targets": "Flask of Distilled Wisdom, Green Winter Clothes, Rosecap, Arcanite Bar",
-      "rationale": "Reset boosts Rosecap (+73%) and Green Winter Clothes (+208%); peak raiding clears flasks and Arcanite."
+      "targets": "Rosecap, Scouting Gloves, Dreamfoil, Waylaid Crates",
+      "rationale": "Reset prem: Scouting Gloves +102%, Rosecap +73%(cycle)/+36%(quant), Dreamfoil +23%(cycle)/+2.2%(quant)."
     },
     {
-      "window": "Wed-Fri (Mid-week dip)",
+      "window": "Wed-Fri Mid-Week Dips",
       "phase": "buy",
-      "targets": "Dreamfoil, Arcane Crystal, Mountain Silversage, Felcloth (Mon low)",
-      "rationale": "30d cycles show Arcane Crystal/Dreamfoil/Silversage dip Fri; Felcloth dips Mon. Lock CD inputs early."
+      "targets": "Arcane Crystal, Scouting Gloves, Flask inputs",
+      "rationale": "Raiders stocked. Cycle lows: Arcane Crystal Wed off-peak, Scouting Gloves Wed peak, Flasks Fri avg low."
     },
     {
-      "window": "Every 47h / 95h (On Cooldown)",
+      "window": "Ongoing (95h / 47h CDs)",
       "phase": "cooldown",
-      "targets": "Transmute: Arcanite (47h) & Mooncloth (95h)",
-      "rationale": "Guaranteed 8.80g/47h and 32.88g/95h net. Skip Legionite unless spread flips past Arcanite."
+      "targets": "Mooncloth (95h), Transmute: Arcanite (47h)",
+      "rationale": "Mooncloth 32.88g & Arcanite 8.80g net (beats Legionite 8.63g). Cooldowns 100% win(14/14). Never delay uptime."
     }
   ],
   "pattern_calls": [
     {
-      "item": "Flask of Distilled Wisdom",
-      "pattern": "dip_rebound",
-      "signal": "7d p10 V-rebound: 21.03->15.06->24.35g (+16% 7d); qty only 40 vs 681 sold/d.",
-      "action": "Buy <=24.35g only; ladder sells toward 31.27g median into reset."
-    },
-    {
       "item": "Black Lotus",
       "pattern": "falling_knife",
-      "signal": "7d p10 fell -26% (10.97->8.12g), 14d trend -47%, qty 266.",
-      "action": "Avoid stockpiling for flips; buy only when crafting flasks with confirmed margin."
+      "signal": "7d p10 10.97g->8.12g (-26%), 14d -47%, qty 266; bounce 7.11g->8.12g unconfirmed",
+      "action": "Wait for floor stabilization before buying; p25 is 9.89g."
     },
     {
-      "item": "Arcane Crystal",
-      "pattern": "breakout",
-      "signal": "7d +21% (12.46->15.08g), 14d +36%, 30d +19% above p50 12.94g.",
-      "action": "Do not chase spikes above 15.08g; monitor Arcanite margin closely (now 8.80g)."
-    },
-    {
-      "item": "Mountain Silversage",
+      "item": "Mooncloth",
       "pattern": "steady_floor",
-      "signal": "7d daily p10 flat at 0.04g every day (35733 sold/d, 8317 qty).",
-      "action": "Low flip upside; use only as cheap craft input."
+      "signal": "7d CD net 32.0-35.1g (now 32.88g); Full-AH wall 81% at 36.02g caps AH flips",
+      "action": "Do not flip off AH; run 95h CD (2x Felcloth = 2.50g) and list under 37.24g Mon peak."
+    },
+    {
+      "item": "Felcloth",
+      "pattern": "breakout",
+      "signal": "7d +24%, 14d +104%, 30d +114%; slope +4.9%/d(R2 0.28), night -11%(n44/55), now 1.22g vs med14 1.40g",
+      "action": "Avoid flip chasing 1.25g+ (recent expired call); buy 2x <=1.21g dip for Mooncloth CD."
+    },
+    {
+      "item": "Dreamfoil",
+      "pattern": "dip_rebound",
+      "signal": "now 0.23g vs med14 0.35g(n7), z -2.51, night -5.6%, reset +2.2%, agree 5/5, conf 65",
+      "action": "Snipe dips <=0.23g on 31387 sold/d depth; sell Tue 9AM CT reset / PEAK at 0.34-0.35g."
     },
     {
       "item": "Flask of Natural Swiftness",
       "pattern": "falling_knife",
-      "signal": "7d p10 down -28% (43.13->30.95g) with 104 sold/d.",
-      "action": "Stay out until rebound confirms above 33g."
+      "signal": "7d -28% (p10 43.13g->30.95g), depth 104 sold/d, qty 57",
+      "action": "Avoid flipping/crafting until the 7d slide flattens."
     }
   ],
   "flip_candidates": [
     {
-      "item": "Waylaid Crate: Artisan Fabrics",
-      "buy_below": "1.20g",
-      "target_sell": "1.85g (14d ref)",
-      "batch_size": "1 unit (w5=1, check next ask)",
-      "est_margin": "0.55g/u (+46% ROI)",
-      "posting_window": "12h-24h anytime (714 sold/d)",
-      "risk": "low",
-      "note": "Thin wall (0.4% wall%, w15=1); only snipe discounted singles."
+      "item": "Bandit Cinch",
+      "buy_below": "0.05g",
+      "target_sell": "0.41g",
+      "batch_size": "2 units (w5=2, wall 1.3%)",
+      "est_margin": "0.34g/u (+664%)",
+      "posting_window": "12h-24h Peak CT",
+      "risk": "medium",
+      "note": "now 0.05g vs med14 0.41g(n7), slope +6.3%/d(R2 0.49), sold/d 149, conf 67; night n0/2 (insuff data)."
     },
     {
-      "item": "Waylaid Crate: Earthly Expert Herbs",
+      "item": "Dwarven Magestaff",
+      "buy_below": "0.44g",
+      "target_sell": "0.89g",
+      "batch_size": "2-4 units",
+      "est_margin": "0.40g/u (+92%)",
+      "posting_window": "24h Peak CT",
+      "risk": "medium",
+      "note": "now 0.44g vs med14 0.91g(n7), z -6.86, slope +1.6%/d, vol 9.8%, sold/d 130, conf 69; night n0/2."
+    },
+    {
+      "item": "Spinel Ring",
       "buy_below": "0.31g",
-      "target_sell": "0.86g (ref 1.00g; p50 0.39g)",
-      "batch_size": "9 units (w5=9, 1.0% wall%)",
-      "est_margin": "0.51g/u (+167% ROI)",
-      "posting_window": "12h AM",
-      "risk": "low",
-      "note": "High 14d (+335%), 7d -11% pullback. Cheap 2.76g ticket; still profitable at 0.39g."
-    },
-    {
-      "item": "Waylaid Crate: Journeyman Herbs",
-      "buy_below": "0.15g",
-      "target_sell": "0.46g (p50 0.35g)",
-      "batch_size": "8 units (w5=8, 2.7% wall%)",
-      "est_margin": "0.28g/u (+188% ROI)",
-      "posting_window": "12h AM",
-      "risk": "low",
-      "note": "Strong cycle cushion: p25 is 0.32g vs 0.15g entry (875 sold/d)."
-    },
-    {
-      "item": "Adventurer's Cape",
-      "buy_below": "1.60g",
-      "target_sell": "2.61g-3.93g",
-      "batch_size": "11 units (17.60g)",
-      "est_margin": "23.45g at 3.93g (+133% ROI)",
-      "posting_window": "12h AM (night -14%)",
+      "target_sell": "1.05g",
+      "batch_size": "2 units (w5=2, wall 2.1%)",
+      "est_margin": "0.69g/u (+222%)",
+      "posting_window": "24h Peak CT",
       "risk": "medium",
-      "note": "Cycle p75 is 2.61g (still +55% net); 85 sold/d, 7d -23%."
+      "note": "Thin-supply reset; now 0.31g vs med14 1.20g(n7), z -9.04, sold/d 76, conf 68; night n0/2."
     },
     {
-      "item": "Devout Belt",
-      "buy_below": "2.59g",
-      "target_sell": "4.52g (14d ref 4.71g)",
-      "batch_size": "12 units (w5=12, 6.6% wall%)",
-      "est_margin": "20.49g (+66% ROI)",
-      "posting_window": "12h AM (night -36%)",
+      "item": "Basalt Ring",
+      "buy_below": "0.23g",
+      "target_sell": "1.10g",
+      "batch_size": "2-3 units",
+      "est_margin": "0.81g/u (+350%)",
+      "posting_window": "24h Peak CT",
       "risk": "medium",
-      "note": "7d/14d +46%, thin reset supply; watch cycle p75 2.33g vs 4.71g ref gap."
+      "note": "now 0.23g vs med14 1.10g(n7), z -16.5, vol 6.4%, liq 80, sold/d 80, conf 70; wall% unknown."
+    },
+    {
+      "item": "Jacinth Circle",
+      "buy_below": "0.49g",
+      "target_sell": "1.49g",
+      "batch_size": "2 units (w5=2, wall 2.2%)",
+      "est_margin": "0.92g/u (+188%)",
+      "posting_window": "24h Peak CT",
+      "risk": "medium",
+      "note": "Thin-supply reset; now 0.49g vs med14 1.49g(n7), slope +3.9%/d(R2 0.41), sold/d 101, conf 65."
     }
   ],
-  "flip_market_note": "Full-AH shows 1190 snipes but 453 buyout-wall traps; avoid walls >65% and focus on Waylaid Crates with low w5 wall% and >650 sold/d.",
+  "flip_market_note": "Flips 67% win (26/39), +74% avg ROI. Avoid 70-99% buyout walls (Flasks/Bars/Mooncloth). Gear snipes lack night data (n0/2); buy small w5 lots to prevent illiquid misses.",
   "watchouts": [
-    "Mooncloth CD margin slipped from 35.1g to 32.9g over 7d as Felcloth rose +24% (1.01g->1.25g); don't chase Felcloth spikes.",
-    "Arcanite CD squeezed from 11.0g to 8.8g over 7d (Crystal +21%); re-check Legionite daily on the shared 47h CD.",
-    "Cycle p50/p75 sits below 14d ref on Devout Belt (p75 2.33g vs 4.71g), Earthly Expert Herbs (p50 0.39g vs 1.00g), and Beast Slaying (p75 0.19g vs 0.30g).",
-    "AH deposit fees bite high-qty gear/writs if relisted repeatedly; stop-loss slow flips before locking up 250g capital."
+    "Mooncloth is UNLOCKED at Tailoring 230 (you are 240). Do NOT level to 250; craft your 95h CD immediately.",
+    "Arcanite (8.80g) and Legionite (8.63g) share ONE 47h CD. Do Arcanite: higher net, lower cost (15.32g vs 21.84g), 1074 vs 168 sold/d.",
+    "Full-AH walls block flips on Flask of Supreme Power (99%), Arcanite Bar (91%), Mooncloth (81%), Distilled Wisdom (70%).",
+    "Avoid repeat scorecard misses: keep lots small, skip falling knives (Bandit Jerkin -30.1%), stop-loss at -25%."
   ],
   "overnight_buy_before_bed": [
     {
-      "item_name": "Waylaid Crate: Expert Parts",
-      "item_id": 248710,
-      "buy_max_g": 0.29,
-      "relist_target_g": 0.43,
-      "suggested_qty": 79,
-      "max_budget_g": 22.83,
-      "est_net_profit_g": 9.58,
-      "relist_duration": "12h",
-      "best_sell_window_ct": "AM 10 AM-7 PM CT",
-      "confidence": "high",
-      "reason": "Tight 16% IQR (p25 0.39g, p50 0.42g, p75 0.46g), night -8.7%, 910 sold/d, +42% ROI."
-    },
-    {
-      "item_name": "Green Winter Clothes",
-      "item_id": 34087,
-      "buy_max_g": 1.7,
-      "relist_target_g": 4.7,
-      "suggested_qty": 7,
-      "max_budget_g": 11.9,
-      "est_net_profit_g": 19.33,
-      "relist_duration": "24h",
-      "best_sell_window_ct": "RESET Tue 9 AM-12 PM CT",
-      "confidence": "medium",
-      "reason": "Night -25%, reset +208%, 7d +75%, cycle p75 4.89g, 198 sold/d, +162% ROI."
-    },
-    {
-      "item_name": "Sealed Artisan's Writ",
-      "item_id": 262890,
-      "buy_max_g": 0.02,
-      "relist_target_g": 0.04,
-      "suggested_qty": 533,
-      "max_budget_g": 10.66,
-      "est_net_profit_g": 8.99,
-      "relist_duration": "12h",
-      "best_sell_window_ct": "AM 10 AM-7 PM CT",
-      "confidence": "high",
-      "reason": "3702 sold/d, p75 0.04g, 7d +14%, +84% ROI. Watch 9548 supply and avoid relist spam."
-    },
-    {
-      "item_name": "Waylaid Crate: Earthly Expert Herbs",
-      "item_id": 248690,
-      "buy_max_g": 0.31,
-      "relist_target_g": 0.86,
-      "suggested_qty": 9,
-      "max_budget_g": 2.76,
-      "est_net_profit_g": 4.62,
-      "relist_duration": "12h",
-      "best_sell_window_ct": "AM 10 AM-7 PM CT",
-      "confidence": "high",
-      "reason": "69% disc, 1.0% wall% (w5=9), night -16%, 1246 sold/d. Safe even if exited near p50 0.39g."
-    },
-    {
       "item_name": "Potion of Beast Slaying",
       "item_id": 250955,
-      "buy_max_g": 0.11,
+      "buy_max_g": 0.12,
       "relist_target_g": 0.3,
-      "suggested_qty": 21,
-      "max_budget_g": 2.31,
-      "est_net_profit_g": 3.7,
+      "suggested_qty": 95,
+      "max_budget_g": 11.65,
+      "est_net_profit_g": 15.55,
       "relist_duration": "24h",
-      "best_sell_window_ct": "PEAK 7 PM-1 AM CT",
+      "best_sell_window_ct": "PEAK 7PM-1AM CT",
       "confidence": "high",
-      "reason": "3x proven hit at <=0.11g; 2519 sold/d, 7d +15%, peak +6.5%. Ladder sells 0.18g-0.30g."
+      "reason": "Screener +134%(15.55g), sold/d 2519, disc 60%, night -2.3%, 7d +15%, 3 recent HITs; cycle p75 is 0.19g so watch target."
     },
     {
       "item_name": "Waylaid Crate: Journeyman Herbs",
       "item_id": 248686,
-      "buy_max_g": 0.15,
+      "buy_max_g": 0.32,
       "relist_target_g": 0.46,
-      "suggested_qty": 8,
-      "max_budget_g": 1.2,
-      "est_net_profit_g": 2.26,
+      "suggested_qty": 88,
+      "max_budget_g": 28.05,
+      "est_net_profit_g": 10.03,
       "relist_duration": "12h",
-      "best_sell_window_ct": "AM 10 AM-7 PM CT",
+      "best_sell_window_ct": "AM 10AM-7PM CT",
       "confidence": "high",
-      "reason": "68% disc, 2.7% wall% (w5=8), 875 sold/d, p25 0.32g well above 0.15g entry (+188% ROI)."
+      "reason": "Screener +36%(10.03g), sold/d 875, disc 33%, night -8.9%, reset +3.1%, recent scorecard HIT."
+    },
+    {
+      "item_name": "Dreamfoil",
+      "item_id": 13463,
+      "buy_max_g": 0.23,
+      "relist_target_g": 0.34,
+      "suggested_qty": 7,
+      "max_budget_g": 1.64,
+      "est_net_profit_g": 0.62,
+      "relist_duration": "24h",
+      "best_sell_window_ct": "RESET Tue 9AM-12PM CT",
+      "confidence": "high",
+      "reason": "now 0.23g vs med14 0.35g(n7), night -5.6%(n44/55), reset +2.2%(wk2), liq 100, sold/d 31387, agree 5/5, conf 65."
     },
     {
       "item_name": "Rosecap",
       "item_id": 249424,
       "buy_max_g": 0.05,
       "relist_target_g": 0.08,
-      "suggested_qty": 26,
-      "max_budget_g": 1.3,
-      "est_net_profit_g": 0.77,
+      "suggested_qty": 90,
+      "max_budget_g": 4.72,
+      "est_net_profit_g": 2.44,
       "relist_duration": "24h",
-      "best_sell_window_ct": "RESET Tue 9 AM-12 PM CT",
+      "best_sell_window_ct": "RESET Tue 9AM-12PM CT",
       "confidence": "high",
-      "reason": "Night -17%, reset +73%, 3107 sold/d, tight 23% IQR, low 1.30g risk (+59% ROI)."
+      "reason": "now 0.05g vs med14 0.09g(n7), night -6.2%(n44/55) / -17% day, reset +36%(wk2), sold/d 3107, conf 52."
     },
     {
-      "item_name": "Devout Belt",
-      "item_id": 16696,
-      "buy_max_g": 2.59,
-      "relist_target_g": 4.52,
+      "item_name": "Adventurer's Cape",
+      "item_id": 10258,
+      "buy_max_g": 1.6,
+      "relist_target_g": 4.16,
       "suggested_qty": 12,
-      "max_budget_g": 31.07,
-      "est_net_profit_g": 20.49,
+      "max_budget_g": 19.2,
+      "est_net_profit_g": 28.27,
       "relist_duration": "12h",
-      "best_sell_window_ct": "AM 10 AM-7 PM CT",
+      "best_sell_window_ct": "AM 10AM-7PM CT",
       "confidence": "medium",
-      "reason": "Night -36%, 7d/14d +46%, 6.6% wall% (w5=12), 76 sold/d. Trimmed conviction vs cycle p75 2.33g."
+      "reason": "now 1.60g vs med14 4.56g(n7), night -9.7%(n44/54), reset +18%(wk2), sold/d 85, conf 58; cycle p75 is 2.61g."
+    },
+    {
+      "item_name": "Scouting Gloves",
+      "item_id": 6586,
+      "buy_max_g": 0.08,
+      "relist_target_g": 0.54,
+      "suggested_qty": 10,
+      "max_budget_g": 0.8,
+      "est_net_profit_g": 4.3,
+      "relist_duration": "24h",
+      "best_sell_window_ct": "RESET Tue 9AM-12PM CT",
+      "confidence": "medium",
+      "reason": "now 0.08g vs med14 0.74g(n7), night -29%(n44/54), cycle reset +102%, sold/d 135, tiny 0.80g risk, conf 55."
+    },
+    {
+      "item_name": "Waylaid Crate: Apprentice Herbs",
+      "item_id": 248682,
+      "buy_max_g": 0.17,
+      "relist_target_g": 0.28,
+      "suggested_qty": 18,
+      "max_budget_g": 3.03,
+      "est_net_profit_g": 1.82,
+      "relist_duration": "12h",
+      "best_sell_window_ct": "AM 10AM-7PM CT",
+      "confidence": "high",
+      "reason": "now 0.17g vs med14 0.36g(n7), night -16%(n44/55) / -26% day, reset +8.1%(wk2), sold/d 689, vol 89%, conf 51."
     }
   ],
   "overnight_rejected_traps": [
     {
+      "item_name": "Waylaid Crate: Flowering Expert Herbs",
+      "reason": "Screener-rejected falling knife: 7d trend -71.0% without rebound confirmation."
+    },
+    {
       "item_name": "Craftsman's Writ: Cindercloth Robe",
-      "reason": "Buyout wall: 67 units (69% of supply) within 5% of min."
+      "reason": "Screener-rejected buyout wall: 67 units (66% of supply) within 5% of min."
     },
     {
-      "item_name": "Wastewander Water Pouch",
-      "reason": "Falling knife: 7d trend -42.1% without rebound confirmation."
+      "item_name": "Bandit Jerkin",
+      "reason": "Screener-rejected falling knife: 7d trend -30.1% without rebound confirmation."
     },
     {
-      "item_name": "Egg Nog",
-      "reason": "Buyout wall: 177 units (75% of supply) within 5% of min."
+      "item_name": "Dervish Spaulders",
+      "reason": "Screener-rejected falling knife: 7d trend -39.4% without rebound confirmation."
     },
     {
-      "item_name": "Greater Mender's Potion",
-      "reason": "Outlier 82% discount (>60%) without p25/14d confirmation."
+      "item_name": "Green Winter Clothes",
+      "reason": "Screener-rejected falling knife: 7d trend -37.7% without rebound confirmation."
     },
     {
-      "item_name": "Dig Rat",
-      "reason": "Outlier 77% discount (>60%) without p25/14d confirmation; only 14 auctions and 72 sold/d."
+      "item_name": "Scaled Leather Headband",
+      "reason": "Overnight edge missing: night_vs_day is +9.7% (more expensive at night than daytime)."
+    },
+    {
+      "item_name": "Devout Belt",
+      "reason": "Buy<=2.58g exceeds 14d cycle p75 (2.33g); 46.44g outlay is too heavy on 76 sold/d."
+    },
+    {
+      "item_name": "Scroll of Liminal Passage",
+      "reason": "Screener flags fits_budget=N; night_vs_prime -0.1%(n44/55) and vol 58% give poor overnight edge."
     }
   ],
   "scorecard_snapshot": {
-    "total_calls": 97,
-    "graded_calls": 65,
-    "hits": 41,
+    "total_calls": 101,
+    "graded_calls": 67,
+    "hits": 43,
     "misses": 15,
-    "open_calls": 32,
-    "win_rate_pct": 73.2,
-    "avg_net_roi_pct": 60.6
+    "open_calls": 34,
+    "win_rate_pct": 74.1,
+    "avg_net_roi_pct": 66.2
   }
 }
