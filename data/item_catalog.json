@@ -464,9 +464,9 @@
  "2077": {
   "name": "Magician Staff",
   "category": "other",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 5059,
-  "source": "bnet_classic1x"
+  "source": "forever_ah"
  },
  "2117": {
   "name": "Thin Cloth Shoes",
