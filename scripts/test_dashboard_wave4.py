@@ -183,7 +183,9 @@ class TestPageStructure(unittest.TestCase):
         self.assertIn("fahd_gh_pat", scripts[0])
         raw = len(self.page.encode())
         self.assertLess(raw, 503251)  # Wave 3 page was 503,251 bytes
-        self.assertLess(len(gzip.compress(self.page.encode(), 9)), 105_000)  # Wave 3: 98,463 gz
+        # Wave 3: 98,463 gz; Wave 5: ~101,900 gz. Wave 6 adds ~15 KB gz of page JS (My Watchlist + Auctionator
+        # export, flip P&L tracker, drawer heatmap/keyboard chart), kept inline so the page stays self-contained.
+        self.assertLess(len(gzip.compress(self.page.encode(), 9)), 120_000)
 
     def test_minify_keeps_newlines_and_drops_comment_lines(self):
         src = "  a();\n\n  /* note */\n  (b)();\n"

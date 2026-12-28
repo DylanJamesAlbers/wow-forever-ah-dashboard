@@ -23,6 +23,7 @@ ANALYSIS = DATA_DIR / "gemini_analysis.json"
 SCORECARD = DATA_DIR / "scorecard.json"
 BACKTEST = DATA_DIR / "backtest.json"
 FULL_AH_HIST = DATA_DIR / "full_ah_history.json.gz"
+HEATMAP = DATA_DIR / "hourly_heatmap.json"
 INDEX = ROOT / "index.html"
 
 CHART_JS = "https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"
@@ -44,6 +45,10 @@ REQUIRED_HTML = [
     "Overnight Buy-Before-Bed (Central Time)",
     'id="backtest"',
     "Backtest / signal reliability",
+    'id="my-watchlist"',
+    "My Watchlist",
+    'id="flip-tracker"',
+    "Flip P&amp;L Tracker",
 ]
 WORKFLOW_TEMPLATE = ROOT / "docs" / "update-ah.workflow.yml"
 FORBIDDEN = ["SavedVariables", "WTF\\Account", "Account\\", "Authorization: Bearer", "BNET_CLIENT_SECRET="]
@@ -152,6 +157,40 @@ def backtest_problems(bt, sc_calls: int | None = None, low_n: int = 10) -> list[
                 stats_ok(r, f"snapshot_replay.{name}.{key}[{r.get('tier') or r.get('band')}]", snapshot=True)
             if rows and sum(r.get("n_signals", 0) for r in rows) != a.get("n_signals"):
                 probs.append(f"snapshot_replay.{name}.{key} signals do not sum to all ({a.get('n_signals')})")
+    return probs
+
+
+def heatmap_problems(hm) -> list[str]:
+    """Consistency checks for data/hourly_heatmap.json (pure; returns a list of problems). Per item: 168 CT
+    weekday x hour cells and 24 hour totals, non-negative whole numbers, a price exactly where samples exist,
+    cell and hour counts both summing to the points used, and a parseable fetch time."""
+    if not isinstance(hm, dict) or hm.get("version") != 1 or not isinstance(hm.get("items"), dict):
+        return ["hourly_heatmap.json: expected {version: 1, items: {...}}"]
+    probs: list[str] = []
+
+    def whole(v) -> bool:
+        return isinstance(v, int) and not isinstance(v, bool) and v >= 0
+
+    for key, e in hm["items"].items():
+        where = f"hourly_heatmap[{key}]"
+        if not str(key).isdigit() or not isinstance(e, dict):
+            probs.append(f"{where}: bad key or entry")
+            continue
+        a, n, ha, hn = e.get("a"), e.get("n"), e.get("ha"), e.get("hn")
+        if not (isinstance(a, list) and isinstance(n, list) and len(a) == len(n) == 168
+                and isinstance(ha, list) and isinstance(hn, list) and len(ha) == len(hn) == 24):
+            probs.append(f"{where}: expected 168 cells and 24 hours")
+            continue
+        if not all(whole(v) for v in a + n + ha + hn) or not whole(e.get("pts")) or not (whole(e.get("med")) and e["med"] > 0):
+            probs.append(f"{where}: values must be non-negative whole numbers (median > 0)")
+            continue
+        if any((x > 0) != (c > 0) for x, c in zip(a + ha, n + hn)):
+            probs.append(f"{where}: a price without samples (or samples without a price)")
+        if sum(n) != e["pts"] or sum(hn) != e["pts"]:
+            probs.append(f"{where}: cell counts {sum(n)} / hour counts {sum(hn)} != points {e['pts']}")
+        for k in ("f", "t0", "t1"):
+            if not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", str(e.get(k) or "")):
+                probs.append(f"{where}: {k} is not a UTC timestamp")
     return probs
 
 
@@ -298,6 +337,18 @@ def main() -> int:
         probs = backtest_problems(bt, n_calls)
         check(not probs, "backtest.json counts consistent, rates in range, no NaN" + (f" ({'; '.join(probs[:4])})" if probs else ""))
 
+    # 3c. data/hourly_heatmap.json (Wave 6, written by the fetch step; absent until its first run)
+    if HEATMAP.exists():
+        hm = load(HEATMAP)
+        if hm is not None:
+            probs = heatmap_problems(hm)
+            check(not probs, f"hourly_heatmap.json: {len((hm or {}).get('items') or {}) if isinstance(hm, dict) else 0} item(s), 168 CT cells each, counts consistent"
+                  + (f" ({'; '.join(probs[:4])})" if probs else ""))
+            cyc = (latest or {}).get("cycle_metrics") or {} if isinstance(latest, dict) else {}
+            if isinstance(hm, dict) and isinstance(hm.get("items"), dict):
+                orphan = [k for k, e in hm["items"].items() if not (isinstance(cyc.get(k), dict) and isinstance(e, dict) and cyc[k].get("fetched_at") == e.get("f"))]
+                check(not orphan, "hourly_heatmap.json entries match their hourly cycle metric's fetch" + (f" (mismatch: {orphan[:5]})" if orphan else ""))
+
     # 4. index.html checks (including v3 badge & Full-AH section)
     if INDEX.exists():
         text = INDEX.read_text(encoding="utf-8")
@@ -329,7 +380,7 @@ def main() -> int:
         check(all(isinstance(r.get("ct_hour"), int) and isinstance(r.get("ct_wd"), int) for r in runs), f"full_ah_history per-run snapshots carry CT hour/weekday ({len(runs)} runs)")
 
     # 6. Privacy & secret check
-    for path in (LATEST, ANALYSIS, SCORECARD, INDEX):
+    for path in (LATEST, ANALYSIS, SCORECARD, INDEX, HEATMAP):
         if path.exists():
             body = path.read_text(encoding="utf-8", errors="replace")
             hits = [f for f in FORBIDDEN if f in body]

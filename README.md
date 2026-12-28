@@ -46,11 +46,47 @@ grids are filled from the quant payload on first expand. The inline JSON payload
 column maps, dictionary-encoded repeated strings, see `build_dashboard.pack`/`unpack`) and unused fields are dropped;
 drawer price series live in `data/drawer_history.json`, fetched on the first drawer open.
 
+### Personal tools (Wave 6) — browser-only
+
+Everything here lives in this browser's `localStorage` under versioned keys (`fahd_my_watchlist_v1`, `fahd_flips_v1`);
+nothing is sent anywhere. If storage is blocked the tools work for the session and say so; if storage is full the
+saved data still loads and failed saves are reported; unreadable or other-version data is copied to
+`<key>_unreadable_backup` and the tool starts empty. All stored text is HTML-escaped. Analysis only: nothing buys,
+posts or bids — you do that by hand in game.
+
+- **My Watchlist** (not the server-side *Tracked Watchlist*): ☆ on any item row/card or in the drawer. Shows now
+  (min buyout, else p10), the 14d/7d median with n, buy → sell targets and net/unit after the 5% cut from the quant
+  payload, plus an optional max buy per item (net at your max = sell × 0.95 − max). Items missing from this snapshot
+  stay listed as *Not in this scan*.
+- **Auctionator export** copies a shopping-list import string (clipboard API, else a selected textarea). Format checked
+  against Auctionator's `Source/Shopping/ImportExport.lua` (`List name^search^search`, one list per line) and
+  `Source/Search/Advanced.lua` (search fields split on `;`, max price = 10th field, in gold, `"Name"` = exact match).
+  Names containing `^`, `;` or `"` are exported as a non-exact search for their longest safe part, and listed.
+  Importing replaces the items of an Auctionator list with the same name ("Forever AH Dashboard").
+- **Flip P&L tracker (250g → 900g)**: your own manual records (item, qty, buy each, optional sell each, date,
+  open/sold); edit, two-step delete, editable start/goal. Whole-copper math: net = qty × sell − round-half-up(5%),
+  realized profit, ROI on sold cost, bankroll = start + realized, cash = bankroll − open cost, progress
+  (bankroll − start) / (goal − start), win rate with n. JSON backup export/import (every entry validated; a bad file
+  changes nothing; one-step undo). "✎ Log this flip" in the drawer prefills the item and its buy target.
+- **Drawer**: the Wave 4 SVG price chart now steps with ←/→/Home/End (announced to screen readers), draws your
+  max buy, and redraws on resize (phone rotation, foldable open/close). Below it, an **intraday CT heatmap**: rows =
+  CT hour, columns = weekday + all days, cell = % vs the 14-day median (blue cheaper, red pricier, hatched = no data),
+  exact average and n per cell on hover/focus, arrow-key grid navigation, window/points/fetch time labelled.
+
+**Heatmap data (`data/hourly_heatmap.json`).** Raw hourly points were not persisted, so the fetch step now aggregates
+the 14-day hourly histories it already fetches (no extra requests) into 7 × 24 CT cells + 24 hour totals: mean of the
+same price series as the cycle metrics (p10, else min, else median) and the sample count. An entry is rewritten when
+its item's hourly history is refetched and otherwise kept only while it belongs to the same fetch as the (Wave 5
+cached) hourly cycle metric, so it never outlives that metric. The page loads the file on the first drawer open.
+Items without one fall back to our own per-run scans bucketed the same way (labelled, mostly empty: we scan a few
+times a day), else an honest "no data" message. `verify.py` checks cell/hour counts against the points used,
+prices only where samples exist, and that every entry matches its cycle metric's fetch time.
+
 ## Pipeline
 
 | Step | Script | Output |
 |---|---|---|
-| Fetch | `scripts/fetch_ah_data.py` | `data/latest.json`, `data/item_ids_cache.json` |
+| Fetch | `scripts/fetch_ah_data.py` | `data/latest.json`, `data/item_ids_cache.json`, `data/hourly_heatmap.json` |
 | Quant | `scripts/quant_engine.py` (called by fetch; `--write` recomputes offline) | `latest.json["quant"]` |
 | Analyze | `scripts/analyze_with_gemini.py` | `data/gemini_analysis.json` |
 | Build | `scripts/build_dashboard.py` | `index.html`, `data/build.json`, `data/drawer_history.json` |

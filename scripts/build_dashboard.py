@@ -43,6 +43,8 @@ BUILD_MARKER_PATH = ROOT / "data" / "build.json"
 BACKTEST_PATH = ROOT / "data" / "backtest.json"
 # Drawer price series live next to build.json and are fetched on the first drawer open (keeps index.html lean)
 DRAWER_HISTORY_NAME = "drawer_history.json"
+# Wave 6: CT weekday x hour aggregates written by fetch_ah_data (lazily loaded on the first drawer open)
+HEATMAP_PATH = ROOT / "data" / "hourly_heatmap.json"
 
 SERIES = ["#3987e5", "#d95926", "#199e70", "#c98500", "#d55181", "#008300"]
 
@@ -358,6 +360,8 @@ def render_nav() -> str:
     return """<nav class="quicknav" aria-label="Jump to section">
   <a href="#highlights">Highlights</a>
   <a href="#overnight">Overnight</a>
+  <a href="#my-watchlist">My Watchlist</a>
+  <a href="#flip-tracker">Flip Tracker</a>
   <a href="#plays">Top Plays</a>
   <a href="#audit">Audit Traps</a>
   <a href="#full-ah">Full-AH Scanner</a>
@@ -365,7 +369,7 @@ def render_nav() -> str:
   <a href="#cycles">Cycle Timing</a>
   <a href="#scorecard">Scorecard</a>
   <a href="#backtest">Backtest</a>
-  <a href="#watchlist">Watchlist</a>
+  <a href="#watchlist">Tracked Watchlist</a>
   <a href="#opportunity-radar">Opportunity Radar</a>
   <a href="#charts">Charts</a>
   <a href="#crafts">Crafts</a>
@@ -890,7 +894,7 @@ def render_watchlist(d: dict) -> str:
     )
     return f"""
 <section id="watchlist" aria-labelledby="watchlist-h">
-  <div class="sec-head"><h2 id="watchlist-h">Tracked Watchlist — Factual Evidence</h2><p>Deterministic quant signals from observed snapshots only (no estimates). Tap the evidence line for medians, SMA/EMA, bands, volatility, intraday CT windows, reset momentum and the confidence breakdown; ⤢ (or the card) opens the price-history drawer. {esc(meta)}</p></div>
+  <div class="sec-head"><h2 id="watchlist-h">Tracked Watchlist — Factual Evidence</h2><p>The dashboard's fixed list of core items (your own starred items are in <a href="#my-watchlist">My Watchlist</a>). Deterministic quant signals from observed snapshots only (no estimates). Tap the evidence line for medians, SMA/EMA, bands, volatility, intraday CT windows, reset momentum and the confidence breakdown; ⤢ (or the card) opens the price-history drawer. {esc(meta)}</p></div>
   <div class="card"><div class="wl-grid">{body}</div></div>
 </section>"""
 
@@ -1055,6 +1059,40 @@ def render_overnight(d: dict, a: dict) -> str:
     </div>
     {body_html}
     {traps_html}
+  </div>
+</section>"""
+
+
+def render_my_watchlist() -> str:
+    """Personal watchlist shell: the page JS fills it from this browser's localStorage (never sent anywhere)."""
+    return """
+<section id="my-watchlist" aria-labelledby="mywl-h">
+  <div class="sec-head"><h2 id="mywl-h">☆ My Watchlist</h2><p>Your own starred items, saved only in this browser. Star (☆) any item row, card or the item drawer. Prices and targets come from this snapshot; net is after the 5% AH cut.</p></div>
+  <div class="card">
+    <p class="notice" id="mywl-note" role="status" hidden></p>
+    <div id="mywl-body"><p class="empty">Enable JavaScript to use My Watchlist.</p></div>
+    <div class="toolbar wl-export">
+      <button type="button" class="btn" id="mywl-export" disabled>Copy Auctionator shopping list</button>
+      <label class="toggle-chk"><input type="checkbox" id="mywl-tgt"> Use the buy target as max price when you set none</label>
+      <span class="small muted" id="mywl-export-msg" role="status" aria-live="polite"></span>
+    </div>
+    <div id="mywl-export-box" hidden>
+      <label class="field-label" for="mywl-export-text">Auctionator import text (Shopping tab → Import, paste)</label>
+      <textarea id="mywl-export-text" class="wl-ta" rows="3" readonly spellcheck="false"></textarea>
+    </div>
+    <p class="small muted">Format checked against Auctionator's own import code: one list line <code>List name^search^search</code>; each search is an exact <code>"Item Name"</code>, plus the max price in gold per unit (10th <code>;</code> field) when one is set. Importing replaces a list of the same name. Analysis only: nothing here buys, posts or bids — you search and buy by hand in game.</p>
+  </div>
+</section>"""
+
+
+def render_flip_tracker() -> str:
+    """250g -> 900g flip P&L tracker shell (manual records in localStorage, integer copper math in the page JS)."""
+    return """
+<section id="flip-tracker" aria-labelledby="flip-h">
+  <div class="sec-head"><h2 id="flip-h">Flip P&amp;L Tracker · 250g → 900g</h2><p>Your own manual records of flips you made by hand in game, saved only in this browser. Net = sale × qty − 5% AH cut (rounded to the copper), all in whole copper.</p></div>
+  <div class="card">
+    <p class="notice" id="flip-note" role="status" hidden></p>
+    <div id="flip-body"><p class="empty">Enable JavaScript to use the flip tracker.</p></div>
   </div>
 </section>"""
 
@@ -1793,12 +1831,15 @@ def build_payload(d: dict, history: dict | None = None, drawer_ids=()) -> dict:
         for r in rows[:limit]:
             qty = r.get("crafted_quantity") or 1
             out_id = (r.get("item") or {}).get("item_id")
+            out_name = (r.get("item") or {}).get("name")
             rec = q_items.get(str(out_id)) if isinstance(out_id, int) else None
             if rec:
                 ev_ids.add(str(out_id))
             crafts.append(
                 {
                     "item_id": out_id if rec else None,
+                    # output item name only where it differs from the recipe (transmutes): star / Auctionator search name
+                    "out": out_name if rec and out_name != r.get("recipe_name") else None,
                     "strat": "Cooldowns" if (rec or {}).get("strategy") == "Cooldowns" else "Crafting",
                     "recipe": r.get("recipe_name"),
                     "cat": r.get("category"),
@@ -2311,6 +2352,50 @@ body.drawer-open{overflow:hidden}
 @media (max-width:1100px){.hl-grid{grid-template-columns:1fr}}
 @media (max-width:700px){.hl-split{grid-template-columns:1fr}.drawer{padding:12px 14px 24px}.budget-bar{position:static}}
 
+/* Wave 6: my watchlist, flip tracker, drawer tools + CT heatmap */
+.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.wl-star{font:inherit;font-size:13px;line-height:1;margin-left:4px;padding:3px 6px;min-width:26px;min-height:24px;border-radius:7px;border:1px solid var(--line);background:var(--surface-2);color:var(--muted);cursor:pointer;vertical-align:middle}
+.wl-star[aria-pressed="true"]{color:var(--gold);border-color:#5a4512}
+.wl-star:hover{border-color:var(--gold)}
+.wl-star:focus-visible,.dr-chart:focus-visible,.hm td:focus-visible,.fl-form :focus-visible,.wl-max:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wl-star.wide{margin-left:0;color:var(--ink);min-height:34px}
+.wl-star.wide[aria-pressed="true"]{color:var(--gold-2)}
+.dr-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px}
+.wl-max,.fl-form input,.fl-form select,.wl-ta{font:inherit;font-size:13px;color:var(--ink);background:var(--page);border:1px solid var(--line);border-radius:8px;padding:6px 9px;min-height:34px}
+.wl-max{width:110px}
+.wl-max[aria-invalid="true"],.fl-form [aria-invalid="true"]{border-color:var(--critical)}
+.wl-ta{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;resize:vertical}
+.wl-export{margin:12px 0 0}
+.fl-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 12px;align-items:end;margin:14px 0}
+.fl-form label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:4px}
+.fl-form input,.fl-form select{width:100%;min-width:0}
+.fl-act{display:flex;gap:8px;flex-wrap:wrap}
+.fl-err{grid-column:1/-1;margin:0;color:#ef6262;font-size:13px}
+.fl-err:empty{display:none}
+.fl-grid{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.fl-grid .reag{display:block}
+.fl-prog{margin:4px 0 8px}
+.fl-prog-lbl{display:flex;justify-content:space-between;gap:8px;color:var(--ink-2);margin-bottom:4px}
+.fl-btns{display:inline-flex;gap:6px}
+.fl-file:focus-within{outline:2px solid var(--gold);outline-offset:2px}
+.fl-more{margin-top:14px}.fl-more>summary{cursor:pointer;color:var(--ink-2);font-size:13px}
+.hm-wrap{max-width:560px}
+table.hm{border-collapse:separate;border-spacing:2px;width:100%;table-layout:fixed;font-size:11px;font-variant-numeric:tabular-nums}
+table.hm th{font-weight:600;color:var(--muted);font-size:10px;padding:2px 0;text-align:center}
+table.hm tbody th{text-align:right;padding-right:4px;width:30px}
+table.hm thead th:first-child{width:30px}
+table.hm td{height:20px;text-align:center;border-radius:3px;padding:0;cursor:default;font-weight:600}
+table.hm td:hover{box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
+table.hm .hm-all{border-left:2px solid var(--surface)}
+.hm-na{background:repeating-linear-gradient(45deg,#222220 0 3px,#1a1a19 3px 6px);color:var(--muted)}
+.hm-legend{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;color:var(--ink-2);margin:6px 0}
+.hm-ramp{display:inline-block;width:110px;height:10px;border-radius:3px;background:linear-gradient(90deg,#3987e5,#383835 50%,#e66767)}
+.hm-key{display:inline-block;width:14px;height:12px;border-radius:3px;text-align:center;line-height:12px;margin-left:8px}
+.hm-read{min-height:1.5em;color:var(--ink-2);margin:6px 0 2px}
+@media (max-width:700px){.mywl-table td[data-label=""]::before{content:none}.wl-max{width:100%}.fl-form{grid-template-columns:1fr 1fr}.dr-tools .btn{flex:1}}
+@media (max-width:380px){.fl-form{grid-template-columns:1fr}table.hm{font-size:10px}table.hm tbody th,table.hm thead th:first-child{width:24px}}
+@media (forced-colors:active){table.hm td{border:1px solid CanvasText}}
+
 footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-2)}
 footer p{margin:6px 0}
 
@@ -2330,6 +2415,7 @@ footer p{margin:6px 0}
 .small-btn{min-height:30px;padding:4px 10px;font-size:12px}
 .scan-status{flex-basis:100%;display:flex;flex-direction:column;gap:8px;padding-top:8px;border-top:1px solid var(--line)}
 .scanbar [hidden],.modal [hidden]{display:none!important}
+#my-watchlist [hidden],#flip-tracker [hidden],.drawer [hidden]{display:none!important}
 .scan-status-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:13px}
 .scan-status-links{display:flex;gap:8px;align-items:center;margin-left:auto}
 .scan-progress{height:6px;background:var(--surface-2);border-radius:999px;overflow:hidden}
@@ -2501,6 +2587,190 @@ JS = r"""
     return dt.toLocaleDateString("en-US", {weekday:"short", month:"short", day:"numeric", timeZone:"UTC"});
   }
   function num(v){ return (typeof v === "number" && isFinite(v)) ? v : null; }
+  /* ---------------- Wave 6: personal data, this browser only (localStorage, versioned keys, corruption-safe) ---------------- */
+  const LS = (function(){
+    let ok = false;
+    // a read probe: full storage still loads what is saved (only writes then fail, and say so)
+    try { localStorage.getItem("fahd_my_watchlist_v1"); ok = typeof localStorage.setItem === "function"; } catch (e) { /* blocked or unavailable */ }
+    return {
+      ok: () => ok,
+      read(key){
+        if (!ok) return {state: "off"};
+        let raw;
+        try { raw = localStorage.getItem(key); } catch (e) { return {state: "off"}; }
+        if (raw === null || raw === undefined) return {state: "empty"};
+        try { return {state: "ok", data: JSON.parse(raw), raw: raw}; } catch (e) { return {state: "bad", raw: raw}; }
+      },
+      write(key, obj){
+        if (!ok) return "Browser storage is unavailable here (private mode or blocked), so changes last only until you reload.";
+        try { localStorage.setItem(key, JSON.stringify(obj)); return ""; }
+        catch (e) { return "Could not save: browser storage is full or blocked. Changes last only until you reload."; }
+      },
+      keep(key, raw){ try { localStorage.setItem(key + "_unreadable_backup", raw); return true; } catch (e) { return false; } }
+    };
+  })();
+  function loadUserData(key, norm, label){
+    // norm(null) = empty default; norm(obj) = [state, dropped entries] or null when unreadable
+    const r = LS.read(key);
+    const empty = norm(null)[0];
+    if (r.state === "off") return {data: empty, note: "Browser storage is unavailable here (private mode or blocked), so your " + label + " lasts only until you reload."};
+    if (r.state === "empty") return {data: empty, note: ""};
+    const got = r.state === "ok" ? norm(r.data) : null;
+    if (got) return {data: got[0], note: got[1] ? got[1] + " unreadable " + label + " entr" + (got[1] === 1 ? "y was" : "ies were") + " skipped." : ""};
+    const kept = LS.keep(key, r.raw);
+    return {data: empty, note: "Your saved " + label + " could not be read (damaged or from another version)" + (kept ? "; the old text was kept under " + key + "_unreadable_backup" : "") + ". Starting empty."};
+  }
+  const COPPER_MAX = 1e11, PRICE_MAX = 1e9, QTY_MAX = 100000;
+  function isCopper(v, max){ return Number.isSafeInteger(v) && v >= 0 && v <= (max || COPPER_MAX); }
+  function cleanName(s){ return String(s === null || s === undefined ? "" : s).replace(/[\u0000-\u001f\u007f]+/g, " ").trim().slice(0, 100); }
+  function parseCopper(s){
+    // "12" / "12.5" / "12g 50s" / "50s" / "75c" / "1,234g 5s 3c" -> whole copper; null = blank, NaN = invalid
+    s = String(s === null || s === undefined ? "" : s).trim().toLowerCase().replace(/,/g, "");
+    if (!s) return null;
+    let m = s.match(/^(\d{1,7})(?:\.(\d{1,4}))?\s*g?$/);
+    if (m) return (+m[1]) * 10000 + (m[2] ? +(m[2] + "000").slice(0, 4) : 0);
+    m = s.match(/^(?:(\d{1,7})\s*g)?\s*(?:(\d{1,5})\s*s)?\s*(?:(\d{1,7})\s*c)?$/);
+    if (m && (m[1] || m[2] || m[3])) return (+(m[1] || 0)) * 10000 + (+(m[2] || 0)) * 100 + (+(m[3] || 0));
+    return NaN;
+  }
+  function copperInput(c){
+    // exact decimal gold, e.g. 125000 -> "12.5", 123456 -> "12.3456"
+    if (!isCopper(c)) return "";
+    const r = c % 10000;
+    return String((c - r) / 10000) + (r ? "." + String(r).padStart(4, "0").replace(/0+$/, "") : "");
+  }
+  function today(){ const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+
+  /* My Watchlist (personal; not the server-side Tracked Watchlist) */
+  const WL_KEY = "fahd_my_watchlist_v1", WL_MAX = 200;
+  function normWl(o){
+    if (o === null) return [{v: 1, items: []}, 0];
+    if (!o || typeof o !== "object" || o.v !== 1 || !Array.isArray(o.items)) return null;
+    const seen = new Set(), items = [];
+    let dropped = 0;
+    o.items.forEach(x => {
+      const id = x && typeof x === "object" ? String(x.id) : "";
+      if (!/^\d{1,9}$/.test(id) || seen.has(id) || items.length >= WL_MAX) { dropped++; return; }
+      seen.add(id);
+      items.push({id: id, name: cleanName(x.name) || "Item #" + id, added: /^\d{4}-\d{2}-\d{2}$/.test(x.added) ? x.added : "",
+                  max: isCopper(x.max, PRICE_MAX) && x.max > 0 ? x.max : null});
+    });
+    return [{v: 1, items: items}, dropped];
+  }
+  const wlLoaded = loadUserData(WL_KEY, normWl, "watchlist");
+  let wl = wlLoaded.data, wlNote = wlLoaded.note;
+  function wlGet(id){ id = String(id); return wl.items.find(x => x.id === id) || null; }
+  function starBtn(id, name, wide){
+    if (id === null || id === undefined || id === "") return "";
+    const on = !!wlGet(id), nm = name || "item #" + id;
+    return '<button type="button" class="wl-star' + (wide ? " wide btn small-btn" : "") + '" data-iid="' + esc(id) + '" data-name="' + esc(nm) + '" aria-pressed="' + on + '" aria-label="' + (on ? "Remove " : "Add ") + esc(nm) + (on ? " from" : " to") + ' My Watchlist" title="My Watchlist (saved in this browser)">' + starText(on, wide) + "</button>";
+  }
+  function starText(on, wide){ return wide ? (on ? "★ In My Watchlist" : "☆ Add to My Watchlist") : (on ? "★" : "☆"); }
+
+  /* Flip P&L tracker: manual records, whole copper only */
+  const FL_KEY = "fahd_flips_v1", FL_MAX = 5000, FL_START = 2500000, FL_GOAL = 9000000;
+  function validDate(s){
+    if (typeof s !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+    const d = new Date(s + "T00:00:00Z");
+    return !isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
+  }
+  function checkFlip(x, i){
+    const p = "Entry " + (i + 1) + ": ";
+    if (!x || typeof x !== "object") return [null, p + "not an object"];
+    const item = cleanName(x.item);
+    if (!item) return [null, p + "item name is required"];
+    if (!Number.isSafeInteger(x.qty) || x.qty < 1 || x.qty > QTY_MAX) return [null, p + "quantity must be a whole number from 1 to " + QTY_MAX.toLocaleString("en-US")];
+    if (!isCopper(x.buy, PRICE_MAX)) return [null, p + "buy price must be whole copper, 0 to 100,000g"];
+    const sell = (x.sell === null || x.sell === undefined) ? null : x.sell;
+    if (sell !== null && !isCopper(sell, PRICE_MAX)) return [null, p + "sell price must be whole copper, 0 to 100,000g"];
+    if (x.status !== "open" && x.status !== "sold") return [null, p + 'status must be "open" or "sold"'];
+    if (x.status === "sold" && sell === null) return [null, p + "a sold flip needs a sell price"];
+    if (!validDate(x.date)) return [null, p + "date must be a real YYYY-MM-DD date"];
+    return [{id: typeof x.id === "string" && /^[a-z0-9]{1,24}$/.test(x.id) ? x.id : "", item: item, qty: x.qty, buy: x.buy, sell: sell, date: x.date, status: x.status}, ""];
+  }
+  let flipSeq = 0;
+  function newFlipId(taken){
+    let id;
+    do { id = "f" + Date.now().toString(36) + (flipSeq++).toString(36); } while (taken.has(id));
+    return id;
+  }
+  function normFlipsStrict(o, strict){
+    // -> {state, dropped} or {error}; strict (backup import) rejects the whole file on the first bad entry
+    if (o === null) return {state: {v: 1, start: FL_START, goal: FL_GOAL, flips: []}, dropped: 0};
+    if (!o || typeof o !== "object" || Array.isArray(o)) return {error: "not a flip tracker backup (expected a JSON object)"};
+    if (o.app !== undefined && o.app !== "fahd-flip-tracker") return {error: "this file is not a flip tracker backup"};
+    if (o.v !== 1 || !Array.isArray(o.flips)) return {error: 'unsupported backup version (expected "v": 1 with a "flips" list)'};
+    if (!isCopper(o.start) || !isCopper(o.goal)) return {error: "starting bankroll and goal must be whole copper amounts"};
+    if (o.flips.length > FL_MAX) return {error: "more than " + FL_MAX + " flips"};
+    const flips = [], ids = new Set();
+    let dropped = 0;
+    for (let i = 0; i < o.flips.length; i++) {
+      const res = checkFlip(o.flips[i], i), f = res[0];
+      if (!f) { if (strict) return {error: res[1]}; dropped++; continue; }
+      if (!f.id || ids.has(f.id)) f.id = newFlipId(ids);
+      ids.add(f.id);
+      flips.push(f);
+    }
+    return {state: {v: 1, start: o.start, goal: o.goal, flips: flips}, dropped: dropped};
+  }
+  function normFlips(o){ const r = normFlipsStrict(o, false); return r.error ? null : [r.state, r.dropped]; }
+  function cut5(gross){ const t = gross * 5 + 50; return (t - t % 100) / 100; }  // 5% AH cut, rounded half-up to the copper
+  function flipCalc(f){
+    const cost = f.qty * f.buy;
+    if (f.sell === null) return {cost: cost, gross: null, cut: null, net: null, profit: null};
+    const gross = f.qty * f.sell, cut = cut5(gross), net = gross - cut;
+    return {cost: cost, gross: gross, cut: cut, net: net, profit: net - cost};
+  }
+  function flipStats(st){
+    let realized = 0, soldCost = 0, openCost = 0, wins = 0, sold = 0, open = 0;
+    st.flips.forEach(f => {
+      const c = flipCalc(f);
+      if (f.status === "sold") { sold++; realized += c.profit; soldCost += c.cost; if (c.profit > 0) wins++; }
+      else { open++; openCost += c.cost; }
+    });
+    const bankroll = st.start + realized;
+    return {realized: realized, soldCost: soldCost, openCost: openCost, wins: wins, sold: sold, open: open,
+            bankroll: bankroll, cash: bankroll - openCost, toGoal: st.goal - bankroll,
+            roiPct: soldCost > 0 ? realized * 100 / soldCost : null, winPct: sold ? wins * 100 / sold : null,
+            progressPct: st.goal > st.start ? (bankroll - st.start) * 100 / (st.goal - st.start) : null};
+  }
+  const flLoaded = loadUserData(FL_KEY, normFlips, "flip log");
+  let fl = flLoaded.data, flNote = flLoaded.note;
+
+  /* Auctionator shopping list (format verified against Auctionator's Source/Shopping/ImportExport.lua + Source/Search/Advanced.lua):
+     one list per line "List name^search^search"; a search splits on ";" as query;category;minIlvl;maxIlvl;minLvl;maxLvl;
+     minCraftedLvl;maxCraftedLvl;minPrice;maxPrice;quality;tier;expansion;quantity, prices in gold (x 10000 on import),
+     a query in double quotes is an exact name search. */
+  const AUC_LIST = "Forever AH Dashboard", AUC_BAD = /[\^;"\r\n]/;
+  function aucGold(c){
+    // exact decimal gold whose (double) x 10000 is >= c, so a listing at exactly the max still matches ("max >= price")
+    let s = copperInput(c);
+    if (Number(s) * 10000 < c) s += (s.indexOf(".") < 0 ? "." : "") + "0001";
+    return s;
+  }
+  function aucTerm(name, maxC){
+    let q = cleanName(name), exact = true;
+    if (AUC_BAD.test(q)) {  // a separator in the name would break the list: search its longest safe part instead
+      exact = false;
+      q = q.split(/[\^;"\r\n]+/).map(x => x.trim()).reduce((a, b) => b.length > a.length ? b : a, "");
+    }
+    if (!q) return null;
+    const query = exact ? '"' + q + '"' : q;
+    if (!(isCopper(maxC, PRICE_MAX) && maxC > 0)) return {t: query, exact: exact, priced: false};
+    return {t: [query, "", "", "", "", "", "", "", "", aucGold(maxC), "", "#", "", ""].join(";"), exact: exact, priced: true};
+  }
+  function aucList(entries){
+    const terms = [], seen = new Set(), partial = [];
+    let priced = 0;
+    entries.forEach(e => {
+      const t = aucTerm(e.name, e.max);
+      if (!t || seen.has(t.t)) return;
+      seen.add(t.t); terms.push(t.t);
+      if (t.priced) priced++;
+      if (!t.exact) partial.push(cleanName(e.name));
+    });
+    return {text: terms.length ? AUC_LIST + "^" + terms.join("^") : "", n: terms.length, priced: priced, partial: partial};
+  }
   /* ---------------- factual evidence (mirror of build_dashboard.evidence_body) ---------------- */
   function quantRec(id){
     const vals = P.q[String(id)] || P.qx[String(id)];
@@ -2713,8 +2983,8 @@ JS = r"""
     return dir === "asc" ? r : -r;
   }
   function cmp(key, dir){ return (a, b) => cmpVals(a[key], b[key], dir); }
-  function drBtn(id, name){
-    return (id === null || id === undefined) ? "" : '<button type="button" class="dr-open" data-iid="' + esc(id) + '" aria-haspopup="dialog" aria-controls="drawer" aria-label="Item details: ' + esc(name) + '" title="Price history &amp; full math">⤢</button>';
+  function drBtn(id, name, starName){
+    return (id === null || id === undefined) ? "" : '<button type="button" class="dr-open" data-iid="' + esc(id) + '" aria-haspopup="dialog" aria-controls="drawer" aria-label="Item details: ' + esc(name) + '" title="Price history &amp; full math">⤢</button>' + starBtn(id, starName || name);
   }
   function drAttrs(id, name){ return (id === null || id === undefined) ? "" : ' data-iid="' + esc(id) + '" data-name="' + esc(name) + '"'; }
 
@@ -2846,7 +3116,7 @@ JS = r"""
       return !q || (r.recipe + " " + r.reagents + " " + (r.cat || "")).toLowerCase().includes(q);
     }).filter(r => overBudget(r.cost) ? (hidden++, false) : true).sort(cmp(craftState.key, craftState.dir));
     craftBody.innerHTML = rows.length ? rows.map(r =>
-      "<tr" + drAttrs(r.item_id, r.recipe) + "><td><b>" + esc(r.recipe) + "</b>" + (r.qty > 1 ? ' <span class="muted small">×' + r.qty + "</span>" : "") + drBtn(r.item_id, r.recipe) +
+      "<tr" + drAttrs(r.item_id, r.recipe) + "><td><b>" + esc(r.recipe) + "</b>" + (r.qty > 1 ? ' <span class="muted small">×' + r.qty + "</span>" : "") + drBtn(r.item_id, r.recipe, r.out) +
       '<div class="reag">' + esc(r.cat || "") + (r.reagents ? " · " + esc(r.reagents) : "") + "</div>" + evidence(r.item_id, r.strat) + "</td>" +
       '<td><span class="prof-tag">' + esc(r.prof) + "</span></td>" +
       '<td class="num">' + gold(r.cost) + '</td><td class="num">' + gold(r.value) + "</td>" +
@@ -3023,7 +3293,7 @@ JS = r"""
     if (fd) fd[0].forEach((d, i) => { if (num(fd[1][i]) !== null) out.fd.push({t: ts(d), v: fd[1][i], d: d}); });
     return out;
   }
-  function chartSVG(s, r, width){
+  function chartSVG(s, r, width, extraRefs){
     const all = s.med.concat(s.min, s.run, s.fd);
     const n = all.length;
     if (n < 2) return '<p class="ev-na">Price history: insufficient data (n=' + n + " observations)</p>";
@@ -3031,6 +3301,7 @@ JS = r"""
     const refs = [];
     if (num(tg.buy) !== null) refs.push({v: tg.buy, l: "buy ≤ " + gold(tg.buy)});
     if (num(tg.sell) !== null) refs.push({v: tg.sell, l: "sell " + gold(tg.sell)});
+    (extraRefs || []).forEach(x => { if (num(x.v) !== null) refs.push(x); });
     const vals = all.map(p => p.v).concat(refs.map(x => x.v), num(bb.lo) !== null ? [bb.lo, bb.hi] : []);
     let lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
     if (hi === lo) { hi += 1; lo = Math.max(0, lo - 1); }
@@ -3071,7 +3342,8 @@ JS = r"""
     const legend = [["med", "Battle.net daily median", ""], ["min", "Battle.net daily min buyout", "dash"], ["run", "Per-run min buyout (scans)", "dot"], ["fd", "Forever AH daily p10" + (s.fdSrc && s.fdSrc !== "forever_ah_daily" ? " (" + s.fdSrc.replace(/_/g, " ") + ")" : ""), ""]]
       .filter(l => s[l[0]].length).map(l => '<span class="dr-leg"><i class="sw ' + l[2] + '" style="--c:' + SER[l[0]] + '"></i>' + esc(l[1]) + " (n=" + s[l[0]].length + ")</span>").join("");
     const pts = all.slice().sort((a, b) => a.t - b.t).map(p => ({t: p.t, px: x(p.t)}));
-    return {html: '<div class="dr-chart"><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Observed price history">' + g + '</svg><div class="dr-tip" hidden></div></div><div class="dr-legend">' + legend + "</div>", pts: pts, x: x, W: W};
+    const kbd = "Price history chart, " + n + " observations from " + fmtD(t0) + " to " + fmtD(t1) + ". Left and Right arrow keys step through them; the data table below lists every value.";
+    return {html: '<div class="dr-chart" tabindex="0" role="group" aria-label="' + esc(kbd) + '"><svg viewBox="0 0 ' + W + " " + H + '" aria-hidden="true">' + g + '</svg><div class="dr-tip" hidden></div><p class="sr" aria-live="polite"></p></div><div class="dr-legend">' + legend + "</div>", pts: pts, x: x, W: W};
   }
   function tipFor(s, t){
     const rows = [];
@@ -3115,41 +3387,76 @@ JS = r"""
   function openDrawer(id, name){
     if (!drawer || id === null || id === undefined || id === "") return;
     const seq = ++drawerSeq;
+    if (P.hm === undefined && P.hmsrc) loadHeat().then(() => { if (seq === drawerSeq && !drawer.hidden) fillHeat(id, ""); }, () => { if (seq === drawerSeq && !drawer.hidden) fillHeat(id, "failed"); });
     if (!P.h) {
       renderDrawer(id, name, "loading");
       loadHist().then(() => { if (seq === drawerSeq && !drawer.hidden) renderDrawer(id, name); })
         .catch(() => { if (seq === drawerSeq && !drawer.hidden) renderDrawer(id, name, "failed"); });
     } else renderDrawer(id, name);
   }
+  let drawerCur = null, drawerW = 0;
+  function fillHeat(id, state){
+    const box = document.getElementById("dr-heat");
+    if (!box) return;
+    if (!state && drawerCur && drawerCur.hs === "loading") state = "loading";  // our-scan fallback needs the history file
+    box.innerHTML = heatHTML(id, drawerSeries(id), state);
+    wireHeat(box);
+  }
   function renderDrawer(id, name, histState){
-    const r = quantRec(id), s = drawerSeries(id);
+    const r = quantRec(id), s = drawerSeries(id), mine = wlGet(id);
+    drawerCur = {id: id, name: name, hs: histState};
     document.getElementById("dr-title").textContent = name || (P.names && P.names[id]) || ("Item #" + id);
     document.getElementById("dr-sub").textContent = "#" + id + (r ? " · strategy " + (r.strategy || "Other") + " · " + EVN(r.days) + " days · " + EVN(r.runs) + " scans" : " · no quant record yet");
     const ch = histState === "loading" ? '<p class="muted">Loading observed price history…</p>'
       : histState === "failed" ? '<p class="ev-na">Price history could not be loaded (' + esc(P.hsrc.split("?")[0]) + " — offline?). The math below is from the embedded quant data.</p>"
-      : chartSVG(s, r, drawer.clientWidth ? drawer.clientWidth - 40 : (window.innerWidth < 760 ? window.innerWidth - 30 : 700));
+      : chartSVG(s, r, drawer.clientWidth ? drawer.clientWidth - 40 : (window.innerWidth < 760 ? window.innerWidth - 30 : 700), mine && mine.max ? [{v: mine.max, l: "max " + gold(mine.max)}] : []);
     const chartHTML = typeof ch === "string" ? ch : ch.html;
     const nObs = s.med.length + s.min.length + s.run.length + s.fd.length;
+    const rowStar = document.querySelector('.wl-star[data-iid="' + String(id).replace(/\D/g, "") + '"]:not(.wide)');
+    const title = (mine && mine.name) || (rowStar && rowStar.dataset.name) || document.getElementById("dr-title").textContent;
     document.getElementById("dr-body").innerHTML =
+      '<div class="dr-tools">' + starBtn(id, title, true) + '<button type="button" class="btn small-btn" id="dr-logflip">✎ Log this flip</button>' +
+      (mine && mine.max ? '<span class="small muted">your max buy ' + gold(mine.max) + "</span>" : "") + "</div>" +
       '<h3 class="dr-h">Price history (observed)</h3>' + chartHTML +
       (nObs ? '<details class="table-view"><summary>View data table</summary><div class="tbl-wrap">' + dataTableHTML(s) + "</div></details>" : "") +
+      '<h3 class="dr-h">Intraday CT heatmap (weekday × hour)</h3><div id="dr-heat"></div>' +
       '<h3 class="dr-h">Full math</h3>' +
       (r ? '<dl class="ev-grid dr-grid">' + drawerRows(r).join("") + "</dl>" : '<p class="ev-none">Quant: insufficient data (no quant record for this item yet)</p>');
     if (typeof ch !== "string") {
-      const wrap = drawer.querySelector(".dr-chart"), svg = wrap.querySelector("svg"), tip = wrap.querySelector(".dr-tip"), cross = svg.querySelector(".dr-cross");
-      const move = ev => {
-        const box = svg.getBoundingClientRect(), px = (ev.clientX - box.left) / box.width * ch.W;
-        let best = ch.pts[0];
-        ch.pts.forEach(p => { if (Math.abs(p.px - px) < Math.abs(best.px - px)) best = p; });
+      const wrap = drawer.querySelector(".dr-chart"), svg = wrap.querySelector("svg"), tip = wrap.querySelector(".dr-tip"), cross = svg.querySelector(".dr-cross"), live = wrap.querySelector(".sr");
+      let cur = -1;
+      const showAt = (i, announce) => {
+        const best = ch.pts[i], box = svg.getBoundingClientRect();
+        cur = i;
         cross.setAttribute("x1", best.px); cross.setAttribute("x2", best.px); cross.setAttribute("visibility", "visible");
         tip.innerHTML = tipFor(s, best.t); tip.hidden = false;
         const left = best.px / ch.W * box.width;
-        tip.style.left = Math.min(Math.max(0, left + 10), box.width - 170) + "px";
+        tip.style.left = Math.min(Math.max(0, left + 10), Math.max(0, box.width - 170)) + "px";
+        if (announce && live) live.textContent = Array.from(tip.children).map(el => el.textContent).join(", ");
       };
+      const move = ev => {
+        const box = svg.getBoundingClientRect(), px = (ev.clientX - box.left) / box.width * ch.W;
+        let bi = 0;
+        ch.pts.forEach((p, i) => { if (Math.abs(p.px - px) < Math.abs(ch.pts[bi].px - px)) bi = i; });
+        showAt(bi, false);
+      };
+      const hide = () => { tip.hidden = true; cross.setAttribute("visibility", "hidden"); };
       svg.addEventListener("pointermove", move);
       svg.addEventListener("pointerdown", move);
-      svg.addEventListener("pointerleave", () => { tip.hidden = true; cross.setAttribute("visibility", "hidden"); });
+      svg.addEventListener("pointerleave", hide);
+      wrap.addEventListener("keydown", ev => {
+        const k = ev.key, last = ch.pts.length - 1;
+        const i = k === "ArrowRight" ? Math.min(last, cur + 1) : k === "ArrowLeft" ? Math.max(0, cur < 0 ? last : cur - 1) : k === "Home" ? 0 : k === "End" ? last : -2;
+        if (i === -2) return;
+        ev.preventDefault();
+        showAt(i, true);
+      });
+      wrap.addEventListener("blur", hide);
     }
+    fillHeat(id, P.hm === undefined && P.hmsrc ? "loading" : "");
+    const lf = document.getElementById("dr-logflip");
+    if (lf) lf.addEventListener("click", () => logFlipFromDrawer(id, title));
+    drawerW = drawer.clientWidth;
     if (drawer.hidden) {
       drawerReturn = document.activeElement;
       drawer.hidden = false; scrim.hidden = false;
@@ -3158,6 +3465,14 @@ JS = r"""
       document.getElementById("dr-close").focus();
     }
   }
+  window.addEventListener("resize", debounce(() => {
+    // phone rotation / foldable open-close: redraw the drawer chart at its new width
+    if (!drawer || drawer.hidden || !drawerCur || Math.abs(drawer.clientWidth - drawerW) < 24) return;
+    const top = drawer.scrollTop, hadFocus = drawer.contains(document.activeElement);
+    renderDrawer(drawerCur.id, drawerCur.name, drawerCur.hs);
+    drawer.scrollTop = top;
+    if (hadFocus) document.getElementById("dr-close").focus();
+  }, 200));
   function closeDrawer(){
     if (!drawer || drawer.hidden) return;
     drawer.hidden = true; scrim.hidden = true;
@@ -3191,8 +3506,450 @@ JS = r"""
       if (row) openDrawer(row.dataset.iid, row.dataset.name);
     });
   }
+  /* ---------------- Wave 6: intraday CT heatmap (weekday x hour) for the drawer ---------------- */
+  const WD = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  let ctFmt = null;
+  function ctWdHour(t){
+    if (!ctFmt) ctFmt = new Intl.DateTimeFormat("en-US", {timeZone: "America/Chicago", weekday: "short", hour: "numeric", hourCycle: "h23"});
+    let wd = -1, hr = -1;
+    ctFmt.formatToParts(new Date(t)).forEach(p => { if (p.type === "weekday") wd = WD.indexOf(p.value); if (p.type === "hour") hr = (+p.value) % 24; });
+    return [wd, hr];
+  }
+  function ctStamp(t, withTime){
+    const o = {month: "short", day: "numeric", timeZone: "America/Chicago"};
+    if (withTime) { o.hour = "numeric"; o.minute = "2-digit"; }
+    return new Date(t).toLocaleString("en-US", o);
+  }
+  const okArr = (a, n) => Array.isArray(a) && a.length === n && a.every(v => Number.isSafeInteger(v) && v >= 0);
+  function gridFromHm(e){
+    // data/hourly_heatmap.json entry (fetch_ah_data.hourly_heatmap); anything malformed counts as no data
+    if (!e || !okArr(e.a, 168) || !okArr(e.n, 168) || !okArr(e.ha, 24) || !okArr(e.hn, 24) || !(num(e.med) > 0)) return null;
+    const t0 = Date.parse(e.t0), t1 = Date.parse(e.t1), f = Date.parse(e.f);
+    return {src: "fah", med: e.med, cells: e.a.map((a, i) => ({a: a, n: e.n[i]})), hours: e.ha.map((a, i) => ({a: a, n: e.hn[i]})),
+            pts: num(e.pts), t0: isNaN(t0) ? null : t0, t1: isNaN(t1) ? null : t1, f: isNaN(f) ? null : f, minN: 6};
+  }
+  function gridFromRuns(runs){
+    // fallback: our own per-run Battle.net scans (min buyout) bucketed by CT weekday/hour
+    if (!runs || runs.length < 2) return null;
+    const sums = new Array(168).fill(0), ns = new Array(168).fill(0), hs = new Array(24).fill(0), hn = new Array(24).fill(0);
+    let used = 0;
+    runs.forEach(p => {
+      const k = ctWdHour(p.t);
+      if (k[0] < 0 || k[1] < 0 || !(p.v > 0)) return;
+      sums[k[0] * 24 + k[1]] += p.v; ns[k[0] * 24 + k[1]]++; hs[k[1]] += p.v; hn[k[1]]++; used++;
+    });
+    if (used < 2) return null;
+    const vs = runs.map(p => p.v).filter(v => v > 0).sort((a, b) => a - b), mid = vs.length >> 1;
+    const med = vs.length % 2 ? vs[mid] : Math.round((vs[mid - 1] + vs[mid]) / 2);
+    const ts = runs.map(p => p.t);
+    return {src: "runs", med: med, cells: sums.map((s, i) => ({a: ns[i] ? Math.round(s / ns[i]) : 0, n: ns[i]})), hours: hs.map((s, i) => ({a: hn[i] ? Math.round(s / hn[i]) : 0, n: hn[i]})),
+            pts: used, t0: Math.min.apply(null, ts), t1: Math.max.apply(null, ts), f: null, minN: 2};
+  }
+  const HM_NEU = [56, 56, 53], HM_LO = [57, 135, 229], HM_HI = [230, 103, 103];  // diverging: cheaper (blue) | median (gray) | pricier (red)
+  function relLum(c){ return c.map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0); }
+  function heatStyle(rel, cap){
+    const t = Math.min(1, Math.abs(rel) / cap), pole = rel < 0 ? HM_LO : HM_HI;
+    const c = HM_NEU.map((v, i) => Math.round(v + (pole[i] - v) * t)), L = relLum(c);
+    // text: whichever of the page ink / page black contrasts more with the cell
+    return "background:rgb(" + c.join(",") + ");color:" + ((0.86 + 0.05) / (L + 0.05) >= (L + 0.05) / (0.004 + 0.05) ? "#f0efec" : "#0d0d0d");
+  }
+  const hourLbl = h => (h % 12 || 12) + (h < 12 ? "a" : "p"), hourLong = h => (h % 12 || 12) + (h < 12 ? " AM" : " PM");
+  function heatTable(g){
+    const rel = c => c.n && g.med ? (c.a - g.med) * 100 / g.med : null;
+    let maxAbs = 0;
+    g.cells.concat(g.hours).forEach(c => { const r = rel(c); if (r !== null) maxAbs = Math.max(maxAbs, Math.abs(r)); });
+    const cap = Math.min(25, Math.max(5, Math.ceil(maxAbs))), unit = g.src === "fah" ? "hourly sample" : "scan";
+    const cell = (c, day, h, first, cls) => {
+      const r = rel(c), where = day + " " + hourLong(h) + " CT";
+      cls = cls || "";
+      if (r === null) return '<td class="hm-na ' + cls + '" tabindex="' + (first ? 0 : -1) + '" data-d="' + esc(where + ": no data (n=0)") + '"><span aria-hidden="true">·</span><span class="sr">' + esc(where) + ": no data</span></td>";
+      const d = where + ": avg " + gold(c.a) + ", " + Math.abs(r).toFixed(1) + "% " + (r < 0 ? "below" : "above") + " the median, n=" + c.n + " " + unit + (c.n === 1 ? "" : "s");
+      return '<td class="' + cls + '" tabindex="' + (first ? 0 : -1) + '" style="' + heatStyle(r, cap) + '" data-d="' + esc(d) + '"><span aria-hidden="true">' + (Math.round(r) > 0 ? "+" : Math.round(r) < 0 ? "−" : "") + Math.abs(Math.round(r)) + '</span><span class="sr">' + esc(d) + "</span></td>";
+    };
+    let rows = "";
+    for (let h = 0; h < 24; h++) {
+      rows += '<tr><th scope="row"><span aria-hidden="true">' + hourLbl(h) + '</span><span class="sr">' + hourLong(h) + "</span></th>";
+      for (let w = 0; w < 7; w++) rows += cell(g.cells[w * 24 + h], WD[w], h, h === 0 && w === 0);
+      rows += cell(g.hours[h], "All days", h, false, "hm-all") + "</tr>";
+    }
+    const ok = g.hours.map((c, h) => ({h: h, r: rel(c), n: c.n})).filter(x => x.r !== null && x.n >= g.minN);
+    let best = "";
+    if (ok.length >= 2) {
+      const lo = ok.reduce((a, b) => b.r < a.r ? b : a), hi = ok.reduce((a, b) => b.r > a.r ? b : a);
+      best = '<p class="small">Cheapest CT hour (all days, n≥' + g.minN + "): <b>" + hourLong(lo.h) + "</b> " + pct(lo.r) + " (n=" + lo.n + ") · priciest: <b>" + hourLong(hi.h) + "</b> " + pct(hi.r) + " (n=" + hi.n + ")</p>";
+    } else best = '<p class="small ev-na">Cheapest/priciest hour: insufficient data (no hour with n≥' + g.minN + ")</p>";
+    const ns = g.cells.map(c => c.n).filter(n => n > 0), filled = ns.length;
+    const win = (g.t0 !== null ? esc(ctStamp(g.t0)) + " – " + esc(ctStamp(g.t1)) + " CT" : "window unknown") + " · " + EVN(g.pts) + " " + unit + "s" +
+      (g.f !== null ? " · fetched " + esc(ctStamp(g.f, true)) + " CT" : "") + " · " + filled + "/168 cells with data" + (filled ? ", n per cell " + Math.min.apply(null, ns) + "–" + Math.max.apply(null, ns) : "");
+    const srcTxt = g.src === "fah" ? "Forever AH 14-day hourly p10 price (else min), mean per CT weekday/hour" : "Our per-run Battle.net scans (min buyout), mean per CT weekday/hour — we scan only a few times a day, so most cells are empty";
+    return '<p class="small muted">' + esc(srcTxt) + ". " + win + ". Cell = % vs the " + (g.src === "fah" ? "14-day median" : "median of these scans") + " " + gold(g.med) + ".</p>" +
+      '<div class="hm-legend small" aria-hidden="true"><span>−' + cap + '% cheaper</span><i class="hm-ramp"></i><span>+' + cap + '% pricier</span><span class="hm-na hm-key">·</span><span>no data</span></div>' +
+      '<div class="tbl-wrap hm-wrap"><table class="hm" role="grid" aria-label="Intraday CT price heatmap: rows are CT hours, columns are weekdays plus all days. Arrow keys move between cells."><thead><tr><th scope="col"><span class="sr">CT hour</span><span aria-hidden="true">CT</span></th>' +
+      WD.map(d => '<th scope="col">' + d + "</th>").join("") + '<th scope="col" class="hm-all">All</th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
+      '<p class="hm-read small" aria-hidden="true">Hover, tap or focus a cell for its average, % vs median and sample count.</p>' + best;
+  }
+  let hmPromise = null;
+  function loadHeat(){
+    if (P.hm !== undefined) return Promise.resolve(P.hm);
+    if (!P.hmsrc) { P.hm = null; return Promise.resolve(null); }
+    if (!hmPromise) hmPromise = fetch(P.hmsrc, {cache: "force-cache"})
+      .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(j => { P.hm = (j && j.version === 1 && j.items && typeof j.items === "object") ? j : null; return P.hm; })
+      .catch(e => { hmPromise = null; throw e; });
+    return hmPromise;
+  }
+  function heatHTML(id, s, state){
+    const e = P.hm && P.hm.items ? P.hm.items[String(id)] : null;
+    let g = null;
+    try { g = gridFromHm(e) || (state === "loading" ? null : gridFromRuns(s.run)); } catch (err) { g = null; }
+    if (g) return (g.src === "runs" ? '<p class="small ev-na">' + (state === "failed" ? "The Forever AH hourly heatmap file could not be loaded"
+      : !P.hmsrc ? "No Forever AH hourly aggregates are stored yet (the next data run writes them)" : "No Forever AH hourly aggregate for this item in this snapshot") + "; showing our own scans instead.</p>" : "") + heatTable(g);
+    if (state === "loading") return '<p class="muted">Loading hourly heatmap…</p>';
+    const why = state === "failed" ? "the hourly heatmap file could not be loaded (offline?)"
+      : !P.hmsrc ? "no Forever AH hourly aggregates are stored yet (the next data run writes data/hourly_heatmap.json)"
+      : "this item has no Forever AH 14-day hourly history in this snapshot (hourly histories are fetched for screened candidates, raid consumables and tracked items, and kept while their 24h cache lasts)";
+    return '<p class="ev-na">Intraday heatmap: no data — ' + esc(why) + ", and fewer than 2 of our own scans (n=" + (s.run || []).length + ").</p>";
+  }
+  function wireHeat(root){
+    const tbl = root.querySelector("table.hm"), out = root.querySelector(".hm-read");
+    if (!tbl) return;
+    const show = td => { if (td && td.dataset.d && out) out.textContent = td.dataset.d; };
+    tbl.addEventListener("pointerover", e => show(e.target.closest("td")));
+    tbl.addEventListener("focusin", e => show(e.target.closest("td")));
+    tbl.addEventListener("click", e => { const td = e.target.closest("td"); if (td) td.focus(); });
+    tbl.addEventListener("keydown", e => {
+      const td = e.target.closest("td");
+      if (!td) return;
+      const tr = td.parentElement, ci = td.cellIndex, ri = tr.rowIndex, rows = tbl.rows;
+      let r = ri, c = ci;
+      if (e.key === "ArrowRight") c++; else if (e.key === "ArrowLeft") c--; else if (e.key === "ArrowDown") r++; else if (e.key === "ArrowUp") r--;
+      else if (e.key === "Home") c = 1; else if (e.key === "End") c = 8; else return;
+      e.preventDefault();
+      r = Math.max(1, Math.min(rows.length - 1, r)); c = Math.max(1, Math.min(8, c));
+      const nx = rows[r].cells[c];
+      if (nx) { td.tabIndex = -1; nx.tabIndex = 0; nx.focus(); show(nx); }
+    });
+  }
+  /* ---------------- Wave 6 UI: My Watchlist, Auctionator export, flip tracker ---------------- */
+  function showNote(id, text){ const n = document.getElementById(id); if (n) { n.textContent = text || ""; n.hidden = !text; } }
+  function saveWl(){ const err = LS.write(WL_KEY, wl); if (err || !LS.ok()) showNote("mywl-note", err || wlNote); return err; }
+  function saveFl(){ const err = LS.write(FL_KEY, fl); if (err || !LS.ok()) showNote("flip-note", err || flNote); return err; }
+  function syncStars(id){
+    // id: one item; null: every star on the page (single pass)
+    const sel = id === null ? ".wl-star" : '.wl-star[data-iid="' + String(id).replace(/\D/g, "") + '"]';
+    document.querySelectorAll(sel).forEach(b => {
+      const on = !!wlGet(b.dataset.iid), wide = b.classList.contains("wide"), nm = b.dataset.name || "item";
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.setAttribute("aria-label", (on ? "Remove " : "Add ") + nm + (on ? " from" : " to") + " My Watchlist");
+      b.textContent = starText(on, wide);
+    });
+  }
+  function wlToggle(id, name){
+    id = String(id);
+    if (!/^\d{1,9}$/.test(id)) return false;
+    const i = wl.items.findIndex(x => x.id === id);
+    if (i >= 0) wl.items.splice(i, 1);
+    else {
+      if (wl.items.length >= WL_MAX) { showNote("mywl-note", "My Watchlist holds at most " + WL_MAX + " items; remove one first."); return false; }
+      wl.items.push({id: id, name: cleanName(name) || "Item #" + id, added: today(), max: null});
+    }
+    saveWl(); syncStars(id); renderWl();
+    return i < 0;
+  }
+  let mktIdx = null;
+  function mktFacts(id){
+    if (!mktIdx) {
+      mktIdx = {};
+      const put = (k, o) => { if (k !== null && k !== undefined) mktIdx[String(k)] = Object.assign(mktIdx[String(k)] || {}, o); };
+      (P.opp || []).forEach(r => put(r.id, {p10: r.price, mv: r.mv}));
+      (P.full_ah || []).forEach(r => put(r.item_id, {minb: r.min_buyout}));
+      (P.crafts || []).forEach(r => put(r.item_id, {}));
+    }
+    const r = quantRec(id), m = mktIdx[String(id)] || null;
+    return {inScan: !!(r || m), r: r, m: m || {}};
+  }
+  let wlShown = false;
+  function renderWl(){
+    const body = document.getElementById("mywl-body");
+    if (!body || !wlShown) return;
+    const exp = document.getElementById("mywl-export");
+    if (exp) exp.disabled = !wl.items.length;
+    if (!wl.items.length) { body.innerHTML = '<p class="empty">Your watchlist is empty. Tap ☆ on any item row, card or in the item drawer to add it; it is saved in this browser only.</p>'; return; }
+    const act = document.activeElement, focusKey = act && act.dataset && act.dataset.iid && act.closest && act.closest("#mywl-body") ? act.className.split(" ")[0] + "|" + act.dataset.iid : "";
+    let missing = 0;
+    const rows = wl.items.map(it => {
+      const f = mktFacts(it.id), r = f.r || {}, tg = r.targets || {}, m = f.m;
+      if (!f.inScan) missing++;
+      const nowV = num(r.cur) !== null ? r.cur : num(m.minb) !== null ? m.minb : num(m.p10);
+      const nowSrc = num(r.cur) !== null || num(m.minb) !== null ? "min buyout" : num(m.p10) !== null ? "p10" : "";
+      const useMed14 = num(r.med14) !== null, med = useMed14 ? r.med14 : num(r.med7) !== null ? r.med7 : num(m.mv);
+      const medSrc = useMed14 ? "14d median (n=" + EVN(r.n14) + ")" : num(r.med7) !== null ? "7d median (n=" + EVN(r.n7) + ")" : num(m.mv) !== null ? "market value" : "";
+      const hasT = num(tg.sell) !== null && num(tg.buy) !== null && num(tg.net) !== null;
+      let mine = "";
+      if (it.max !== null) {
+        mine = hasT ? '<div class="reag">net at your max <b class="' + tone(tg.net + tg.buy - it.max) + '">' + gold(tg.net + tg.buy - it.max, true) + "</b>/u</div>" : '<div class="reag">no sell target to compare</div>';
+        if (nowV !== null && nowV !== undefined) mine += nowV <= it.max ? '<div class="reag pos">✓ now at or below your max</div>' : '<div class="reag">now ' + gold(nowV - it.max) + " above your max</div>";
+      }
+      const badge = f.inScan ? "" : ' <span class="badge neutral" title="Not in this snapshot\'s dashboard data (quant records, market radar, full-AH signals). It stays on your list; values return when it reappears.">○ Not in this scan</span>';
+      return "<tr" + drAttrs(it.id, it.name) + '><td data-label="Item"><div class="on-val"><b>' + esc(it.name) + "</b>" + badge + drBtn(it.id, it.name) +
+        (it.added ? '<div class="reag">added ' + esc(it.added) + "</div>" : "") + "</div></td>" +
+        '<td data-label="Now" class="num"><div class="on-val">' + (nowSrc ? gold(nowV) + '<div class="reag">' + nowSrc + "</div>" : "—") + "</div></td>" +
+        '<td data-label="Median" class="num"><div class="on-val">' + (medSrc ? gold(med) + '<div class="reag">' + medSrc + "</div>" : "—") + "</div></td>" +
+        '<td data-label="Buy → sell target" class="num"><div class="on-val">' + (hasT ? gold(tg.buy) + " → " + gold(tg.sell) : '<span class="ev-na">' + (f.r ? "insufficient data (n=" + EVN(r.n7 || 0) + " days in 7d)" : "—") + "</span>") + "</div></td>" +
+        '<td data-label="Net / unit after 5% cut" class="num ' + (hasT ? tone(tg.net) : "") + '"><div class="on-val">' + (hasT ? "<b>" + gold(tg.net, true) + '</b><div class="reag">ROI ' + pct(tg.roi_pct) + "</div>" : "—") + "</div></td>" +
+        '<td data-label="Your max buy"><div class="on-val"><input type="text" class="wl-max" inputmode="decimal" autocomplete="off" data-iid="' + esc(it.id) + '" value="' + esc(copperInput(it.max)) + '" placeholder="e.g. 12.5" aria-label="Your max buy price for ' + esc(it.name) + ' in gold per unit">' + mine + "</div></td>" +
+        '<td data-label=""><button type="button" class="btn small-btn wl-rm" data-iid="' + esc(it.id) + '" aria-label="Remove ' + esc(it.name) + ' from My Watchlist">Remove</button></td></tr>';
+    }).join("");
+    body.innerHTML = '<div class="tbl-wrap"><table class="data on-table mywl-table"><thead><tr><th>Item</th><th class="num">Now</th><th class="num">Median</th><th class="num">Buy → sell target</th><th class="num">Net / unit (5% cut)</th><th>Your max buy (g)</th><th><span class="sr">Remove</span></th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
+      '<p class="small muted">' + wl.items.length + " item" + (wl.items.length === 1 ? "" : "s") + (missing ? " · " + missing + " not in this scan" : "") + " · max buy accepts 12.5, 12g 50s or 75s; net at your max = sell × 0.95 − your max.</p>";
+    if (focusKey) {
+      const parts = focusKey.split("|"), el = body.querySelector("." + parts[0] + '[data-iid="' + parts[1] + '"]');
+      if (el) el.focus();
+    }
+  }
+  function exportWl(){
+    const useT = !!(document.getElementById("mywl-tgt") || {}).checked;
+    const ex = aucList(wl.items.map(it => {
+      let mx = it.max;
+      if (mx === null && useT) { const r = quantRec(it.id), b = r && r.targets ? num(r.targets.buy) : null; if (b) mx = b; }
+      return {name: it.name, max: mx};
+    }));
+    const box = document.getElementById("mywl-export-box"), ta = document.getElementById("mywl-export-text"), msg = document.getElementById("mywl-export-msg");
+    if (!ta || !msg) return ex;
+    ta.value = ex.text; box.hidden = !ex.text;
+    const info = ex.n + " search" + (ex.n === 1 ? "" : "es") + " · " + ex.priced + " with a max price" + (ex.partial.length ? " · partial-name search (name contains ^ ; or \"): " + ex.partial.join(", ") : "");
+    if (!ex.text) { msg.textContent = "Nothing to export."; return ex; }
+    const fallback = () => {
+      ta.focus(); ta.select();
+      let ok = false;
+      try { ok = document.execCommand && document.execCommand("copy"); } catch (e) { ok = false; }
+      msg.textContent = (ok ? "Copied ✓ " : "Selected: press Ctrl+C / ⌘C (or long-press → Copy). ") + info;
+    };
+    if (typeof navigator !== "undefined" && navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(ex.text).then(() => { msg.textContent = "Copied ✓ " + info + ". In game: Auctionator → Shopping → Import → paste."; }, fallback);
+    else fallback();
+    return ex;
+  }
+  if (document.getElementById("mywl-body")) {
+    whenVisible("my-watchlist", () => { wlShown = true; showNote("mywl-note", wlNote); renderWl(); });
+    const wlBody = document.getElementById("mywl-body");
+    wlBody.addEventListener("change", e => {
+      const inp = e.target.closest ? e.target.closest(".wl-max") : null;
+      if (!inp) return;
+      const it = wlGet(inp.dataset.iid), c = parseCopper(inp.value);
+      if (!it) return;
+      if (c !== null && !(isCopper(c, PRICE_MAX))) { inp.setAttribute("aria-invalid", "true"); showNote("mywl-note", "Max buy: use gold like 12.5 or 12g 50s (up to 100,000g)."); return; }
+      inp.removeAttribute("aria-invalid");
+      it.max = c && c > 0 ? c : null;
+      saveWl(); renderWl();
+    });
+    wlBody.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.classList && e.target.classList.contains("wl-max")) e.target.blur(); });
+    wlBody.addEventListener("click", e => {
+      const b = e.target.closest ? e.target.closest(".wl-rm") : null;
+      if (b) { const it = wlGet(b.dataset.iid); if (it) wlToggle(it.id, it.name); }
+    });
+    const exb = document.getElementById("mywl-export");
+    if (exb) exb.addEventListener("click", exportWl);
+  }
+  document.addEventListener("click", e => {
+    const b = e.target.closest ? e.target.closest(".wl-star") : null;
+    if (!b) return;
+    e.preventDefault();
+    wlToggle(b.dataset.iid, b.dataset.name);
+  });
+  // stars next to every server-rendered ⤢ button (JS-rendered rows get theirs from drBtn)
+  document.querySelectorAll(".dr-open").forEach(b => {
+    if (b.nextElementSibling && b.nextElementSibling.classList.contains("wl-star")) return;
+    const host = b.closest("[data-iid]:not(.dr-open)");
+    b.insertAdjacentHTML("afterend", starBtn(b.dataset.iid, host ? host.dataset.name : (b.getAttribute("aria-label") || "").replace(/^Item details: /, "")));
+  });
+
+  /* flip tracker */
+  let flShown = false, flEdit = "", flUndo = null, delTimers = {};
+  const FL_FIELDS = '<form id="fl-form" class="fl-form" novalidate>' +
+    '<div><label for="fl-item">Item</label><input id="fl-item" maxlength="100" autocomplete="off" required></div>' +
+    '<div><label for="fl-qty">Qty</label><input id="fl-qty" inputmode="numeric" value="1" autocomplete="off"></div>' +
+    '<div><label for="fl-buy">Buy each (g)</label><input id="fl-buy" inputmode="decimal" placeholder="12.5 or 12g 50s" autocomplete="off"></div>' +
+    '<div><label for="fl-sell">Sell each (g) <span class="muted">optional</span></label><input id="fl-sell" inputmode="decimal" placeholder="blank while open" autocomplete="off"></div>' +
+    '<div><label for="fl-date">Date</label><input id="fl-date" type="date"></div>' +
+    '<div><label for="fl-status">Status</label><select id="fl-status"><option value="open">Open (holding)</option><option value="sold">Sold</option></select></div>' +
+    '<div class="fl-act"><button type="submit" class="btn primary" id="fl-save">Add flip</button><button type="button" class="btn" id="fl-cancel" hidden>Cancel edit</button></div>' +
+    '<p class="fl-err" id="fl-err" role="alert"></p></form>';
+  function flipShell(){
+    return '<div id="fl-stats"></div>' + FL_FIELDS + '<div id="fl-table"></div>' +
+      '<details class="fl-more"><summary>Bankroll, goal &amp; backup</summary><div class="fl-form">' +
+      '<div><label for="fl-start">Starting bankroll (g)</label><input id="fl-start" inputmode="decimal" autocomplete="off"></div>' +
+      '<div><label for="fl-goal">Goal (g)</label><input id="fl-goal" inputmode="decimal" autocomplete="off"></div>' +
+      '<div class="fl-act"><button type="button" class="btn" id="fl-set">Save bankroll &amp; goal</button></div></div>' +
+      '<div class="toolbar"><button type="button" class="btn" id="fl-export">⇩ Export backup (JSON)</button>' +
+      '<label class="btn fl-file">⇧ Import backup…<input type="file" id="fl-import" accept="application/json,.json" class="sr"></label>' +
+      '<button type="button" class="btn" id="fl-undo" hidden>Undo import</button><span class="small muted" id="fl-io" role="status" aria-live="polite"></span></div>' +
+      '<p class="small muted">The backup is a plain JSON file saved to your device; importing replaces this browser\'s flip log after checking every entry.</p></details>' +
+      '<p class="small muted">These are your own manual records. The dashboard never buys, posts or bids; it only does the math on what you enter.</p>';
+  }
+  function statTile(lbl, val, cls, sub){ return '<div class="sc-stat"><span class="sc-lbl">' + lbl + '</span><b class="sc-val sc-val-sm ' + (cls || "") + '">' + val + "</b>" + (sub ? '<span class="reag">' + sub + "</span>" : "") + "</div>"; }
+  function renderFlips(){
+    if (!flShown) return;
+    Object.keys(delTimers).forEach(k => clearTimeout(delTimers[k]));
+    delTimers = {};  // fresh Delete buttons always need their own confirm click
+    const st = flipStats(fl), statsEl = document.getElementById("fl-stats"), tbl = document.getElementById("fl-table");
+    if (!statsEl || !tbl) return;
+    const prog = st.progressPct, bar = prog === null ? 0 : Math.max(0, Math.min(100, prog));
+    statsEl.innerHTML = '<div class="sc-grid fl-grid">' +
+      statTile("Bankroll", gold(st.bankroll), "", "start " + gold(fl.start) + " + realized") +
+      statTile("Cash on hand", gold(st.cash), st.cash < 0 ? "neg" : "", "bankroll − open positions") +
+      statTile("Tied up (open)", gold(st.openCost), "", st.open + " open position" + (st.open === 1 ? "" : "s")) +
+      statTile("Realized profit", gold(st.realized, true), tone(st.realized), "after the 5% AH cut") +
+      statTile("ROI (sold)", st.roiPct === null ? "—" : pct(st.roiPct), tone(st.roiPct), "on " + gold(st.soldCost) + " cost") +
+      statTile("Win rate", st.winPct === null ? "—" : st.winPct.toFixed(0) + "%", "", st.wins + "/" + st.sold + " sold flips (n=" + st.sold + ")") +
+      statTile("To goal", st.toGoal > 0 ? gold(st.toGoal) : "Reached ✓", st.toGoal > 0 ? "" : "pos", "goal " + gold(fl.goal)) + "</div>" +
+      '<div class="fl-prog"><div class="fl-prog-lbl small"><span>' + gold(fl.start) + " → " + gold(fl.goal) + '</span><b>' + (prog === null ? "goal must be above the starting bankroll" : prog.toFixed(1) + "%") + "</b></div>" +
+      '<div class="scan-progress" role="progressbar" aria-label="Progress from starting bankroll to goal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + bar.toFixed(1) + '"><div style="width:' + bar.toFixed(1) + '%"></div></div></div>';
+    const list = fl.flips.map((f, i) => ({f: f, i: i})).sort((a, b) => a.f.date < b.f.date ? 1 : a.f.date > b.f.date ? -1 : b.i - a.i);
+    tbl.innerHTML = list.length ? '<div class="tbl-wrap"><table class="data on-table fl-table"><thead><tr><th>Date</th><th>Item</th><th class="num">Qty</th><th class="num">Buy each</th><th class="num">Sell each</th><th class="num">Cost</th><th class="num">Net after cut</th><th class="num">Profit</th><th>Status</th><th><span class="sr">Actions</span></th></tr></thead><tbody>' +
+      list.map(x => {
+        const f = x.f, c = flipCalc(f), sold = f.status === "sold";
+        return '<tr><td data-label="Date">' + esc(f.date) + '</td><td data-label="Item"><b>' + esc(f.item) + "</b></td>" +
+          '<td data-label="Qty" class="num">' + f.qty.toLocaleString("en-US") + '</td><td data-label="Buy each" class="num">' + gold(f.buy) + "</td>" +
+          '<td data-label="Sell each" class="num">' + (f.sell === null ? "—" : gold(f.sell)) + '</td><td data-label="Cost" class="num">' + gold(c.cost) + "</td>" +
+          '<td data-label="Net after cut" class="num"><div class="on-val">' + (c.net === null ? "—" : gold(c.net) + '<div class="reag">cut ' + gold(c.cut) + "</div>") + "</div></td>" +
+          '<td data-label="Profit" class="num ' + (c.profit === null ? "" : tone(c.profit)) + '"><div class="on-val">' + (c.profit === null ? "—" : "<b>" + gold(c.profit, true) + "</b>" + (sold ? "" : '<div class="reag">planned, not counted</div>')) + "</div></td>" +
+          '<td data-label="Status"><span class="badge ' + (sold ? "good" : "info") + '">' + (sold ? "● Sold" : "◷ Open") + "</span></td>" +
+          '<td data-label=""><span class="fl-btns"><button type="button" class="btn small-btn fl-ed" data-fid="' + esc(f.id) + '" aria-label="Edit ' + esc(f.item) + " flip of " + esc(f.date) + '">Edit</button>' +
+          '<button type="button" class="btn small-btn danger fl-del" data-fid="' + esc(f.id) + '" aria-label="Delete ' + esc(f.item) + " flip of " + esc(f.date) + '">Delete</button></span></td></tr>';
+      }).join("") + "</tbody></table></div>"
+      : '<p class="empty">No flips logged yet. Add one above, or use “Log this flip” in an item drawer.</p>';
+  }
+  function flipForm(f){
+    const v = (id, x) => { const el = document.getElementById(id); if (el) el.value = x; };
+    v("fl-item", f.item || ""); v("fl-qty", String(f.qty || 1)); v("fl-buy", copperInput(f.buy)); v("fl-sell", f.sell === null || f.sell === undefined ? "" : copperInput(f.sell));
+    v("fl-date", f.date || today()); v("fl-status", f.status || "open");
+    flEdit = f.id || "";
+    const save = document.getElementById("fl-save"), cancel = document.getElementById("fl-cancel");
+    if (save) save.textContent = flEdit ? "Save changes" : "Add flip";
+    if (cancel) cancel.hidden = !flEdit;
+    const err = document.getElementById("fl-err"); if (err) err.textContent = "";
+  }
+  function readFlipForm(){
+    const val = id => { const el = document.getElementById(id); return el ? el.value : ""; };
+    const qtyS = val("fl-qty").trim(), buy = parseCopper(val("fl-buy")), sell = parseCopper(val("fl-sell"));
+    if (buy === null || Number.isNaN(buy)) return [null, "Buy each: enter gold like 12.5 or 12g 50s."];
+    if (Number.isNaN(sell)) return [null, "Sell each: enter gold like 14 or 14g 20s, or leave it blank."];
+    const res = checkFlip({item: val("fl-item"), qty: /^\d{1,6}$/.test(qtyS) ? +qtyS : NaN, buy: buy, sell: sell, date: val("fl-date"), status: val("fl-status")}, 0);
+    return res[0] ? res : [null, res[1].replace(/^Entry 1: /, "")];
+  }
+  function ensureFlips(){
+    const body = document.getElementById("flip-body");
+    if (!body || flShown) return !!body;
+    flShown = true;
+    body.innerHTML = flipShell();
+    showNote("flip-note", flNote);
+    flipForm({});
+    const st = document.getElementById("fl-start"), gl = document.getElementById("fl-goal");
+    if (st) st.value = copperInput(fl.start);
+    if (gl) gl.value = copperInput(fl.goal);
+    document.getElementById("fl-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const res = readFlipForm(), err = document.getElementById("fl-err");
+      if (!res[0]) { err.textContent = res[1]; return; }
+      const f = res[0], i = flEdit ? fl.flips.findIndex(x => x.id === flEdit) : -1;
+      if (i < 0 && fl.flips.length >= FL_MAX) { err.textContent = "The log holds at most " + FL_MAX + " flips; export and delete old ones first."; return; }
+      if (i >= 0) { f.id = flEdit; fl.flips[i] = f; } else { f.id = newFlipId(new Set(fl.flips.map(x => x.id))); fl.flips.push(f); }
+      saveFl(); flipForm({date: f.date}); renderFlips();
+      document.getElementById("fl-io").textContent = (i >= 0 ? "Saved changes to " : "Logged ") + f.item + ".";
+      document.getElementById("fl-item").focus();
+    });
+    document.getElementById("fl-cancel").addEventListener("click", () => flipForm({}));
+    document.getElementById("fl-table").addEventListener("click", e => {
+      const ed = e.target.closest(".fl-ed"), del = e.target.closest(".fl-del");
+      if (ed) { const f = fl.flips.find(x => x.id === ed.dataset.fid); if (f) { flipForm(f); document.getElementById("fl-item").focus(); } return; }
+      if (!del) return;
+      const id = del.dataset.fid;
+      if (!delTimers[id]) {  // two-step delete: no blocking confirm() dialog
+        del.textContent = "Confirm delete";
+        delTimers[id] = setTimeout(() => { delete delTimers[id]; if (document.contains(del)) del.textContent = "Delete"; }, 5000);
+        return;
+      }
+      clearTimeout(delTimers[id]); delete delTimers[id];
+      const i = fl.flips.findIndex(x => x.id === id);
+      if (i >= 0) { const gone = fl.flips.splice(i, 1)[0]; saveFl(); if (flEdit === id) flipForm({}); renderFlips(); document.getElementById("fl-io").textContent = "Deleted " + gone.item + " (" + gone.date + ")."; }
+    });
+    document.getElementById("fl-set").addEventListener("click", () => {
+      const s = parseCopper(st.value), g = parseCopper(gl.value), io = document.getElementById("fl-io");
+      if (!isCopper(s) || !isCopper(g) || s === null || g === null) { io.textContent = "Bankroll and goal: enter gold like 250 or 900."; return; }
+      fl.start = s; fl.goal = g; saveFl(); renderFlips();
+      io.textContent = "Saved: " + gold(s) + " → " + gold(g) + (g > s ? "." : " (the goal should be above the starting bankroll).");
+    });
+    document.getElementById("fl-export").addEventListener("click", () => {
+      const data = JSON.stringify({app: "fahd-flip-tracker", v: 1, exported_at: new Date().toISOString(), start: fl.start, goal: fl.goal, flips: fl.flips}, null, 1);
+      try {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([data], {type: "application/json"}));
+        a.download = "fahd-flips-" + today() + ".json";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        document.getElementById("fl-io").textContent = "Backup saved (" + fl.flips.length + " flips).";
+      } catch (e) { document.getElementById("fl-io").textContent = "Could not create the download in this browser."; }
+    });
+    document.getElementById("fl-import").addEventListener("change", e => {
+      const file = e.target.files && e.target.files[0], io = document.getElementById("fl-io");
+      e.target.value = "";
+      if (!file) return;
+      if (file.size > 2000000) { io.textContent = "Import rejected: file is larger than 2 MB."; return; }
+      const rd = new FileReader();
+      rd.onerror = () => { io.textContent = "Import failed: the file could not be read."; };
+      rd.onload = () => {
+        const res = importFlips(String(rd.result || ""));
+        io.textContent = res.error ? "Import rejected, nothing changed: " + res.error + "." : "Imported " + res.n + " flips (replaced " + res.replaced + ").";
+        document.getElementById("fl-undo").hidden = !!res.error || !flUndo;
+      };
+      rd.readAsText(file);
+    });
+    document.getElementById("fl-undo").addEventListener("click", e => {
+      if (!flUndo) return;
+      fl = flUndo; flUndo = null; saveFl(); renderFlips();
+      st.value = copperInput(fl.start); gl.value = copperInput(fl.goal);
+      e.target.hidden = true;
+      document.getElementById("fl-io").textContent = "Import undone.";
+    });
+    renderFlips();
+    return true;
+  }
+  function importFlips(text){
+    let o;
+    try { o = JSON.parse(text); } catch (e) { return {error: "not valid JSON"}; }
+    const res = normFlipsStrict(o, true);
+    if (res.error) return res;
+    flUndo = fl;
+    const replaced = fl.flips.length;
+    fl = res.state; saveFl(); renderFlips();
+    const st = document.getElementById("fl-start"), gl = document.getElementById("fl-goal");
+    if (st) st.value = copperInput(fl.start);
+    if (gl) gl.value = copperInput(fl.goal);
+    return {n: fl.flips.length, replaced: replaced};
+  }
+  function logFlipFromDrawer(id, name){
+    if (!ensureFlips()) return;
+    const r = quantRec(id), b = r && r.targets ? num(r.targets.buy) : null;
+    closeDrawer();
+    flipForm({item: cleanName(name), qty: 1, buy: b === null ? undefined : b, date: today(), status: "open"});
+    const sec = document.getElementById("flip-tracker");
+    if (sec && sec.scrollIntoView) sec.scrollIntoView({block: "start"});
+    const io = document.getElementById("fl-io");
+    if (io) io.textContent = b === null ? "Prefilled " + cleanName(name) + " (no buy target in this snapshot: enter what you paid)." : "Prefilled " + cleanName(name) + " at the buy target " + gold(b) + "; change it to what you actually paid.";
+    const q = document.getElementById("fl-qty");
+    if (q) { q.focus(); if (q.select) q.select(); }
+  }
+  if (document.getElementById("flip-body")) whenVisible("flip-tracker", ensureFlips);
+  window.addEventListener("storage", e => {  // another tab changed our data: reload it
+    if (e.key === WL_KEY) { const r = loadUserData(WL_KEY, normWl, "watchlist"); wl = r.data; renderWl(); syncStars(null); }
+    if (e.key === FL_KEY) { const r = loadUserData(FL_KEY, normFlips, "flip log"); fl = r.data; renderFlips(); }
+  });
   window.__fahd = {unpack: unpack, cmpVals: cmpVals, cellKey: cellKey, overBudget: c => overBudget(c), setBudget: setBudget,
-                   debounce: debounce, openDrawer: openDrawer, closeDrawer: closeDrawer, drawerSeries: drawerSeries, quantRec: quantRec};
+                   debounce: debounce, openDrawer: openDrawer, closeDrawer: closeDrawer, drawerSeries: drawerSeries, quantRec: quantRec,
+                   w6: {parseCopper: parseCopper, copperInput: copperInput, aucGold: aucGold, aucTerm: aucTerm, aucList: aucList, cut5: cut5,
+                        flipCalc: flipCalc, flipStats: flipStats, normFlipsStrict: normFlipsStrict, normWl: normWl, importFlips: importFlips,
+                        wl: () => wl, fl: () => fl, wlNote: () => wlNote, flNote: () => flNote, wlToggle: wlToggle, storageOk: LS.ok,
+                        gridFromHm: gridFromHm, gridFromRuns: gridFromRuns, heatTable: heatTable, heatStyle: heatStyle, ctWdHour: ctWdHour, starBtn: starBtn, exportWl: exportWl}};
 })();
 """
 
@@ -3622,6 +4379,8 @@ def build_page(d: dict, a: dict, sc: dict, history: dict | None = None, bt: dict
 {render_highlights(d)}
 {render_kpis(d, sc)}
 {render_overnight(d, a)}
+{render_my_watchlist()}
+{render_flip_tracker()}
 {render_actions(a)}
 {render_audit_traps(a)}
 {render_full_ah_scanner(d)}
@@ -3641,6 +4400,9 @@ def build_page(d: dict, a: dict, sc: dict, history: dict | None = None, bt: dict
     drawer_hist["fd"] = payload_obj.pop("fd")
     payload_obj["hsrc"] = f"data/{DRAWER_HISTORY_NAME}?v={re.sub(r'[^0-9A-Za-z]', '', build_marker(d))}"
     payload_obj["hn"] = len(drawer_hist["items"])
+    hm = load(HEATMAP_PATH, None) if HEATMAP_PATH.exists() else None
+    if isinstance(hm, dict) and isinstance(hm.get("items"), dict) and hm["items"]:
+        payload_obj["hmsrc"] = f"data/{HEATMAP_PATH.name}?v={re.sub(r'[^0-9A-Za-z]', '', build_marker(d))}"
     payload = embed_json(pack(payload_obj))
     desc = "WoW: Forever v3 hybrid gold dashboard for US PvE Alliance (us-111): Battle.net 100% Full-AH + Forever AH, Gemini screen + adversarial audit, 14-30d cycle timing, and self-grading scorecard."
     return f"""<!doctype html>

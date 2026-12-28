@@ -1229,6 +1229,86 @@ def compute_cycle_metrics(
     return out_cm
 
 
+# Wave 6 drawer heatmap: compact CT weekday x hour aggregates of the 14d hourly histories this run already
+# fetched (no extra requests), lazily loaded by the page from data/hourly_heatmap.json.
+HEATMAP_NAME = "hourly_heatmap.json"
+HEATMAP_VERSION = 1
+HEATMAP_CELLS = 7 * 24  # index = CT weekday (0 = Mon) * 24 + CT hour
+
+
+def hourly_heatmap(points: list[dict] | None, fetched_at: str) -> dict | None:
+    """{"f": fetch time, "t0"/"t1": first/last hourly point (UTC), "pts": points used, "med": median of all
+    points, "a": mean price per cell (copper, 0 = no data), "n": samples per cell, "ha"/"hn": the same per CT
+    hour over all weekdays}. Same price series as compute_cycle_metrics (best_price: p10, else min, else
+    median) and the same >= 24 point minimum."""
+    parsed = []
+    for p in points or []:
+        dt, pr = parse_ts(p.get("ts")), best_price(p)
+        if dt and pr and pr > 0:
+            parsed.append((dt, float(pr)))
+    if len(parsed) < 24:
+        return None
+    parsed.sort(key=lambda x: x[0])
+    sums, counts = [0.0] * HEATMAP_CELLS, [0] * HEATMAP_CELLS
+    h_sums, h_counts = [0.0] * 24, [0] * 24
+    for dt, pr in parsed:
+        ct_dt = dt.astimezone(CT)
+        k = ct_dt.weekday() * 24 + ct_dt.hour
+        sums[k] += pr
+        counts[k] += 1
+        h_sums[ct_dt.hour] += pr
+        h_counts[ct_dt.hour] += 1
+    fmt = "%Y-%m-%dT%H:%M:%SZ"
+    return {
+        "f": fetched_at,
+        "t0": parsed[0][0].astimezone(timezone.utc).strftime(fmt),
+        "t1": parsed[-1][0].astimezone(timezone.utc).strftime(fmt),
+        "pts": len(parsed),
+        "med": int(round(percentile(sorted(pr for _, pr in parsed), 0.5))),
+        "a": [int(round(s / c)) if c else 0 for s, c in zip(sums, counts)],
+        "n": counts,
+        "ha": [int(round(s / c)) if c else 0 for s, c in zip(h_sums, h_counts)],
+        "hn": h_counts,
+    }
+
+
+def update_hourly_heatmaps(prev_file: dict | None, hourly_raw: dict, cycle_metrics: dict) -> dict:
+    """Heatmap entries for every item whose hourly cycle metric is on the page: fresh ones from this run's
+    hourly histories, and cached ones (Wave 5 reuse) from the previous file only while the entry belongs to
+    the same fetch (`f` == the metric's fetched_at). Everything else is dropped, so the heatmap never shows
+    data older than the cycle metric it sits next to."""
+    prev_items = (prev_file or {}).get("items") if isinstance(prev_file, dict) and prev_file.get("version") == HEATMAP_VERSION else None
+    prev_items = prev_items if isinstance(prev_items, dict) else {}
+    items: dict[str, dict] = {}
+    for iid, pts in hourly_raw.items():
+        cm = cycle_metrics.get(str(iid))
+        if pts and isinstance(cm, dict) and cm.get("resolution") == "hour" and cm.get("source") == HOURLY_SOURCE:
+            hm = hourly_heatmap(pts, cm.get("fetched_at") or "")
+            if hm:
+                items[str(iid)] = hm
+    for key, cm in cycle_metrics.items():
+        if key in items or not (isinstance(cm, dict) and cm.get("resolution") == "hour" and cm.get("fetched_at")):
+            continue
+        old = prev_items.get(key)
+        if (isinstance(old, dict) and old.get("f") == cm["fetched_at"] and isinstance(old.get("a"), list)
+                and isinstance(old.get("n"), list) and len(old["a"]) == len(old["n"]) == HEATMAP_CELLS
+                and isinstance(old.get("ha"), list) and isinstance(old.get("hn"), list) and len(old["ha"]) == len(old["hn"]) == 24):
+            items[key] = old
+    return {
+        "version": HEATMAP_VERSION,
+        "tz": "America/Chicago",
+        "price": "Forever AH hourly p10 unit price (else min, else median); cell = mean of the hourly points in that CT weekday/hour",
+        "items": {k: items[k] for k in sorted(items, key=int)},
+    }
+
+
+def write_hourly_heatmaps(hourly_raw: dict, cycle_metrics: dict) -> int:
+    path = DATA_DIR / HEATMAP_NAME
+    hm = update_hourly_heatmaps(load_json(path, {}), hourly_raw, cycle_metrics)
+    path.write_text(json.dumps(hm, separators=(",", ":")) + "\n", encoding="utf-8")
+    return len(hm["items"])
+
+
 def price_by_date(history: dict, key: str) -> dict:
     return {p["date"]: p["price"] for p in history.get(key, {}).get("points", []) if p.get("price")}
 
@@ -2688,6 +2768,14 @@ def main() -> int:
             pass
 
     OUT_PATH.write_text(quant_engine.dump_latest_json(out), encoding="utf-8")
+    try:
+        log(f"hourly heatmap: {write_hourly_heatmaps(hourly_raw, cycle_metrics)} item(s) in data/{HEATMAP_NAME}")
+    except Exception as e:  # noqa: BLE001
+        log(f"WARN hourly heatmap not written ({bnet_ah.sanitize_error(e, bnet_secrets)}); removing the old file")
+        try:  # an old file would no longer match this run's cycle metrics: show no heatmap rather than stale cells
+            (DATA_DIR / HEATMAP_NAME).unlink(missing_ok=True)
+        except OSError:
+            pass
     log(
         "[phase] summary: " + ", ".join(f"{k}={v:.1f}s" for k, v in timer.durations.items())
         + f" | forever_ah total={fah_elapsed:.1f}s ({GATE.requests} requests, {GATE.backoffs} backoffs)"

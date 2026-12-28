@@ -144,14 +144,15 @@ class StaticHtmlTests(unittest.TestCase):
     def test_main_writes_build_json(self):
         with tempfile.TemporaryDirectory() as td:
             out, marker = Path(td) / "index.html", Path(td) / "build.json"
-            orig = (bd.OUT_PATH, bd.BUILD_MARKER_PATH, bd.load)
+            # every path main() writes points into the temp dir (the real data/backtest.json must never change)
+            orig = (bd.OUT_PATH, bd.BUILD_MARKER_PATH, bd.BACKTEST_PATH, bd.load)
             data = sample_data()
             try:
-                bd.OUT_PATH, bd.BUILD_MARKER_PATH = out, marker
+                bd.OUT_PATH, bd.BUILD_MARKER_PATH, bd.BACKTEST_PATH = out, marker, Path(td) / "backtest.json"
                 bd.load = lambda path, default: data if path == bd.LATEST_PATH else default
                 self.assertEqual(bd.main(), 0)
             finally:
-                bd.OUT_PATH, bd.BUILD_MARKER_PATH, bd.load = orig
+                bd.OUT_PATH, bd.BUILD_MARKER_PATH, bd.BACKTEST_PATH, bd.load = orig
             self.assertEqual(json.loads(marker.read_text())["generated_at_utc"], "2026-12-28T00:50:11Z")
             self.assertIn('id="scan-run"', out.read_text())
 
