@@ -27,6 +27,12 @@ OUT_PATH = ROOT / "index.html"
 CHART_JS = "https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"
 TITLE = "WoW: Forever Gold Dashboard v3 · US PvE Alliance (us-111)"
 
+GH_REPO = "DylanJamesAlbers/wow-forever-ah-dashboard"
+GH_WORKFLOW = "update-ah.yml"
+GH_ACTIONS_URL = f"https://github.com/{GH_REPO}/actions/workflows/{GH_WORKFLOW}"
+GH_PAT_NEW_URL = "https://github.com/settings/personal-access-tokens/new"
+BUILD_MARKER_PATH = ROOT / "data" / "build.json"
+
 SERIES = ["#3987e5", "#d95926", "#199e70", "#c98500", "#d55181", "#008300"]
 
 CD_CHART = [("mooncloth", "Mooncloth"), ("arcanite_bar", "Arcanite Bar"), ("legionite_bar", "Legionite Bar")]
@@ -257,8 +263,84 @@ def render_header(d: dict, a: dict) -> str:
     <div><dt>Data Source Mode</dt><dd>{scan_badge}</dd></div>
     <div><dt>Gemini Pipeline</dt><dd>{model_html}</dd></div>
   </dl>
+  {render_scan_bar(d)}
   {stale_html}
 </header>"""
+
+
+def build_marker(d: dict) -> str:
+    """Identifier of the data snapshot this page was built from (used to detect a newer deploy)."""
+    return str(d.get("generated_at_utc") or d.get("as_of") or "")
+
+
+def ct_label(s) -> str:
+    """'2026-12-27 18:50 CST' -> '2026-12-27 18:50 CT'."""
+    return re.sub(r"\s+C[SD]T$", " CT", str(s or "").strip()) or "—"
+
+
+def render_scan_bar(d: dict) -> str:
+    scan = d.get("market_scan_stats") or {}
+    dur = scan.get("fetch_duration_s")
+    dur_txt = f"{dur:.0f}s" if isinstance(dur, (int, float)) else "—"
+    gen = build_marker(d)
+    return f"""
+  <div class="scanbar" id="scanbar">
+    <div class="fresh" aria-label="Data freshness">
+      <span>Last scan <b><time id="scan-last" datetime="{esc(gen)}">{esc(ct_label(d.get("generated_at_ct")))}</time></b></span>
+      <span id="fresh-pill" class="badge neutral" title="Fresh &lt; 8h · Aging &lt; 16h · Stale older">◷ Freshness —</span>
+      <span title="Data fetch duration for the last scan">Fetch <b>{esc(dur_txt)}</b></span>
+      <span id="scan-lastrun" hidden title="Total GitHub Actions run duration of the last completed scan">Last run <b id="scan-lastrun-dur">—</b></span>
+    </div>
+    <div class="scan-actions">
+      <button type="button" class="btn scan-btn" id="scan-run" aria-describedby="scan-status-text">▶ Run Scan Now</button>
+      <button type="button" class="btn icon-btn" id="scan-gear" aria-haspopup="dialog" aria-controls="scan-settings" aria-label="Scan settings" title="Scan settings">⚙</button>
+      <noscript><a class="btn" href="{GH_ACTIONS_URL}" rel="noopener">Open GitHub Actions</a></noscript>
+    </div>
+    <div class="scan-status" id="scan-status" hidden>
+      <div class="scan-status-row">
+        <span id="scan-pill" class="badge info">● Idle</span>
+        <span id="scan-status-text" role="status" aria-live="polite"></span>
+        <span class="scan-status-links">
+          <a id="scan-run-link" href="{GH_ACTIONS_URL}" target="_blank" rel="noopener noreferrer" hidden>View run ↗</a>
+          <button type="button" class="btn small-btn primary" id="scan-reload" hidden>Reload now</button>
+          <button type="button" class="btn small-btn" id="scan-dismiss" aria-label="Dismiss scan status" hidden>Dismiss</button>
+        </span>
+      </div>
+      <div class="scan-progress" id="scan-progress" role="progressbar" aria-label="Scan progress" aria-valuemin="0" aria-valuemax="100"><div id="scan-bar"></div></div>
+    </div>
+  </div>"""
+
+
+def render_scan_settings() -> str:
+    return f"""
+<dialog class="modal" id="scan-settings" aria-labelledby="scan-settings-h" aria-describedby="scan-settings-desc">
+  <div class="modal-inner">
+    <div class="modal-head">
+      <h2 id="scan-settings-h">Scan settings</h2>
+      <button type="button" class="btn icon-btn" data-close aria-label="Close scan settings">✕</button>
+    </div>
+    <p class="notice" id="scan-settings-note" hidden></p>
+    <p id="scan-settings-desc">“Run Scan Now” starts the <code>{GH_WORKFLOW}</code> GitHub Actions workflow through the GitHub API. It needs a fine-grained personal access token with access to this one repository:</p>
+    <ol class="steps">
+      <li><a href="{GH_PAT_NEW_URL}" target="_blank" rel="noopener noreferrer">Create a fine-grained token ↗</a> (pick any name and an expiry you are comfortable with).</li>
+      <li><b>Repository access</b> → <i>Only select repositories</i> → <code>{GH_REPO}</code>.</li>
+      <li><b>Permissions</b> → Repository permissions → <b>Actions: Read and write</b> (Metadata: Read-only is added automatically). Generate it, copy it and paste it below.</li>
+    </ol>
+    <label class="field-label" for="scan-token">GitHub token</label>
+    <div class="token-row">
+      <input id="scan-token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste fine-grained token" aria-describedby="scan-token-state">
+      <button type="button" class="btn" id="scan-token-toggle" aria-controls="scan-token" aria-pressed="false">Show</button>
+    </div>
+    <p id="scan-token-state" class="small muted" aria-live="polite">No token saved.</p>
+    <div class="modal-actions">
+      <button type="button" class="btn primary" id="scan-token-save">Save token</button>
+      <button type="button" class="btn" id="scan-token-test">Test token</button>
+      <button type="button" class="btn danger" id="scan-token-clear">Clear token</button>
+    </div>
+    <p class="small muted">🔒 The token stays in this browser only (localStorage) and is sent only to api.github.com. It is never committed, logged or shared. Clear it when using a shared computer.</p>
+    <p class="fallback">No token? <a href="{GH_ACTIONS_URL}" target="_blank" rel="noopener noreferrer">Open GitHub Actions ↗</a> and click <b>Run workflow</b> → <code>main</code>.</p>
+  </div>
+</dialog>"""
 
 
 def render_nav() -> str:
@@ -1450,6 +1532,43 @@ table.sortable th.sorted.asc::after{content:" ▲";opacity:1;color:var(--gold)}
 footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-2)}
 footer p{margin:6px 0}
 
+/* run scan now + freshness */
+.scanbar{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:10px 14px;background:var(--surface);border:1px solid var(--ring);border-radius:12px}
+.fresh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;font-size:13px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.fresh b{color:var(--ink);font-weight:600}
+.scan-actions{display:flex;gap:8px;align-items:center}
+.btn{font:inherit;font-size:13px;font-weight:600;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-height:40px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:hover{border-color:var(--gold)}
+.btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.btn[disabled]{opacity:.65;cursor:progress}
+.btn.primary,.scan-btn{background:linear-gradient(180deg,#f3d27a,#e2b552);color:#2b1f04;border-color:#a77a1c}
+.scan-btn{font-size:14px;padding:9px 18px;box-shadow:0 2px 14px rgba(226,181,82,.25)}
+.btn.danger{color:#ef6262}
+.icon-btn{width:40px;padding:0;font-size:17px}
+.small-btn{min-height:30px;padding:4px 10px;font-size:12px}
+.scan-status{flex-basis:100%;display:flex;flex-direction:column;gap:8px;padding-top:8px;border-top:1px solid var(--line)}
+.scanbar [hidden],.modal [hidden]{display:none!important}
+.scan-status-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:13px}
+.scan-status-links{display:flex;gap:8px;align-items:center;margin-left:auto}
+.scan-progress{height:6px;background:var(--surface-2);border-radius:999px;overflow:hidden}
+.scan-progress>div{height:100%;width:0;background:var(--gold);border-radius:999px;transition:width .4s}
+.scan-progress.indet>div{width:30%;animation:scan-indet 1.4s ease-in-out infinite}
+.scan-progress.ok>div{background:var(--good)}.scan-progress.bad>div{background:var(--critical)}
+@keyframes scan-indet{from{transform:translateX(-100%)}to{transform:translateX(340%)}}
+@media (prefers-reduced-motion:reduce){.scan-progress.indet>div{animation:none;width:100%;opacity:.5}}
+dialog.modal{width:min(580px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;padding:0;background:var(--surface);color:var(--ink);border:1px solid var(--ring);border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+dialog.modal::backdrop{background:rgba(0,0,0,.65)}
+.modal-inner{padding:18px 20px;font-size:14px}
+.modal-inner p{margin:10px 0}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.modal-head h2{font-size:18px}
+.steps{margin:8px 0 14px;padding-left:22px;color:var(--ink-2)}.steps li{margin:6px 0}
+.modal-inner code{font-size:12px;background:var(--surface-2);padding:1px 5px;border-radius:5px;word-break:break-all}
+.field-label{display:block;font-weight:600;font-size:13px;margin-bottom:6px}
+.token-row{display:flex;gap:8px}
+.token-row input{flex:1;min-width:0;font:inherit;font-size:14px;color:var(--ink);background:var(--page);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:40px}
+.modal-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.fallback{padding-top:10px;border-top:1px solid var(--line)}
 @media (max-width:1100px){
   .kpis{grid-template-columns:repeat(3,1fr)}
   .sc-grid,.fah-grid{grid-template-columns:repeat(4,1fr)}
@@ -1460,6 +1579,9 @@ footer p{margin:6px 0}
 @media (max-width:700px){
   .wrap{padding:14px 12px 30px}
   .top{grid-template-columns:1fr}
+  .scan-actions{width:100%}
+  .scan-btn{flex:1}
+  .scan-status-links{margin-left:0}
   .meta{justify-content:flex-start}
   h1{font-size:18px}
   .hero-top{font-size:17px}
@@ -1482,7 +1604,7 @@ footer p{margin:6px 0}
   input[type=search]{max-width:none}
 }
 @media (max-width:400px){.kpis{grid-template-columns:1fr}}
-@media print{body{background:#fff;color:#000}.card,.kpi,.action,.trap{break-inside:avoid}}
+@media print{.scan-actions,.scan-status{display:none}body{background:#fff;color:#000}.card,.kpi,.action,.trap{break-inside:avoid}}
 """
 
 JS = r"""
@@ -1807,6 +1929,404 @@ JS = r"""
 """
 
 
+SCAN_JS = r"""
+(function(){
+  "use strict";
+  /* Run Scan Now: dispatch update-ah.yml via the GitHub REST API, track the run, detect the new deploy.
+     The token lives only in this browser's localStorage and is only ever sent to api.github.com. */
+  const REPO = "__GH_REPO__", WF = "__GH_WORKFLOW__";
+  const API = "https://api.github.com/repos/" + REPO + "/actions";
+  const ACTIONS_URL = "https://github.com/" + REPO + "/actions/workflows/" + WF;
+  const TOKEN_KEY = "fahd_gh_pat", RUN_KEY = "fahd_scan_run";
+  const POLL_MS = 6000, MAX_TRACK_MS = 25 * 60 * 1000, DEPLOY_POLL_MS = 10000, DEPLOY_MAX_MS = 6 * 60 * 1000;
+  const FIND_SLACK_MS = 2 * 60 * 1000, AUTO_RELOAD_S = 10;
+  const FRESH_H = 8, AGING_H = 16;
+
+  const $ = id => document.getElementById(id);
+  const metaEl = document.querySelector('meta[name="fahd-generated-at"]');
+  const BUILD = metaEl ? metaEl.content : "";
+  const btn = $("scan-run"), gear = $("scan-gear"), dlg = $("scan-settings");
+  if (!btn || !dlg) return;
+
+  /* ---------------- storage ---------------- */
+  function lsGet(k){ try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v){ try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  function lsDel(k){ try { localStorage.removeItem(k); } catch (e) {} }
+  const getToken = () => (lsGet(TOKEN_KEY) || "").trim();
+
+  /* ---------------- formatting ---------------- */
+  let ctFmt = null;
+  try { ctFmt = new Intl.DateTimeFormat("en-US", {timeZone: "America/Chicago", month: "short", day: "numeric", hour: "numeric", minute: "2-digit"}); } catch (e) {}
+  const fmtCT = d => ctFmt ? ctFmt.format(d) + " CT" : d.toISOString().slice(0, 16).replace("T", " ") + " UTC";
+  const pad = n => String(n).padStart(2, "0");
+  function fmtDur(ms){
+    const t = Math.max(0, Math.round(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60;
+    return h ? h + "h " + pad(m) + "m" : m ? m + "m " + pad(s) + "s" : s + "s";
+  }
+  function fmtAgo(ms){
+    const m = Math.floor(ms / 60000);
+    if (m < 1) return "just now";
+    if (m < 60) return m + "m ago";
+    const h = Math.floor(m / 60);
+    return h < 48 ? h + "h " + pad(m % 60) + "m ago" : Math.floor(h / 24) + "d " + (h % 24) + "h ago";
+  }
+  const ts = s => { const t = Date.parse(s || ""); return isNaN(t) ? null : t; };
+
+  /* ---------------- freshness ---------------- */
+  function renderFreshness(){
+    const t = ts(BUILD), pill = $("fresh-pill");
+    if (t === null || !pill) return;
+    const age = Date.now() - t, h = age / 3600000;
+    const [cls, label] = h < FRESH_H ? ["good", "Fresh"] : h < AGING_H ? ["warning", "Aging"] : ["critical", "Stale"];
+    pill.className = "badge " + cls;
+    pill.textContent = "● " + label + " · " + fmtAgo(age);
+    pill.title = "Data age " + fmtDur(age) + " · Fresh < " + FRESH_H + "h · Aging < " + AGING_H + "h · Stale older";
+    const last = $("scan-last");
+    if (last) last.textContent = fmtCT(new Date(t));
+  }
+
+  /* ---------------- GitHub API ---------------- */
+  class GhError extends Error {
+    constructor(status, message, fatal){ super(message); this.status = status; this.fatal = fatal; }
+  }
+  function explain(res, data){
+    const msg = data && data.message ? " GitHub says: “" + data.message + "”." : "";
+    const remaining = res.headers.get("x-ratelimit-remaining"), reset = Number(res.headers.get("x-ratelimit-reset"));
+    if (res.status === 429 || (res.status === 403 && remaining === "0")) {
+      return {fatal: false, text: "GitHub API rate limit reached" + (reset ? "; resets at " + fmtCT(new Date(reset * 1000)) : "") + ". Will keep retrying."};
+    }
+    switch (res.status) {
+      case 401: return {fatal: true, text: "Token rejected (401): it is invalid, expired or revoked. Paste a new token in Scan settings."};
+      case 403: return {fatal: true, text: "Permission denied (403): the token needs Repository permissions → Actions: Read and write on " + REPO + "." + msg};
+      case 404: return {fatal: true, text: "Not found (404): the token cannot see " + REPO + " (Repository access must include it) or the workflow " + WF + " is missing." + msg};
+      case 422: return {fatal: true, text: "GitHub refused the request (422): the workflow may lack a workflow_dispatch trigger or the ref “main” is invalid." + msg};
+      default: return {fatal: false, text: "GitHub API error " + res.status + "." + msg};
+    }
+  }
+  async function gh(path, opts){
+    opts = opts || {};
+    const headers = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"};
+    const tok = getToken();
+    if (tok) headers["Authorization"] = "Bearer " + tok;
+    if (opts.body) headers["Content-Type"] = "application/json";
+    let res;
+    try {
+      res = await fetch(API + path, {method: opts.method || "GET", headers: headers, body: opts.body ? JSON.stringify(opts.body) : undefined, cache: "no-store", credentials: "omit"});
+    } catch (e) {
+      throw new GhError(0, "Network/CORS error reaching api.github.com: check your connection, VPN or any extension blocking GitHub.", false);
+    }
+    if (res.status === 204) return null;
+    let data = null;
+    try { data = await res.json(); } catch (e) {}
+    if (res.ok) return data;
+    const ex = explain(res, data);
+    throw new GhError(res.status, ex.text, ex.fatal);
+  }
+  const listRuns = () => gh("/workflows/" + WF + "/runs?per_page=5").then(r => (r && r.workflow_runs) || []);
+
+  /* ---------------- status UI ---------------- */
+  const statusBox = $("scan-status"), pillEl = $("scan-pill"), textEl = $("scan-status-text"), prog = $("scan-progress"), bar = $("scan-bar");
+  const runLink = $("scan-run-link"), reloadBtn = $("scan-reload"), dismissBtn = $("scan-dismiss");
+  function setStatus(o){
+    statusBox.hidden = false;
+    pillEl.className = "badge " + (o.tone || "info");
+    pillEl.textContent = "● " + o.label;
+    textEl.textContent = o.text || "";
+    prog.classList.toggle("indet", o.pct === null || o.pct === undefined);
+    prog.classList.toggle("ok", o.tone === "good");
+    prog.classList.toggle("bad", o.tone === "critical");
+    if (o.pct === null || o.pct === undefined) { bar.style.width = ""; prog.removeAttribute("aria-valuenow"); }
+    else { const p = Math.max(0, Math.min(100, Math.round(o.pct))); bar.style.width = p + "%"; prog.setAttribute("aria-valuenow", p); }
+    runLink.hidden = !o.link;
+    if (o.link) { runLink.href = o.link; runLink.textContent = o.linkText || "View run ↗"; }
+    reloadBtn.hidden = !o.reload;
+    dismissBtn.hidden = !o.dismiss;
+  }
+  function setBusy(busy){
+    btn.disabled = busy;
+    btn.setAttribute("aria-busy", busy ? "true" : "false");
+    btn.textContent = busy ? "⏳ Scan running…" : "▶ Run Scan Now";
+  }
+  function showLastRun(run){
+    const wrap = $("scan-lastrun"), out = $("scan-lastrun-dur");
+    if (!wrap || !run) return;
+    const start = ts(run.run_started_at || run.created_at), end = ts(run.updated_at);
+    if (start === null || end === null || end < start) return;
+    out.textContent = fmtDur(end - start) + (run.conclusion && run.conclusion !== "success" ? " (" + run.conclusion + ")" : "");
+    wrap.title = "Total GitHub Actions run duration · finished " + fmtCT(new Date(end));
+    wrap.hidden = false;
+  }
+
+  /* ---------------- tracking state (persisted so a reload resumes) ---------------- */
+  let state = null, timer = null, errCount = 0, reloadTimer = null;
+  function save(){ if (state) lsSet(RUN_KEY, JSON.stringify(state)); }
+  function finish(){ state = null; lsDel(RUN_KEY); clearTimeout(timer); timer = null; setBusy(false); }
+  function schedule(ms){ clearTimeout(timer); timer = setTimeout(tick, ms); }
+  function fail(e){
+    finish();
+    setStatus({tone: "critical", label: e.status ? "Error " + e.status : "Error", text: e.message, pct: 0,
+               link: ACTIONS_URL, linkText: "Open GitHub Actions ↗", dismiss: true});
+  }
+
+  async function tick(){
+    if (!state) return;
+    const age = Date.now() - state.clickedAt;
+    if ((state.phase === "finding" || state.phase === "tracking") && age > MAX_TRACK_MS) {
+      const link = state.runUrl || ACTIONS_URL;
+      finish();
+      setStatus({tone: "warning", label: "Stopped", text: "Stopped tracking after 25 min. Check the run on GitHub.", pct: null, link: link, dismiss: true});
+      prog.classList.remove("indet");
+      return;
+    }
+    try {
+      if (state.phase === "finding") await findRun();
+      else if (state.phase === "tracking") await trackRun();
+      else if (state.phase === "deploying") await checkDeploy();
+      errCount = 0;
+    } catch (e) {
+      if (e.fatal) { fail(e); return; }
+      errCount++;
+      textEl.textContent = e.message + " Retrying (attempt " + errCount + ")…";
+    }
+    if (state) schedule((state.phase === "deploying" ? DEPLOY_POLL_MS : POLL_MS) * Math.min(1 + errCount, 4));
+  }
+
+  async function findRun(){
+    const runs = await listRuns();
+    const known = new Set(state.knownIds || []);
+    const ours = runs
+      .filter(r => r.event === "workflow_dispatch" && !known.has(r.id) && (ts(r.created_at) || 0) >= state.clickedAt - FIND_SLACK_MS)
+      .sort((a, b) => ts(a.created_at) - ts(b.created_at))[0];
+    if (ours) {
+      state.runId = ours.id; state.phase = "tracking"; save();
+      return trackRun(ours);
+    }
+    const busy = runs.find(r => r.status === "in_progress" || r.status === "queued");
+    const waited = Date.now() - state.clickedAt;
+    setStatus({tone: "info", label: "Dispatched", pct: null, link: ACTIONS_URL, linkText: "Open GitHub Actions ↗",
+               text: "Waiting for GitHub to create the run (" + fmtDur(waited) + ")" +
+                     (busy ? " · another scan is already " + busy.status.replace("_", " ") + "; ours will queue behind it." : "") +
+                     (waited > 90000 ? " GitHub is slow to list it; still checking." : "")});
+  }
+
+  async function trackRun(run){
+    if (!run) run = await gh("/runs/" + state.runId);
+    state.runUrl = run.html_url || state.runUrl;
+    state.runCreated = run.created_at;
+    save();
+    const created = ts(run.created_at) || state.clickedAt;
+    if (run.status === "completed") {
+      showLastRun(run);
+      const took = (ts(run.updated_at) || Date.now()) - (ts(run.run_started_at) || created);
+      if (run.conclusion === "success") {
+        state.phase = "deploying"; state.completedAt = Date.now(); save();
+        setStatus({tone: "info", label: "Publishing", pct: null, link: state.runUrl,
+                   text: "Scan succeeded in " + fmtDur(took) + ". Waiting for GitHub Pages to publish the new build (usually 30–60s)…"});
+        return;
+      }
+      const link = state.runUrl;
+      finish();
+      const cancelled = run.conclusion === "cancelled";
+      setStatus({tone: cancelled ? "warning" : "critical", label: cancelled ? "Cancelled" : "Failed", pct: 100, link: link, dismiss: true,
+                 text: "Scan " + (run.conclusion || "ended") + " after " + fmtDur(took) + "." +
+                       (cancelled ? " A newer queued run may have replaced it (concurrency)." : " Open the run for logs.")});
+      return;
+    }
+    if (run.status !== "in_progress") {
+      setStatus({tone: "warning", label: "Queued", pct: null, link: state.runUrl,
+                 text: (run.status === "pending" ? "Waiting for the previous scan to finish" : "Waiting for a GitHub runner") +
+                       " · queued " + fmtDur(Date.now() - created)});
+      return;
+    }
+    const started = ts(run.run_started_at) || created;
+    let stepTxt = "", pct = 5;
+    try {
+      const jr = await gh("/runs/" + state.runId + "/jobs?per_page=10");
+      const job = ((jr && jr.jobs) || []).find(j => j.status === "in_progress") || ((jr && jr.jobs) || [])[0];
+      const steps = (job && job.steps) || [];
+      if (steps.length) {
+        const done = steps.filter(s => s.status === "completed").length;
+        const cur = steps.find(s => s.status === "in_progress") || steps.find(s => s.status !== "completed");
+        pct = Math.max(5, (done / steps.length) * 100);
+        if (cur) stepTxt = " · step " + Math.min(done + 1, steps.length) + "/" + steps.length + ": " + cur.name;
+      }
+    } catch (e) { if (e.fatal) throw e; }
+    setStatus({tone: "warning", label: "Running", pct: pct, link: state.runUrl,
+               text: "Scan in progress · " + fmtDur(Date.now() - started) + " elapsed" + stepTxt});
+  }
+
+  /* ---------------- deploy detection ---------------- */
+  async function liveMarker(){
+    const cb = "cb=" + Date.now();
+    try {
+      const r = await fetch(new URL("data/build.json?" + cb, location.href), {cache: "no-store"});
+      if (r.ok) { const j = await r.json(); if (j && j.generated_at_utc) return j.generated_at_utc; }
+    } catch (e) {}
+    try {
+      const r = await fetch(new URL("index.html?" + cb, location.href), {cache: "no-store"});
+      if (r.ok) { const m = (await r.text()).match(/<meta name="fahd-generated-at" content="([^"]*)"/); if (m) return m[1]; }
+    } catch (e) {}
+    throw new GhError(0, "Could not check the published site yet.", false);
+  }
+  function isNewBuild(marker){
+    if (!marker || marker === state.buildBefore) return false;
+    const m = ts(marker), c = ts(state.runCreated);
+    return m === null || c === null ? true : m >= c - 60000;
+  }
+  async function checkDeploy(){
+    const since = Date.now() - (state.completedAt || Date.now());
+    let marker = null;
+    try { marker = await liveMarker(); } catch (e) { if (since < DEPLOY_MAX_MS) throw e; }
+    if (marker && isNewBuild(marker)) {
+      const link = state.runUrl;
+      finish();
+      newBuildLive(link);
+      return;
+    }
+    if (since > DEPLOY_MAX_MS) {
+      const link = state.runUrl;
+      finish();
+      setStatus({tone: "info", label: "Done", pct: 100, link: link, reload: true, dismiss: true,
+                 text: "Scan finished, but no newer build is live yet: Pages may still be deploying, or the run found no data changes. Try reloading in a minute."});
+      return;
+    }
+    setStatus({tone: "info", label: "Publishing", pct: null, link: state.runUrl,
+               text: "Scan succeeded · waiting for GitHub Pages (" + fmtDur(since) + " since the run finished; usually 30–60s)…"});
+  }
+  function newBuildLive(link){
+    let left = AUTO_RELOAD_S;
+    const render = () => setStatus({tone: "good", label: "New data live", pct: 100, link: link, reload: true, dismiss: true,
+                                    text: "The new scan is published. Reloading in " + left + "s… (Dismiss to stay)"});
+    render();
+    clearInterval(reloadTimer);
+    reloadTimer = setInterval(() => { left--; if (left <= 0) { clearInterval(reloadTimer); hardReload(); } else render(); }, 1000);
+  }
+  function hardReload(){
+    fetch(location.href.split("#")[0], {cache: "reload"}).catch(() => {}).finally(() => location.reload());
+  }
+
+  /* ---------------- run scan now ---------------- */
+  async function runScanNow(){
+    if (state) { statusBox.hidden = false; return; }
+    if (!getToken()) {
+      openSettings("Save a GitHub token to start scans from this page, or use “Open GitHub Actions” below and click Run workflow there.");
+      return;
+    }
+    clearInterval(reloadTimer);
+    setBusy(true);
+    setStatus({tone: "info", label: "Dispatching", pct: null, text: "Asking GitHub to start the " + WF + " workflow…"});
+    let knownIds = [];
+    try { knownIds = (await listRuns()).map(r => r.id); }
+    catch (e) { if (e.fatal) { fail(e); return; } }
+    const clickedAt = Date.now();
+    let resp;
+    try { resp = await gh("/workflows/" + WF + "/dispatches", {method: "POST", body: {ref: "main"}}); }
+    catch (e) { fail(e); return; }
+    state = {phase: "finding", clickedAt: clickedAt, knownIds: knownIds, runId: null, buildBefore: BUILD};
+    if (resp && resp.workflow_run_id) { state.runId = resp.workflow_run_id; state.phase = "tracking"; }
+    save();
+    setStatus({tone: "info", label: "Dispatched", pct: null, link: ACTIONS_URL, linkText: "Open GitHub Actions ↗",
+               text: "GitHub accepted the request. Looking for the new run…"});
+    schedule(3000);
+  }
+
+  function resume(){
+    let s = null;
+    try { s = JSON.parse(lsGet(RUN_KEY) || "null"); } catch (e) {}
+    if (!s || typeof s.clickedAt !== "number") { lsDel(RUN_KEY); return false; }
+    if (Date.now() - s.clickedAt > MAX_TRACK_MS + DEPLOY_MAX_MS) { lsDel(RUN_KEY); return false; }
+    state = s;
+    if (state.phase === "deploying" && isNewBuild(BUILD)) {
+      const link = state.runUrl;
+      finish();
+      setStatus({tone: "good", label: "Up to date", pct: 100, link: link, dismiss: true, text: "You are viewing the data from your latest scan."});
+      return true;
+    }
+    setBusy(true);
+    setStatus({tone: "info", label: "Resuming", pct: null, link: state.runUrl || ACTIONS_URL, text: "Resuming tracking of your scan…"});
+    tick();
+    return true;
+  }
+
+  async function loadLastRun(){
+    try {
+      const runs = await listRuns();
+      const done = runs.find(r => r.status === "completed");
+      if (done) showLastRun(done);
+      const live = runs.find(r => r.status === "in_progress" || r.status === "queued");
+      if (live && !state) {
+        setStatus({tone: "warning", label: live.status === "queued" ? "Queued" : "Running", pct: null, link: live.html_url, dismiss: true,
+                   text: "A " + (live.event === "schedule" ? "scheduled" : live.event.replace("_", " ")) + " scan is already " +
+                         live.status.replace("_", " ") + " (started " + fmtAgo(Date.now() - (ts(live.run_started_at || live.created_at) || Date.now())) + "). Reload after it finishes."});
+      }
+    } catch (e) {}
+  }
+
+  /* ---------------- settings modal ---------------- */
+  const tokInput = $("scan-token"), tokState = $("scan-token-state"), tokToggle = $("scan-token-toggle"), note = $("scan-settings-note");
+  let opener = null;
+  function renderTokenState(msg){
+    const t = getToken();
+    tokState.textContent = msg || (t ? "Saved in this browser: ••••••••" + t.slice(-4) + " (" + t.length + " chars)." : "No token saved.");
+  }
+  function openSettings(message){
+    opener = document.activeElement;
+    note.hidden = !message;
+    note.textContent = message || "";
+    tokInput.value = "";
+    tokInput.type = "password"; tokToggle.textContent = "Show"; tokToggle.setAttribute("aria-pressed", "false");
+    renderTokenState();
+    if (typeof dlg.showModal === "function") { if (!dlg.open) dlg.showModal(); }
+    else dlg.setAttribute("open", "");
+    tokInput.focus();
+  }
+  function closeSettings(){
+    if (typeof dlg.close === "function") dlg.close(); else dlg.removeAttribute("open");
+  }
+  dlg.addEventListener("close", () => { tokInput.value = ""; if (opener && opener.focus) opener.focus(); });
+  dlg.addEventListener("click", e => { if (e.target === dlg) closeSettings(); });
+  dlg.addEventListener("keydown", e => { if (e.key === "Escape" && typeof dlg.showModal !== "function") closeSettings(); });
+  dlg.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", closeSettings));
+  tokToggle.addEventListener("click", () => {
+    const show = tokInput.type === "password";
+    tokInput.type = show ? "text" : "password";
+    tokToggle.textContent = show ? "Hide" : "Show";
+    tokToggle.setAttribute("aria-pressed", show ? "true" : "false");
+  });
+  function saveToken(){
+    const t = tokInput.value.trim();
+    if (!t) { renderTokenState("Paste a token first."); tokInput.focus(); return; }
+    if (/\s/.test(t) || t.length < 20) { renderTokenState("That does not look like a GitHub token (no spaces, usually 40+ characters)."); return; }
+    if (!lsSet(TOKEN_KEY, t)) { renderTokenState("Could not save: this browser blocks localStorage (private mode?)."); return; }
+    tokInput.value = "";
+    renderTokenState("Saved in this browser: ••••••••" + t.slice(-4) + ". You can now use Run Scan Now.");
+    note.hidden = true;
+  }
+  $("scan-token-save").addEventListener("click", saveToken);
+  tokInput.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); saveToken(); } });
+  $("scan-token-clear").addEventListener("click", () => { lsDel(TOKEN_KEY); tokInput.value = ""; renderTokenState("Token cleared from this browser."); });
+  $("scan-token-test").addEventListener("click", async () => {
+    if (tokInput.value.trim()) saveToken();
+    if (!getToken()) { renderTokenState("No token saved to test."); return; }
+    renderTokenState("Testing…");
+    try {
+      await gh("/workflows/" + WF);
+      renderTokenState("✓ Token can read the " + WF + " workflow. Write access is confirmed on the first Run Scan Now.");
+    } catch (e) { renderTokenState("✗ " + e.message); }
+  });
+
+  /* ---------------- wire up ---------------- */
+  btn.addEventListener("click", runScanNow);
+  gear.addEventListener("click", () => openSettings());
+  reloadBtn.addEventListener("click", hardReload);
+  dismissBtn.addEventListener("click", () => { clearInterval(reloadTimer); statusBox.hidden = true; btn.focus(); });
+  renderFreshness();
+  setInterval(renderFreshness, 60000);
+  if (!resume()) loadLastRun();
+})();
+""".replace("__GH_REPO__", GH_REPO).replace("__GH_WORKFLOW__", GH_WORKFLOW)
+
+
 def build_html(d: dict, a: dict, sc: dict) -> str:
     payload = embed_json(build_payload(d))
     desc = "WoW: Forever v3 hybrid gold dashboard for US PvE Alliance (us-111): Battle.net 100% Full-AH + Forever AH, Gemini screen + adversarial audit, 14-30d cycle timing, and self-grading scorecard."
@@ -1818,6 +2338,7 @@ def build_html(d: dict, a: dict, sc: dict) -> str:
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0d0d0d">
 <meta name="description" content="{esc(desc)}">
+<meta name="fahd-generated-at" content="{esc(build_marker(d))}">
 <title>{esc(TITLE)}</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <style>{CSS}</style>
@@ -1844,6 +2365,8 @@ def build_html(d: dict, a: dict, sc: dict) -> str:
 </main>
 {render_footer()}
 </div>
+{render_scan_settings()}
+<script>{SCAN_JS}</script>
 <script id="payload" type="application/json">{payload}</script>
 <script src="{CHART_JS}"></script>
 <script>{JS}</script>
@@ -1860,6 +2383,8 @@ def main() -> int:
     a = load(ANALYSIS_PATH, {}) or {}
     sc = load(SCORECARD_PATH, {}) or {}
     OUT_PATH.write_text(build_html(d, a, sc), encoding="utf-8")
+    marker = {"generated_at_utc": build_marker(d), "generated_at_ct": d.get("generated_at_ct")}
+    BUILD_MARKER_PATH.write_text(json.dumps(marker, indent=2) + "\n", encoding="utf-8")
     print(f"[build] wrote index.html ({OUT_PATH.stat().st_size // 1024} KB)", file=sys.stderr)
     return 0
 

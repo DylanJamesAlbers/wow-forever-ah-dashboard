@@ -98,6 +98,22 @@ Setup once the repo is on GitHub:
 2. **Settings → Pages** → Deploy from branch → `main` / root.
 3. **Actions** → "Update AH data" → *Run workflow* to test.
 
+### Run Scan Now (dashboard button)
+
+The header has a **▶ Run Scan Now** button that triggers `update-ah.yml` through the GitHub REST API
+(`POST /actions/workflows/update-ah.yml/dispatches`, `ref: main`). It then polls the run (queued → running with the
+current step → success/failure), waits for GitHub Pages to publish the new build (it compares `data/build.json` with the
+page's `<meta name="fahd-generated-at">`) and offers a reload. If you reload mid-run, tracking resumes.
+
+It needs a fine-grained personal access token, set via the ⚙ **Scan settings** dialog:
+[create one](https://github.com/settings/personal-access-tokens/new) → Repository access: only
+`DylanJamesAlbers/wow-forever-ah-dashboard` → Permissions: **Actions: Read and write**. The token is stored only in that
+browser's `localStorage` (`fahd_gh_pat`) and is only sent to `api.github.com`. Without a token, use the
+dialog's *Open GitHub Actions* link and click *Run workflow*.
+
+The header also shows the last scan time (CT), fetch duration, the last Actions run duration, and a freshness pill
+(Fresh < 8h, Aging < 16h, Stale after that).
+
 ## Privacy
 
 The pipeline reads only public auction-house data. It never reads SavedVariables, account folders or character
