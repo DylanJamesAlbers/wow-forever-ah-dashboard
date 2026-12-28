@@ -2908,7 +2908,7 @@
   "name": "Iridescent Pearl",
   "category": "other",
   "quality": "UNCOMMON",
-  "vendor_sell": null,
+  "vendor_sell": 750,
   "source": "forever_ah"
  },
  "5503": {
@@ -3607,9 +3607,9 @@
  "6552": {
   "name": "Bard's Tunic",
   "category": "cloth_leather",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 601,
-  "source": "bnet_classic1x"
+  "source": "forever_ah"
  },
  "6553": {
   "name": "Bard's Trousers",
@@ -3726,9 +3726,9 @@
  "6593": {
   "name": "Battleforge Cloak",
   "category": "cloth_leather",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 922,
-  "source": "bnet_classic1x"
+  "source": "forever_ah"
  },
  "6595": {
   "name": "Battleforge Gauntlets",
@@ -4234,6 +4234,13 @@
   "vendor_sell": 3660,
   "source": "forever_ah"
  },
+ "7447": {
+  "name": "Sentinel Bracers",
+  "category": "cloth_leather",
+  "quality": "UNCOMMON",
+  "vendor_sell": 2068,
+  "source": "forever_ah"
+ },
  "7448": {
   "name": "Sentinel Girdle",
   "category": "cloth_leather",
@@ -4251,9 +4258,9 @@
  "7460": {
   "name": "Knight's Cloak",
   "category": "cloth_leather",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 2000,
-  "source": "bnet_classic1x"
+  "source": "forever_ah"
  },
  "7474": {
   "name": "Regal Cloak",
@@ -4777,7 +4784,7 @@
   "name": "Wild Leather Helmet",
   "category": "cloth_leather",
   "quality": "UNCOMMON",
-  "vendor_sell": null,
+  "vendor_sell": 6230,
   "source": "forever_ah_craft"
  },
  "8215": {
@@ -4889,7 +4896,7 @@
   "name": "Snickerfang Jowl",
   "category": "other",
   "quality": "COMMON",
-  "vendor_sell": null,
+  "vendor_sell": 0,
   "source": "forever_ah"
  },
  "8397": {
@@ -5043,7 +5050,7 @@
   "name": "Inlaid Mithril Cylinder",
   "category": "metals",
   "quality": "COMMON",
-  "vendor_sell": null,
+  "vendor_sell": 1000,
   "source": "forever_ah_craft"
  },
  "9061": {
@@ -5375,6 +5382,13 @@
   "vendor_sell": 635,
   "source": "bnet_classic1x"
  },
+ "9802": {
+  "name": "Superior Boots",
+  "category": "cloth_leather",
+  "quality": "UNCOMMON",
+  "vendor_sell": 1204,
+  "source": "forever_ah"
+ },
  "9803": {
   "name": "Superior Bracers",
   "category": "cloth_leather",
@@ -5399,9 +5413,9 @@
  "9809": {
   "name": "Superior Tunic",
   "category": "cloth_leather",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 1855,
-  "source": "bnet_classic1x"
+  "source": "forever_ah"
  },
  "9813": {
   "name": "Fortified Gauntlets",
@@ -5489,7 +5503,7 @@
  },
  "9859": {
   "name": "Archer's Cap",
-  "category": "other",
+  "category": "cloth_leather",
   "quality": "UNCOMMON",
   "vendor_sell": 2871,
   "source": "forever_ah"
@@ -5896,9 +5910,9 @@
  "10309": {
   "name": "Scroll of Agility IV",
   "category": "consumables",
-  "quality": "Common",
+  "quality": "COMMON",
   "vendor_sell": 125,
-  "source": "bnet_forever"
+  "source": "forever_ah"
  },
  "10311": {
   "name": "Pattern: Orange Martial Shirt",
@@ -6673,9 +6687,9 @@
  "11986": {
   "name": "Thallium Hoop",
   "category": "other",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 1745,
-  "source": "bnet_classic1x"
+  "source": "forever_ah"
  },
  "11987": {
   "name": "Iridium Circle",
@@ -8749,6 +8763,13 @@
   "vendor_sell": null,
   "source": "forever_ah_craft"
  },
+ "15071": {
+  "name": "Frostsaber Boots",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah_craft"
+ },
  "15074": {
   "name": "Chimeric Gloves",
   "category": "other",
@@ -9056,6 +9077,13 @@
   "quality": "COMMON",
   "vendor_sell": null,
   "source": "forever_ah"
+ },
+ "15422": {
+  "name": "Frostsaber Leather",
+  "category": "cloth_leather",
+  "quality": null,
+  "vendor_sell": null,
+  "source": "forever_ah_reagent"
  },
  "15423": {
   "name": "Chimera Leather",
@@ -10888,7 +10916,7 @@
   "name": "Waylaid Crate: Journeyman Curiosities",
   "category": "consumables",
   "quality": "COMMON",
-  "vendor_sell": null,
+  "vendor_sell": 0,
   "source": "forever_ah"
  },
  "248690": {
@@ -10978,9 +11006,9 @@
  "248705": {
   "name": "Waylaid Crate: Journeyman Fabrics",
   "category": "consumables",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 0,
-  "source": "bnet_forever"
+  "source": "forever_ah"
  },
  "248706": {
   "name": "Waylaid Crate: Journeyman Ingots",
@@ -11028,7 +11056,7 @@
   "name": "Waylaid Crate: Artisan Ingots",
   "category": "consumables",
   "quality": "UNCOMMON",
-  "vendor_sell": null,
+  "vendor_sell": 0,
   "source": "forever_ah"
  },
  "248713": {
@@ -11931,8 +11959,8 @@
   "name": "Potion of Venomous Blood",
   "category": "consumables",
   "quality": "COMMON",
-  "vendor_sell": null,
-  "source": "forever_ah_craft"
+  "vendor_sell": 1,
+  "source": "forever_ah"
  },
  "250951": {
   "name": "Caustic Smog Potion",
@@ -12385,9 +12413,9 @@
  "254432": {
   "name": "Carved Centaur Totem",
   "category": "other",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 0,
-  "source": "bnet_forever"
+  "source": "forever_ah"
  },
  "255645": {
   "name": "Swollen Venom Sac",
