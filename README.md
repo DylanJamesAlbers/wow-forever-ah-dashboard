@@ -260,6 +260,30 @@ filter to the stored brief. `verify.py` fails if a hard-blocked item leaks into 
 Snapshots without the block get it computed in memory by the analyze/build steps (never written back). Offline report:
 `python3 scripts/trap_filters.py`.
 
+**v2 (`TRAP_VERSION = 2`).**
+- **Realistic anchors.** BoE gear without a market value is anchored to the cheap cluster of a random-suffix book
+  (the top price below the largest ≥ 30% gap of the ladder), not to a p25 / median sitting among the better
+  suffixes. After a ≤ −30% 24h crash, the market value is capped at the cheapest-25% book VWAP × 1.08. BoE gear
+  with an unknown sell rate is not an overnight pick.
+- **`thin_margin`.** A pick whose realistic net misses the screener floor (1s/u, 8% ROI, 0.50g total) is a
+  `thin_margin` block, no longer mislabeled `inflated_anchor`. A deep, liquid commodity (≥ 20 auctions, ≥ 200 units,
+  ≥ 100 sold/day, or unknown with ≥ 50 auctions / 500 units; no wall, knife, bait or bleed) still netting ≥ 4% ROI and
+  0.50g stays as a soft-warned pick at the capped target.
+- **Upgrading v1 snapshots.** v1 snapshots are upgraded in memory: stored picks are re-run from their paper targets,
+  with the fetch-time realistic target kept as an upper bound. v1 thin-margin blocks are relabeled (the funnel counts
+  move with them) and deep commodities are re-admitted.
+- **Capped flip targets.** Quant flip targets are capped at the realistic price (`paper_sell` / `paper_buy` kept).
+  Gemini flip and overnight targets are capped the same way, with margins recomputed; picks under 4% ROI after the
+  cap are dropped as `thin_margin`.
+- **Position sizing (`position_size`).** qty = min(book depth at the buy price, 22% of the bankroll, 25% of a day's
+  sales for overnight picks or one day's sales for deals/flips, the screener's quantity). Live deals are whole lots
+  or nothing. The page re-sizes these for the active budget pill; `sizeFor` mirrors the Python with the same
+  whole-copper arithmetic.
+- **Concentration.** A soft warning appears when 3+ funded overnight or Gemini picks, or 2+ holding over 40% of the
+  spend, share one category (or BoE gear), or when the suggested crafts depend on one reagent.
+- **Traps Filtered Out.** The list holds every stored block. Reason chips (`data-tf`) filter the rows by their
+  `data-flags`; **All** shows the top 25 by paper profit.
+
 **Realistic grading.** The scorecard now grades a flip/overnight hit only when the observed clearing price
 (price / p10 / min buyout) reaches the target after the buy — never the raw listing median (still recorded as
 `max_observed_copper` for transparency). Older hits are not rewritten; those graded on a median touch while the last

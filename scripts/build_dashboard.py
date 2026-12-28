@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import html
 import json
+import math
 import re
 import sys
 from datetime import timedelta
@@ -555,10 +556,11 @@ def _drawer_attrs(item_id, name) -> str:
 
 
 def _drawer_btn(item_id, name) -> str:
+    """⤢ button; its aria-haspopup / aria-controls / aria-label ("Item details: <name>", from the host's
+    data-name) and title are added by the page JS (the drawer itself needs JS) to keep ~45 copies out of the HTML."""
     if not isinstance(item_id, int) or isinstance(item_id, bool):
         return ""
-    return (f'<button type="button" class="dr-open" data-iid="{item_id}" aria-haspopup="dialog" aria-controls="drawer" '
-            f'aria-label="Item details: {esc(name)}" title="Price history &amp; full math">⤢</button>')
+    return f'<button type="button" class="dr-open" data-iid="{item_id}">⤢</button>'
 
 
 def trap_badge(t: dict | None) -> str:
@@ -727,14 +729,14 @@ def _evidence_details(r: dict, stats: dict | None) -> str:
 def evidence_body(r: dict | None, stats: dict | None, lazy_id: int | None = None) -> str:
     """Evidence block for one quant record with a win-rate placeholder (filled per section strategy).
 
-    lazy_id (the record's item id) ships only the summary chips; the page JS fills the identical detail grid from the quant
-    payload ("qx") on first expand, so ~20 server-rendered cards don't each carry ~2 KB of markup."""
+    lazy_id (the record's item id) ships only the strategy win-rate chip: the page JS renders the factual summary chips
+    (evidenceChips, the mirror of _evidence_chips) from the quant payload ("q"/"qx") on load and fills the identical
+    detail grid on first expand, so the ~30 server-rendered cards and rows don't each carry ~1-3 KB of markup."""
     if not isinstance(r, dict):
         return '<div class="ev ev-none">Evidence: insufficient data (no quant record for this item yet)</div>'
     if isinstance(lazy_id, int) and not isinstance(lazy_id, bool):
         return (
-            f'<details class="ev" data-ev-iid="{lazy_id}"><summary>{"".join(_evidence_chips(r))}{EV_WR_TOKEN}</summary>'
-            '<dl class="ev-grid"><div><dd class="muted">Loading evidence…</dd></div></dl></details>'
+            f'<details class="ev" data-ev-iid="{lazy_id}"><summary>{EV_WR_TOKEN}</summary></details>'
         )
     return (
         f'<details class="ev"><summary>{"".join(_evidence_chips(r))}{EV_WR_TOKEN}</summary>'
@@ -778,6 +780,73 @@ def slim_quant(r: dict, stats: dict | None) -> list:
             v = v.get(key) if isinstance(v, dict) else None
         out.append(v)
     return out
+
+
+def _js_round(v: float) -> int:
+    """JavaScript Math.round (ties toward +Infinity), bit-exact for the page-side re-derivations."""
+    r = math.floor(v)
+    return int(r + 1 if v - r >= 0.5 else r)
+
+
+def _isnum(v) -> bool:
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+
+
+def _isint(v) -> bool:
+    return _isnum(v) and float(v).is_integer()  # JS Number.isInteger
+
+
+def _pct_ref(g):
+    ref = g("med14") if g("med14") is not None else g("med7")
+    return ref if _isnum(ref) and ref else None
+
+
+# Quant fields the page JS re-derives from other shipped fields (quantRec, same order and formulas): (field,
+# Python mirror of the JS formula returning None when its inputs are missing). Python's round() and the fetch-time
+# floats do not always agree with the JS formula, so derive_quant only drops the values it reproduces exactly.
+# Each input guard is at least as wide as the JS one, so a row the JS would fill in is always checked here first.
+QUANT_DERIVED = (
+    ("targets.net", lambda g: _js_round(g("targets.sell") * 0.95) - g("targets.buy")
+        if _isnum(g("targets.sell")) and _isnum(g("targets.buy")) else None),
+    ("targets.buy_cap", lambda g: math.floor(g("targets.sell") * 0.95 / 1.1) if _isnum(g("targets.sell")) else None),
+    ("targets.roi_pct", lambda g: _js_round(g("targets.net") / g("targets.buy") * 100 * 10) / 10
+        if _isnum(g("targets.net")) and _isnum(g("targets.buy")) and g("targets.buy") else None),
+    ("targets.buy_now", lambda g: g("cur") <= g("targets.buy_cap") if _isnum(g("cur")) and _isnum(g("targets.buy_cap")) else None),
+    ("bb.hi", lambda g: 2 * g("bb.mid") - g("bb.lo") if _isint(g("bb.mid")) and _isint(g("bb.lo")) else None),
+    ("liq.wall_pct", lambda g: _js_round(g("liq.q5") / g("liq.qty") * 100 * 10) / 10
+        if _isnum(g("liq.q5")) and _isnum(g("liq.qty")) and g("liq.qty") else None),
+    ("intraday.late_vs_prime_pct", lambda g: _js_round((g("intraday.late.avg") / g("intraday.prime.avg") - 1) * 100 * 10) / 10
+        if _isnum(g("intraday.late.avg")) and _isnum(g("intraday.prime.avg")) and g("intraday.prime.avg") else None),
+    ("conf_band", lambda g: ("high" if g("conf") >= 70 else "medium" if g("conf") >= 45 else "low") if _isnum(g("conf")) else None),
+    ("pct_vs_med", lambda g: _js_round((g("cur") / _pct_ref(g) - 1) * 100 * 10) / 10
+        if _isnum(g("cur")) and _pct_ref(g) is not None else None),
+)
+
+
+def derive_quant(*tables: dict) -> list[str]:
+    """Null every QUANT_DERIVED value the page JS reproduces exactly from the other fields (in place, on slim_quant
+    rows); returns the derived field names (payload "qd"). A field whose value is missing while its inputs are known
+    would be wrongly filled in by the JS, so such a field is not derived at all."""
+    idx = {f: i for i, f in enumerate(QUANT_FIELDS)}
+    rows = [v for t in tables for v in t.values()]
+    drop: dict[str, list] = {}
+    for field, fn in QUANT_DERIVED:
+        hits = []
+        for v in rows:
+            want = fn(lambda k, v=v: v[idx[k]])
+            if want is None:
+                continue
+            if v[idx[field]] is None:
+                hits = None
+                break
+            if isinstance(v[idx[field]], bool) == isinstance(want, bool) and v[idx[field]] == want:
+                hits.append(v)
+        if hits is not None:
+            drop[field] = hits
+    for field, hits in drop.items():
+        for v in hits:
+            v[idx[field]] = None
+    return list(drop)
 
 
 def render_evidence(r: dict | None, stats: dict | None, strategy: str | None = None, lazy_id: int | None = None) -> str:
@@ -1024,6 +1093,7 @@ def render_overnight(d: dict, a: dict) -> str:
             qty = r.get("suggested_qty")
             qty_txt = f"×{int(qty):,}" if isinstance(qty, (int, float)) else "—"
             budget_txt = _fmt_g_num(r.get("max_budget_g"))
+            sz_html = sizing_html(pick_sizing(r))
             buy_txt = _fmt_g_num(r.get("buy_max_g"))
             sell_txt = _fmt_g_num(r.get("relist_target_g"))
             net_val = r.get("est_net_profit_g")
@@ -1044,7 +1114,7 @@ def render_overnight(d: dict, a: dict) -> str:
   <td data-label="Item"><div class="on-val"><b>{esc(name)}</b>{id_tag}{_drawer_btn(dr_id, name)}<div class="reag"><span class="badge {ccls}">{ci} {esc(conf.title())}</span> {trap_badge(tr)}</div>{trap_line(tr)}</div></td>
   <td data-label="Buy Max (g)" class="num"{_v(r.get("buy_max_g"))}>{esc(buy_txt)}</td>
   <td data-label="Target Relist (g)" class="num"{_v(r.get("relist_target_g"))}>{esc(sell_txt)}</td>
-  <td data-label="Qty / Max Spend" class="num"{_v(r.get("max_budget_g"))}><div class="on-val">{esc(qty_txt)}<div class="reag">{esc(budget_txt)} max</div></div></td>
+  <td data-label="Qty / Max Spend" class="num"{_v(r.get("max_budget_g"))}><div class="on-val">{sz_html or f'{esc(qty_txt)}<div class="reag">{esc(budget_txt)} max</div>'}</div></td>
   <td data-label="Est. Net Profit" class="num {tone(net_val)}"{_v(net_val)}><div class="on-val"><b>{esc(net_txt)}</b>{roi_sub}</div></td>
   <td data-label="Relist Timer" class="num"><span class="prof-tag">{esc(dur)}</span></td>
   <td data-label="Best Sell Window (CT)" class="small">{esc(swin)}</td>
@@ -1161,6 +1231,11 @@ def render_actions(a: dict, d: dict | None = None) -> str:
         hold = x.get("hold_time") or ""
         win_extra = f'<div><dt>Buy window</dt><dd>{esc(buy_win)}</dd></div>' if buy_win else ""
         hold_extra = f'<div><dt>Hold time</dt><dd>{esc(hold)}</dd></div>' if hold else ""
+        sz = sizing_html(x.get("sizing"))
+        if sz:
+            hold_extra += f'<div><dt>Size</dt><dd>{sz}</dd></div>'
+        if x.get("trap_capped") and x.get("paper_target_sell"):
+            target_sell = f"{target_sell} (capped from {x['paper_target_sell']})"
         tr = trap_filters.lookup(vi, x.get("item_id"), x.get("item_name")) if vi else None
         cards.append(
             f"""<article class="action cat-{esc(cat)}">
@@ -1300,31 +1375,67 @@ def render_audit_traps(a: dict) -> str:
 </section>"""
 
 
-def render_trap_shield(d: dict) -> str:
-    """Trap Shield transparency: what was checked and a collapsible "Traps Filtered Out (N)" audit list."""
+TRAP_AUDIT_ROWS = 25  # most tempting blocked items (by paper profit) shown under "All"; the rest via the reason chips
+
+
+def _conc_html(items: list) -> str:
+    """Soft concentration warnings (trap_filters.concentration) as a short list; a Gemini-scope warning on the same
+    bucket and the same picks as an earlier (screener) one is the same exposure and is listed once."""
+    lis, seen = [], set()
+    for c in items:
+        sig = (c.get("key"), frozenset(c.get("picks") or [])) if isinstance(c, dict) else None
+        if sig in seen:
+            continue
+        seen.add(sig)
+        if isinstance(c, dict) and c.get("detail"):
+            lis.append(f'<li><span class="badge warning">⚠ concentration</span> {esc(c["detail"])}: {esc(", ".join(c.get("picks") or []))}</li>')
+    return f'<ul class="conc">{"".join(lis)}</ul>' if lis else ""
+
+
+def render_trap_shield(d: dict, a: dict | None = None) -> str:
+    """Trap Shield transparency: what was checked, soft concentration warnings and a collapsible "Traps Filtered
+    Out (N)" audit table of EVERY blocked item with reason filter chips (All = the top 25 by paper profit; a reason
+    chip shows every row carrying that flag code, read from data-flags)."""
     ts = d.get("trap_shield")
     if not isinstance(ts, dict):
         return ""
     blocked = [e for e in ts.get("blocked") or [] if isinstance(e, dict)]
     n = int(ts.get("blocked_count") or len(blocked))
     counts = " · ".join(f"{trap_filters.TRAP_LABEL.get(k, k)} {v}" for k, v in (ts.get("counts_by_flag") or {}).items())
-    rows = []
-    for e in blocked[:60]:
+    ordered = sorted(blocked, key=lambda e: -(e.get("paper_profit_g") or 0) if isinstance(e.get("paper_profit_g"), (int, float)) else 0)
+    rows, by_flag = [], {}
+    for i, e in enumerate(ordered):
         pp = e.get("paper_profit_g")
+        codes = [c for c in dict.fromkeys(e.get("flags") or []) if isinstance(c, str)] or ["other"]
+        for c in codes:
+            by_flag[c] = by_flag.get(c, 0) + 1
+        iid = e.get("item_id")
+        attrs = (f' data-iid="{iid}"' if isinstance(iid, int) and not isinstance(iid, bool) else "") + f' data-flags="{esc(" ".join(codes))}"'
+        attrs += ' class="tx" hidden' if i >= TRAP_AUDIT_ROWS else ""
         rows.append(
-            f'<tr{_drawer_attrs(e.get("item_id"), e.get("name"))}><td>{esc(trap_filters.SECTION_LABEL.get(e.get("section"), e.get("section")))}</td>'
-            f'<td><b>{esc(e.get("name"))}</b></td><td class="num"{_v(pp)}>{esc(_fmt_g_num(pp, signed=True) if isinstance(pp, (int, float)) else "—")}</td>'
-            f'<td class="small">{esc(e.get("reason"))}</td></tr>'
+            f'<tr{attrs}><td>{esc(trap_filters.SECTION_LABEL.get(e.get("section"), e.get("section")))}</td>'
+            f'<td>{esc(e.get("name"))}</td><td class="num">{esc(_fmt_g_num(pp, signed=True) if isinstance(pp, (int, float)) else "—")}</td>'
+            f'<td>{esc(e.get("reason"))}</td></tr>'
         )
-    more = f'<p class="muted small">Showing {len(rows)} of {n}.</p>' if n > len(rows) else ""
+    chips = "".join(
+        f'<button type="button" data-tf="{esc(k)}" aria-pressed="false">{esc(trap_filters.TRAP_LABEL.get(k, k))} <b>{v}</b></button>'
+        for k, v in sorted(by_flag.items(), key=lambda x: (-x[1], x[0])))
+    more = (f'<p class="muted small" id="trap-more">All shows the top {TRAP_AUDIT_ROWS} of {len(rows)} by paper profit; pick a reason to see every row with it.</p>'
+            if len(rows) > TRAP_AUDIT_ROWS else "")
+    if n > len(rows):
+        more += f'<p class="muted small">{n - len(rows)} more blocked item(s) were not stored in this snapshot.</p>'
     table = (
+        f'<div class="seg-toggle trap-chips" role="group" aria-label="Filter blocked items by reason"><button type="button" class="active" data-tf="" aria-pressed="true">All <b>{len(rows)}</b></button>{chips}</div>'
         '<div class="tbl-wrap"><table class="data sortable static-sort"><thead><tr><th>Section</th><th>Item</th>'
         f'<th class="num">Paper profit</th><th>Why it was rejected</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>{more}'
         if rows else '<p class="empty">No item was hard-blocked in this snapshot.</p>'
     )
+    conc = _conc_html(list(ts.get("concentration") or []) + list((a or {}).get("trap_concentration") or []))
+    conc_card = f'<div class="card"><h3 class="card-h">Correlated exposure (soft warning)</h3>{conc}</div>' if conc else ""
     return f"""
 <section id="trap-shield" aria-labelledby="trap-shield-h">
-  <div class="sec-head"><h2 id="trap-shield-h">Trap Shield</h2><p>Overnight picks, live deals, crafts, flip targets and the Gemini brief are checked against the live Battle.net order book: supply walls below the sell target, inflated listing-median anchors (vs market value / p10), bait &amp; penny listings, thin or illiquid BoE markets, falling knives, deposit bleed and crafting mirages. Hard blocks are removed; soft warnings lower confidence. Checked {esc(ts.get("checked_count", 0))} · blocked {esc(n)} · warned {esc(ts.get("warned_count", 0))} · {esc(ts.get("generated_at_ct") or "")} ({esc(ts.get("mode") or "")}).</p></div>
+  <div class="sec-head"><h2 id="trap-shield-h">Trap Shield</h2><p>Overnight picks, live deals, crafts, flip targets and the Gemini brief are checked against the live Battle.net order book: supply walls below the sell target, inflated listing-median anchors (vs market value / p10; for BoE gear without one, the cheap cluster of a bimodal book), bait &amp; penny listings, thin or illiquid BoE markets, falling knives, deposit bleed, crafting mirages and thin margins (realistic net below the 1s / 8% ROI / 0.50g screener floor; deep liquid commodities above 4% ROI stay as warned picks). Flip and Gemini targets are capped at the realistic price; picks are sized to ≤22% of the bankroll, the book depth and liquidity. Hard blocks are removed; soft warnings lower confidence. Checked {esc(ts.get("checked_count", 0))} · blocked {esc(n)} · warned {esc(ts.get("warned_count", 0))} · {esc(ts.get("generated_at_ct") or "")} ({esc(ts.get("mode") or "")}).</p></div>
+  {conc_card}
   <div class="card"><details class="trap-audit"><summary><b>Traps Filtered Out ({esc(n)})</b> <span class="muted small">{esc(counts)}</span></summary>{table}</details></div>
 </section>"""
 
@@ -1762,7 +1873,7 @@ def render_patterns_flips(a: dict, d: dict | None = None) -> str:
             tr = trap_filters.lookup(vi, None, f.get("item")) if vi else None
             rows.append(
                 f"""<tr{_cost_attr(_g_to_copper(buy_g))}><td><b>{esc(f.get("item"))}</b> {trap_badge(tr)}<div class="muted small">{esc(f.get("note"))}</div></td>
-<td class="num"{_v(buy_g)}>{esc(f.get("buy_below"))}</td><td class="num"{_v(parse_gold(f.get("target_sell")))}>{esc(f.get("target_sell"))}</td><td>{esc(f.get("batch_size"))}</td>
+<td class="num"{_v(buy_g)}>{esc(f.get("buy_below"))}</td><td class="num"{_v(parse_gold(f.get("target_sell")))}>{esc(f.get("target_sell"))}{f'<div class="reag">capped from {esc(f["paper_target_sell"])}</div>' if f.get("trap_capped") and f.get("paper_target_sell") else ""}</td><td>{esc(f.get("batch_size"))}{f'<div class="reag">{sizing_html(f.get("sizing"))}</div>' if f.get("sizing") else ""}</td>
 <td class="num pos">{esc(f.get("est_margin"))}</td><td>{esc(f.get("posting_window"))}</td><td><span class="badge {rcls}">{ricon} {esc(risk.title())}</span></td></tr>"""
             )
         flip_html = f"""<p class="budget-note muted small" data-for="flipcands"></p><div class="tbl-wrap"><table class="data sortable static-sort" data-budget="flipcands"><thead><tr><th>Item</th><th class="num">Buy Below</th><th class="num">Target Sell</th><th>Batch Size</th><th class="num">Est. Margin</th><th>Posting Window</th><th>Risk</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>"""
@@ -1936,6 +2047,14 @@ def build_payload(d: dict, history: dict | None = None, drawer_ids=()) -> dict:
                 }
             )
 
+    # profit is floor(value x 0.95 - cost) on every Forever AH row: derived by the page JS (P.cpd) instead of shipped
+    if crafts and all(isinstance(c["profit"], int) and isinstance(c["value"], int) and isinstance(c["cost"], int)
+                      and c["profit"] == math.floor(c["value"] * 0.95 - c["cost"]) for c in crafts):
+        for c in crafts:
+            del c["profit"]
+        crafts_derived = 1
+    else:
+        crafts_derived = 0
     deals = [
         {
             "name": r.get("name"),
@@ -1949,6 +2068,8 @@ def build_payload(d: dict, history: dict | None = None, drawer_ids=()) -> dict:
             "dts": r.get("days_to_sell"),
             "time_left": r.get("time_left"),
             **({"tv": r["trap"].get("v"), "tr": r["trap"].get("reason")} if isinstance(r.get("trap"), dict) else {}),
+            "sz": sizing_attr(r.get("sizing") if isinstance(r.get("sizing"), dict) else trap_filters.position_size(
+                r.get("unit_buyout"), None, r.get("sold_per_day"), "deals", DEFAULT_BUDGET_G, lot=r.get("quantity") or 1)),
         }
         for r in d.get("deals") or []
     ]
@@ -2054,52 +2175,174 @@ def build_payload(d: dict, history: dict | None = None, drawer_ids=()) -> dict:
             if pts:
                 fah_daily[str(h["item_id"])] = [[p["date"] for p in pts], [p["price"] for p in pts], h.get("source") or "forever_ah_daily"]
 
+    q_rows = {iid: slim_quant(q_items[iid], q.get("strategies")) for iid in sorted(ev_ids, key=int)}
+    qx_rows = {iid: slim_quant(q_items[iid], q.get("strategies")) for iid in qx_ids}
+    # Key order is a gzip choice (32 KB window): small/meta entries first, then the text tables with item names
+    # next to each other (crafts, deals, full_ah, opp, cycles, movers), then the quant value arrays.
     return {
         "colors": SERIES,
         "cd": cd_payload,
         "trend": trend_payload,
+        "wr": {name: strategy_winrate_chip(q.get("strategies"), name) for name in scorecard_mod.STRATEGIES},
+        "cw": dict(quant_engine.CONF_WEIGHTS),
+        # Factual evidence for JS-rendered rows: compact value arrays (QUANT_FIELDS order; "qd" = fields nulled
+        # because quantRec re-derives them) + pre-rendered per-strategy win-rate chips; rendered by evidenceHTML() in JS.
+        "qf": list(QUANT_FIELDS),
+        "qd": derive_quant(q_rows, qx_rows),
+        "tgt": quant_engine.TARGET_NET_ROI * 100,
+        "cpd": crafts_derived,
+        "ts": trap_payload(d, set(drawer_ids) | set(ev_ids) | set(qx_ids)),
+        "sz": sizing_payload(d, set(drawer_ids) | set(ev_ids) | set(qx_ids)),
         "crafts": crafts,
         "deals": deals,
-        "opp": opp_rows,
         "full_ah": fah_rows,
+        "opp": opp_rows,
         "cycles": cycle_rows,
         "movers": {"h24": slim_movers(movers.get("h24")), "d7": slim_movers(movers.get("d7"))},
-        # Factual evidence for JS-rendered rows: compact value arrays (QUANT_FIELDS order) + pre-rendered
-        # per-strategy win-rate chips; rendered by evidenceHTML() in JS.
-        "qf": list(QUANT_FIELDS),
-        "q": {iid: slim_quant(q_items[iid], q.get("strategies")) for iid in sorted(ev_ids, key=int)},
-        "qx": {iid: slim_quant(q_items[iid], q.get("strategies")) for iid in qx_ids},
-        "cw": dict(quant_engine.CONF_WEIGHTS),
-        "wr": {name: strategy_winrate_chip(q.get("strategies"), name) for name in scorecard_mod.STRATEGIES},
+        "q": q_rows,
+        "qx": qx_rows,
         "h": drawer_history(history, hist_ids),
         "fd": fah_daily,
-        "tgt": quant_engine.TARGET_NET_ROI * 100,
-        "ts": trap_payload(d, set(drawer_ids) | set(ev_ids) | set(qx_ids)),
     }
 
 
 def trap_payload(d: dict, ids) -> dict:
     """Drawer Trap Shield lines: {item_id: [verdict, reason, net_g, wall_units, wall_gold_g, sold_per_day]} for
-    the drawer-able items that were trap-checked in any section (empty without a trap_shield block)."""
+    the drawer-able items that were trap-checked in any section (empty without a trap_shield block). Sparse: an
+    "ok" verdict carries no reason (the drawer says "no trap found") and trailing missing values are dropped."""
     if not isinstance(d.get("trap_shield"), dict):
         return {}
     vi = trap_filters.verdict_index(d)
+    # a blocked item's reason is already in its Traps Filtered Out row: null here, read from the row by the drawer
+    audit: dict[int, set] = {}
+    for e in d["trap_shield"].get("blocked") or []:
+        if isinstance(e, dict) and isinstance(e.get("item_id"), int):
+            audit.setdefault(e["item_id"], set()).add(str(e.get("reason") or ""))
     out = {}
     for k in sorted({str(i) for i in ids if str(i).isdigit()}, key=int):
         t = vi["id"].get(int(k))
         if not t:
             continue
         w = t.get("wall") if isinstance(t.get("wall"), dict) else {}
-        out[k] = [t.get("v"), str(t.get("reason") or "")[:160], t.get("net_g"), w.get("units"), w.get("gold_g"), t.get("spd")]
+        spd = t.get("spd")
+        reason = "" if t.get("v") == "ok" else str(t.get("reason") or "")[:120]
+        rows = audit.get(int(k)) or set()
+        if t.get("v") == "block" and len(rows) == 1 and next(iter(rows)).startswith(reason):
+            reason = None
+        row = [t.get("v"), reason, t.get("net_g"), w.get("units"),
+               w.get("gold_g"), round(spd) if isinstance(spd, (int, float)) and not isinstance(spd, bool) else None]
+        while row and row[-1] is None:
+            row.pop()
+        out[k] = row
+    return out
+
+
+def sizing_attr(sz: dict | None) -> list | None:
+    """[unit, depth, liq, cap, lot] (the inputs the page JS sizeFor() rescales to the active budget pill)."""
+    if not isinstance(sz, dict) or not isinstance(sz.get("unit_c"), int):
+        return None
+    return [sz.get(k) if isinstance(sz.get(k), int) else None for k in ("unit_c", "depth", "liq", "cap", "lot")]
+
+
+def sizing_html(sz: dict | None) -> str:
+    """'Buy N · up to Xg (Y% of bankroll)' at the default bankroll; rescaled client-side from data-sz."""
+    a = sizing_attr(sz)
+    if not a:
+        return ""
+    return f'<span class="sz" data-sz="{",".join("" if v is None else str(v) for v in a)}">{esc(trap_filters.sizing_text(sz))}</span>'
+
+
+def pick_sizing(r: dict, section: str = "overnight") -> dict | None:
+    """Stored "sizing" of a pick, else a conservative one from its own buy price and quantity (older snapshots)."""
+    if isinstance(r.get("sizing"), dict):
+        return r["sizing"]
+    buy = r.get("buy_max_copper") if isinstance(r.get("buy_max_copper"), int) else _g_to_copper(r.get("buy_max_g"))
+    qty = r.get("suggested_qty")
+    if not isinstance(buy, (int, float)) or not isinstance(qty, (int, float)) or isinstance(qty, bool) or qty <= 0:
+        return None
+    return trap_filters.position_size(buy, None, None, section, DEFAULT_BUDGET_G, qty_cap=int(qty))
+
+
+def sizing_payload(d: dict, ids) -> dict:
+    """Drawer sizing {item_id: sizing_attr} for drawer-able items with a sized pick (overnight > deal > quant flip)."""
+    want = {int(i) for i in ids if str(i).isdigit()}
+    out: dict[str, list] = {}
+
+    def put(iid, sz) -> None:
+        a = sizing_attr(sz)
+        if isinstance(iid, int) and iid in want and a and str(iid) not in out:
+            out[str(iid)] = a
+
+    for c in (d.get("overnight_candidates") or {}).get("candidates") or []:
+        if isinstance(c, dict):
+            put(c.get("item_id"), c.get("sizing"))
+    for x in d.get("deals") or []:
+        if isinstance(x, dict):
+            put(x.get("item_id"), x.get("sizing"))
+    for k, rec in (_quant(d).get("items") or {}).items():
+        if isinstance(rec, dict) and str(k).isdigit():
+            put(int(k), rec.get("sizing"))
     return out
 
 
 # --------------------------------------------------------------------------- payload compaction
 # Lossless, generic: lists of same-keyed dicts become column tables ({"$t": keys, "c": columns}), dicts of
 # equal-length arrays become column maps ({"$m": keys, "c": columns}), and string/bool columns with many
-# repeats become dictionaries ({"$d": distinct values, "i": indices}). unpack() (and the JS mirror in the
-# page) restores the exact original structure.
-PACK_TABLE, PACK_MAP, PACK_DICT = "$t", "$m", "$d"
+# repeats become dictionaries ({"$d": distinct values, "i": indices}), and a numeric column that mostly
+# repeats an earlier column of the same table becomes a sparse delta ({"$b": base column, "p": positions,
+# "v": values}; e.g. sma7 vs ema7, or bb.mid vs sma14) or, for integer columns tracking an earlier one, an
+# arithmetic delta ({"$a": base column, "d": [value - base, or [value] where either side is null]}).
+# unpack() (and the JS mirror in the page) restores the exact original structure.
+PACK_TABLE, PACK_MAP, PACK_DICT, PACK_BASE, PACK_ADD = "$t", "$m", "$d", "$b", "$a"
+DELTA_ADD_GAIN = 0.85  # an arithmetic delta must be <= 85% of the column's JSON length
+DELTA_MAX_DIFF = 0.4  # at most 40% of the positions may differ from the base column
+DELTA_MIN_LEN = 20
+
+
+def _plain_nums(c) -> bool:
+    return isinstance(c, list) and DELTA_MIN_LEN <= len(c) <= 20000 and all(
+        v is None or (isinstance(v, (int, float)) and not isinstance(v, bool)) for v in c)
+
+
+def _ints(c) -> bool:
+    return _plain_nums(c) and all(v is None or isinstance(v, int) for v in c)
+
+
+def _jlen(o) -> int:
+    return len(json.dumps(o, separators=(",", ":"), ensure_ascii=False))
+
+
+def _delta_cols(cols: list) -> list:
+    """Replace numeric columns that mostly equal an earlier numeric column with sparse deltas against it, and
+    integer columns that track an earlier integer column with arithmetic deltas (whichever is shorter)."""
+    out = list(cols)
+    for j, c in enumerate(cols):
+        if not _plain_nums(c):
+            continue
+        best = None
+        limit = int(len(c) * DELTA_MAX_DIFF)
+        for i in range(j):
+            b = cols[i]
+            if not _plain_nums(b) or len(b) != len(c):
+                continue
+            diff = [k for k, (x, y) in enumerate(zip(b, c)) if type(x) is not type(y) or x != y]
+            if len(diff) <= limit and (best is None or len(diff) < len(best[1])):
+                best = (i, diff)
+        if best:
+            out[j] = {PACK_BASE: best[0], "p": best[1], "v": [c[k] for k in best[1]]}
+            continue
+        if not _ints(c):
+            continue
+        cur = _jlen(c) * DELTA_ADD_GAIN
+        for i in range(j):
+            b = cols[i]
+            if not _ints(b) or len(b) != len(c):
+                continue
+            d = [(y - x) if (x is not None and y is not None) else [y] for x, y in zip(b, c)]
+            n = _jlen(d)
+            if n < cur:
+                cur, out[j] = n, {PACK_ADD: i, "d": d}
+    return out
 
 
 def _pack_col(vals: list):
@@ -2121,14 +2364,14 @@ def pack(obj):
         if len(obj) >= 3 and all(isinstance(r, dict) and r for r in obj):
             keys = list(obj[0])
             if all(list(r) == keys for r in obj):
-                return {PACK_TABLE: keys, "c": [_pack_col([r[k] for r in obj]) for k in keys]}
+                return {PACK_TABLE: keys, "c": _delta_cols([_pack_col([r[k] for r in obj]) for k in keys])}
         return [pack(v) for v in obj]
     if isinstance(obj, dict):
         vals = list(obj.values())
         if len(vals) >= 3 and all(isinstance(v, list) for v in vals):
             n = len(vals[0])
             if n and all(len(v) == n for v in vals):
-                return {PACK_MAP: list(obj), "c": [_pack_col([v[i] for v in vals]) for i in range(n)]}
+                return {PACK_MAP: list(obj), "c": _delta_cols([_pack_col([v[i] for v in vals]) for i in range(n)])}
         return {k: pack(v) for k, v in obj.items()}
     return obj
 
@@ -2139,15 +2382,30 @@ def _unpack_col(c):
     return unpack(c)
 
 
+def _unpack_cols(cs: list) -> list:
+    cols: list = []
+    for c in cs:
+        if isinstance(c, dict) and PACK_BASE in c:
+            col = list(cols[c[PACK_BASE]])
+            for k, v in zip(c["p"], c["v"]):
+                col[k] = v
+            cols.append(col)
+        elif isinstance(c, dict) and PACK_ADD in c:
+            cols.append([d[0] if isinstance(d, list) else x + d for x, d in zip(cols[c[PACK_ADD]], c["d"])])
+        else:
+            cols.append(_unpack_col(c))
+    return cols
+
+
 def unpack(obj):
     if isinstance(obj, list):
         return [unpack(v) for v in obj]
     if isinstance(obj, dict):
         if PACK_TABLE in obj:
-            cols = [_unpack_col(c) for c in obj["c"]]
+            cols = _unpack_cols(obj["c"])
             return [dict(zip(obj[PACK_TABLE], row)) for row in zip(*cols)]
         if PACK_MAP in obj:
-            cols = [_unpack_col(c) for c in obj["c"]]
+            cols = _unpack_cols(obj["c"])
             return {k: [c[i] for c in cols] for i, k in enumerate(obj[PACK_MAP])}
         return {k: unpack(v) for k, v in obj.items()}
     return obj
@@ -2289,6 +2547,9 @@ h1{font-size:21px;letter-spacing:-.01em}
 .trap-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .trap-head h3{font-size:15px;color:#ffd3d3}
 .trap-play,.trap-reason{margin:7px 0 0;font-size:13px;color:var(--ink-2)}
+.trap-audit td:nth-child(2){font-weight:600}.trap-audit td:nth-child(4){font-size:12px}
+.trap-chips{margin:10px 0}
+.conc{margin:6px 0 0;padding-left:18px;font-size:13px}.conc li{margin:4px 0}
 
 /* capital */
 .capital-grid{display:grid;grid-template-columns:2.2fr 1fr;gap:14px}
@@ -2589,16 +2850,25 @@ JS = r"""
     if (c && !Array.isArray(c) && c.$d) return c.i ? c.i.map(i => c.$d[i]) : new Array(c.n).fill(c.$d[0]);
     return unpack(c);
   }
+  function unpackCols(cs){
+    const cols = [];
+    cs.forEach(c => {
+      if (c && !Array.isArray(c) && c.$b !== undefined) { const col = cols[c.$b].slice(); c.p.forEach((k, j) => { col[k] = c.v[j]; }); cols.push(col); }
+      else if (c && !Array.isArray(c) && c.$a !== undefined) cols.push(cols[c.$a].map((x, k) => Array.isArray(c.d[k]) ? c.d[k][0] : x + c.d[k]));
+      else cols.push(unpackCol(c));
+    });
+    return cols;
+  }
   function unpack(o){
     if (Array.isArray(o)) return o.map(unpack);
     if (o && typeof o === "object") {
       if (o.$t) {
-        const cols = o.c.map(unpackCol), n = cols.length ? cols[0].length : 0, out = new Array(n);
+        const cols = unpackCols(o.c), n = cols.length ? cols[0].length : 0, out = new Array(n);
         for (let i = 0; i < n; i++) { const r = {}; o.$t.forEach((k, j) => { r[k] = cols[j][i]; }); out[i] = r; }
         return out;
       }
       if (o.$m) {
-        const cols = o.c.map(unpackCol), out = {};
+        const cols = unpackCols(o.c), out = {};
         o.$m.forEach((k, i) => { out[k] = cols.map(c => c[i]); });
         return out;
       }
@@ -2609,6 +2879,7 @@ JS = r"""
     return o;
   }
   const P = unpack(JSON.parse(document.getElementById("payload").textContent));
+  if (P.cpd) (P.crafts || []).forEach(r => { r.profit = Math.floor(r.value * 0.95 - r.cost); });
   const C = P.colors;
   P.q = P.q || {}; P.qx = P.qx || {};
   let histPromise = null;
@@ -2661,6 +2932,28 @@ JS = r"""
   const budgetRenders = [];
   function overBudget(cost){ return budgetG > 0 && typeof cost === "number" && isFinite(cost) && cost > budgetG * 10000; }
   function budgetNote(hidden){ return hidden ? hidden + " over the " + budgetG + "g budget hidden" : ""; }
+  /* bankroll-safe sizing, mirror of trap_filters.position_size + sizing_text (same IEEE ops, whole copper):
+     a = [unit, depth, liq, cap, lot]; "All" = no bankroll cap; per-item cap = SZ_CAP_BP copper per gold of bankroll */
+  const SZ_CAP_BP = __SZ_CAP_BP__;
+  function sizeFor(a, bank){
+    const u = a && a[0];
+    if (!(u > 0)) return "";
+    const b = bank === undefined ? budgetG : bank, lim = b > 0 ? b * SZ_CAP_BP : null, lot = a[4];
+    let q;
+    if (lot > 0) q = (lim === null || u * lot <= lim + 1e-6) ? lot : 0;
+    else {
+      const caps = [a[1], a[2], a[3]].filter(v => typeof v === "number" && isFinite(v));
+      if (lim !== null) caps.push(Math.floor(lim / u));
+      q = caps.length ? Math.max(0, Math.min.apply(null, caps)) : 1;
+    }
+    if (q <= 0) return "Skip · " + (lot > 0 ? "lot" : "1 unit") + " over the " + SZ_CAP_BP / 100 + "% per-item cap";
+    const sp = q * u, s = Math.floor((sp + 50) / 100);
+    return "Buy " + q.toLocaleString("en-US") + " · up to " + Math.floor(s / 100).toLocaleString("en-US") + "." + String(s % 100).padStart(2, "0") + "g" +
+      (b > 0 ? " (" + Math.round(sp / (b * 10000) * 1000) / 10 + "% of bankroll)" : "");
+  }
+  function applySizing(){
+    document.querySelectorAll(".sz[data-sz]").forEach(el => { el.textContent = sizeFor(el.dataset.sz.split(",").map(v => v === "" ? null : +v)); });
+  }
 
   function gold(c, signed){
     if (c === null || c === undefined || isNaN(c)) return "—";
@@ -2882,6 +3175,19 @@ JS = r"""
       keys.slice(0, -1).forEach(k => { o = o[k] = o[k] || {}; });
       o[keys[keys.length - 1]] = vals[i];
     });
+    /* values nulled by build_dashboard.derive_quant: same formulas, same order */
+    const qd = P.qd || [], tg = r.targets, ok = v => typeof v === "number" && isFinite(v), nil = v => v === null || v === undefined;
+    if (qd.includes("targets.net") && nil(tg.net) && ok(tg.sell) && ok(tg.buy)) tg.net = Math.round(tg.sell * 0.95) - tg.buy;
+    if (qd.includes("targets.buy_cap") && nil(tg.buy_cap) && ok(tg.sell)) tg.buy_cap = Math.floor(tg.sell * 0.95 / 1.1);
+    if (qd.includes("targets.roi_pct") && nil(tg.roi_pct) && ok(tg.net) && ok(tg.buy) && tg.buy) tg.roi_pct = Math.round(tg.net / tg.buy * 100 * 10) / 10;
+    if (qd.includes("targets.buy_now") && nil(tg.buy_now) && ok(r.cur) && ok(tg.buy_cap)) tg.buy_now = r.cur <= tg.buy_cap;
+    if (qd.includes("bb.hi") && nil(r.bb.hi) && Number.isInteger(r.bb.mid) && Number.isInteger(r.bb.lo)) r.bb.hi = 2 * r.bb.mid - r.bb.lo;
+    const lq = r.liq, it = r.intraday;
+    if (qd.includes("liq.wall_pct") && nil(lq.wall_pct) && ok(lq.q5) && ok(lq.qty) && lq.qty) lq.wall_pct = Math.round(lq.q5 / lq.qty * 100 * 10) / 10;
+    if (qd.includes("intraday.late_vs_prime_pct") && nil(it.late_vs_prime_pct) && ok(it.late.avg) && ok(it.prime.avg) && it.prime.avg) it.late_vs_prime_pct = Math.round((it.late.avg / it.prime.avg - 1) * 100 * 10) / 10;
+    if (qd.includes("conf_band") && nil(r.conf_band) && ok(r.conf)) r.conf_band = r.conf >= 70 ? "high" : r.conf >= 45 ? "medium" : "low";
+    const ref = r.med14 !== null && r.med14 !== undefined ? r.med14 : r.med7;
+    if (qd.includes("pct_vs_med") && nil(r.pct_vs_med) && ok(r.cur) && ok(ref) && ref) r.pct_vs_med = Math.round((r.cur / ref - 1) * 100 * 10) / 10;
     if (typeof r.signals === "string") {  // "value:1,trend:-" (see build_dashboard.encode_signals)
       const sg = {};
       r.signals.split(",").filter(Boolean).forEach(kv => { const p = kv.split(":"); sg[p[0]] = p[1] === "1" ? true : p[1] === "0" ? false : null; });
@@ -2898,7 +3204,7 @@ JS = r"""
   const SIG = {value: "Value", trend: "Trend", margin: "Margin", intraday: "Night dip", zscore: "Z-score", reset: "Reset"};
   const CPL = {sample: "Samples", depth: "Depth", liquidity: "Liquidity", volatility: "Volatility", agreement: "Agreement", track_record: "Track record"};
   const BAND = {high: ["●", "good"], medium: ["◆", "warning"], low: ["○", "neutral"]};
-  function evidenceHTML(r, strat){
+  function evidenceChips(r){
     const c = [];
     const useMed14 = num(r.med14) !== null;
     const ref = useMed14 ? r.med14 : r.med7, refL = useMed14 ? "14d" : "7d", refN = useMed14 ? r.n14 : r.n7;
@@ -2925,7 +3231,10 @@ JS = r"""
     else c.push(na("Buy/sell targets", "n=" + (r.n7 || 0) + " days in 7d"));
     const b = BAND[r.conf_band] || BAND.low, ag = r.agree || [0, 0];
     c.push('<span class="badge ' + b[1] + '" title="Confidence 0–100 · signals agreeing ' + ag[0] + "/" + ag[1] + '">' + b[0] + " Conf " + EVN(r.conf) + "</span>");
-    return '<details class="ev"><summary>' + c.join("") + ((P.wr && P.wr[strat]) || "") + '</summary><dl class="ev-grid">' + evidenceRows(r).join("") + "</dl></details>";
+    return c.join("");
+  }
+  function evidenceHTML(r, strat){
+    return '<details class="ev"><summary>' + evidenceChips(r) + ((P.wr && P.wr[strat]) || "") + '</summary><dl class="ev-grid">' + evidenceRows(r).join("") + "</dl></details>";
   }
   function evidenceRows(r){
     const tr = r.trend || {}, it = r.intraday || {}, prime = it.prime || {}, lq = r.liq || {}, tg = r.targets || {};
@@ -2956,10 +3265,17 @@ JS = r"""
   document.addEventListener("toggle", e => {
     const det = e.target;
     if (!det.matches || !det.matches("details.ev[data-ev-iid]") || !det.open || det.dataset.filled) return;
-    const r = quantRec(det.dataset.evIid), dl = det.querySelector("dl");
-    if (dl) dl.innerHTML = r ? evidenceRows(r).join("") : '<div><dd class="ev-na">insufficient data (no quant record)</dd></div>';
+    const r = quantRec(det.dataset.evIid);
+    let dl = det.querySelector("dl");
+    if (!dl) { det.insertAdjacentHTML("beforeend", '<dl class="ev-grid"></dl>'); dl = det.querySelector("dl"); }
+    dl.innerHTML = r ? evidenceRows(r).join("") : '<div><dd class="ev-na">insufficient data (no quant record)</dd></div>';
     det.dataset.filled = "1";
   }, true);
+  /* server-rendered cards/rows ship only the win-rate chip: prepend the factual chips from the quant payload */
+  document.querySelectorAll("details.ev[data-ev-iid]").forEach(det => {
+    const r = quantRec(det.dataset.evIid), sm = det.querySelector("summary");
+    if (r && sm) sm.insertAdjacentHTML("afterbegin", evidenceChips(r));
+  });
   function evidence(id, strat){
     if (id === null || id === undefined) return "";
     const r = quantRec(id);
@@ -3248,7 +3564,7 @@ JS = r"""
     const dn = document.getElementById("deal-count");
     if (dn) dn.textContent = budgetNote(hidden);
     dealBody.innerHTML = rows.length ? rows.map(r =>
-      "<tr><td><b>" + esc(r.name) + "</b>" + (r.tv ? " " + trapBadge(r.tv, r.tr) : "") + (r.time_left ? '<div class="reag">' + esc(r.time_left.replace("_", " ").toLowerCase()) + " time left</div>" : "") + "</td>" +
+      "<tr><td><b>" + esc(r.name) + "</b>" + (r.tv ? " " + trapBadge(r.tv, r.tr) : "") + (r.time_left ? '<div class="reag">' + esc(r.time_left.replace("_", " ").toLowerCase()) + " time left</div>" : "") + (r.sz ? '<div class="reag">' + esc(sizeFor(r.sz)) + "</div>" : "") + "</td>" +
       '<td class="num">' + esc(r.quantity) + '</td><td class="num">' + gold(r.buyout) + '</td><td class="num">' + gold(r.unit) + "</td>" +
       '<td class="num">' + gold(r.mv) + '</td><td class="num">' + (num(r.disc) !== null ? r.disc.toFixed(0) + "%" : "—") + "</td>" +
       '<td class="num pos"><b>' + gold(r.profit, true) + "</b></td>" +
@@ -3362,6 +3678,7 @@ JS = r"""
     });
     if (save) { try { localStorage.setItem(BUDGET_KEY, String(g)); } catch (e) { /* storage off */ } }
     applyStaticBudget();
+    applySizing();
     budgetRenders.forEach(f => f());
   }
   if (budgetBar) {
@@ -3486,15 +3803,30 @@ JS = r"""
   function trapBadge(v, why){
     return v === "ok" ? '<span class="badge good">✓ Trap-checked</span>' : '<span class="badge ' + (v === "block" ? "critical" : "warning") + '" title="' + esc(why || "") + '">' + (v === "block" ? "✕ Trap" : "⚠ Trap warning") + "</span>";
   }
+  function auditReason(id){
+    const td = document.querySelector('#trap-shield tr[data-iid="' + id + '"] td:last-child');
+    return td ? td.textContent : "blocked";
+  }
   function trapHTML(id){
-    const t = (P.ts || {})[String(id)];
-    if (!t) return "";
+    const t = (P.ts || {})[String(id)], z = (P.sz || {})[String(id)];
+    const sz = z ? '<p class="muted small">Size: ' + esc(sizeFor(z)) + "</p>" : "";
+    if (!t) return sz ? '<h3 class="dr-h">Position size</h3>' + sz : "";
+    if (t[1] === null || t[1] === undefined) t[1] = t[0] === "block" ? auditReason(id) : "";
     const x = [];
     if (num(t[3]) !== null) x.push("wall " + t[3].toLocaleString("en-US") + "u / " + t[4] + "g below target");
     if (num(t[5]) !== null) x.push(Math.round(t[5]).toLocaleString("en-US") + " sold/d");
     if (num(t[2]) !== null) x.push("net after cut + deposits " + (t[2] > 0 ? "+" : "") + t[2].toFixed(2) + "g");
-    return '<h3 class="dr-h">Trap Shield</h3><p>' + trapBadge(t[0], t[1]) + " " + esc(t[1]) + (x.length ? '<br><span class="muted small">' + esc(x.join(" · ")) + "</span>" : "") + "</p>";
+    return '<h3 class="dr-h">Trap Shield</h3><p>' + trapBadge(t[0], t[1]) + " " + esc(t[1] || "no trap found") + (x.length ? '<br><span class="muted small">' + esc(x.join(" · ")) + "</span>" : "") + "</p>" + sz;
   }
+  /* Trap Shield audit: reason chips filter the rows by data-flags (All = the top 25 by paper profit) */
+  document.querySelectorAll(".trap-chips").forEach(bar => bar.addEventListener("click", e => {
+    const b = e.target.closest("button[data-tf]"), tb = bar.parentNode.querySelector("tbody");
+    if (!b || !tb) return;
+    const f = b.dataset.tf, more = document.getElementById("trap-more");
+    bar.querySelectorAll("button").forEach(x => { x.classList.toggle("active", x === b); x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+    Array.from(tb.rows).forEach(tr => { tr.hidden = f ? !tr.dataset.flags.split(" ").includes(f) : tr.classList.contains("tx"); });
+    if (more) more.hidden = !!f;
+  }));
   const drawer = document.getElementById("drawer"), scrim = document.getElementById("drawer-scrim");
   let drawerReturn = null;
   let drawerSeq = 0;
@@ -3612,13 +3944,13 @@ JS = r"""
       if (btn) {
         e.preventDefault();
         const host = btn.closest("[data-iid]:not(.dr-open)");
-        openDrawer(btn.dataset.iid, host ? host.dataset.name : btn.getAttribute("aria-label").replace(/^Item details: /, ""));
+        openDrawer(btn.dataset.iid, host ? host.dataset.name : (btn.getAttribute("aria-label") || "").replace(/^Item details: /, ""));
         return;
       }
       if (e.target.closest("a,button,input,select,textarea,label,summary,details,dialog,.drawer")) return;
       if (window.getSelection && String(window.getSelection()).length) return;  // selecting text, not opening
       const row = e.target.closest("[data-iid]");
-      if (row) openDrawer(row.dataset.iid, row.dataset.name);
+      if (row) openDrawer(row.dataset.iid, row.dataset.name || (row.cells && row.cells[1] ? row.cells[1].textContent : ""));
     });
   }
   /* ---------------- Wave 6: intraday CT heatmap (weekday x hour) for the drawer ---------------- */
@@ -3874,8 +4206,12 @@ JS = r"""
   // stars next to every server-rendered ⤢ button (JS-rendered rows get theirs from drBtn)
   document.querySelectorAll(".dr-open").forEach(b => {
     if (b.nextElementSibling && b.nextElementSibling.classList.contains("wl-star")) return;
-    const host = b.closest("[data-iid]:not(.dr-open)");
-    b.insertAdjacentHTML("afterend", starBtn(b.dataset.iid, host ? host.dataset.name : (b.getAttribute("aria-label") || "").replace(/^Item details: /, "")));
+    const host = b.closest("[data-iid]:not(.dr-open)"), nm = host ? host.dataset.name : (b.getAttribute("aria-label") || "").replace(/^Item details: /, "");
+    if (!b.hasAttribute("aria-label")) {  // server-rendered buttons ship bare (see _drawer_btn)
+      b.setAttribute("aria-haspopup", "dialog"); b.setAttribute("aria-controls", "drawer");
+      b.setAttribute("aria-label", "Item details: " + (nm || "#" + b.dataset.iid)); b.title = "Price history & full math";
+    }
+    b.insertAdjacentHTML("afterend", starBtn(b.dataset.iid, nm));
   });
 
   /* flip tracker */
@@ -4060,7 +4396,7 @@ JS = r"""
     if (e.key === FL_KEY) { const r = loadUserData(FL_KEY, normFlips, "flip log"); fl = r.data; renderFlips(); }
   });
   window.__fahd = {unpack: unpack, cmpVals: cmpVals, cellKey: cellKey, overBudget: c => overBudget(c), setBudget: setBudget,
-                   debounce: debounce, openDrawer: openDrawer, closeDrawer: closeDrawer, drawerSeries: drawerSeries, quantRec: quantRec,
+                   debounce: debounce, openDrawer: openDrawer, closeDrawer: closeDrawer, drawerSeries: drawerSeries, quantRec: quantRec, sizeFor: sizeFor,
                    w6: {parseCopper: parseCopper, copperInput: copperInput, aucGold: aucGold, aucTerm: aucTerm, aucList: aucList, cut5: cut5,
                         flipCalc: flipCalc, flipStats: flipStats, normFlipsStrict: normFlipsStrict, normWl: normWl, importFlips: importFlips,
                         wl: () => wl, fl: () => fl, wlNote: () => wlNote, flNote: () => flNote, wlToggle: wlToggle, storageOk: LS.ok,
@@ -4470,22 +4806,107 @@ SCAN_JS = r"""
 _TRAILING_LINE_COMMENT = re.compile(r"\s{2,}// [^\"'`]*$")
 
 
-def minify_js(src: str) -> str:
+_JS_WORD = re.compile(r"[A-Za-z0-9_$\\]")
+_JS_REGEX_PREV = frozenset("(,=:[!&|?{};+-*%<>~^")
+_JS_REGEX_KW = ("return", "typeof", "case", "do", "else", "in", "of", "void", "throw", "delete", "new", "instanceof")
+_JS_FUNC_HEAD = re.compile(r"function\s+[A-Za-z_$][\w$]*\s*\([^()\"'`/]*\)")
+
+
+def squeeze_js_lines(lines: list[str]) -> list[str]:
+    """Whitespace-only JS squeeze (newlines kept, so ASI is unchanged): drops /* */ comments (also multi-line)
+    and every space/tab except between two identifier characters or between +/- signs ("a - -b"). String and
+    regex literals are copied verbatim (a "/" after an operator, "(", "," ... or a keyword starts a regex), and so
+    are named function headers ("function evidenceHTML(r, strat)": greppable signatures, ~50 bytes)."""
+    out_lines, in_comment = [], False
+    for line in lines:
+        out: list[str] = []
+        i, n = 0, len(line)
+        if in_comment:
+            end = line.find("*/")
+            if end < 0:
+                continue
+            i, in_comment = end + 2, False
+        while i < n:
+            c = line[i]
+            if c == "f" and (i == 0 or not _JS_WORD.match(line[i - 1])):
+                m = _JS_FUNC_HEAD.match(line, i)
+                if m:
+                    out.append(m.group(0))
+                    i = m.end()
+                    continue
+            if c in "\"'`":
+                j = i + 1
+                while j < n and line[j] != c:
+                    j += 2 if line[j] == "\\" else 1
+                out.append(line[i:j + 1])
+                i = j + 1
+                continue
+            if c == "/" and line.startswith("/*", i):
+                end = line.find("*/", i + 2)
+                if end < 0:
+                    in_comment = True
+                    break
+                i = end + 2
+                continue
+            if c == "/" and line.startswith("//", i):
+                break
+            if c == "/":
+                prev = "".join(out).rstrip()
+                if not prev or prev[-1] in _JS_REGEX_PREV or any(
+                        prev.endswith(k) and (len(prev) == len(k) or not _JS_WORD.match(prev[-len(k) - 1])) for k in _JS_REGEX_KW):
+                    j, cls = i + 1, False
+                    while j < n:
+                        ch = line[j]
+                        if ch == "\\":
+                            j += 2
+                            continue
+                        if ch == "[":
+                            cls = True
+                        elif ch == "]":
+                            cls = False
+                        elif ch == "/" and not cls:
+                            break
+                        j += 1
+                    j += 1
+                    while j < n and line[j].isalpha():
+                        j += 1
+                    out.append(line[i:j])
+                    i = j
+                    continue
+            if c in " \t":
+                j = i
+                while j < n and line[j] in " \t":
+                    j += 1
+                a = next((ch for ch in reversed(out[-1]) if ch not in " \t"), "") if out else ""
+                b = line[j] if j < n else ""
+                if a and b and ((_JS_WORD.match(a) and _JS_WORD.match(b)) or (a in "+-" and b in "+-")):
+                    out.append(" ")
+                i = j
+                continue
+            out.append(c)
+            i += 1
+        t = "".join(out).strip()
+        if t:
+            out_lines.append(t)
+    return out_lines
+
+
+def minify_js(src: str, squeeze: bool = True) -> str:
     """Strip indentation, blank lines, whole-line /* ... */ and // comments, and quote-free trailing
-    "  // ..." comments. Newlines are kept, so automatic semicolon insertion behaves exactly as in the source
-    (the page JS has no template literals)."""
+    "  // ..." comments; then (squeeze=True) the whitespace-only squeeze_js_lines. Newlines are kept, so
+    automatic semicolon insertion behaves exactly as in the source (the page JS has no template literals)."""
     out = []
     for line in src.splitlines():
         t = line.strip()
         if not t or (t.startswith("/*") and t.endswith("*/")) or t.startswith("// "):
             continue
         out.append(_TRAILING_LINE_COMMENT.sub("", t))
-    return "\n".join(out)
+    return "\n".join(squeeze_js_lines(out) if squeeze else out)
 
 
-JS_MIN = minify_js(JS.replace("__CHART_JS__", CHART_JS))
+JS_MIN = minify_js(JS.replace("__CHART_JS__", CHART_JS).replace("__SZ_CAP_BP__", str(int(round(trap_filters.PER_ITEM_BUDGET_PCT * 10000)))))
 SCAN_JS_MIN = minify_js(SCAN_JS)
-CSS_MIN = minify_js(CSS)  # same line rules are safe for this stylesheet (no multi-line strings)
+CSS_MIN = minify_js(CSS, squeeze=False)  # line rules only: CSS calc() needs the spaces around + / -
 
 
 def build_html(d: dict, a: dict, sc: dict, history: dict | None = None, bt: dict | None = None) -> str:
@@ -4498,7 +4919,7 @@ def build_page(d: dict, a: dict, sc: dict, history: dict | None = None, bt: dict
 {render_highlights(d)}
 {render_kpis(d, sc)}
 {render_overnight(d, a)}
-{render_trap_shield(d)}
+{render_trap_shield(d, a)}
 {render_my_watchlist()}
 {render_flip_tracker()}
 {render_actions(a, d)}

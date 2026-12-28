@@ -2089,6 +2089,9 @@ def screen_overnight_candidates(
                 "wall_gold_g": trap["wall"]["gold_g"],
             })
 
+        # Screener minimums on the REALISTIC numbers (Trap Shield v2): a miss is a thin_margin block, or a soft
+        # thin_margin warning for a deep liquid commodity still netting >= 4% ROI / 0.50g (never inflated_anchor)
+        trap = trap_filters.apply_screen_minimums(facts, trap, paper_target_copper)
         if trap["verdict"] == "block":
             _trap_block(next(x["code"] for x in trap["flags"] if x["severity"] == "block"), trap["reason"])
             continue
@@ -2098,19 +2101,7 @@ def screen_overnight_candidates(
         net_unit_profit = trap["net_unit"]  # realistic target x 0.95 - effective buy - expected deposit loss
         net_roi_pct = round(net_unit_profit / buy_max_copper * 100.0, 1)
         est_net_profit_g = round((net_unit_profit * suggested_qty) / 10000.0, 2)
-        if (
-            net_unit_profit < OVERNIGHT_MIN_UNIT_PROFIT_COPPER
-            or net_roi_pct < OVERNIGHT_MIN_NET_ROI_PCT
-            or (relist_target_g * AH_CUT - buy_max_g) <= 0
-            or est_net_profit_g < OVERNIGHT_MIN_TOTAL_PROFIT_G
-        ):
-            capped = relist_target_copper < paper_target_copper
-            _trap_block(
-                "inflated_anchor" if capped else "deposit_bleed",
-                (f"Realistic target {relist_target_g:.2f}g (paper {paper_target_copper / 10000:.2f}g) " if capped else "")
-                + f"leaves {net_unit_profit / 10000:.4f}g/u net ({net_roi_pct:+.0f}% ROI, {est_net_profit_g:.2f}g total) after cut + deposits",
-            )
-            continue
+        sizing = trap_filters.position_size(buy_max_copper, qty_depth, spd, "overnight", bankroll_val)  # == suggested_qty here
 
         # 10. Confidence & composite score
         if has_history:
@@ -2185,6 +2176,8 @@ def screen_overnight_candidates(
                 "paper_target_copper": paper_target_copper,
                 "paper_net_profit_g": paper_profit_g,
                 "trap": trap_filters.compact(trap),
+                "sizing": sizing,
+                **({"thin_margin": True} if trap.get("thin_margin") else {}),
             }
         )
 

@@ -14,19 +14,29 @@ Taxonomy (code -> HARD-BLOCK / SOFT-WARN):
   buyout_wall          the classic near-min wall (qty within 5% of min dominates the book) -> block.
   inflated_anchor      the sell target / listing median sits far above the realistic clearing price
                        (Forever AH market value; without it the book's p25 x 1.08; never above the live listing
-                       median). block: target >= 2.0x realistic, or median >= 2.5x realistic while the target
+                       median; BoE gear without a market value: never above the top of the cheap cluster below the
+                       largest >= 30% gap of the ladder; after a <= -30% 24h crash: never above the cheapest-25% VWAP
+                       x 1.08). block: target >= 2.0x realistic, or median >= 2.5x realistic while the target
                        leaned on it (target >= 1.25x), or realistic <= buy. Otherwise the target is CAPPED at the
                        realistic price (2% undercut) and profit recomputed; warn when the cap was material.
   single_listing_bait  penny listings (<= 50c) with absurd ROI, or an extreme (>= 80%) discount supported by
                        < 3 units near the min -> block; a lone tiny listing at the min -> warn.
   thin_market          <= 2 live buyout auctions -> block; <= 4 -> warn.
   illiquid             sold/day < 5 -> block (< 20 warn); BoE gear / recipes below the section's gear minimum
-                       (30/day for flips & deals, 10/day for crafts) -> block, below 100/day -> warn.
+                       (30/day for flips & deals, 10/day for crafts) -> block, below 100/day -> warn; BoE gear
+                       with unknown sold/day -> block in overnight picks (warn elsewhere).
   deposit_bleed        deposit = vendor sell x 2.5%/listing-hour (the screener's 12h 30% / 24h 60% rates);
                        refunded on sale, lost on every expiry. Expected expiries come from a queue model
                        (wall + own qty) / sold-per-day vs the listing duration. block when net after the 5% cut
                        and the expected deposit loss <= 0; warn when deposits eat > 25% of the net.
   no_margin            realistic target x 0.95 <= effective buy cost -> block.
+  thin_margin          (v2) the realistic (capped) net misses the overnight screener minimums (1s/u, 8% ROI, 0.50g
+                       total) without any other trap -> block; a deep, liquid commodity (>= 20 auctions, >= 200 units,
+                       >= 100 sold/day or unknown but >= 50 auctions / 500 units, no wall / knife / bait / bleed) still
+                       netting >= 4% ROI and >= 0.50g -> warn (kept, target capped at the realistic price).
+  vendor_price         (v2) only where the data knows a vendor PURCHASE price (crafting reagents with source
+                       "vendor"): buying on the AH above it, or a sell target above it (buyers can use the vendor)
+                       -> warn (the target is capped at the vendor price).
   falling_knife        worst 7d change (cycle metric and Forever AH) <= -40% without a >= +10% 24h rebound, or a
                        24h crash <= -40% on a 7d <= -25% trend -> block; 7d <= -20% or 24h <= -30% -> warn.
   stale_deal           the deal's unit buyout is no longer on the live book (unit < live min by > 3%) or the item
@@ -37,6 +47,12 @@ Taxonomy (code -> HARD-BLOCK / SOFT-WARN):
   cycle_noise          single-day spikes (24h >= +100% / 7d >= +150%), overnight windows with < 6 samples, stale
                        (> 24h) cycle data -> warn.
   volatility           quant daily volatility or cycle IQR spread >= 60% -> warn.
+
+Position sizing (v2, position_size): qty = min(units at/below the buy price (+5% of min) on the book or
+qty_within_5pct, the per-item bankroll cap (22% of bankroll), a liquidity cap (overnight 25% of a day's sales,
+deals/flips 1 day), the screener's own quantity); live deals are indivisible lots (the whole lot or nothing).
+Concentration (v2, concentration): soft warning when > 40% of the suggested overnight allocation or 3+ picks share
+one category / crafting reagent.
 
 Each evaluation returns {verdict: block|warn|ok, flags: [{code, severity, detail}], reason, realistic_target,
 paper_target, avg_buy, net_unit (deposit-adjusted), net_total_g, paper_net_total_g, wall{units, gold_g, days,
@@ -56,7 +72,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-TRAP_VERSION = 1
+TRAP_VERSION = 2  # v2: thin_margin relabel / liquid re-admission, capped flip targets, sizing, concentration
 CT = ZoneInfo("America/Chicago")
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
@@ -83,6 +99,7 @@ ANCHOR_BLOCK_TARGET_RATIO = 2.0
 ANCHOR_BLOCK_MEDIAN_RATIO = 2.5
 MEDIAN_WARN_RATIO = 1.8
 NO_MV_ANCHOR_P25_MULT = 1.08
+CLUSTER_GAP_RATIO = 1.30  # BoE gear: a >= 30% jump between adjacent book levels splits a bimodal (random-suffix) book
 PENNY_COPPER = 50
 PENNY_ROI_PCT = 300.0
 BAIT_DISCOUNT = 0.80
@@ -115,7 +132,29 @@ CRAFT_BANKROLL_SHARE = 0.40
 CRAFT_REAGENT_SLIPPAGE_WARN = 1.15
 CRAFT_UNLISTED_OUTPUT_MIN_SPD = 10.0
 CONF_PENALTY_PER_WARN = 8
+# Overnight screener minimums (mirrors bnet_ah.OVERNIGHT_MIN_*; trap_filters cannot import bnet_ah at module level)
+SCREEN_MIN_UNIT_COPPER = 100
+SCREEN_MIN_ROI_PCT = 8.0
+SCREEN_MIN_TOTAL_G = 0.50
+THIN_MARGIN_MIN_ROI_PCT = 4.0  # a deep liquid commodity below the 8% floor is kept (warned) down to this ROI
+DEEP_MIN_AUCTIONS = 20
+DEEP_MIN_UNITS = 200
+DEEP_MIN_SPD = 100.0
+DEEP_UNKNOWN_SPD_AUCTIONS = 50  # sold/day unknown: the book alone must prove depth
+DEEP_UNKNOWN_SPD_UNITS = 500
+DEEP_MIN_UNITS_PER_AUCTION = 2.0  # stackable listings when is_commodity is unknown
+THIN_MARGIN_DISQUALIFY = frozenset({"supply_wall", "buyout_wall", "falling_knife", "single_listing_bait", "deposit_bleed",
+                                    "thin_market", "vendor_price"})
+# Position sizing
+SIZING_CAP_PCT = {"overnight": PER_ITEM_BUDGET_PCT, "deals": PER_ITEM_BUDGET_PCT, "flips": PER_ITEM_BUDGET_PCT}
+SIZING_LIQ_DAYS = {"overnight": 0.25, "deals": 1.0, "flips": 1.0}  # overnight = bnet_ah.OVERNIGHT_MAX_DAILY_SHARE
+SIZING_DEPTH_SLACK = 1.05  # units at/below the buy price, or within 5% of the live min when the buy is the min
+# Concentration
+CONC_SHARE = 0.40
+CONC_MIN_PICKS = 3
+CRAFT_CONC_PICKS_PER_PROF = 3  # the highlight-sized craft picks checked for a shared reagent
 CONF_PENALTY_MAX = 24
+QUANT_TARGET_NET_ROI = 0.10  # quant_engine.TARGET_NET_ROI (buy_cap = sell x 0.95 / 1.10)
 QUANT_BLOCK_PENALTY = 40  # a hard-blocked item's quant record drops ~a band (it is never recommended anyway)
 
 GEAR_CATEGORIES = frozenset({"cloth_leather", "other", "weapons", "armor"})
@@ -142,6 +181,8 @@ TRAP_LABEL = {
     "crafting_mirage": "crafting mirage",
     "cycle_noise": "cycle noise",
     "volatility": "volatility",
+    "thin_margin": "thin margin",
+    "vendor_price": "vendor price",
 }
 # Gemini rejected_traps risk_flag vocabulary
 GEMINI_RISK_FLAG = {
@@ -149,7 +190,7 @@ GEMINI_RISK_FLAG = {
     "single_listing_bait": "thin_liquidity", "thin_market": "thin_liquidity", "illiquid": "thin_liquidity",
     "deposit_bleed": "margin_after_cut", "no_margin": "margin_after_cut", "falling_knife": "falling_knife",
     "stale_deal": "thin_liquidity", "crafting_mirage": "capital_trap", "cycle_noise": "thin_liquidity",
-    "volatility": "thin_liquidity",
+    "volatility": "thin_liquidity", "thin_margin": "margin_after_cut", "vendor_price": "overpriced_entry",
 }
 SECTION_LABEL = {"overnight": "Overnight", "deals": "Live deals", "crafting": "Crafting", "flips": "Flip radar",
                  "gemini": "Gemini brief"}
@@ -327,7 +368,7 @@ FACT_KEYS = (
     "item_id", "name", "category", "quality", "item_class", "is_commodity", "vendor_sell",
     "min_buyout", "p10", "p25", "median", "max_buyout", "total_qty", "auctions", "qty5", "qty15",
     "book", "book_complete", "price_levels", "min_lot_qty", "min_lot_listings",
-    "market_value", "fah_p10", "fah_median", "spd", "chg_7d", "chg_24h", "vol_pct", "cycle", "live",
+    "market_value", "fah_p10", "fah_median", "spd", "chg_7d", "chg_24h", "vol_pct", "cycle", "live", "vendor_buy",
 )
 
 
@@ -379,6 +420,7 @@ def facts_from_agg(row: dict | None, fah: dict | None = None, cat_entry: dict | 
         "vol_pct": vol,
         "cycle": cm,
         "live": True if row.get("min_buyout") else None,
+        "vendor_buy": None,  # a known vendor PURCHASE price (crafting reagent source "vendor"); never guessed
     }
     for k, v in overrides.items():
         if v is not None:
@@ -406,9 +448,33 @@ def is_gear(f: dict) -> bool:
     return cat in GEAR_CATEGORIES and q in GEAR_QUALITIES and (single_units or tot is None)
 
 
+def cluster_break(book: list | None, below=None) -> tuple[int, int, int] | None:
+    """(top price of the cheap cluster, units in it, next price level) at the largest jump of >= CLUSTER_GAP_RATIO
+    between adjacent levels of a real ladder (only gaps starting below `below` when given), else None.
+    2400x9 2450x1 3500x1 6660x1 6900x1 -> (3500, 11, 6660)."""
+    if not isinstance(book, list) or len(book) < 2:
+        return None
+    lim = _num(below)
+    best, cum = None, 0
+    for (p0, q0), (p1, _q1) in zip(book, book[1:]):
+        cum += int(q0)
+        if lim is not None and p0 >= lim:
+            break
+        if p0 > 0 and p1 >= p0 * CLUSTER_GAP_RATIO and (best is None or p1 / p0 > best[2] / best[0]):
+            best = (int(p0), cum, int(p1))
+    return best
+
+
 def realistic_price(f: dict) -> tuple[int | None, str]:
     """(realistic clearing price, source): Forever AH market value, else the book's p25 x 1.08 (the screener's own
-    conservative anchor), else the listing median; never above the live listing median."""
+    conservative anchor), else the listing median; never above the live listing median.
+
+    Two order-book guards lower it further (never raise it):
+      * BoE gear without a market value: a random-suffix book is often bimodal (cheap cluster, price gap, expensive
+        cluster of better suffixes), so p25 / the median can sit in a cluster the cheap units never reach. The price
+        is capped at the top of the cheap cluster below the largest >= 30% gap of the real ladder.
+      * A market value after a 24h crash (<= -30%) lags the live book: capped at the VWAP of the cheapest 25% of the
+        book x 1.08 (the same margin the p25 anchor allows)."""
     med = _pos(f.get("median")) or _pos(f.get("fah_median"))
     mv = _pos(f.get("market_value"))
     if mv:
@@ -421,6 +487,16 @@ def realistic_price(f: dict) -> tuple[int | None, str]:
         return None, ""
     if med and val > med:
         val, src = med, "listing median"
+    book = f.get("book") if isinstance(f.get("book"), list) and f.get("book") else None
+    if book and not mv and is_gear(f):
+        br = cluster_break(book, below=val)
+        if br:
+            val, src = br[0], "cheap cluster"
+    c24 = _num(f.get("chg_24h"))
+    if book and mv and c24 is not None and c24 <= FALLING_WARN_24H:
+        dp = depth_weighted_price(book, total_qty=f.get("total_qty"))
+        if dp and dp * NO_MV_ANCHOR_P25_MULT < val:
+            val, src = dp * NO_MV_ANCHOR_P25_MULT, "post-crash book VWAP×1.08"
     return int(round(val)), src
 
 
@@ -433,7 +509,8 @@ def _flag(flags: list, code: str, severity: str, detail: str) -> None:
 
 # Which hard block explains a rejection best (root cause first: a phantom/bait/thin book makes every price stat moot)
 REASON_PRIORITY = ("stale_deal", "single_listing_bait", "thin_market", "falling_knife", "buyout_wall", "supply_wall",
-                   "inflated_anchor", "crafting_mirage", "illiquid", "deposit_bleed", "no_margin", "cycle_noise", "volatility")
+                   "inflated_anchor", "crafting_mirage", "illiquid", "deposit_bleed", "no_margin", "thin_margin",
+                   "vendor_price", "cycle_noise", "volatility")
 
 
 def _finish(flags: list[dict], out: dict) -> dict:
@@ -559,6 +636,15 @@ def evaluate_flip(
         elif m_ratio and m_ratio >= MEDIAN_WARN_RATIO:
             _flag(flags, "inflated_anchor", "warn", f"Listing median {g(med)} is {m_ratio:.1f}× {real_src} {g(real)} (bimodal book)")
 
+    # Known vendor purchase price (only reagents the data lists as vendor-sold): nobody pays the AH more than it
+    vb = _pos(f.get("vendor_buy"))
+    if vb:
+        if buy_c > vb:
+            _flag(flags, "vendor_price", "warn", f"AH buy {g(buy_c)} is above the vendor price {g(vb)}: buy it from the vendor")
+        if target_eff > vb:
+            _flag(flags, "vendor_price", "warn", f"Target capped {g(target_eff)} → vendor price {g(vb)} (buyers can use the vendor)")
+            target_eff = int(vb)
+
     # Near-min buyout wall (bnet_ah screener rule)
     q5 = _num(f.get("qty5"))
     if q5 and tot:
@@ -600,7 +686,10 @@ def evaluate_flip(
 
     # Liquidity
     gear = is_gear(f)
-    if spd is None:
+    if spd is None and gear and section == "overnight":
+        # overnight capital sits in the order for a night or more: an unmeasured BoE sell rate is not a pick
+        _flag(flags, "illiquid", "block", "Illiquid BoE: sold/day unknown")
+    elif spd is None:
         _flag(flags, "illiquid", "warn", "Sold/day unknown")
     elif spd < ILLIQUID_BLOCK_SPD:
         _flag(flags, "illiquid", "block", f"Illiquid: {spd:.1f} sold/day")
@@ -710,6 +799,10 @@ def evaluate_craft(row: dict, lookup, prof_key: str = "", bankroll_g: float = BA
                     cost = eb["total"] + (need - eb["filled"]) * (eb["max_price"] or unit)
                     line["src"] = "book" if rbook else "book est."
                     est_any = est_any or rbook is None
+            vb = _pos(rf.get("vendor_buy"))
+            per_unit = (cost / need) if (cost is not None and need) else unit
+            if vb and per_unit > vb:
+                _flag(flags, "vendor_price", "warn", f"{r.get('name')} costs {g(per_unit)} on the AH but {g(vb)} from a vendor")
         elif str(r.get("source") or "ah") == "ah" and isinstance(iid, int):
             line["src"] = "listed (not on live AH)"
             _flag(flags, "crafting_mirage", "warn", f"Reagent {r.get('name')} has no live listing (Forever AH price)")
@@ -784,6 +877,229 @@ def evaluate_craft(row: dict, lookup, prof_key: str = "", bankroll_g: float = BA
     return _finish(flags, out)
 
 
+# --------------------------------------------------------------------------- v2: screener minimums, sizing, concentration
+
+
+def is_deep_liquid_commodity(f: dict, res: dict | None = None) -> bool:
+    """A stackable, deep, fast-selling commodity whose thin realistic margin is still a real trade: >= 20 live
+    auctions and >= 200 units listed, sold/day >= 100 (or unknown with >= 50 auctions / 500 units), not BoE gear,
+    and no wall / falling knife / bait / thin book / deposit bleed flag (any severity) on its evaluation."""
+    if is_gear(f):
+        return False
+    auc, tot, spd = _num(f.get("auctions")), _num(f.get("total_qty")), _num(f.get("spd"))
+    if auc is None or tot is None or auc < DEEP_MIN_AUCTIONS or tot < DEEP_MIN_UNITS:
+        return False
+    if f.get("is_commodity") is False or (f.get("is_commodity") is None and tot < auc * DEEP_MIN_UNITS_PER_AUCTION):
+        return False
+    if spd is None:
+        if auc < DEEP_UNKNOWN_SPD_AUCTIONS or tot < DEEP_UNKNOWN_SPD_UNITS:
+            return False
+    elif spd < DEEP_MIN_SPD:
+        return False
+    flags = (res or {}).get("flags") or []
+    if any(x["code"] in THIN_MARGIN_DISQUALIFY for x in flags):
+        return False
+    # a known-rate illiquidity / oversized-batch warning disqualifies; "Sold/day unknown" alone does not
+    return not any(x["code"] == "illiquid" and spd is not None for x in flags)
+
+
+def apply_screen_minimums(f: dict, res: dict, paper=None) -> dict:
+    """Overnight screener minimums on the REALISTIC (capped, deposit-adjusted) numbers of a non-blocked evaluation.
+
+    Missing them is a thin margin, not an inflated anchor (that block is decided inside evaluate_flip): hard block
+    as "thin_margin", except a deep, liquid commodity still netting > 0 with >= 4% ROI and >= 0.50g total, which is
+    kept with a soft thin_margin warning (res["thin_margin"] = True) at the capped target."""
+    if res.get("verdict") == "block":
+        return res
+    buy = res.get("avg_buy") or res.get("buy") or 0
+    net_u, total = res["net_unit"], res["net_total_g"]
+    roi = net_u / buy * 100.0 if buy > 0 else 0.0
+    misses = ([f"{g(net_u)}/u < 1s"] if net_u < SCREEN_MIN_UNIT_COPPER else []) + (
+        [f"ROI {roi:+.1f}% < {SCREEN_MIN_ROI_PCT:g}%"] if roi < SCREEN_MIN_ROI_PCT else []) + (
+        [f"{total:.2f}g total < {SCREEN_MIN_TOTAL_G:.2f}g"] if total < SCREEN_MIN_TOTAL_G else [])
+    if not misses:
+        return res
+    paper_c = int(_num(paper) or res.get("paper_target") or 0)
+    rt = res["realistic_target"]
+    capped = 0 < rt < paper_c
+    head = (f"Thin margin: realistic target {g(rt)}" + (f" (paper {g(paper_c)}, {res.get('realistic_src') or 'capped'})" if capped else "")
+            + f" leaves {g(net_u)}/u net ({roi:+.1f}% ROI, {total:.2f}g total) after cut + deposits")
+    flags = list(res["flags"])
+    if net_u > 0 and roi >= THIN_MARGIN_MIN_ROI_PCT and total >= SCREEN_MIN_TOTAL_G and is_deep_liquid_commodity(f, res):
+        auc, tot, spd = _num(f.get("auctions")), _num(f.get("total_qty")), _num(f.get("spd"))
+        depth = f"{int(auc or 0):,} auctions / {int(tot or 0):,} units" + (f", {spd:,.0f} sold/d" if spd is not None else ", sold/d unknown")
+        flags.append({"code": "thin_margin", "severity": "warn",
+                      "detail": f"Thin margin: realistic ROI {roi:.1f}% below the usual {SCREEN_MIN_ROI_PCT:g}% floor ({depth}; target {g(rt)})"})
+        res["thin_margin"] = True
+    else:
+        flags.append({"code": "thin_margin", "severity": "block", "detail": head + " — below the screener minimum (" + ", ".join(misses) + ")"})
+    return _finish(flags, res)
+
+
+def depth_units(f: dict, buy) -> int | None:
+    """Units purchasable at the buy price: the real book at/below max(buy, live min x 1.05), else qty_within_5pct."""
+    b = _pos(buy)
+    book = f.get("book") if isinstance(f.get("book"), list) and f.get("book") else None
+    q5 = _num(f.get("qty5"))
+    if q5 is not None and q5 > 0 and (not book or not b):
+        return int(q5)
+    if book and b:
+        mn = _pos(f.get("min_buyout")) or book[0][0]
+        n = units_below(book, max(b, mn * SIZING_DEPTH_SLACK), inclusive=True)
+        return max(n, int(q5)) if (q5 and b <= mn * SIZING_DEPTH_SLACK) else n
+    return None
+
+
+def position_size(unit_c, depth=None, spd=None, section: str = "flips", bankroll_g: float = BANKROLL_G,
+                  qty_cap=None, lot=None) -> dict | None:
+    """Bankroll-safe size for one pick: {"qty", "unit_c", "max_g", "pct", "cap_pct", "depth", "liq", "cap", "lot",
+    "bind", "bankroll_g"}. qty = min(depth, floor(bankroll x cap% / unit), liquidity cap, qty_cap); a live-deal lot
+    is indivisible (the whole lot if it fits the per-item cap, else 0). bankroll_g <= 0 = no bankroll cap ("All").
+    The page JS (sizeFor) mirrors this from data-sz="unit,depth,liq,cap,lot" when the budget pill changes."""
+    u = _pos(unit_c)
+    u = int(round(u)) if u else 0  # whole copper, exactly as the page JS sees it in data-sz
+    if u <= 0:
+        return None
+    pct = SIZING_CAP_PCT.get(section, PER_ITEM_BUDGET_PCT)
+    cap_bp = int(round(pct * 10000))  # per-item cap in copper per gold of bankroll (the JS constant SZ_CAP_BP)
+    liq = int(math.floor(spd * SIZING_LIQ_DAYS.get(section, 1.0))) if (_num(spd) or 0) > 0 else None
+    dep = int(depth) if _num(depth) is not None and depth >= 0 else None
+    cap = int(qty_cap) if _num(qty_cap) is not None and qty_cap >= 0 else None
+    lot_q = int(lot) if (_num(lot) or 0) > 0 else None
+    budget_c = bankroll_g * cap_bp if bankroll_g and bankroll_g > 0 else None
+    if lot_q:
+        fits = budget_c is None or u * lot_q <= budget_c + 1e-6
+        qty, bind = (lot_q, "lot") if fits else (0, "bankroll")
+    else:
+        # math.floor(a / b), not a // b: the same IEEE ops as the page JS Math.floor(lim / u)
+        caps = {"depth": dep, "liquidity": liq, "pick": cap,
+                "bankroll": int(math.floor(budget_c / u)) if budget_c is not None else None}
+        caps = {k: v for k, v in caps.items() if v is not None}
+        if not caps:
+            caps = {"single": 1}
+        bind = min(caps, key=lambda k: (caps[k], k != "bankroll"))
+        qty = max(0, caps[bind])
+    spend = int(qty) * u
+    return {
+        "qty": int(qty), "unit_c": u, "max_g": round(spend / 10000.0, 2),
+        "pct": _js_round(spend / (bankroll_g * 10000) * 1000) / 10 if bankroll_g and bankroll_g > 0 else None,
+        "cap_pct": round(pct * 100, 1), "depth": dep, "liq": liq, "cap": cap, "lot": lot_q, "bind": bind,
+        "bankroll_g": bankroll_g,
+    }
+
+
+def _js_round(v: float) -> int:
+    """JavaScript Math.round (ties toward +Infinity), so server text matches the page JS mirror exactly."""
+    r = math.floor(v)
+    return int(r + 1 if v - r >= 0.5 else r)
+
+
+def _js_num(v: float) -> str:
+    """JavaScript String(number) for the short decimals used here (8 -> "8", 8.3 -> "8.3")."""
+    return str(int(v)) if float(v).is_integer() else repr(float(v))
+
+
+def sizing_text(sz: dict | None) -> str:
+    """'Buy 127 · up to 54.84g (22% of bankroll)'; the page JS sizeFor() renders the identical text from data-sz
+    (whole copper rounded half-up to the silver, the percentage to 0.1 with Math.round) for other budgets."""
+    if not isinstance(sz, dict) or not isinstance(sz.get("qty"), int):
+        return ""
+    if sz["qty"] <= 0:
+        return (f"Skip · {'lot' if sz.get('lot') else '1 unit'} over the {_js_num(sz.get('cap_pct', 22))}% per-item cap")
+    pct = f" ({_js_num(sz['pct'])}% of bankroll)" if isinstance(sz.get("pct"), (int, float)) else ""
+    s = (sz["qty"] * int(sz.get("unit_c") or 0) + 50) // 100 if isinstance(sz.get("unit_c"), int) else int(round(sz["max_g"] * 100))
+    return f"Buy {sz['qty']:,} · up to {s // 100:,}.{s % 100:02d}g{pct}"
+
+
+def _exposure(category, is_commodity, gear=None) -> tuple[str, str]:
+    """(key, label) of the correlated-exposure bucket a pick belongs to."""
+    cat = str(category or "other").lower()
+    if gear or (gear is None and is_commodity is False and cat in GEAR_CATEGORIES):
+        return "boe_gear", "BoE gear (random-suffix greens / blues)"
+    return f"cat:{cat}", cat.replace("_", " ")
+
+
+def _conc_groups(scope: str, picks: list[tuple[str, str, str, float]], what: str) -> list[dict]:
+    """picks = [(name, key, label, alloc_g)] -> warnings for buckets with >= 3 picks or > 40% of the allocation."""
+    total = sum(a for *_x, a in picks)
+    groups: dict[str, dict] = {}
+    for name, key, label, alloc in picks:
+        gr = groups.setdefault(key, {"label": label, "picks": [], "alloc_g": 0.0})
+        gr["picks"].append(name)
+        gr["alloc_g"] += alloc
+    out = []
+    for key, gr in groups.items():
+        n, share = len(gr["picks"]), (gr["alloc_g"] / total if total > 0 else 0.0)
+        if n >= CONC_MIN_PICKS or (n >= 2 and share > CONC_SHARE):
+            out.append({"scope": scope, "key": key, "label": gr["label"], "n": n, "of": len(picks),
+                        "alloc_g": round(gr["alloc_g"], 2), "share_pct": round(share * 100, 1), "picks": gr["picks"][:8],
+                        "detail": f"{n} of {len(picks)} {what} ({share * 100:.0f}% of {total:.2f}g) share {gr['label']}"})
+    return sorted(out, key=lambda x: (-x["share_pct"], -x["n"]))
+
+
+def concentration(latest: dict, index: "MarketIndex | None" = None, analysis: dict | None = None) -> list[dict]:
+    """Soft correlated-exposure warnings (never blocks): overnight picks (those fitting the overnight allocation),
+    the Gemini overnight picks, and the highlight-sized craft picks sharing one reagent."""
+    out: list[dict] = []
+    cands = [c for c in (latest.get("overnight_candidates") or {}).get("candidates") or [] if isinstance(c, dict)]
+    fit = [c for c in cands if c.get("fits_overnight_budget", True)]
+    rows = []
+    for c in fit:
+        sz = c.get("sizing") if isinstance(c.get("sizing"), dict) else {}
+        alloc = _num(sz.get("max_g")) if sz else None
+        alloc = alloc if alloc is not None else (_num(c.get("max_budget_g")) or 0.0)
+        key, label = _exposure(c.get("category"), c.get("is_commodity"))
+        rows.append((str(c.get("item_name") or "?"), key, label, alloc))
+    if len(rows) >= 2:
+        out += _conc_groups("overnight", rows, "overnight picks")
+    if isinstance(analysis, dict):
+        by_id = {c.get("item_id"): c for c in cands}
+        by_name = {_norm(c.get("item_name")): c for c in cands}
+        grows = []
+        for p in analysis.get("overnight_buy_before_bed") or []:
+            if not isinstance(p, dict):
+                continue
+            c = by_id.get(p.get("item_id")) or by_name.get(_norm(p.get("item_name")))
+            f = (index.facts(p.get("item_id")) if index is not None else None) or {}
+            cat = (c or {}).get("category") or f.get("category")
+            comm = (c or {}).get("is_commodity") if c else f.get("is_commodity")
+            key, label = _exposure(cat, comm, gear=is_gear(f) if (f and not c) else None)
+            grows.append((str(p.get("item_name") or "?"), key, label, _num(p.get("max_budget_g")) or 0.0))
+        if len(grows) >= 2:
+            out += _conc_groups("gemini", grows, "Gemini overnight picks")
+    # crafts: the best few surviving recipes per profession, grouped by each reagent they consume
+    picks_by_prof: dict[str, list[dict]] = {}
+    for key, r in craft_candidates(latest):
+        t = r.get("trap") if isinstance(r.get("trap"), dict) else None
+        if t is None or t.get("v") == "block":
+            continue
+        picks_by_prof.setdefault(key, []).append(r)
+    craft_rows = []
+    for key, rs in picks_by_prof.items():
+        rs.sort(key=lambda r: -(_num((r.get("trap") or {}).get("net_g")) or 0))
+        craft_rows += rs[:CRAFT_CONC_PICKS_PER_PROF]
+    if len(craft_rows) >= 2:
+        dep: dict[str, dict] = {}
+        total_cost = sum(_num(r.get("cost")) or 0 for r in craft_rows)
+        for r in craft_rows:
+            name = str(r.get("recipe_name") or (r.get("item") or {}).get("name") or "?")
+            for rg in r.get("reagents") or []:
+                if not isinstance(rg, dict) or not rg.get("name"):
+                    continue
+                d = dep.setdefault(str(rg["name"]), {"picks": [], "cost": 0.0})
+                if name not in d["picks"]:
+                    d["picks"].append(name)
+                d["cost"] += (_num(rg.get("unit_price")) or 0) * (_num(rg.get("quantity")) or 0)
+        for rname, d in dep.items():
+            n = len(d["picks"])
+            share = d["cost"] / total_cost if total_cost > 0 else 0.0
+            if n >= CONC_MIN_PICKS or (n >= 2 and share > CONC_SHARE):
+                out.append({"scope": "crafting", "key": f"reagent:{_norm(rname)}", "label": rname, "n": n, "of": len(craft_rows),
+                            "alloc_g": round(d["cost"] / 10000.0, 2), "share_pct": round(share * 100, 1), "picks": d["picks"][:8],
+                            "detail": f"{n} of {len(craft_rows)} suggested crafts depend on {rname} ({share * 100:.0f}% of their mat cost)"})
+    return out
+
+
 # --------------------------------------------------------------------------- offline market index (latest.json + history)
 
 
@@ -802,6 +1118,7 @@ class MarketIndex:
         self.rows: dict[int, dict] = {}
         self.fah: dict[int, dict] = {}
         self.live_min: dict[int, tuple] = {}
+        self.vendor: dict[int, int] = {}  # known vendor purchase prices (crafting reagents with source "vendor")
         self.live_known = bool(self.agg) or bool((self.latest.get("full_ah") or {}).get("enabled"))
         self._load_latest()
         self._load_history(history)
@@ -851,6 +1168,10 @@ class MarketIndex:
                 it = (r or {}).get("item") or {}
                 self._merge(self.fah, it.get("item_id"), {"name": it.get("name"), "quality": it.get("quality"),
                                                            "sold_per_day": r.get("sold_per_day")})
+                for rg in (r or {}).get("reagents") or []:
+                    iid, up = (rg or {}).get("item_id"), _pos((rg or {}).get("unit_price"))
+                    if str((rg or {}).get("source") or "") == "vendor" and isinstance(iid, int) and up:
+                        self.vendor[iid] = int(min(up, self.vendor.get(iid, up)))
 
     def _load_history(self, history: dict | None) -> None:
         if not isinstance(history, dict) or not history:
@@ -896,6 +1217,7 @@ class MarketIndex:
             return None
         row["item_id"] = iid
         f = facts_from_agg(row, fah, cat, self.cycles.get(str(iid)), self.quant.get(str(iid)))
+        f["vendor_buy"] = self.vendor.get(iid)
         if self.live_known:
             f["live"] = bool(row.get("min_buyout"))
         return f
@@ -959,7 +1281,6 @@ def shield_overnight(latest: dict, index: MarketIndex, bankroll_g: float = BANKR
     stats = oc.setdefault("stats", {})
     reasons = stats.setdefault("rejection_reasons", {})
     rejected = oc.setdefault("rejected", [])
-    budget = bankroll_g * PER_ITEM_BUDGET_PCT * 10000
     for c in oc.get("candidates") or []:
         if not isinstance(c, dict):
             continue
@@ -967,8 +1288,7 @@ def shield_overnight(latest: dict, index: MarketIndex, bankroll_g: float = BANKR
         f.setdefault("spd", _num(c.get("sold_per_day")))
         if f.get("spd") is None:
             f["spd"] = _num(c.get("sold_per_day"))
-        res = evaluate_flip(f, c.get("buy_max_copper"), c.get("relist_target_copper"), c.get("suggested_qty") or 1,
-                            section="overnight", duration=c.get("relist_duration") or "12h", bankroll_g=bankroll_g, budget_copper=budget)
+        res = _overnight_eval(c, f, bankroll_g, paper=c.get("relist_target_copper"))
         if res["verdict"] == "block":
             code = next(x["code"] for x in res["flags"] if x["severity"] == "block")
             lbl = TRAP_LABEL.get(code, code)
@@ -991,15 +1311,60 @@ def shield_overnight(latest: dict, index: MarketIndex, bankroll_g: float = BANKR
     return blocked, warned
 
 
+def _overnight_eval(c: dict, f: dict, bankroll_g: float, paper=None) -> dict:
+    """evaluate_flip + the screener minimums for one overnight candidate (paper target -> realistic)."""
+    if f.get("spd") is None:
+        f["spd"] = _num(c.get("sold_per_day"))
+    paper = paper if paper is not None else (c.get("paper_target_copper") or c.get("relist_target_copper"))
+    res = evaluate_flip(f, c.get("buy_max_copper"), paper, c.get("suggested_qty") or 1, section="overnight",
+                        duration=c.get("relist_duration") or "12h", bankroll_g=bankroll_g,
+                        budget_copper=bankroll_g * PER_ITEM_BUDGET_PCT * 10000)
+    return apply_screen_minimums(f, res, paper)
+
+
+def recheck_overnight(latest: dict, index: MarketIndex, bankroll_g: float = BANKROLL_G) -> list[tuple[dict, dict]]:
+    """Re-run the current engine on the stored (already trap-checked) overnight picks from their paper targets and
+    the persisted books, without modifying them: [(candidate, evaluation)] for the offline CLI. A pick whose
+    realistic net misses the fetch screener's minimums (1s/u, 8% ROI, 0.50g total) is a thin_margin block, or a
+    thin_margin warning for a deep liquid commodity (apply_screen_minimums), exactly as the fetch step decides."""
+    out = []
+    for c in (latest.get("overnight_candidates") or {}).get("candidates") or []:
+        if not isinstance(c, dict):
+            continue
+        res = _overnight_eval(c, index.facts(c.get("item_id")) or {}, bankroll_g)
+        stored = int(_num(c.get("relist_target_copper")) or 0)
+        if res["verdict"] != "block" and 0 < stored < res["realistic_target"]:
+            # the fetch-time realistic target saw the full live book (offline facts may know less): it stays an
+            # upper bound, so the re-run net / screener minimums are those of the target the pick will be posted at
+            res = _overnight_eval(c, index.facts(c.get("item_id")) or {}, bankroll_g, paper=stored)
+        out.append((c, res))
+    return out
+
+
+def overnight_sizing(c: dict, f: dict | None, bankroll_g: float = BANKROLL_G) -> dict | None:
+    """position_size for an overnight candidate: depth at the buy price, 25% of a day's sales, per-item cap; never
+    above the screener's suggested_qty at the default bankroll."""
+    f = f or {}
+    buy = c.get("buy_max_copper") or (_num(c.get("buy_max_g")) or 0) * 10000
+    depth = depth_units(f, buy)
+    sq = int(_num(c.get("suggested_qty")) or 0) or None
+    spd = _num(f.get("spd")) if f.get("spd") is not None else _num(c.get("sold_per_day"))
+    sz = position_size(buy, depth if depth is not None else sq, spd, "overnight", bankroll_g)
+    if sz and sq and sz["qty"] > sq:
+        sz = position_size(buy, depth if depth is not None else sq, spd, "overnight", bankroll_g, qty_cap=sq)
+    return sz
+
+
 def _apply_kept_overnight(c: dict, res: dict) -> None:
     """Realistic target / deposit-adjusted net on a kept overnight candidate (paper numbers kept alongside)."""
     c["trap"] = compact(res)
     qty = int(_num(c.get("suggested_qty")) or 1)
-    if res["realistic_target"] < int(_num(c.get("relist_target_copper")) or 0):
-        c["paper_target_copper"] = c.get("relist_target_copper")
+    paper = int(_num(c.get("paper_target_copper")) or _num(c.get("relist_target_copper")) or 0)
+    if 0 < res["realistic_target"] < paper and res["realistic_target"] != c.get("relist_target_copper"):
+        c["paper_target_copper"] = paper
         c["relist_target_copper"] = res["realistic_target"]
         c["relist_target_g"] = round(res["realistic_target"] / 10000.0, 2)
-    c["paper_net_profit_g"] = c.get("est_net_profit_g")
+    c.setdefault("paper_net_profit_g", c.get("est_net_profit_g"))
     c["est_net_profit_g"] = round(res["net_unit"] * qty / 10000.0, 2)
     buy = _num(c.get("buy_max_copper")) or 0
     if buy > 0:
@@ -1084,6 +1449,28 @@ def shield_crafting(latest: dict, index: MarketIndex, bankroll_g: float = BANKRO
     return blocked, warned
 
 
+def cap_quant_targets(tg: dict, realistic) -> bool:
+    """Cap a quant record's sell target at the trap-checked realistic price (paper sell kept as "paper_sell") and
+    re-derive buy_cap / buy / net / roi with quant_engine's formulas, so every flip target the page or the Gemini
+    prompt shows is the realistic one. Idempotent; returns whether the target was capped."""
+    rt = int(_num(realistic) or 0)
+    sell = tg.get("paper_sell") if isinstance(tg.get("paper_sell"), int) else tg.get("sell")
+    if not (isinstance(sell, int) and isinstance(tg.get("buy"), int)) or rt <= 0 or rt >= sell:
+        return False
+    tg["paper_sell"] = sell
+    tg["sell"] = rt
+    buy_cap = math.floor(rt * AH_KEEP / (1.0 + QUANT_TARGET_NET_ROI))
+    old_buy = int(tg.get("paper_buy") if isinstance(tg.get("paper_buy"), int) else tg["buy"])
+    tg["paper_buy"] = old_buy
+    tg["buy"] = min(old_buy, buy_cap)
+    tg["buy_cap"] = int(buy_cap)
+    tg["net"] = int(round(rt * AH_KEEP)) - tg["buy"]
+    tg["roi_pct"] = round(tg["net"] / tg["buy"] * 100.0, 1) if tg["buy"] else None
+    if isinstance(tg.get("buy_now"), bool):
+        tg["buy_now"] = tg["buy_now"] and old_buy <= buy_cap
+    return True
+
+
 def shield_quant(latest: dict, index: MarketIndex, verdicts: dict[int, dict], bankroll_g: float = BANKROLL_G) -> tuple[list, list]:
     """Attach trap verdicts to quant records (section verdict when the item was checked there, else the quant
     buy/sell targets) and the confidence penalty for soft warnings."""
@@ -1101,16 +1488,22 @@ def shield_quant(latest: dict, index: MarketIndex, verdicts: dict[int, dict], ba
             f = index.facts(iid)
             if not f:
                 continue
-            res = evaluate_flip(f, tg["buy"], tg["sell"], 1, section="flips", bankroll_g=bankroll_g)
+            paper_sell = tg.get("paper_sell") if isinstance(tg.get("paper_sell"), int) else tg["sell"]
+            buy0 = tg["paper_buy"] if isinstance(tg.get("paper_buy"), int) else tg["buy"]
+            res = evaluate_flip(f, buy0, paper_sell, 1, section="flips", bankroll_g=bankroll_g)
             t = compact(res)
             entry = _audit_entry(iid, rec.get("name"), "flips", res)
             if res["verdict"] == "block":
                 blocked.append(entry)
-            elif res["verdict"] == "warn":
-                warned.append(entry)
+            else:
+                cap_quant_targets(tg, res["realistic_target"])
+                if res["verdict"] == "warn":
+                    warned.append(entry)
         rec["trap"] = {"v": t["v"]} if t["v"] == "ok" else {
             "v": t["v"], "codes": t.get("codes", [])[:4], "reason": str(t.get("reason") or "")[:110],
             "penalty": QUANT_BLOCK_PENALTY if t["v"] == "block" else int(t.get("penalty") or 0)}
+        if t["v"] != "block" and isinstance(t.get("realistic_target"), int):
+            rec["trap"]["rt"] = t["realistic_target"]  # the realistic sell price Gemini flip targets are capped at
     try:
         import quant_engine  # lazy (quant_engine -> bnet_ah -> trap_filters)
         stats = (latest.get("quant") or {}).get("strategies")
@@ -1150,6 +1543,8 @@ def collect_books(latest: dict, agg: dict | None, extra_ids=()) -> dict[str, lis
 
     for c in (latest.get("overnight_candidates") or {}).get("candidates") or []:
         add((c or {}).get("item_id"))
+    for b in (latest.get("overnight_candidates") or {}).get("trap_blocked") or []:
+        add((b or {}).get("item_id"))  # offline rechecks / thin-margin re-admission need the blocked books too
     for d in (latest.get("deals") or []) + (latest.get("deals_removed") or []):
         add((d or {}).get("item_id"))
     for _key, r in craft_candidates(latest):
@@ -1168,11 +1563,189 @@ def collect_books(latest: dict, agg: dict | None, extra_ids=()) -> dict[str, lis
     return out
 
 
+def _is_screen_min_block(e: dict) -> bool:
+    """A v1 overnight block that only missed the screener minimums on the realistic numbers (mislabeled
+    inflated_anchor / deposit_bleed before v2): "Realistic target X (paper Y) leaves Z/u net (...) after cut + deposits"."""
+    r = str(e.get("reason") or "")
+    return "leaves" in r and "after cut + deposits" in r and not r.startswith(("Deposit bleed", "Thin margin"))
+
+
+def _relabel_thin_margin(e: dict) -> None:
+    r = str(e.get("reason") or "")
+    e["flags"] = ["thin_margin"]
+    e["reason"] = ("Thin margin: " + r[:1].lower() + r[1:] + " — below the screener minimum (1s/u, 8% ROI, 0.50g total)")[:200]
+
+
+def _reallocate(oc: dict, bankroll_g: float) -> None:
+    """fits_overnight_budget in list order against the overnight allocation (bnet_ah's rule), after the v2 upgrade."""
+    alloc = _num((oc.get("stats") or {}).get("overnight_allocation_g")) or bankroll_g * 0.60
+    used = 0.0
+    for c in oc.get("candidates") or []:
+        bud = _num(c.get("max_budget_g")) or 0.0
+        c["fits_overnight_budget"] = used + bud <= alloc + 1e-9
+        if c["fits_overnight_budget"]:
+            used = round(used + bud, 2)
+
+
+def _readmit_candidate(e: dict, f: dict, oc: dict, bankroll_g: float) -> tuple[dict, dict] | None:
+    """Rebuild an overnight candidate from a v1 thin-margin block with the screener's own sizing rule (per-item
+    cap, qty within 5% of min, 25% of a day's sales) and re-run it; (candidate, evaluation) or None."""
+    buy = int(_pos(f.get("min_buyout")) or round((_num(e.get("buy_g")) or 0) * 10000))
+    paper = int(round((_num(e.get("paper_target_g")) or 0) * 10000))
+    if buy <= 0 or paper <= buy:
+        return None
+    # the fetch-time realistic target saw the full live book (p25 / market value); offline facts may know less,
+    # so it stays an upper bound for the re-run
+    rt_fetch = int(round((_num(e.get("realistic_target_g")) or 0) * 10000))
+    target = min(paper, rt_fetch) if rt_fetch > buy else paper
+    spd, tot, q5 = _num(f.get("spd")), int(_num(f.get("total_qty")) or 0), int(_num(f.get("qty5")) or 0)
+    qty = min(int(bankroll_g * PER_ITEM_BUDGET_PCT * 10000 // buy), q5 if q5 > 0 else min(1, tot))
+    if spd:
+        qty = min(qty, int(math.floor(spd * SIZING_LIQ_DAYS["overnight"])))
+    if qty < 1:
+        return None
+    c = {"item_id": e.get("item_id"), "item_name": e.get("name"), "category": f.get("category") or None,
+         "is_commodity": f.get("is_commodity"), "buy_max_copper": buy, "relist_target_copper": target,
+         "paper_target_copper": paper, "paper_net_profit_g": e.get("paper_profit_g"),
+         "buy_max_g": round(buy / 10000.0, 2), "relist_target_g": round(target / 10000.0, 2), "suggested_qty": qty,
+         "max_budget_g": round(qty * buy / 10000.0, 2), "est_net_profit_g": e.get("paper_profit_g"),
+         "relist_duration": "12h", "best_sell_window_ct": oc.get("sell_window_ct"),
+         "sold_per_day": round(spd, 1) if spd is not None else None, "total_qty": tot or None,
+         "auction_count": int(_num(f.get("auctions")) or 0) or None, "confidence": "medium", "score": 0.0}
+    res = _overnight_eval(c, f, bankroll_g, paper=target)
+    if res["verdict"] != "warn" or not res.get("thin_margin"):
+        return None
+    _apply_kept_overnight(c, res)
+    c["reason"] = (f"Re-admitted by Trap Shield v2: deep liquid commodity, thin realistic margin "
+                   f"({c.get('est_net_roi_pct', 0):+.1f}% ROI) · target capped to realistic {c['relist_target_g']:.2f}g")
+    c["readmitted"] = True
+    return c, res
+
+
+def upgrade_overnight_v2(latest: dict, index: MarketIndex, bankroll_g: float = BANKROLL_G) -> dict:
+    """In-memory v1 -> v2 upgrade of a fetch-checked overnight block (the build/analyze steps run it on snapshots
+    written before v2; a v2 fetch decides all of this inside the screener):
+      * stored picks are re-run from their paper targets with the current engine (cheap-cluster / post-crash
+        anchors, BoE with unknown sold/day, thin_margin minimums); new hard blocks move to trap_blocked;
+      * blocks that only missed the screener minimums are relabeled thin_margin (not inflated_anchor);
+      * thin-margin deep liquid commodities are re-admitted as soft-warned picks at the realistic target.
+    Returns {"moved": [names], "relabeled": n, "readmitted": [names]}."""
+    oc = latest.get("overnight_candidates")
+    out = {"moved": [], "relabeled": 0, "readmitted": []}
+    if not isinstance(oc, dict) or not oc.get("trap_checked"):
+        return out
+    stats = oc.setdefault("stats", {})
+    reasons = stats.setdefault("rejection_reasons", {})
+    rejected = oc.setdefault("rejected", [])
+    tb = [b for b in oc.get("trap_blocked") or [] if isinstance(b, dict)]
+    kept = []
+    for c, res in recheck_overnight(latest, index, bankroll_g):
+        if res["verdict"] == "block":
+            code = next(x["code"] for x in res["flags"] if x["severity"] == "block")
+            lbl = TRAP_LABEL.get(code, code)
+            reasons[lbl] = reasons.get(lbl, 0) + 1
+            rejected.insert(0, {"item_name": c.get("item_name"), "item_id": c.get("item_id"), "category": c.get("category"),
+                                "flag": lbl, "reason": res["reason"]})
+            tb.insert(0, _audit_entry(c.get("item_id"), c.get("item_name"), "overnight", res,
+                                      paper_profit_g=c.get("paper_net_profit_g") or c.get("est_net_profit_g"),
+                                      buy_g=c.get("buy_max_g"), realistic_target_g=round(res["realistic_target"] / 10000.0, 2),
+                                      paper_target_g=round((c.get("paper_target_copper") or c.get("relist_target_copper") or 0) / 10000.0, 2)))
+            out["moved"].append(c.get("item_name"))
+            continue
+        _apply_kept_overnight(c, res)
+        kept.append(c)
+    relabeled_names = set()
+    for e in tb:
+        if _is_screen_min_block(e):
+            # the funnel count moves with the label (the stored "rejected" list is truncated, so count per entry)
+            code = (e.get("flags") or [None])[0]
+            old = TRAP_LABEL.get(code, code)
+            if isinstance(reasons.get(old), int) and reasons[old] > 0:
+                reasons[old] -= 1
+                if not reasons[old]:
+                    reasons.pop(old)
+            reasons["thin margin"] = reasons.get("thin margin", 0) + 1
+            _relabel_thin_margin(e)
+            relabeled_names.add(_norm(e.get("name")))
+            out["relabeled"] += 1
+    for r in rejected:
+        if isinstance(r, dict) and _norm(r.get("item_name")) in relabeled_names and r.get("flag") != "thin margin":
+            r["flag"] = "thin margin"
+            r["reason"] = next((e["reason"] for e in tb if _norm(e.get("name")) == _norm(r.get("item_name"))), r.get("reason"))
+    kept_ids = {c.get("item_id") for c in kept}
+    still = []
+    for e in tb:
+        if e.get("flags") == ["thin_margin"] and e.get("item_id") not in kept_ids:
+            f = index.facts(e.get("item_id"))
+            got = _readmit_candidate(e, f, oc, bankroll_g) if f else None
+            if got:
+                kept.append(got[0])
+                kept_ids.add(e.get("item_id"))
+                out["readmitted"].append(e.get("name"))
+                rejected[:] = [r for r in rejected if not (isinstance(r, dict) and _norm(r.get("item_name")) == _norm(e.get("name")))]
+                if isinstance(reasons.get("thin margin"), int) and reasons["thin margin"] > 0:
+                    reasons["thin margin"] -= 1
+                    if not reasons["thin margin"]:
+                        reasons.pop("thin margin")
+                continue
+        still.append(e)
+    oc["candidates"] = kept
+    oc["trap_blocked"] = sorted(still, key=lambda b: -(b.get("paper_profit_g") or 0))[:40]
+    stats["rejection_reasons"] = dict(sorted(reasons.items(), key=lambda x: -x[1]))
+    stats["rejected_count"] = sum(v for v in reasons.values() if isinstance(v, int))
+    stats["candidates_returned"] = len(kept)
+    stats["trap_blocked_count"] = len(still)
+    _reallocate(oc, bankroll_g)
+    oc["trap_version"] = TRAP_VERSION
+    return out
+
+
+def size_picks(latest: dict, index: MarketIndex, bankroll_g: float = BANKROLL_G) -> None:
+    """Store bankroll-safe "sizing" (position_size) on every surviving pick: overnight candidates (shrinking
+    suggested_qty / max spend / net when the book or liquidity allows fewer units), live deals (whole lots) and the
+    non-blocked quant flip records (Gemini flips are sized from these by filter_analysis)."""
+    for c in (latest.get("overnight_candidates") or {}).get("candidates") or []:
+        if not isinstance(c, dict):
+            continue
+        sz = overnight_sizing(c, index.facts(c.get("item_id")), bankroll_g)
+        if not sz:
+            continue
+        c["sizing"] = sz
+        sq = int(_num(c.get("suggested_qty")) or 0)
+        if 0 < sz["qty"] < sq:
+            per = (_num(c.get("est_net_profit_g")) or 0) / sq
+            c["suggested_qty"] = sz["qty"]
+            c["max_budget_g"] = sz["max_g"]
+            c["est_net_profit_g"] = round(per * sz["qty"], 2)
+    for d in latest.get("deals") or []:
+        if not isinstance(d, dict) or (d.get("trap") or {}).get("v") == "block":
+            continue
+        unit = _pos(d.get("unit_buyout")) or ((_pos(d.get("buyout")) or 0) / max(1, int(_num(d.get("quantity")) or 1)))
+        f = index.facts(d.get("item_id")) or {}
+        spd = _num(f.get("spd")) if f.get("spd") is not None else _num(d.get("sold_per_day"))
+        sz = position_size(unit, None, spd, "deals", bankroll_g, lot=int(_num(d.get("quantity")) or 1))
+        if sz:
+            d["sizing"] = sz
+    for k, rec in (((latest.get("quant") or {}).get("items")) or {}).items():
+        tg = (rec or {}).get("targets") if isinstance(rec, dict) else None
+        if not isinstance(tg, dict) or not isinstance(tg.get("buy"), int) or rec.get("strategy") not in ("Flips", "Overnight") \
+                or (rec.get("trap") or {}).get("v") in (None, "block") or not str(k).isdigit():
+            continue
+        f = index.facts(int(k)) or {}
+        sz = position_size(tg["buy"], depth_units(f, tg["buy"]), f.get("spd"), "flips", bankroll_g)
+        if sz:
+            rec["sizing"] = sz
+
+
 def build_trap_shield(latest: dict, history: dict | None = None, agg: dict | None = None, catalog: dict | None = None,
-                      now: datetime | None = None, bankroll_g: float = BANKROLL_G, include_quant: bool = True) -> dict:
-    """Run every section integration on `latest` (mutating it) and store the audit block latest["trap_shield"]."""
+                      now: datetime | None = None, bankroll_g: float = BANKROLL_G, include_quant: bool = True,
+                      upgrade: bool = False) -> dict:
+    """Run every section integration on `latest` (mutating it) and store the audit block latest["trap_shield"].
+    upgrade=True (ensure_trap_shield on a v1 fetch snapshot) first applies the v2 overnight rules in memory."""
     now = now or datetime.now(timezone.utc)
+    prev_mode = (latest.get("trap_shield") or {}).get("mode") if isinstance(latest.get("trap_shield"), dict) else None
     index = MarketIndex(latest, history=history, agg=agg, catalog=catalog)
+    upg = upgrade_overnight_v2(latest, index, bankroll_g) if upgrade else None
     ob, ow = shield_overnight(latest, index, bankroll_g)
     db, dw = shield_deals(latest, index, bankroll_g)
     cb, cw = shield_crafting(latest, index, bankroll_g)
@@ -1184,11 +1757,12 @@ def build_trap_shield(latest: dict, history: dict | None = None, agg: dict | Non
         if isinstance(b.get("item_id"), int):
             verdicts[b["item_id"]] = {"v": "block", "codes": b.get("flags") or [], "reason": b.get("reason"), "penalty": 0}
     qb, qw = shield_quant(latest, index, verdicts, bankroll_g) if include_quant else ([], [])
+    size_picks(latest, index, bankroll_g)
     blocked = ob + db + cb + sorted(qb, key=lambda e: -(e.get("paper_profit_g") or 0))[:25]
     warned = ow + dw + cw + qw
     counts: dict[str, int] = {}
     for e in blocked:
-        for code in e.get("flags") or []:
+        for code in dict.fromkeys(e.get("flags") or []):  # one count per item (the audit chips count the same way)
             counts[code] = counts.get(code, 0) + 1
     checked = (
         len((latest.get("overnight_candidates") or {}).get("candidates") or []) + len(ob)
@@ -1198,16 +1772,19 @@ def build_trap_shield(latest: dict, history: dict | None = None, agg: dict | Non
     shield = {
         "version": TRAP_VERSION,
         "generated_at_ct": now.astimezone(CT).strftime("%Y-%m-%d %H:%M %Z"),
-        "mode": "fetch" if agg else "offline",
+        "mode": "fetch" if agg else (f"{prev_mode} + v2 upgrade" if upgrade and prev_mode else "offline"),
         "bankroll_g": bankroll_g,
         "checked_count": checked,
         "blocked_count": len(blocked),
         "warned_count": len(warned),
         "counts_by_flag": dict(sorted(counts.items(), key=lambda x: (-x[1], x[0]))),
         "counts_by_section": {s: sum(1 for e in blocked if e["section"] == s) for s in ("overnight", "deals", "crafting", "flips")},
-        "blocked": blocked[:100],
+        "blocked": blocked[:200],  # every blocked row is auditable on the page (reason filter chips)
         "warned": [{k: w.get(k) for k in ("item_id", "name", "section", "flags")} for w in warned[:60]],
+        "concentration": concentration(latest, index),
     }
+    if upg is not None:
+        shield["upgrade"] = upg
     books = collect_books(latest, agg)
     if books:
         shield["books"] = books
@@ -1222,6 +1799,8 @@ def ensure_trap_shield(latest: dict, history: dict | None = None, catalog: dict 
     ts = latest.get("trap_shield")
     if isinstance(ts, dict) and ts.get("version") == TRAP_VERSION and isinstance(ts.get("blocked"), list):
         return ts
+    upgrade = isinstance(ts, dict) and isinstance(ts.get("version"), int) and ts["version"] < TRAP_VERSION \
+        and bool((latest.get("overnight_candidates") or {}).get("trap_checked"))
     if history is None:
         try:
             import bnet_ah
@@ -1233,7 +1812,7 @@ def ensure_trap_shield(latest: dict, history: dict | None = None, catalog: dict 
             catalog = json.loads((DATA_DIR / "item_catalog.json").read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
             catalog = {}
-    return build_trap_shield(latest, history=history, catalog=catalog)
+    return build_trap_shield(latest, history=history, catalog=catalog, upgrade=upgrade)
 
 
 # --------------------------------------------------------------------------- lookups for renderers / Gemini
@@ -1305,10 +1884,67 @@ def _match_blocked(text: str, by_name: dict[str, dict]) -> dict | None:
     return best
 
 
+_GOLD_RE = re.compile(r"^\s*(?:~|≤|<=|<|under\b|below\b|max\b|up to\b)?\s*(?:([0-9][0-9,]*(?:\.[0-9]+)?|\.[0-9]+)\s*g\b)?"
+                      r"\s*(?:([0-9]+)\s*s\b)?\s*(?:([0-9]+)\s*c\b)?", re.I)
+_QTY_RE = re.compile(r"(\d[\d,]*)\s*(?:u\b|units?\b|x\b|×)", re.I)
+
+
+def _parse_g(text) -> float | None:
+    """'0.35g' / '1,204.5g (2x ...)' / '1g 20s' / '35s 7c' / '≤0.35g' -> gold float; None for free text that does not
+    start with a gold amount."""
+    if _num(text) is not None:
+        return float(text)
+    m = _GOLD_RE.match(str(text or ""))
+    if not m or not any(m.groups()):
+        return None
+    gold, silver, copper = m.groups()
+    return float((gold or "0").replace(",", "")) + int(silver or 0) / 100.0 + int(copper or 0) / 10000.0
+
+
+def _quant_by_name(latest: dict) -> tuple[dict, dict]:
+    items = ((latest.get("quant") or {}).get("items")) or {}
+    by_id = {int(k): r for k, r in items.items() if isinstance(r, dict) and str(k).isdigit()}
+    by_name = {}
+    for k, r in by_id.items():
+        n = _norm(r.get("name"))
+        if n and n not in by_name:
+            by_name[n] = (k, r)
+    return by_id, by_name
+
+
+def _flip_cap(buy_g: float | None, sell_g: float | None, rt_c) -> tuple[float, float | None, float | None] | None:
+    """(capped sell g, net/u g, roi %) when the pitched sell is above the realistic price rt_c (copper), else None.
+    net / roi are None when the pitched buy price is unknown (the target is still capped, the pick is not judged)."""
+    rt = _pos(rt_c)
+    if not rt or sell_g is None or sell_g * 10000 <= rt + 50:  # within the 0.01g display rounding: not inflated
+        return None
+    if not buy_g or buy_g <= 0:
+        return round(rt / 10000.0, 2), None, None
+    net = (rt * AH_KEEP - buy_g * 10000) / 10000.0
+    return round(rt / 10000.0, 2), round(net, 4), round(net / buy_g * 100.0, 1)
+
+
+def _gemini_sizing(buy_g: float | None, base: dict | None, section: str, qty_cap=None, exact_c=None) -> dict | None:
+    """position_size at the pitched buy price from a stored pick sizing (its depth / liquidity / lot). exact_c: the
+    screener's exact copper buy price, used when the pitched gold price is just its 0.01g rounding."""
+    if not isinstance(base, dict) or not buy_g:
+        return None
+    liq_days = SIZING_LIQ_DAYS.get(section, 1.0)
+    spd = (base["liq"] / liq_days) if isinstance(base.get("liq"), int) and liq_days else None
+    cap = qty_cap if _num(qty_cap) is not None else base.get("cap")
+    ex = _pos(exact_c)
+    unit = ex if ex and abs(ex / 10000.0 - buy_g) <= 0.005 + 1e-9 else buy_g * 10000
+    return position_size(unit, base.get("depth"), spd, section, base.get("bankroll_g") or BANKROLL_G,
+                         qty_cap=cap, lot=base.get("lot"))
+
+
 def filter_analysis(analysis: dict, latest: dict) -> dict:
     """Post-filter a Gemini brief: hard-blocked items can never stay in top_actions, flip_candidates or
     overnight_buy_before_bed (moved to rejected_traps / overnight_rejected_traps, listed in trap_filtered).
-    Kept overnight picks get their relist target capped at the screener's realistic target. Idempotent."""
+    Kept overnight picks get their relist target capped at the screener's realistic target; flip candidates and
+    flip/overnight top actions get their target capped at the trap-checked realistic price (quant record "rt" /
+    the overnight candidate) with margin and ROI recomputed (dropped as thin_margin when < 4% ROI remains), and
+    every pick with a known item gets bankroll-safe "sizing". Idempotent."""
     if not isinstance(analysis, dict):
         return analysis
     blocked = gemini_blocklist(latest)
@@ -1342,22 +1978,84 @@ def filter_analysis(analysis: dict, latest: dict) -> dict:
                              "rejection_reason": f"Trap Shield: {e.get('reason')}"[:260],
                              "risk_flag": GEMINI_RISK_FLAG.get(code, "capital_trap")})
 
+    cands = {c.get("item_id"): c for c in (latest.get("overnight_candidates") or {}).get("candidates") or [] if isinstance(c, dict)}
+    cand_names = {_norm(c.get("item_name")): c for c in cands.values()}
+    q_by_id, q_by_name = _quant_by_name(latest)
+
+    def realistic_for(iid, name) -> tuple[int | None, dict | None, str]:
+        """(realistic sell copper, base sizing, sizing section) for a pitched item."""
+        c = cands.get(iid) if isinstance(iid, int) else None
+        c = c or cand_names.get(_norm(name))
+        if c:
+            return c.get("relist_target_copper"), c.get("sizing"), "overnight"
+        rec = q_by_id.get(iid) if isinstance(iid, int) else None
+        rec = rec or (q_by_name.get(_norm(name)) or (None, None))[1]
+        if isinstance(rec, dict):
+            t = rec.get("trap") if isinstance(rec.get("trap"), dict) else {}
+            return t.get("rt"), rec.get("sizing"), "flips"
+        return None, None, "flips"
+
+    def thin(section: str, item: str, play: str, roi: float, rt_g: float) -> None:
+        note(section, item, {"reason": f"Thin margin at the realistic target {rt_g:.2f}g ({roi:+.0f}% ROI after the 5% cut)",
+                             "flags": ["thin_margin"]}, play)
+
     kept_actions = []
     for a in analysis.get("top_actions") or []:
         e = hit(a.get("item_id") if isinstance(a, dict) else None, (a or {}).get("item_name"), (a or {}).get("title")) if isinstance(a, dict) else None
         if e:
             note("top_actions", a.get("item_name") or a.get("title") or "", e, a.get("title") or "")
-        else:
-            kept_actions.append(a)
+            continue
+        if isinstance(a, dict) and str(a.get("category") or "").lower() in ("flip", "overnight"):
+            rt, base, sec = realistic_for(a.get("item_id"), a.get("item_name"))
+            buy = _parse_g(a.get("max_buy") if a.get("max_buy") is not None else a.get("buy_target"))
+            sell_key = "target_sell" if a.get("target_sell") is not None else "sell_target"
+            cap = _flip_cap(buy, _parse_g(a.get(sell_key)), rt)
+            if cap:
+                new_sell, net, roi = cap
+                if net is not None and (net <= 0 or roi < THIN_MARGIN_MIN_ROI_PCT):
+                    thin("top_actions", a.get("item_name") or a.get("title") or "", a.get("title") or "", roi, new_sell)
+                    continue
+                a.setdefault("paper_target_sell", a.get(sell_key))
+                for k in ("target_sell", "sell_target"):
+                    if a.get(k) is not None:
+                        a[k] = f"{new_sell:.2f}g"
+                m = _QTY_RE.search(str(a.get("batch_size") or a.get("expected_profit") or ""))
+                q = int(m.group(1).replace(",", "")) if m else None
+                a.setdefault("paper_expected_profit", a.get("expected_profit"))
+                if net is None:  # buy price not parseable: the paper profit no longer holds, the realistic one is unknown
+                    a["expected_profit"] = f"recheck at the realistic {new_sell:.2f}g target"
+                else:
+                    a["expected_profit"] = (f"{net * q:.2f}g net ({q}u, {roi:+.0f}% ROI at realistic {new_sell:.2f}g)" if q and sec == "overnight"
+                                            else f"{net:.2f}g/u ({roi:+.0f}% ROI at realistic {new_sell:.2f}g)")
+                a["trap_capped"] = True
+            sz = _gemini_sizing(buy, base, sec)
+            if sz:
+                a["sizing"] = sz
+        kept_actions.append(a)
     flips = []
     for x in analysis.get("flip_candidates") or []:
         e = hit(None, (x or {}).get("item")) if isinstance(x, dict) else None
         if e:
             note("flip_candidates", x.get("item") or "", e, f"Flip {x.get('buy_below')} → {x.get('target_sell')}")
-        else:
-            flips.append(x)
-    cands = {c.get("item_id"): c for c in (latest.get("overnight_candidates") or {}).get("candidates") or [] if isinstance(c, dict)}
-    cand_names = {_norm(c.get("item_name")): c for c in cands.values()}
+            continue
+        if isinstance(x, dict):
+            rt, base, sec = realistic_for(x.get("item_id"), x.get("item"))
+            buy = _parse_g(x.get("buy_below"))
+            cap = _flip_cap(buy, _parse_g(x.get("target_sell")), rt)
+            if cap:
+                new_sell, net, roi = cap
+                if net is not None and (net <= 0 or roi < THIN_MARGIN_MIN_ROI_PCT):
+                    thin("flip_candidates", x.get("item") or "", f"Flip {x.get('buy_below')} → {x.get('target_sell')}", roi, new_sell)
+                    continue
+                x.setdefault("paper_target_sell", x.get("target_sell"))
+                x.setdefault("paper_est_margin", x.get("est_margin"))
+                x["target_sell"] = f"{new_sell:.2f}g"
+                x["est_margin"] = f"{net:.2f}g/u ({roi:+.0f}%)" if net is not None else "recheck at the realistic target"
+                x["trap_capped"] = True
+            sz = _gemini_sizing(buy, base, sec)
+            if sz:
+                x["sizing"] = sz
+        flips.append(x)
     picks = []
     for p in analysis.get("overnight_buy_before_bed") or []:
         if not isinstance(p, dict):
@@ -1382,12 +2080,27 @@ def filter_analysis(analysis: dict, latest: dict) -> dict:
                 note("overnight_buy_before_bed", p.get("item_name") or "", {"reason": f"No margin at realistic target {rt:.2f}g", "flags": ["no_margin"]},
                      f"Overnight {buy}g → {sell}g")
                 continue
+        base = (c or {}).get("sizing")
+        if not base:
+            rec = q_by_id.get(p.get("item_id")) if isinstance(p.get("item_id"), int) else None
+            base = (rec or {}).get("sizing")
+        sz = _gemini_sizing(buy, base, "overnight", qty_cap=qty if qty and qty > 0 else None,
+                            exact_c=(c or {}).get("buy_max_copper"))
+        if sz and qty:
+            p["sizing"] = sz
+            if 0 < sz["qty"] < qty:
+                per = (_num(p.get("est_net_profit_g")) or 0) / qty
+                p["paper_suggested_qty"] = int(qty)
+                p["suggested_qty"] = sz["qty"]
+                p["max_budget_g"] = sz["max_g"]
+                p["est_net_profit_g"] = round(per * sz["qty"], 2)
         picks.append(p)
     analysis["top_actions"] = kept_actions
     analysis["flip_candidates"] = flips
     analysis["overnight_buy_before_bed"] = picks
     analysis["overnight_rejected_traps"] = on_rej[:10]
     analysis["trap_filtered"] = filtered
+    analysis["trap_concentration"] = [x for x in concentration(latest, None, analysis) if x["scope"] == "gemini"]
     if "traps_rejected" in analysis:
         analysis["traps_rejected"] = len(rejected)
     return analysis
@@ -1417,33 +2130,61 @@ def prompt_section(latest: dict, max_rows: int = 18) -> list[str]:
 
 
 def main(argv: list[str]) -> int:
+    import copy
+    import time as _t
     latest = json.loads((DATA_DIR / "latest.json").read_text(encoding="utf-8"))
     try:
         analysis = json.loads((DATA_DIR / "gemini_analysis.json").read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
         analysis = {}
-    before = [(c.get("item_name"), c.get("buy_max_copper"), c.get("relist_target_copper"))
-              for c in (latest.get("overnight_candidates") or {}).get("candidates") or []]
-    stored = isinstance(latest.get("trap_shield"), dict)
-    import time as _t
+    try:
+        import bnet_ah
+        history = bnet_ah.load_full_ah_history()
+    except Exception:  # noqa: BLE001
+        history = {}
+    try:
+        catalog = json.loads((DATA_DIR / "item_catalog.json").read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        catalog = {}
+    stored_v = (latest.get("trap_shield") or {}).get("version") if isinstance(latest.get("trap_shield"), dict) else None
+    original = copy.deepcopy(latest)
     t0 = _t.perf_counter()
-    if stored and "--recompute" not in argv:
-        ts = latest["trap_shield"]
-    else:
+    if "--recompute" in argv:
         latest.pop("trap_shield", None)
-        ts = ensure_trap_shield(latest)
+    ts = ensure_trap_shield(latest, history=history, catalog=catalog)
     dt = (_t.perf_counter() - t0) * 1000
-    print(f"[trap] mode={ts.get('mode')} checked={ts['checked_count']} blocked={ts['blocked_count']} "
-          f"warned={ts['warned_count']} ({dt:.0f} ms) flags={ts['counts_by_flag']}")
-    vi = verdict_index(latest)
-    print("\nOvernight candidates (as stored -> Trap Shield):")
-    for name, buy, tgt in before:
-        t = lookup(vi, None, name) or {}
-        print(f"  {str(t.get('v', '?')).upper():5} {name[:38]:38} buy {g(buy):>8} paper {g(tgt):>8}  {t.get('reason', '')}")
+    print(f"[trap] stored v{stored_v} -> v{ts.get('version')} mode={ts.get('mode')} checked={ts['checked_count']} "
+          f"blocked={ts['blocked_count']} warned={ts['warned_count']} ({dt:.0f} ms) flags={ts['counts_by_flag']}")
+    upg = ts.get("upgrade") or {}
+    if upg:
+        print(f"[trap] v2 upgrade: moved to blocked {upg.get('moved')}; relabeled thin_margin {upg.get('relabeled')}; "
+              f"re-admitted {upg.get('readmitted')}")
+    rechecked = recheck_overnight(original, MarketIndex(original, history=history, catalog=catalog))
+    if rechecked:
+        print("\nStored overnight picks re-checked with the current engine (paper target -> realistic, persisted books):")
+        for c, res in rechecked:
+            old = str(((c.get("trap") or {}).get("v")) or "?").upper()
+            print(f"  {old:5}-> {res['verdict'].upper():5} {str(c.get('item_name'))[:30]:30} buy {g(c.get('buy_max_copper')):>7} "
+                  f"paper {g(c.get('paper_target_copper') or c.get('relist_target_copper')):>7} stored {g(c.get('relist_target_copper')):>7} "
+                  f"-> {g(res['realistic_target']):>7} ({res['realistic_src'] or '—'})  {res['reason']}")
+    oc = latest.get("overnight_candidates") or {}
+    print(f"\nOvernight picks after v2 ({len(oc.get('candidates') or [])}; bankroll {BANKROLL_G:g}g, per-item cap "
+          f"{PER_ITEM_BUDGET_PCT * 100:g}%):")
+    for c in oc.get("candidates") or []:
+        t = c.get("trap") or {}
+        print(f"  {str(t.get('v', '?')).upper():5} {str(c.get('item_name'))[:30]:30} buy {g(c.get('buy_max_copper')):>7} -> "
+              f"{g(c.get('relist_target_copper')):>7} net {c.get('est_net_profit_g'):>6}g {'fits' if c.get('fits_overnight_budget') else 'over'} "
+              f"| {sizing_text(c.get('sizing')) or '—'}  {t.get('reason', '')}")
+    tm = [e for e in ts["blocked"] if "thin_margin" in (e.get("flags") or [])]
+    print(f"\nThin-margin blocks ({len(tm)}):")
+    for e in tm[:12]:
+        print(f"  BLOCK [{e['section']}] {e['name'][:34]:34} {e['reason']}")
+    for c in ts.get("concentration") or []:
+        print(f"[concentration:{c['scope']}] {c['detail']}: {', '.join(c['picks'])}")
     for sec in ("deals", "crafting", "flips"):
         rows = [e for e in ts["blocked"] if e["section"] == sec]
         print(f"\nBlocked in {sec} ({len(rows)}):")
-        for e in rows[:20]:
+        for e in rows[:12]:
             print(f"  BLOCK {e['name'][:38]:38} paper {e.get('paper_profit_g')}g  {e['reason']}")
     if analysis:
         before_a = {k: [x.get("item_name") or x.get("item") for x in analysis.get(k) or []]
@@ -1453,6 +2194,17 @@ def main(argv: list[str]) -> int:
         for k, names in before_a.items():
             after = [x.get("item_name") or x.get("item") for x in analysis.get(k) or []]
             print(f"  {k}: {len(names)} -> {len(after)}; removed {[n for n in names if n not in after]}")
+        for x in (analysis.get("flip_candidates") or []) + (analysis.get("top_actions") or []):
+            if x.get("trap_capped"):
+                print(f"  capped {str(x.get('item') or x.get('item_name'))[:28]:28} target {x.get('paper_target_sell')} -> "
+                      f"{x.get('target_sell') or x.get('sell_target')}; margin {x.get('est_margin') or x.get('expected_profit')} | "
+                      f"{sizing_text(x.get('sizing')) or '—'}")
+        for p in analysis.get("overnight_buy_before_bed") or []:
+            print(f"  overnight {str(p.get('item_name'))[:28]:28} {p.get('buy_max_g')}g -> {p.get('relist_target_g')}g "
+                  f"x{p.get('suggested_qty')} | {sizing_text(p.get('sizing')) or '—'}")
+        for c in analysis.get("trap_concentration") or []:
+            print(f"[concentration:gemini] {c['detail']}: {', '.join(c['picks'])}")
+    print("\n(data files are not modified)")
     return 0
 
 
