@@ -3856,6 +3856,13 @@
   "vendor_sell": 971,
   "source": "forever_ah"
  },
+ "6607": {
+  "name": "Dervish Leggings",
+  "category": "cloth_leather",
+  "quality": "Uncommon",
+  "vendor_sell": 2202,
+  "source": "bnet_classic1x"
+ },
  "6614": {
   "name": "Sage's Cloak",
   "category": "cloth_leather",
@@ -4069,9 +4076,9 @@
  "7081": {
   "name": "Breath of Wind",
   "category": "elementals",
-  "quality": null,
-  "vendor_sell": null,
-  "source": "forever_ah_reagent"
+  "quality": "COMMON",
+  "vendor_sell": 400,
+  "source": "forever_ah"
  },
  "7082": {
   "name": "Essence of Air",
@@ -4205,6 +4212,13 @@
   "quality": "UNCOMMON",
   "vendor_sell": null,
   "source": "forever_ah"
+ },
+ "7366": {
+  "name": "Elder's Gloves",
+  "category": "cloth_leather",
+  "quality": "Uncommon",
+  "vendor_sell": 1098,
+  "source": "bnet_classic1x"
  },
  "7387": {
   "name": "Dusky Belt",
@@ -5057,7 +5071,7 @@
   "name": "Sungrass",
   "category": "herbs",
   "quality": "COMMON",
-  "vendor_sell": null,
+  "vendor_sell": 60,
   "source": "forever_ah"
  },
  "8839": {
@@ -5497,9 +5511,9 @@
  "9803": {
   "name": "Superior Bracers",
   "category": "cloth_leather",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 729,
-  "source": "bnet_classic1x"
+  "source": "forever_ah"
  },
  "9806": {
   "name": "Superior Gloves",
@@ -5688,6 +5702,13 @@
   "category": "cloth_leather",
   "quality": "Uncommon",
   "vendor_sell": 4257,
+  "source": "bnet_classic1x"
+ },
+ "9920": {
+  "name": "Tracker's Gloves",
+  "category": "cloth_leather",
+  "quality": "Uncommon",
+  "vendor_sell": 3721,
   "source": "bnet_classic1x"
  },
  "9925": {
@@ -6976,6 +6997,13 @@
   "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "12028": {
+  "name": "Basalt Necklace",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": 4007,
   "source": "forever_ah"
  },
  "12030": {
@@ -10342,8 +10370,8 @@
   "name": "Ez-Thro Dynamite II",
   "category": "consumables",
   "quality": "COMMON",
-  "vendor_sell": null,
-  "source": "forever_ah_craft"
+  "vendor_sell": 200,
+  "source": "forever_ah"
  },
  "18594": {
   "name": "Powerful Seaforium Charge",
@@ -10859,9 +10887,9 @@
  "21301": {
   "name": "Green Helper Box",
   "category": "other",
-  "quality": "Common",
+  "quality": "COMMON",
   "vendor_sell": 0,
-  "source": "bnet_forever"
+  "source": "forever_ah"
  },
  "21305": {
   "name": "Red Helper Box",
@@ -10895,8 +10923,8 @@
   "name": "Elixir of Holy Power",
   "category": "consumables",
   "quality": "COMMON",
-  "vendor_sell": null,
-  "source": "forever_ah_craft"
+  "vendor_sell": 35,
+  "source": "forever_ah"
  },
  "21547": {
   "name": "Recipe: Elixir of Holy Power",
@@ -11329,7 +11357,7 @@
   "name": "Fel Leather",
   "category": "cloth_leather",
   "quality": "COMMON",
-  "vendor_sell": null,
+  "vendor_sell": 750,
   "source": "forever_ah"
  },
  "249144": {
@@ -11770,7 +11798,7 @@
   "name": "Elixir of Sages",
   "category": "consumables",
   "quality": "COMMON",
-  "vendor_sell": null,
+  "vendor_sell": 125,
   "source": "forever_ah"
  },
  "250339": {
