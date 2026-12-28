@@ -7,6 +7,7 @@ Exits 0 when everything passes, 1 otherwise. Stdlib only.
 
 from __future__ import annotations
 
+import gzip
 import json
 import math
 import re
@@ -55,6 +56,7 @@ WORKFLOW_TEMPLATE = ROOT / "docs" / "update-ah.workflow.yml"
 FORBIDDEN = ["SavedVariables", "WTF\\Account", "Account\\", "Authorization: Bearer", "BNET_CLIENT_SECRET="]
 SECRET_REGEXES = [re.compile(r"AIza[0-9A-Za-z_\-]{25,}")]
 MIN_HTML_BYTES = 12 * 1024
+MAX_HTML_GZ_BYTES = 120_000  # transfer budget of the built page: gzip.compress(level 9) must stay below this
 MAX_HISTORY_GZ_BYTES = 3 * 1024 * 1024
 MAX_DATA_DIR_BYTES = 10 * 1024 * 1024
 
@@ -193,6 +195,17 @@ def heatmap_problems(hm) -> list[str]:
             if not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", str(e.get(k) or "")):
                 probs.append(f"{where}: {k} is not a UTC timestamp")
     return probs
+
+
+def html_gzip_bytes(body: bytes) -> int:
+    """Size of the page as served compressed: gzip.compress at level 9 (the page-size budget's measure)."""
+    return len(gzip.compress(body, 9))
+
+
+def html_budget_problems(body: bytes, limit: int = MAX_HTML_GZ_BYTES) -> list[str]:
+    """[] when the built index.html compresses below the gzip budget, else one problem line."""
+    n = html_gzip_bytes(body)
+    return [] if n < limit else [f"index.html is {n:,} bytes gzip -9 (budget < {limit:,}); compact the page payload/markup"]
 
 
 def verify_bnet_fixture() -> None:
@@ -373,6 +386,8 @@ def main() -> int:
         text = INDEX.read_text(encoding="utf-8")
         size = len(text.encode("utf-8"))
         check(size > MIN_HTML_BYTES, f"index.html size {size // 1024} KB > {MIN_HTML_BYTES // 1024} KB")
+        probs = html_budget_problems(text.encode("utf-8"))
+        check(not probs, probs[0] if probs else f"index.html {html_gzip_bytes(text.encode('utf-8')):,} bytes gzip -9 < {MAX_HTML_GZ_BYTES:,}")
         for needle in REQUIRED_HTML:
             check(needle in text, f"index.html contains {needle!r}")
         fah_enabled = bool(isinstance(latest, dict) and (latest.get("full_ah") or {}).get("enabled"))

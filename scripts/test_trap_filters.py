@@ -1368,6 +1368,64 @@ class TestV2PageCompaction(unittest.TestCase):
             self.assertEqual(out["rows"], rows)
 
 
+class TestPageBudgetCompaction(unittest.TestCase):
+    """Real-page gzip budget: item-id key gaps, transposed tuple columns, reagent name list, verify.py budget check."""
+
+    def test_key_gaps_and_tuple_columns_round_trip(self):
+        data = {
+            "q": {"12": [1, "a"], "305": [2, "b"], "9000": [3, None]},  # column map with ascending id keys
+            "ts": {"7": ["block"], "40": ["ok", "", 0.5], "41": None},  # plain dict with ascending id keys
+            "unsorted": {"40": 1, "7": 2, "41": 3}, "zeros": {"007": 1, "8": 2, "9": 3}, "few": {"1": 1, "2": 2},
+            "rows": [{"cp": [1.5, i, None, -2]} for i in range(8)],  # same-length number tuples
+            "ragged": [{"cp": [1, 2] if i % 2 else [1]} for i in range(8)],
+        }
+        packed = build_dashboard.pack(data)
+        self.assertEqual(packed["q"]["$m"], {"$k": [12, 293, 8695]})
+        self.assertEqual(packed["ts"]["$k"], [7, 33, 1])
+        self.assertEqual(packed["unsorted"], {"40": 1, "7": 2, "41": 3})  # gaps only for strictly ascending ids
+        self.assertEqual(packed["zeros"], {"007": 1, "8": 2, "9": 3})  # "007" would not round-trip
+        self.assertEqual(packed["few"], {"1": 1, "2": 2})
+        self.assertEqual(packed["rows"]["c"][0]["$z"], [[1.5] * 8, list(range(8)), [None] * 8, [-2] * 8])
+        self.assertNotIn("$z", json.dumps(packed["ragged"]))
+        self.assertEqual(build_dashboard.unpack(json.loads(build_dashboard.embed_json(packed))), data)
+        if NODE:
+            out = run_page_js("", "OUT.d = window.__fahd.unpack(%s);" % build_dashboard.embed_json(packed))
+            self.assertEqual(out["d"], data)
+
+    def test_reagent_text_ships_as_name_indices_and_js_rebuilds_it(self):
+        def craft(rid, name, reagents):
+            return {"recipe_name": name, "item": {"item_id": rid, "name": name}, "category": "Elixirs", "profession": "Alchemy",
+                    "cost": 1000, "unit_value": 2000, "crafted_quantity": 1, "profit": 900, "sold_per_day": 50,
+                    "reagents": [{"name": n, "quantity": q} for n, q in reagents]}
+
+        d = TestTrapShieldUi().latest()
+        d["crafting"] = {"alchemy": [
+            craft(1, "Elixir A", [("Peacebloom", 2), ("Empty Vial", 1)]),
+            craft(2, "Elixir B", [("Empty Vial", 12), ("Silverleaf", 3)]),
+            craft(3, "Odd Elixir", [("Peacebloom", 1.5)]),  # non-whole quantity: keeps the text
+            craft(4, "No Mats", []),
+        ]}
+        want = ["2× Peacebloom; 1× Empty Vial", "12× Empty Vial; 3× Silverleaf", "1.5× Peacebloom", ""]
+        p = build_dashboard.build_payload(d)
+        self.assertEqual(p["rn"], ["Peacebloom", "Empty Vial", "Silverleaf"])
+        self.assertEqual([c["reagents"] for c in p["crafts"]], [[2, 0, 1, 1], [12, 1, 3, 2], "1.5× Peacebloom", ""])
+        if NODE:
+            out = run_page_js("", "OUT.r = window.__fahd.P.crafts.map(c => c.reagents);", p)
+            self.assertEqual(out["r"], want)
+
+    def test_verify_gzip_budget_check(self):
+        import random
+        import verify
+        self.assertEqual(verify.MAX_HTML_GZ_BYTES, 120_000)
+        self.assertEqual(verify.html_budget_problems(b"<!doctype html>" + b"<p>ok</p>" * 50_000), [])
+        noise = random.Random(7).randbytes(125_000)  # incompressible: gzip -9 stays above 120,000 bytes
+        self.assertGreaterEqual(verify.html_gzip_bytes(noise), 120_000)
+        self.assertTrue(verify.html_budget_problems(noise))
+        n = verify.html_gzip_bytes(b"x" * 1000)
+        self.assertTrue(verify.html_budget_problems(b"x" * 1000, limit=n))  # the budget is exclusive: == fails
+        self.assertEqual(verify.html_budget_problems(b"x" * 1000, limit=n + 1), [])
+
+
 @unittest.skipUnless(NODE, "node not available")
 class TestV2JsSqueeze(unittest.TestCase):
     def test_squeeze_keeps_literals_signs_and_function_headers(self):

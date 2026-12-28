@@ -13,6 +13,7 @@ Pure Python 3.12 standard library.
 from __future__ import annotations
 
 import html
+import itertools
 import json
 import math
 import re
@@ -2016,7 +2017,7 @@ def build_payload(d: dict, history: dict | None = None, drawer_ids=()) -> dict:
     q = _quant(d)
     q_items = q.get("items") or {}
     ev_ids: set[str] = set()
-    crafts = []
+    crafts, craft_reagents = [], []
     crafting = d.get("crafting") or {}
     for prof_key, rows in crafting.items():
         if not isinstance(rows, list):
@@ -2046,6 +2047,15 @@ def build_payload(d: dict, history: dict | None = None, drawer_ids=()) -> dict:
                     "reagents": "; ".join(f"{g.get('quantity')}× {g.get('name')}" for g in r.get("reagents") or []),
                 }
             )
+            craft_reagents.append(r.get("reagents") or [])
+
+    # reagent text "N× Name; ..." ships as [N, index into the "rn" name list, ...] (rebuilt by the page JS) where
+    # every quantity is a whole number, so the rebuilt text is identical; other rows keep the text
+    reagent_names: dict[str, int] = {}
+    for c, gs in zip(crafts, craft_reagents):
+        if gs and all(isinstance(g, dict) and type(g.get("quantity")) is int and abs(g["quantity"]) < 2**53
+                      and isinstance(g.get("name"), str) for g in gs):
+            c["reagents"] = [v for g in gs for v in (g["quantity"], reagent_names.setdefault(g["name"], len(reagent_names)))]
 
     # profit is floor(value x 0.95 - cost) on every Forever AH row: derived by the page JS (P.cpd) instead of shipped
     if crafts and all(isinstance(c["profit"], int) and isinstance(c["value"], int) and isinstance(c["cost"], int)
@@ -2177,30 +2187,34 @@ def build_payload(d: dict, history: dict | None = None, drawer_ids=()) -> dict:
 
     q_rows = {iid: slim_quant(q_items[iid], q.get("strategies")) for iid in sorted(ev_ids, key=int)}
     qx_rows = {iid: slim_quant(q_items[iid], q.get("strategies")) for iid in qx_ids}
-    # Key order is a gzip choice (32 KB window): small/meta entries first, then the text tables with item names
-    # next to each other (crafts, deals, full_ah, opp, cycles, movers), then the quant value arrays.
+    trap_ids = set(drawer_ids) | set(ev_ids) | set(qx_ids)
+    derived = derive_quant(q_rows, qx_rows)  # nulls the re-derivable values in q_rows / qx_rows in place
+    # Key order is a gzip choice (32 KB window; the payload follows the page markup): the pre-rendered win-rate chips
+    # and small scalars first, the trap lines, the chart series, then the text tables with item names next to each
+    # other (deals, crafts + reagent names, opp, movers, full_ah, cycles), then the quant value maps.
     return {
-        "colors": SERIES,
-        "cd": cd_payload,
-        "trend": trend_payload,
         "wr": {name: strategy_winrate_chip(q.get("strategies"), name) for name in scorecard_mod.STRATEGIES},
         "cw": dict(quant_engine.CONF_WEIGHTS),
-        # Factual evidence for JS-rendered rows: compact value arrays (QUANT_FIELDS order; "qd" = fields nulled
-        # because quantRec re-derives them) + pre-rendered per-strategy win-rate chips; rendered by evidenceHTML() in JS.
-        "qf": list(QUANT_FIELDS),
-        "qd": derive_quant(q_rows, qx_rows),
         "tgt": quant_engine.TARGET_NET_ROI * 100,
         "cpd": crafts_derived,
-        "ts": trap_payload(d, set(drawer_ids) | set(ev_ids) | set(qx_ids)),
-        "sz": sizing_payload(d, set(drawer_ids) | set(ev_ids) | set(qx_ids)),
-        "crafts": crafts,
+        "ts": trap_payload(d, trap_ids),
+        "cd": cd_payload,
+        "trend": trend_payload,
         "deals": deals,
-        "full_ah": fah_rows,
+        "crafts": crafts,
+        "rn": list(reagent_names),
         "opp": opp_rows,
-        "cycles": cycle_rows,
         "movers": {"h24": slim_movers(movers.get("h24")), "d7": slim_movers(movers.get("d7"))},
+        "full_ah": fah_rows,
+        "cycles": cycle_rows,
+        # Factual evidence for JS-rendered rows: compact value arrays (QUANT_FIELDS order; "qd" = fields nulled
+        # because quantRec re-derives them) + the "wr" win-rate chips above; rendered by evidenceHTML() in JS.
         "q": q_rows,
+        "sz": sizing_payload(d, trap_ids),
         "qx": qx_rows,
+        "qd": derived,
+        "qf": list(QUANT_FIELDS),
+        "colors": SERIES,
         "h": drawer_history(history, hist_ids),
         "fd": fah_daily,
     }
@@ -2282,7 +2296,7 @@ def sizing_payload(d: dict, ids) -> dict:
     for k, rec in (_quant(d).get("items") or {}).items():
         if isinstance(rec, dict) and str(k).isdigit():
             put(int(k), rec.get("sizing"))
-    return out
+    return {k: out[k] for k in sorted(out, key=int)}  # id order (as JS iterates it): packs as "$k" gaps
 
 
 # --------------------------------------------------------------------------- payload compaction
@@ -2291,9 +2305,13 @@ def sizing_payload(d: dict, ids) -> dict:
 # repeats become dictionaries ({"$d": distinct values, "i": indices}), and a numeric column that mostly
 # repeats an earlier column of the same table becomes a sparse delta ({"$b": base column, "p": positions,
 # "v": values}; e.g. sma7 vs ema7, or bb.mid vs sma14) or, for integer columns tracking an earlier one, an
-# arithmetic delta ({"$a": base column, "d": [value - base, or [value] where either side is null]}).
+# arithmetic delta ({"$a": base column, "d": [value - base, or [value] where either side is null]}). A column
+# of same-length number tuples is stored transposed ({"$z": [first members, second members, ...]}), and the
+# ascending item-id keys of a map are stored as gaps ({"$k": [first id, id - previous id, ...]}, either as the
+# "$m" keys of a column map or as {"$k": gaps, "v": values} for any other dict).
 # unpack() (and the JS mirror in the page) restores the exact original structure.
 PACK_TABLE, PACK_MAP, PACK_DICT, PACK_BASE, PACK_ADD = "$t", "$m", "$d", "$b", "$a"
+PACK_ZIP, PACK_KEYS = "$z", "$k"
 DELTA_ADD_GAIN = 0.85  # an arithmetic delta must be <= 85% of the column's JSON length
 DELTA_MAX_DIFF = 0.4  # at most 40% of the positions may differ from the base column
 DELTA_MIN_LEN = 20
@@ -2345,7 +2363,30 @@ def _delta_cols(cols: list) -> list:
     return out
 
 
+def _num_tuples(vals: list) -> bool:
+    n = len(vals[0]) if vals and isinstance(vals[0], list) else 0
+    return len(vals) >= 6 and 2 <= n <= 16 and all(isinstance(v, list) and len(v) == n and all(
+        x is None or (isinstance(x, (int, float)) and not isinstance(x, bool)) for x in v) for v in vals)
+
+
+def _key_gaps(keys: list) -> dict | None:
+    """{"$k": gaps} for >= 3 canonical, strictly ascending integer-string keys (item ids), else None."""
+    if len(keys) < 3 or not all(isinstance(k, str) and k.isdigit() and str(int(k)) == k and int(k) < 2**53 for k in keys):
+        return None
+    ids = [int(k) for k in keys]
+    gaps = [ids[0]] + [b - a for a, b in zip(ids, ids[1:])]
+    return {PACK_KEYS: gaps} if all(g > 0 for g in gaps[1:]) else None
+
+
+def _unkey(k) -> list:
+    if isinstance(k, dict):
+        return [str(v) for v in itertools.accumulate(k[PACK_KEYS])]
+    return k
+
+
 def _pack_col(vals: list):
+    if _num_tuples(vals):
+        return {PACK_ZIP: [pack(list(c)) for c in zip(*vals)]}
     if len(vals) >= 6 and all(v is None or isinstance(v, (str, bool)) for v in vals) or (
             len(vals) >= 6 and len({json.dumps(v) for v in vals}) == 1 and not isinstance(vals[0], (dict, list))):
         uniq = list(dict.fromkeys(vals))
@@ -2371,12 +2412,17 @@ def pack(obj):
         if len(vals) >= 3 and all(isinstance(v, list) for v in vals):
             n = len(vals[0])
             if n and all(len(v) == n for v in vals):
-                return {PACK_MAP: list(obj), "c": _delta_cols([_pack_col([v[i] for v in vals]) for i in range(n)])}
+                return {PACK_MAP: _key_gaps(list(obj)) or list(obj), "c": _delta_cols([_pack_col([v[i] for v in vals]) for i in range(n)])}
+        gaps = _key_gaps(list(obj))
+        if gaps:
+            return {**gaps, "v": [pack(v) for v in vals]}
         return {k: pack(v) for k, v in obj.items()}
     return obj
 
 
 def _unpack_col(c):
+    if isinstance(c, dict) and PACK_ZIP in c:
+        return [list(t) for t in zip(*(unpack(m) for m in c[PACK_ZIP]))]
     if isinstance(c, dict) and PACK_DICT in c:
         return [c[PACK_DICT][0]] * c["n"] if "n" in c else [c[PACK_DICT][i] for i in c["i"]]
     return unpack(c)
@@ -2406,7 +2452,9 @@ def unpack(obj):
             return [dict(zip(obj[PACK_TABLE], row)) for row in zip(*cols)]
         if PACK_MAP in obj:
             cols = _unpack_cols(obj["c"])
-            return {k: [c[i] for c in cols] for i, k in enumerate(obj[PACK_MAP])}
+            return {k: [c[i] for c in cols] for i, k in enumerate(_unkey(obj[PACK_MAP]))}
+        if PACK_KEYS in obj:
+            return {k: unpack(v) for k, v in zip(_unkey(obj), obj["v"])}
         return {k: unpack(v) for k, v in obj.items()}
     return obj
 
@@ -2846,7 +2894,13 @@ JS = r"""
 (function(){
   "use strict";
   /* ---------------- payload (compact columnar encoding, see build_dashboard.pack) ---------------- */
+  function unkey(k){
+    if (Array.isArray(k)) return k;
+    let id = 0;
+    return k.$k.map(g => String(id += g));
+  }
   function unpackCol(c){
+    if (c && !Array.isArray(c) && c.$z) { const m = c.$z.map(unpack); return m[0].map((_, i) => m.map(x => x[i])); }
     if (c && !Array.isArray(c) && c.$d) return c.i ? c.i.map(i => c.$d[i]) : new Array(c.n).fill(c.$d[0]);
     return unpack(c);
   }
@@ -2869,7 +2923,12 @@ JS = r"""
       }
       if (o.$m) {
         const cols = unpackCols(o.c), out = {};
-        o.$m.forEach((k, i) => { out[k] = cols.map(c => c[i]); });
+        unkey(o.$m).forEach((k, i) => { out[k] = cols.map(c => c[i]); });
+        return out;
+      }
+      if (o.$k) {
+        const out = {};
+        unkey(o).forEach((k, i) => { out[k] = unpack(o.v[i]); });
         return out;
       }
       const r = {};
@@ -2880,6 +2939,12 @@ JS = r"""
   }
   const P = unpack(JSON.parse(document.getElementById("payload").textContent));
   if (P.cpd) (P.crafts || []).forEach(r => { r.profit = Math.floor(r.value * 0.95 - r.cost); });
+  (P.crafts || []).forEach(r => {
+    const a = r.reagents, s = [];
+    if (!Array.isArray(a)) return;
+    for (let i = 0; i < a.length; i += 2) s.push(a[i] + "× " + P.rn[a[i + 1]]);
+    r.reagents = s.join("; ");
+  });
   const C = P.colors;
   P.q = P.q || {}; P.qx = P.qx || {};
   let histPromise = null;
@@ -4395,7 +4460,7 @@ JS = r"""
     if (e.key === WL_KEY) { const r = loadUserData(WL_KEY, normWl, "watchlist"); wl = r.data; renderWl(); syncStars(null); }
     if (e.key === FL_KEY) { const r = loadUserData(FL_KEY, normFlips, "flip log"); fl = r.data; renderFlips(); }
   });
-  window.__fahd = {unpack: unpack, cmpVals: cmpVals, cellKey: cellKey, overBudget: c => overBudget(c), setBudget: setBudget,
+  window.__fahd = {P: P, unpack: unpack, cmpVals: cmpVals, cellKey: cellKey, overBudget: c => overBudget(c), setBudget: setBudget,
                    debounce: debounce, openDrawer: openDrawer, closeDrawer: closeDrawer, drawerSeries: drawerSeries, quantRec: quantRec, sizeFor: sizeFor,
                    w6: {parseCopper: parseCopper, copperInput: copperInput, aucGold: aucGold, aucTerm: aucTerm, aucList: aucList, cut5: cut5,
                         flipCalc: flipCalc, flipStats: flipStats, normFlipsStrict: normFlipsStrict, normWl: normWl, importFlips: importFlips,
@@ -4945,6 +5010,8 @@ def build_page(d: dict, a: dict, sc: dict, history: dict | None = None, bt: dict
     if isinstance(hm, dict) and isinstance(hm.get("items"), dict) and hm["items"]:
         payload_obj["hmsrc"] = f"data/{HEATMAP_PATH.name}?v={re.sub(r'[^0-9A-Za-z]', '', build_marker(d))}"
     payload = embed_json(pack(payload_obj))
+    # The payload sits right after </main> (the scripts stay in scan -> page order at the end): its item names and
+    # numbers then fall within gzip's 32 KB window of the server-rendered tables they repeat.
     desc = "WoW: Forever v3 hybrid gold dashboard for US PvE Alliance (us-111): Battle.net 100% Full-AH + Forever AH, Gemini screen + adversarial audit, 14-30d cycle timing, and self-grading scorecard."
     return f"""<!doctype html>
 <html lang="en">
@@ -4967,12 +5034,12 @@ def build_page(d: dict, a: dict, sc: dict, history: dict | None = None, bt: dict
 <main>
 {main_html}
 </main>
+<script id="payload" type="application/json">{payload}</script>
 {render_footer()}
 </div>
 {render_scan_settings()}
 {render_drawer()}
 <script>{SCAN_JS_MIN}</script>
-<script id="payload" type="application/json">{payload}</script>
 <script>{JS_MIN}</script>
 </body>
 </html>
