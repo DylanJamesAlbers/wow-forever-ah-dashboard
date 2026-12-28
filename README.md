@@ -37,6 +37,10 @@ Pure Python 3 standard library. No `pip install`, no build step.
     Every column header is sortable (click / Enter / Space toggles ▼/▲, numeric-aware, missing values last, `aria-sort`).
 14. **Backtest / signal reliability** – hit rates and median net ROI (after the 5% cut) with sample counts, from
     `data/backtest.json` (see [Backtest](#backtest-scriptsbacktestpy)).
+15. **Trap Shield** – "✓ Trap-checked" / ⚠ warning badges on overnight picks, live deals, crafts, plays, flip
+    candidates and in the item drawer (wall depth, sold/day, net after the 5% cut and expected deposit loss), plus a
+    collapsible **Traps Filtered Out (N)** audit list: every hard-blocked item, its section, paper profit and why
+    (see [Trap Shield](#trap-shield-scriptstrap_filterspy)).
 
 **Frontend speed (Wave 4).** Search/filter inputs are debounced (150 ms); JS tables, movers and the Chart.js charts
 render only when their section comes within 600px of the viewport (IntersectionObserver; the rest render one per idle
@@ -89,6 +93,7 @@ prices only where samples exist, and that every entry matches its cycle metric's
 | Fetch | `scripts/fetch_ah_data.py` | `data/latest.json`, `data/item_ids_cache.json`, `data/hourly_heatmap.json` |
 | Quant | `scripts/quant_engine.py` (called by fetch; `--write` recomputes offline) | `latest.json["quant"]` |
 | Analyze | `scripts/analyze_with_gemini.py` | `data/gemini_analysis.json` |
+| Trap Shield | `scripts/trap_filters.py` (called by fetch; standalone = offline report) | `latest.json["trap_shield"]` |
 | Build | `scripts/build_dashboard.py` | `index.html`, `data/build.json`, `data/drawer_history.json` |
 | Verify | `scripts/verify.py` | exit code 0 / 1 |
 
@@ -219,6 +224,48 @@ Overnight > Flips > Cooldowns > Crafting by context.
 
 `python3 scripts/quant_engine.py [--write]` recomputes the block offline from the data files; the dashboard build and
 the Gemini step compute it in memory when a snapshot predates Wave 3.
+
+### Trap Shield (`scripts/trap_filters.py`)
+
+A deterministic anti-trap engine (stdlib only, no network, ~100 ms over a full snapshot). `bnet_ah.aggregate_auctions`
+keeps a compact order book per item (the 40 lowest price levels, equal prices merged, plus distinct-level count and
+the cheapest level's quantity/listings) from the Battle.net full-AH scan; helpers answer `units_below(price)`,
+`gold_to_clear_below(price)`, `effective_buy_cost(qty)` (walk the book cheapest-first) and a depth-weighted lower-book
+price. When no ladder is available (offline/older snapshots) a ladder is estimated from the observed quantiles and the
+result says so. Every check returns `block` (hard: removed) / `warn` (soft: −8 confidence each, max −24) / `ok`, flags
+`{code, severity, detail}`, the realistic sell target and the deposit-adjusted net profit:
+
+| Code | Hard block | Soft warn |
+|---|---|---|
+| `supply_wall` | units below the realistic target > 3 days of sales, or > 1 day while clearing them costs > 40% of the bankroll | > 1 day of sales |
+| `inflated_anchor` | target ≥ 2× the realistic clearing price (Forever AH market value; else book p25 × 1.08; never above the live median), median ≥ 2.5× it while the target leaned on it, or realistic ≤ buy | otherwise the target is **capped** at the realistic price and profit recomputed |
+| `single_listing_bait` / `thin_market` | penny listings (≤ 50c, ≥ 300% paper ROI), ≥ 80% discount from < 3 units near min, ≤ 2 live auctions | one tiny listing at the min, ≤ 4 auctions |
+| `illiquid` | < 5 sold/day; BoE gear/recipes < 30/day (crafted gear < 10/day) | < 20/day, BoE gear < 100/day, batch > 50% of a day |
+| `deposit_bleed` / `no_margin` | net after the 5% cut and expected deposit loss ≤ 0 (deposit = vendor sell × 2.5%/listing hour, lost on each expiry of a queue model: (wall + qty) / sold-per-day vs duration) | deposits > 25% of the net |
+| `falling_knife` | worst 7d change (cycle metric or Forever AH) ≤ −40% without a +10% 24h rebound; 24h ≤ −40% on a 7d ≤ −25% slide | 7d ≤ −20%, 24h ≤ −30% |
+| `stale_deal` | deal unit buyout > 3% under the live Battle.net min, or no live listing | |
+| `crafting_mirage` | order-book cost of the needed reagent quantities vs the realistic output price (undercut the live min) ≤ 0 profit, mats > 40% of the bankroll, reagent supply short, skill above yours (when exposed), output unlisted and < 10/day | thin reagent books (> 15% over listed), unverified output price |
+| `cycle_noise` / `volatility` | | 24h ≥ +100% / 7d ≥ +150% spikes, overnight windows with < 6 samples, cycle data > 24h old; volatility ≥ 60% |
+
+Integrations: the overnight screener trap-checks each candidate (blocked → `rejected` + `trap_blocked`, kept ones use
+the realistic target and deposit-adjusted net); the fetch step removes stale/phantom/thin/illiquid deals
+(`deals_removed`), checks the top 40 Alchemy/Tailoring recipes (crafting highlights rank by effective net and show
+fewer than 3 rather than a mirage), attaches verdicts and the confidence penalty to `quant` records, persists compact
+books for re-checks and writes the audit block `latest.json["trap_shield"]` (`version`, `generated_at_ct`,
+`counts_by_flag`, `blocked[]` with section / flags / reason / paper profit, `warned[]`, `checked_count`,
+`blocked_count`). Gemini gets a TRAP SHIELD block (hard-blocked items + warnings) and a trap column in the overnight
+digest; its output is post-filtered so a blocked item can never stay in `top_actions`, `flip_candidates` or
+`overnight_buy_before_bed` (moved to the rejected traps, listed in `trap_filtered`), and the build applies the same
+filter to the stored brief. `verify.py` fails if a hard-blocked item leaks into candidates, deals or the brief.
+Snapshots without the block get it computed in memory by the analyze/build steps (never written back). Offline report:
+`python3 scripts/trap_filters.py`.
+
+**Realistic grading.** The scorecard now grades a flip/overnight hit only when the observed clearing price
+(price / p10 / min buyout) reaches the target after the buy — never the raw listing median (still recorded as
+`max_observed_copper` for transparency). Older hits are not rewritten; those graded on a median touch while the last
+realistic price stayed below target get `median_touch_suspect: true` (counted in `summary.median_touch_suspect_hits`
+and the backtest's scorecard replay). The snapshot backtest already graded on later floors (min buyout) with
+entry-time data only (no lookahead found).
 
 ### Scorecard strategy breakdown
 

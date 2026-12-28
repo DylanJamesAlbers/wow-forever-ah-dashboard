@@ -29,6 +29,7 @@ MAX_CALLS = 200
 DEFAULT_HOLD_DAYS = 7
 AH_CUT = 0.95
 STOP_LOSS_FACTOR = 0.75  # >25% below max_buy -> miss (stop-loss)
+REALISTIC_GRADING = "realistic_v1"  # hits need price/p10/min >= target (calls graded before carry no "grading")
 ROI_CLEAN_RANGE = (-100.0, 500.0)  # graded ROIs outside this (reagent-vs-product ratios) are excluded from averages
 
 # Strategy breakdown: map recorded call categories onto the dashboard's strategies. Categories come from the
@@ -349,6 +350,8 @@ def _action_to_call(action: dict, by_id: dict[int, dict], by_name: dict[str, dic
         "min_observed_copper": cur_price,
         "max_observed_copper": cur_price,
         "max_after_buy_copper": cur_price if (cur_price is not None and cur_price <= max_buy) else None,
+        "max_realistic_copper": cur_price,
+        "max_realistic_after_buy_copper": cur_price if (cur_price is not None and cur_price <= max_buy) else None,
         "ever_hit_buy": bool(cur_price is not None and cur_price <= max_buy),
         "last_price_copper": cur_price,
         "last_checked_utc": _now_iso(created_dt) if cur_price is not None else None,
@@ -387,6 +390,17 @@ def grade_open_calls(sc: dict, latest: dict, now: datetime | None = None) -> int
 
     for call in sc.get("calls") or []:
         if call.get("status") != "open":
+            # Annotation only (historical grades are never rewritten): hits graded by the old median-touch rule
+            # whose last observed realistic price stayed below the target.
+            if (
+                call.get("status") == "hit"
+                and call.get("grading") is None
+                and "median_touch_suspect" not in call
+                and isinstance(call.get("last_price_copper"), (int, float))
+                and isinstance(call.get("target_sell_copper"), (int, float))
+                and call["last_price_copper"] < call["target_sell_copper"]
+            ):
+                call["median_touch_suspect"] = True
             continue
 
         iid = call.get("item_id")
@@ -401,6 +415,11 @@ def grade_open_calls(sc: dict, latest: dict, now: datetime | None = None) -> int
         median_unit = rec.get("median_unit") if rec else None
         low_obs = min(v for v in (price, min_unit) if isinstance(v, (int, float)) and v > 0) if (price or min_unit) else None
         high_obs = max(v for v in (price, median_unit) if isinstance(v, (int, float)) and v > 0) if (price or median_unit) else None
+        # Realistic sellable price = the observed clearing level (price / p10 / min buyout), never the raw
+        # listing median: a bimodal book's median can sit far above anything that actually sells.
+        p10_unit = rec.get("p10_unit") if rec else None
+        real_vals = [v for v in (price, p10_unit, min_unit) if isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0]
+        real_obs = int(max(real_vals)) if real_vals else None
 
         max_buy = call.get("max_buy_copper") or 0
         target_sell = call.get("target_sell_copper") or 0
@@ -422,16 +441,23 @@ def grade_open_calls(sc: dict, latest: dict, now: datetime | None = None) -> int
                 prev_after = call.get("max_after_buy_copper")
                 if prev_after is None or obs_sell > prev_after:
                     call["max_after_buy_copper"] = obs_sell
+            if real_obs is not None:
+                if call.get("max_realistic_copper") is None or real_obs > call["max_realistic_copper"]:
+                    call["max_realistic_copper"] = real_obs
+                if call.get("ever_hit_buy") and (call.get("max_realistic_after_buy_copper") is None or real_obs > call["max_realistic_after_buy_copper"]):
+                    call["max_realistic_after_buy_copper"] = real_obs
 
         expires = _parse_iso(call.get("expires_at_utc"))
         expired = bool(expires and now >= expires)
+        call["grading"] = REALISTIC_GRADING
 
         # For cooldown/craft plays where max_buy is a reagent unit cost << target_sell product price,
         # avoid false stop-loss comparisons between product and reagent prices.
         is_spread_play = cat in ("cooldown", "craft") and max_buy > 0 and target_sell > max_buy * 2.5
 
         if not is_spread_play and call.get("ever_hit_buy") and target_sell > 0 and max_buy > 0:
-            sell_check = call.get("max_after_buy_copper") or call.get("max_observed_copper")
+            # max_after_buy/max_observed keep the raw (median-including) highs for transparency only
+            sell_check = call.get("max_realistic_after_buy_copper")
             if sell_check is not None and sell_check >= target_sell:
                 call["status"] = "hit"
                 call["graded_at_utc"] = now_iso
@@ -442,7 +468,7 @@ def grade_open_calls(sc: dict, latest: dict, now: datetime | None = None) -> int
 
         if is_spread_play and price is not None and target_sell > 0:
             # Product reached or exceeded target sell price (e.g., crafted Mooncloth / Arcanite Bar)
-            if (call.get("max_observed_copper") or price) >= target_sell:
+            if (call.get("max_realistic_copper") or real_obs or price) >= target_sell:
                 call["status"] = "hit"
                 call["graded_at_utc"] = now_iso
                 call["grade_reason"] = "craft_target_hit"
@@ -616,6 +642,7 @@ def compute_summary(calls: list[dict]) -> dict:
         "avg_net_roi_pct": avg_roi,
         "recent_hits": recent_hits,
         "recent_misses": recent_misses,
+        "median_touch_suspect_hits": sum(1 for c in hits if c.get("median_touch_suspect")),
         "by_strategy": compute_strategy_breakdown(calls),
     }
 

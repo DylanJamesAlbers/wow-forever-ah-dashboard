@@ -474,7 +474,7 @@ def confidence_from_record(rec: dict, strategy_stats: dict | None) -> tuple[int,
     st = (strategy_stats or {}).get(rec.get("strategy") or "Other") or {}
     hits, misses = int(st.get("hits") or 0), int(st.get("misses") or 0)
     agree = rec.get("agree") or [0, 0]
-    return confidence_score(
+    score, band, parts = confidence_score(
         int(rec.get("obs") or 0),
         float(rec.get("span_d") or 0.0),
         (rec.get("liq") or {}).get("score"),
@@ -484,6 +484,12 @@ def confidence_from_record(rec: dict, strategy_stats: dict | None) -> tuple[int,
         hits,
         hits + misses,
     )
+    # Trap Shield soft warnings (scripts/trap_filters.py) lower confidence; the parts stay the six weighted terms
+    pen = (rec.get("trap") or {}).get("penalty") if isinstance(rec.get("trap"), dict) else None
+    if isinstance(pen, int) and not isinstance(pen, bool) and pen > 0:
+        score = max(0, score - pen)
+        band = next(lbl for lo, lbl in CONF_BANDS if score >= lo)
+    return score, band, parts
 
 
 # --------------------------------------------------------------------------- per-item engine

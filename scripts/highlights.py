@@ -6,6 +6,9 @@
                        5% AH cut, as computed by Forever AH). Ranked by net profit among outputs that sell at
                        least MIN_CRAFT_SOLD_PER_DAY per day (Forever AH sold/day), so slow sellers don't win on
                        paper; each pick carries the output item's quant record id for its evidence.
+                       Trap Shield (rows carrying a "trap" record, see trap_filters.evaluate_craft): hard-blocked
+                       crafting mirages are dropped (fewer picks rather than bad ones) and the rest are ranked by
+                       the effective net = realistic output value x 0.95 - order-book cost of the needed mats.
   raid_consumables     Shadow Priest / caster raid-night consumables (quant_engine.RAID_CONSUMABLES) that
                        exist in the data: observed late night (10 PM-2 AM CT) vs prime time (5-10 PM CT)
                        averages with sample counts from the quant "intraday" block. A buy/sell window is only
@@ -41,25 +44,48 @@ def crafting_arbitrage(latest: dict, q_items: dict, picks: int = CRAFT_PICKS_PER
         rows = [r for r in crafting.get(key) or [] if isinstance(r, dict)]
         profitable = [r for r in rows if (_num(r.get("profit")) or 0) > 0 and (_num(r.get("cost")) or 0) > 0]
         liquid = [r for r in profitable if (_num(r.get("sold_per_day")) or 0) >= MIN_CRAFT_SOLD_PER_DAY]
-        liquid.sort(key=lambda r: (r["profit"], r.get("sold_per_day") or 0), reverse=True)
+        trapped = [r for r in liquid if (r.get("trap") or {}).get("v") == "block"]
+        liquid = [r for r in liquid if r not in trapped]
+        if any(isinstance(r.get("trap"), dict) for r in liquid + trapped):
+            # Trap Shield ran: only rows it checked (the best by paper profit) can be picked
+            liquid = [r for r in liquid if isinstance(r.get("trap"), dict)]
+
+        def eff(r: dict) -> tuple[int, int]:
+            t = r.get("trap") if isinstance(r.get("trap"), dict) else {}
+            cost = int(t["effective_cost"]) if _num(t.get("effective_cost")) else int(r["cost"])
+            value = int(t["realistic_value"]) if _num(t.get("realistic_value")) else None
+            profit = int(round(value * (1 - AH_CUT) - cost)) if value is not None else int(r["profit"])
+            return cost, profit
+
+        liquid.sort(key=lambda r: (eff(r)[1], r.get("sold_per_day") or 0), reverse=True)
         sel = []
-        for r in liquid[:picks]:
+        for r in liquid:
+            if len(sel) >= picks:
+                break
             item = r.get("item") or {}
             iid = item.get("item_id") if isinstance(item.get("item_id"), int) else None
             qty = _num(r.get("crafted_quantity")) or 1
+            cost, profit = eff(r)
+            if profit <= 0:
+                continue
+            t = r.get("trap") if isinstance(r.get("trap"), dict) else None
             sel.append({
                 "recipe": r.get("recipe_name"),
                 "item_id": iid,
                 "name": item.get("name") or r.get("recipe_name"),
-                "cost": int(r["cost"]),
-                "value": int(round((_num(r.get("unit_value")) or 0) * qty)),
-                "profit": int(r["profit"]),
-                "roi_pct": round(r["profit"] / r["cost"] * 100.0, 1),
+                "cost": cost,
+                "value": int(t["realistic_value"]) if t and _num(t.get("realistic_value")) else int(round((_num(r.get("unit_value")) or 0) * qty)),
+                "profit": profit,
+                "roi_pct": round(profit / cost * 100.0, 1) if cost else 0.0,
                 "spd": round(float(r.get("sold_per_day") or 0), 1),
                 "qty": qty,
                 "has_quant": iid is not None and str(iid) in q_items,
+                "paper_cost": int(r["cost"]),
+                "paper_profit": int(r["profit"]),
+                "trap": t,
             })
-        out.append({"prof": label, "skill": skill, "rows": sel, "n_profitable": len(profitable), "n_rows": len(rows)})
+        out.append({"prof": label, "skill": skill, "rows": sel, "n_profitable": len(profitable), "n_rows": len(rows),
+                    "n_trapped": len(trapped)})
     return out
 
 

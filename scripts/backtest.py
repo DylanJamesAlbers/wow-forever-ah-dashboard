@@ -150,6 +150,7 @@ def _call_stats(group: list[dict]) -> dict:
         "p75_net_roi_pct": _r(_quantile(clean, 0.75)),
         "roi_n": len(clean),
         "roi_excluded": excluded,
+        "median_touch_suspect_hits": sum(1 for c in hits if c.get("median_touch_suspect")),
         "low_sample": resolved < LOW_SAMPLE_N,
     }
 
@@ -196,7 +197,9 @@ def scorecard_replay(sc: dict | None) -> dict:
             "expired calls never reached their max buy (no trade) and open calls are pending, both excluded. "
             "Net ROI = the graded theoretical_net_roi_pct after the 5% AH cut (hit: at the target sell; miss: at the "
             f"observed price), values outside {scorecard.ROI_CLEAN_RANGE} excluded (roi_excluded). fill_rate = graded "
-            "calls whose max buy was reached."
+            "calls whose max buy was reached. Calls graded since the realistic-price fix need price/p10/min buyout >= "
+            "target; median_touch_suspect_hits = older hits graded on a listing-median touch while the last realistic "
+            "price stayed below target (kept as graded, flagged)."
         ),
     }
 

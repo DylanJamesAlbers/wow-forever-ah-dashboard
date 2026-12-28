@@ -26,6 +26,7 @@ import bnet_ah  # noqa: E402
 import highlights  # noqa: E402
 import quant_engine  # noqa: E402
 import scorecard as scorecard_mod  # noqa: E402
+import trap_filters  # noqa: E402
 
 LATEST_PATH = ROOT / "data" / "latest.json"
 ANALYSIS_PATH = ROOT / "data" / "gemini_analysis.json"
@@ -364,6 +365,7 @@ def render_nav() -> str:
   <a href="#flip-tracker">Flip Tracker</a>
   <a href="#plays">Top Plays</a>
   <a href="#audit">Audit Traps</a>
+  <a href="#trap-shield">Trap Shield</a>
   <a href="#full-ah">Full-AH Scanner</a>
   <a href="#capital">Capital Plan</a>
   <a href="#cycles">Cycle Timing</a>
@@ -559,6 +561,41 @@ def _drawer_btn(item_id, name) -> str:
             f'aria-label="Item details: {esc(name)}" title="Price history &amp; full math">⤢</button>')
 
 
+def trap_badge(t: dict | None) -> str:
+    """Trap Shield badge: ✓ Trap-checked (ok) / ⚠ soft warnings / ✕ hard block (reason on hover)."""
+    if not isinstance(t, dict) or t.get("v") not in ("ok", "warn", "block"):
+        return ""
+    if t["v"] == "ok":
+        return '<span class="badge good" title="Trap Shield: no supply wall, inflated anchor, bait listing, illiquidity, falling knife or deposit bleed found">✓ Trap-checked</span>'
+    labels = ", ".join(trap_filters.TRAP_LABEL.get(c, c) for c in (t.get("codes") or [])[:2])
+    if t["v"] == "warn":
+        return f'<span class="badge warning" title="Trap Shield: {esc(t.get("reason"))}">⚠ {esc(labels or "warning")}</span>'
+    return f'<span class="badge critical" title="Trap Shield: {esc(t.get("reason"))}">✕ Trap: {esc(labels or "blocked")}</span>'
+
+
+def trap_line(t: dict | None) -> str:
+    """Wall depth / liquidity / deposit-adjusted net (+ warning text) under a card or row."""
+    if not isinstance(t, dict):
+        return ""
+    parts = []
+    w = t.get("wall") if isinstance(t.get("wall"), dict) else {}
+    if isinstance(w.get("units"), int):
+        parts.append(f"wall {w['units']:,}u / {w.get('gold_g') or 0:g}g below target"
+                     + (f" = {w['days']:g}d of sales" if isinstance(w.get("days"), (int, float)) else "") + (" (est.)" if w.get("est") else ""))
+    if isinstance(t.get("spd"), (int, float)):
+        parts.append(f"{t['spd']:,.0f} sold/d")
+    if isinstance(t.get("net_g"), (int, float)):
+        parts.append(f"net after cut + deposits {t['net_g']:+.2f}g")
+    pt, rt = t.get("paper_target"), t.get("realistic_target")
+    if isinstance(pt, int) and isinstance(rt, int) and rt < pt:
+        parts.append(f"target capped {fmt_gold(pt)} → {fmt_gold(rt)}")
+    if isinstance(t.get("effective_cost"), int):
+        parts.append(f"order-book mats {fmt_gold(t['effective_cost'])}")
+    if t.get("v") == "warn" and t.get("reason"):
+        parts.append(str(t["reason"]))
+    return f'<div class="reag">🛡 {esc(" · ".join(parts))}</div>' if parts else ""
+
+
 def strategy_winrate_chip(stats: dict | None, strategy: str) -> str:
     """Scorecard hit rate for a strategy, e.g. 'Flips win 65% (24/37) · ROI +67.7%'."""
     st = (stats or {}).get(strategy) or {}
@@ -679,6 +716,9 @@ def _evidence_details(r: dict, stats: dict | None) -> str:
     rows.append(_ev_row("Signals", f"{sig_txt} <span class=\"muted\">({agree[0]}/{agree[1]} agree)</span>"))
     _score, _band, parts = quant_engine.confidence_from_record(r, stats)
     parts_txt = " · ".join(f"{esc(CONF_PART_LABEL[k])} {v:g}/{quant_engine.CONF_WEIGHTS[k]}" for k, v in parts.items())
+    pen = (r.get("trap") or {}).get("penalty") if isinstance(r.get("trap"), dict) else None
+    if isinstance(pen, int) and pen > 0:
+        parts_txt += f" − Trap Shield {pen}"
     rows.append(_ev_row("Confidence", f"<b>{esc(r.get('conf'))}</b>/100 = {parts_txt}"))
     rows.append(_ev_row("Data", f"{esc(r.get('days'))} days observed · {esc(r.get('runs'))} per-run snapshots · {esc(r.get('obs'))} obs in 14d"))
     return f'<dl class="ev-grid">{"".join(rows)}</dl>'
@@ -714,7 +754,7 @@ QUANT_FIELDS = (
     "liq.score", "liq.auctions", "liq.qty", "liq.q5", "liq.q15", "liq.wall_pct", "liq.sold_per_day",
     "targets.buy", "targets.sell", "targets.buy_cap", "targets.net", "targets.roi_pct", "targets.buy_now",
     "signals", "agree", "conf", "conf_band", "days", "runs", "obs", "conf_parts",
-    "strategy", "bb.mid", "span_d",
+    "strategy", "bb.mid", "span_d", "trap.penalty",
 )
 
 
@@ -809,14 +849,19 @@ def render_highlights(d: dict) -> str:
                 f'<li{_drawer_attrs(r["item_id"], r["name"]) if r["has_quant"] else ""}{_cost_attr(r["cost"])}>'
                 f'<div class="hl-row"><b>{esc(r["recipe"])}</b>{_drawer_btn(r["item_id"], r["name"]) if r["has_quant"] else ""}'
                 f'<span class="hl-net pos">{esc(fmt_gold(r["profit"], signed=True))}</span></div>'
-                f'<div class="reag">mats {esc(fmt_gold(r["cost"]))} → value {esc(fmt_gold(r["value"]))} × 0.95 · ROI {r["roi_pct"]:+.1f}% · {r["spd"]:g} sold/day</div>'
+                f'<div class="reag">{trap_badge(r.get("trap"))} mats {esc(fmt_gold(r["cost"]))}'
+                f'{" (listed " + esc(fmt_gold(r["paper_cost"])) + ")" if r.get("trap") and r.get("paper_cost") != r["cost"] else ""}'
+                f' → value {esc(fmt_gold(r["value"]))} × 0.95 · ROI {r["roi_pct"]:+.1f}% · {r["spd"]:g} sold/day</div>'
+                f'{trap_line(r.get("trap")) if (r.get("trap") or {}).get("v") == "warn" else ""}'
                 f'<div class="reag">{_hl_fact(q_items.get(str(r["item_id"])) if r["item_id"] else None)}</div></li>'
             )
+        n_trap = prof.get("n_trapped") or 0
+        trap_txt = f" · {n_trap} filtered by Trap Shield" if n_trap else ""
         body = f'<ol class="hl-list">{"".join(rows)}</ol>' if rows else (
             f'<p class="empty">No profitable {esc(prof["prof"])} recipe selling ≥{highlights.MIN_CRAFT_SOLD_PER_DAY:g}/day in this snapshot '
-            f'({prof["n_profitable"]} profitable of {prof["n_rows"]} complete rows).</p>')
+            f'({prof["n_profitable"]} profitable of {prof["n_rows"]} complete rows{esc(trap_txt)}).</p>')
         craft_cards.append(
-            f'<div class="hl-sub"><h4>{esc(prof["prof"])} {prof["skill"]} <span class="muted small">· {prof["n_profitable"]} profitable of {prof["n_rows"]}</span></h4>{body}</div>'
+            f'<div class="hl-sub"><h4>{esc(prof["prof"])} {prof["skill"]} <span class="muted small">· {prof["n_profitable"]} profitable of {prof["n_rows"]}{esc(trap_txt)}</span></h4>{body}</div>'
         )
     cons = highlights.raid_consumables(q_items)
     c_rows = []
@@ -858,7 +903,7 @@ def render_highlights(d: dict) -> str:
   <div class="hl-grid">
     <div class="card hl-card">
       <h3 class="card-h">⚗ Alchemy 300 / Tailoring 240 crafting arbitrage</h3>
-      <p class="muted small">Best net profit per craft (Forever AH market value × 0.95 − mats) among outputs selling ≥{highlights.MIN_CRAFT_SOLD_PER_DAY:g}/day. Verify you know the recipe at your skill.</p>
+      <p class="muted small">Best net profit per craft (realistic output value × 0.95 − mats bought off the live order book when Trap Shield ran, else Forever AH prices) among outputs selling ≥{highlights.MIN_CRAFT_SOLD_PER_DAY:g}/day; illiquid, unaffordable (&gt;40% of bankroll) or no-margin crafts are filtered, so fewer than 3 can show. Verify you know the recipe at your skill.</p>
       <div class="budget-note muted small" data-for="hl-craft"></div>
       <div class="hl-split" data-budget="hl-craft">{"".join(craft_cards)}</div>
     </div>
@@ -941,6 +986,7 @@ def render_overnight(d: dict, a: dict) -> str:
     )
 
     q_on = _quant(d)
+    vi = trap_filters.verdict_index(d) if isinstance(d.get("trap_shield"), dict) else None
     picks: list[dict] = []
     running_spend = 0.0
     for r in raw_picks:
@@ -990,11 +1036,12 @@ def render_overnight(d: dict, a: dict) -> str:
             rec_on = quant_lookup(q_on, iid, name)
             dr_id = quant_key(q_on, iid, name) or (iid if isinstance(iid, int) else None)
             ev_html = render_evidence(rec_on, q_on.get("strategies"), "Overnight", lazy_id=quant_key(q_on, iid, name))
+            tr = r.get("trap") if isinstance(r.get("trap"), dict) else (trap_filters.lookup(vi, iid, name) if vi else None)
             # Budget filter: an overnight pick needs its whole suggested quantity -> cost = max spend (copper)
             cost_attr = _cost_attr(_g_to_copper(r.get("max_budget_g")))
             rows_html.append(
                 f"""<tr class="has-ev"{_drawer_attrs(dr_id, name)}{cost_attr}>
-  <td data-label="Item"><div class="on-val"><b>{esc(name)}</b>{id_tag}{_drawer_btn(dr_id, name)}<div class="reag"><span class="badge {ccls}">{ci} {esc(conf.title())}</span></div></div></td>
+  <td data-label="Item"><div class="on-val"><b>{esc(name)}</b>{id_tag}{_drawer_btn(dr_id, name)}<div class="reag"><span class="badge {ccls}">{ci} {esc(conf.title())}</span> {trap_badge(tr)}</div>{trap_line(tr)}</div></td>
   <td data-label="Buy Max (g)" class="num"{_v(r.get("buy_max_g"))}>{esc(buy_txt)}</td>
   <td data-label="Target Relist (g)" class="num"{_v(r.get("relist_target_g"))}>{esc(sell_txt)}</td>
   <td data-label="Qty / Max Spend" class="num"{_v(r.get("max_budget_g"))}><div class="on-val">{esc(qty_txt)}<div class="reag">{esc(budget_txt)} max</div></div></td>
@@ -1097,7 +1144,8 @@ def render_flip_tracker() -> str:
 </section>"""
 
 
-def render_actions(a: dict) -> str:
+def render_actions(a: dict, d: dict | None = None) -> str:
+    vi = trap_filters.verdict_index(d) if isinstance((d or {}).get("trap_shield"), dict) else None
     cards = []
     for i, x in enumerate(a.get("top_actions") or [], 1):
         cat = (x.get("category") or "craft").lower()
@@ -1113,11 +1161,12 @@ def render_actions(a: dict) -> str:
         hold = x.get("hold_time") or ""
         win_extra = f'<div><dt>Buy window</dt><dd>{esc(buy_win)}</dd></div>' if buy_win else ""
         hold_extra = f'<div><dt>Hold time</dt><dd>{esc(hold)}</dd></div>' if hold else ""
+        tr = trap_filters.lookup(vi, x.get("item_id"), x.get("item_name")) if vi else None
         cards.append(
             f"""<article class="action cat-{esc(cat)}">
   <div class="action-top">
     <span class="rank">#{i}</span>
-    <span class="action-badges">{conf_badge}<span class="cat">{CATEGORY_ICON.get(cat, "•")} {esc(cat.title())}</span></span>
+    <span class="action-badges">{trap_badge(tr)}{conf_badge}<span class="cat">{CATEGORY_ICON.get(cat, "•")} {esc(cat.title())}</span></span>
   </div>
   <h3>{esc(x.get("title"))}</h3>
   <p class="profit-label">Expected net profit (after 5% cut)</p>
@@ -1248,6 +1297,35 @@ def render_audit_traps(a: dict) -> str:
 <section id="audit" aria-labelledby="audit-h">
   <div class="sec-head"><h2 id="audit-h">Two-Pass Adversarial Audit — Rejected Traps</h2><p>{esc(sub)}</p></div>
   <div class="card audit-card">{body}</div>
+</section>"""
+
+
+def render_trap_shield(d: dict) -> str:
+    """Trap Shield transparency: what was checked and a collapsible "Traps Filtered Out (N)" audit list."""
+    ts = d.get("trap_shield")
+    if not isinstance(ts, dict):
+        return ""
+    blocked = [e for e in ts.get("blocked") or [] if isinstance(e, dict)]
+    n = int(ts.get("blocked_count") or len(blocked))
+    counts = " · ".join(f"{trap_filters.TRAP_LABEL.get(k, k)} {v}" for k, v in (ts.get("counts_by_flag") or {}).items())
+    rows = []
+    for e in blocked[:60]:
+        pp = e.get("paper_profit_g")
+        rows.append(
+            f'<tr{_drawer_attrs(e.get("item_id"), e.get("name"))}><td>{esc(trap_filters.SECTION_LABEL.get(e.get("section"), e.get("section")))}</td>'
+            f'<td><b>{esc(e.get("name"))}</b></td><td class="num"{_v(pp)}>{esc(_fmt_g_num(pp, signed=True) if isinstance(pp, (int, float)) else "—")}</td>'
+            f'<td class="small">{esc(e.get("reason"))}</td></tr>'
+        )
+    more = f'<p class="muted small">Showing {len(rows)} of {n}.</p>' if n > len(rows) else ""
+    table = (
+        '<div class="tbl-wrap"><table class="data sortable static-sort"><thead><tr><th>Section</th><th>Item</th>'
+        f'<th class="num">Paper profit</th><th>Why it was rejected</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>{more}'
+        if rows else '<p class="empty">No item was hard-blocked in this snapshot.</p>'
+    )
+    return f"""
+<section id="trap-shield" aria-labelledby="trap-shield-h">
+  <div class="sec-head"><h2 id="trap-shield-h">Trap Shield</h2><p>Overnight picks, live deals, crafts, flip targets and the Gemini brief are checked against the live Battle.net order book: supply walls below the sell target, inflated listing-median anchors (vs market value / p10), bait &amp; penny listings, thin or illiquid BoE markets, falling knives, deposit bleed and crafting mirages. Hard blocks are removed; soft warnings lower confidence. Checked {esc(ts.get("checked_count", 0))} · blocked {esc(n)} · warned {esc(ts.get("warned_count", 0))} · {esc(ts.get("generated_at_ct") or "")} ({esc(ts.get("mode") or "")}).</p></div>
+  <div class="card"><details class="trap-audit"><summary><b>Traps Filtered Out ({esc(n)})</b> <span class="muted small">{esc(counts)}</span></summary>{table}</details></div>
 </section>"""
 
 
@@ -1660,7 +1738,8 @@ def render_crafts(d: dict) -> str:
 </section>"""
 
 
-def render_patterns_flips(a: dict) -> str:
+def render_patterns_flips(a: dict, d: dict | None = None) -> str:
+    vi = trap_filters.verdict_index(d) if isinstance((d or {}).get("trap_shield"), dict) else None
     pcards = []
     for p in a.get("pattern_calls") or []:
         pat = (p.get("pattern") or "range_bound").lower()
@@ -1680,8 +1759,9 @@ def render_patterns_flips(a: dict) -> str:
             ricon, rcls = RISK_META.get(risk, RISK_META["medium"])
             buy_g = parse_gold(f.get("buy_below"))
             # Budget filter: flip candidates are priced per unit (batch sizes are free text) -> cost = buy-below/unit
+            tr = trap_filters.lookup(vi, None, f.get("item")) if vi else None
             rows.append(
-                f"""<tr{_cost_attr(_g_to_copper(buy_g))}><td><b>{esc(f.get("item"))}</b><div class="muted small">{esc(f.get("note"))}</div></td>
+                f"""<tr{_cost_attr(_g_to_copper(buy_g))}><td><b>{esc(f.get("item"))}</b> {trap_badge(tr)}<div class="muted small">{esc(f.get("note"))}</div></td>
 <td class="num"{_v(buy_g)}>{esc(f.get("buy_below"))}</td><td class="num"{_v(parse_gold(f.get("target_sell")))}>{esc(f.get("target_sell"))}</td><td>{esc(f.get("batch_size"))}</td>
 <td class="num pos">{esc(f.get("est_margin"))}</td><td>{esc(f.get("posting_window"))}</td><td><span class="badge {rcls}">{ricon} {esc(risk.title())}</span></td></tr>"""
             )
@@ -1689,6 +1769,9 @@ def render_patterns_flips(a: dict) -> str:
     else:
         flip_html = '<p class="empty">No flip candidates cleared the bar this snapshot — don\'t force flips.</p>'
     note = f'<p class="flip-note">{esc(a.get("flip_market_note"))}</p>' if a.get("flip_market_note") else ""
+    removed = (d or {}).get("deals_removed") if isinstance((d or {}).get("deals_removed"), list) else []
+    deal_trap = (f' · <a href="#trap-shield">{len(removed)} removed by Trap Shield</a> (stale/phantom, thin, illiquid BoE)'
+                 if (d or {}).get("deals_trap_checked") else "")
     return f"""
 <section id="radar" aria-labelledby="radar-h">
   <div class="sec-head"><h2 id="radar-h">Pattern Calls &amp; Flip Radar</h2><p>Chart patterns to act on, exact flip entries/exits, and live discounted listings.</p></div>
@@ -1699,7 +1782,7 @@ def render_patterns_flips(a: dict) -> str:
     {flip_html}
   </div>
   <div class="card">
-    <h3 class="card-h">Live Filtered Market Deals <span class="muted small">≥10 sold/day · 10–80% below market value · sorted by sellable profit · <span id="deal-count"></span></span></h3>
+    <h3 class="card-h">Live Filtered Market Deals <span class="muted small">≥10 sold/day · 10–80% below market value · sorted by sellable profit{deal_trap} · <span id="deal-count"></span></span></h3>
     <div class="tbl-wrap">
       <table class="data sortable" id="deal-table">
         <thead><tr>
@@ -1865,6 +1948,7 @@ def build_payload(d: dict, history: dict | None = None, drawer_ids=()) -> dict:
             "spd": r.get("sold_per_day"),
             "dts": r.get("days_to_sell"),
             "time_left": r.get("time_left"),
+            **({"tv": r["trap"].get("v"), "tr": r["trap"].get("reason")} if isinstance(r.get("trap"), dict) else {}),
         }
         for r in d.get("deals") or []
     ]
@@ -1990,7 +2074,24 @@ def build_payload(d: dict, history: dict | None = None, drawer_ids=()) -> dict:
         "h": drawer_history(history, hist_ids),
         "fd": fah_daily,
         "tgt": quant_engine.TARGET_NET_ROI * 100,
+        "ts": trap_payload(d, set(drawer_ids) | set(ev_ids) | set(qx_ids)),
     }
+
+
+def trap_payload(d: dict, ids) -> dict:
+    """Drawer Trap Shield lines: {item_id: [verdict, reason, net_g, wall_units, wall_gold_g, sold_per_day]} for
+    the drawer-able items that were trap-checked in any section (empty without a trap_shield block)."""
+    if not isinstance(d.get("trap_shield"), dict):
+        return {}
+    vi = trap_filters.verdict_index(d)
+    out = {}
+    for k in sorted({str(i) for i in ids if str(i).isdigit()}, key=int):
+        t = vi["id"].get(int(k))
+        if not t:
+            continue
+        w = t.get("wall") if isinstance(t.get("wall"), dict) else {}
+        out[k] = [t.get("v"), str(t.get("reason") or "")[:160], t.get("net_g"), w.get("units"), w.get("gold_g"), t.get("spd")]
+    return out
 
 
 # --------------------------------------------------------------------------- payload compaction
@@ -2847,7 +2948,8 @@ JS = r"""
     const sg = r.signals || {};
     d.push(evRow("Signals", Object.keys(sg).map(k => '<span class="' + (sg[k] === true ? "pos" : sg[k] === false ? "neg" : "muted") + '">' + (sg[k] === true ? "✓" : sg[k] === false ? "✗" : "–") + " " + esc(SIG[k] || k) + "</span>").join(" ") + ' <span class="muted">(' + ag[0] + "/" + ag[1] + " agree)</span>"));
     const cp = r.conf_parts || [];
-    d.push(evRow("Confidence", "<b>" + EVN(r.conf) + "</b>/100 = " + Object.keys(P.cw).map((k, i) => CPL[k] + " " + (+(cp[i] || 0).toFixed(1)) + "/" + P.cw[k]).join(" · ")));
+    const tp = (r.trap || {}).penalty;
+    d.push(evRow("Confidence", "<b>" + EVN(r.conf) + "</b>/100 = " + Object.keys(P.cw).map((k, i) => CPL[k] + " " + (+(cp[i] || 0).toFixed(1)) + "/" + P.cw[k]).join(" · ") + (tp > 0 ? " − Trap Shield " + tp : "")));
     d.push(evRow("Data", EVN(r.days) + " days observed · " + EVN(r.runs) + " per-run snapshots · " + EVN(r.obs) + " obs in 14d"));
     return d;
   }
@@ -3146,7 +3248,7 @@ JS = r"""
     const dn = document.getElementById("deal-count");
     if (dn) dn.textContent = budgetNote(hidden);
     dealBody.innerHTML = rows.length ? rows.map(r =>
-      "<tr><td><b>" + esc(r.name) + "</b>" + (r.time_left ? '<div class="reag">' + esc(r.time_left.replace("_", " ").toLowerCase()) + " time left</div>" : "") + "</td>" +
+      "<tr><td><b>" + esc(r.name) + "</b>" + (r.tv ? " " + trapBadge(r.tv, r.tr) : "") + (r.time_left ? '<div class="reag">' + esc(r.time_left.replace("_", " ").toLowerCase()) + " time left</div>" : "") + "</td>" +
       '<td class="num">' + esc(r.quantity) + '</td><td class="num">' + gold(r.buyout) + '</td><td class="num">' + gold(r.unit) + "</td>" +
       '<td class="num">' + gold(r.mv) + '</td><td class="num">' + (num(r.disc) !== null ? r.disc.toFixed(0) + "%" : "—") + "</td>" +
       '<td class="num pos"><b>' + gold(r.profit, true) + "</b></td>" +
@@ -3381,6 +3483,18 @@ JS = r"""
     d.push(evRow("Observation span", num(r.span_d) !== null ? EVN(r.span_d) + " days between first and last observation" : ins(0)));
     return d.concat(evidenceRows(r));
   }
+  function trapBadge(v, why){
+    return v === "ok" ? '<span class="badge good">✓ Trap-checked</span>' : '<span class="badge ' + (v === "block" ? "critical" : "warning") + '" title="' + esc(why || "") + '">' + (v === "block" ? "✕ Trap" : "⚠ Trap warning") + "</span>";
+  }
+  function trapHTML(id){
+    const t = (P.ts || {})[String(id)];
+    if (!t) return "";
+    const x = [];
+    if (num(t[3]) !== null) x.push("wall " + t[3].toLocaleString("en-US") + "u / " + t[4] + "g below target");
+    if (num(t[5]) !== null) x.push(Math.round(t[5]).toLocaleString("en-US") + " sold/d");
+    if (num(t[2]) !== null) x.push("net after cut + deposits " + (t[2] > 0 ? "+" : "") + t[2].toFixed(2) + "g");
+    return '<h3 class="dr-h">Trap Shield</h3><p>' + trapBadge(t[0], t[1]) + " " + esc(t[1]) + (x.length ? '<br><span class="muted small">' + esc(x.join(" · ")) + "</span>" : "") + "</p>";
+  }
   const drawer = document.getElementById("drawer"), scrim = document.getElementById("drawer-scrim");
   let drawerReturn = null;
   let drawerSeq = 0;
@@ -3420,6 +3534,7 @@ JS = r"""
       '<h3 class="dr-h">Price history (observed)</h3>' + chartHTML +
       (nObs ? '<details class="table-view"><summary>View data table</summary><div class="tbl-wrap">' + dataTableHTML(s) + "</div></details>" : "") +
       '<h3 class="dr-h">Intraday CT heatmap (weekday × hour)</h3><div id="dr-heat"></div>' +
+      trapHTML(id) +
       '<h3 class="dr-h">Full math</h3>' +
       (r ? '<dl class="ev-grid dr-grid">' + drawerRows(r).join("") + "</dl>" : '<p class="ev-none">Quant: insufficient data (no quant record for this item yet)</p>');
     if (typeof ch !== "string") {
@@ -4352,15 +4467,19 @@ SCAN_JS = r"""
 """.replace("__GH_REPO__", GH_REPO).replace("__GH_WORKFLOW__", GH_WORKFLOW)
 
 
+_TRAILING_LINE_COMMENT = re.compile(r"\s{2,}// [^\"'`]*$")
+
+
 def minify_js(src: str) -> str:
-    """Strip indentation, blank lines and whole-line /* ... */ comments. Newlines are kept, so automatic
-    semicolon insertion behaves exactly as in the source (the page JS has no template literals)."""
+    """Strip indentation, blank lines, whole-line /* ... */ and // comments, and quote-free trailing
+    "  // ..." comments. Newlines are kept, so automatic semicolon insertion behaves exactly as in the source
+    (the page JS has no template literals)."""
     out = []
     for line in src.splitlines():
         t = line.strip()
-        if not t or (t.startswith("/*") and t.endswith("*/")):
+        if not t or (t.startswith("/*") and t.endswith("*/")) or t.startswith("// "):
             continue
-        out.append(t)
+        out.append(_TRAILING_LINE_COMMENT.sub("", t))
     return "\n".join(out)
 
 
@@ -4379,9 +4498,10 @@ def build_page(d: dict, a: dict, sc: dict, history: dict | None = None, bt: dict
 {render_highlights(d)}
 {render_kpis(d, sc)}
 {render_overnight(d, a)}
+{render_trap_shield(d)}
 {render_my_watchlist()}
 {render_flip_tracker()}
-{render_actions(a)}
+{render_actions(a, d)}
 {render_audit_traps(a)}
 {render_full_ah_scanner(d)}
 {render_capital(a)}
@@ -4392,7 +4512,7 @@ def build_page(d: dict, a: dict, sc: dict, history: dict | None = None, bt: dict
 {render_opportunity_radar(d)}
 {render_charts()}
 {render_crafts(d)}
-{render_patterns_flips(a)}
+{render_patterns_flips(a, d)}
 {render_movers()}"""
     drawer_ids = set(re.findall(r'data-(?:ev-)?iid="(\d+)"', main_html))
     payload_obj = build_payload(d, history, drawer_ids)
@@ -4458,6 +4578,13 @@ def main() -> int:
         quant_engine.add_missing_records(d["quant"], d, [i for i, _n, _r in quant_engine.RAID_CONSUMABLES], history)
     except Exception as e:  # noqa: BLE001
         print(f"[build] WARN quant evidence unavailable ({e})", file=sys.stderr)
+    try:
+        # Fetch-step Trap Shield, or computed in memory for older snapshots (never written back); the stored
+        # Gemini brief is post-filtered the same way so a hard-blocked item can never render as a pick.
+        trap_filters.ensure_trap_shield(d, history=history)
+        trap_filters.filter_analysis(a, d)
+    except Exception as e:  # noqa: BLE001
+        print(f"[build] WARN trap shield unavailable ({e})", file=sys.stderr)
     bt = None
     try:
         # Deterministic replay of the recorded history + scorecard (< 1s); data/backtest.json only changes with its inputs

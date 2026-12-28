@@ -16,6 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import bnet_ah  # noqa: E402
+import trap_filters  # noqa: E402
 
 DATA_DIR = ROOT / "data"
 LATEST = DATA_DIR / "latest.json"
@@ -286,6 +287,17 @@ def main() -> int:
                         ),
                         "latest.overnight_candidates.candidates[0] has expected keys",
                     )
+        # Trap Shield audit block (optional: older snapshots get it computed in memory by the build/analyze steps)
+        if "trap_shield" in latest:
+            ts = latest.get("trap_shield")
+            ok_shape = isinstance(ts, dict) and isinstance(ts.get("blocked"), list) and isinstance(ts.get("counts_by_flag"), dict) \
+                and isinstance(ts.get("blocked_count"), int) and ts["blocked_count"] >= len(ts["blocked"])
+            check(ok_shape, "latest.trap_shield audit block well-formed")
+            if ok_shape:
+                kept = {c.get("item_id") for c in ((latest.get("overnight_candidates") or {}).get("candidates") or []) if isinstance(c, dict)}
+                leaked = [e.get("name") for e in ts["blocked"] if e.get("section") == "overnight" and e.get("item_id") in kept]
+                leaked += [x.get("name") for x in latest.get("deals") or [] if isinstance(x, dict) and (x.get("trap") or {}).get("v") == "block"]
+                check(not leaked, "no hard-blocked item among overnight candidates / live deals" + (f" (leaked: {leaked[:5]})" if leaked else ""))
         # Wave 5 hourly reuse: cached hourly cycle metrics carry their fetch time and are < 24h old
         cyc = latest.get("cycle_metrics") or {}
         cached = {k: c for k, c in cyc.items() if isinstance(c, dict) and c.get("source") == "forever_ah_hourly_cached"}
@@ -314,6 +326,13 @@ def main() -> int:
         check(isinstance(analysis.get("rejected_traps"), list), "analysis.rejected_traps is a list")
         has_models = bool(analysis.get("pass1_model") or analysis.get("pass2_model") or analysis.get("engine"))
         check(has_models, "analysis has pass1_model/pass2_model or engine")
+        if isinstance(latest, dict) and isinstance(latest.get("trap_shield"), dict):
+            blocked = {trap_filters._norm(e.get("name")) for e in trap_filters.gemini_blocklist(latest)}
+            picks = [x.get("item_name") for x in analysis.get("top_actions") or [] if isinstance(x, dict)]
+            picks += [x.get("item") for x in analysis.get("flip_candidates") or [] if isinstance(x, dict)]
+            picks += [x.get("item_name") for x in analysis.get("overnight_buy_before_bed") or [] if isinstance(x, dict)]
+            leaked = [p for p in picks if trap_filters._norm(p) in blocked]
+            check(not leaked, "analysis picks exclude Trap Shield hard-blocked items" + (f" (leaked: {leaked[:5]})" if leaked else ""))
     elif analysis is not None:
         errors.append("gemini_analysis.json is not an object")
 

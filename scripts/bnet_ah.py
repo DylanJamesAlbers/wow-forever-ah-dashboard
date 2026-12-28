@@ -34,6 +34,9 @@ from pathlib import Path
 from typing import Callable, Iterable
 from zoneinfo import ZoneInfo
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import trap_filters  # noqa: E402
+
 OAUTH_URL = "https://oauth.battle.net/token"
 DEFAULT_REGION = "us"
 DEFAULT_HOUSE_ID = 111
@@ -703,6 +706,9 @@ def aggregate_auctions(regular_auctions: list[dict], commodity_auctions: list[di
         score = _compute_anomaly_score(
             min_f, med_f, qty_5, total_qty, b["buyout_auction_count"], b["is_commodity"]
         )
+        # Compact order book (lowest price levels, equal prices merged) + single-listing metrics for Trap Shield.
+        # In memory only: build_run_snapshot / history / scanners copy named fields, never "book".
+        bm = trap_filters.book_metrics(lots, total_qty)
         result[iid] = {
             "item_id": iid,
             "is_commodity": b["is_commodity"],
@@ -720,6 +726,7 @@ def aggregate_auctions(regular_auctions: list[dict], commodity_auctions: list[di
             "spread_ratio": spread_ratio,
             "total_value_copper": int(round(b["total_value_copper"])),
             "anomaly_score": score,
+            **bm,
         }
     return result
 
@@ -1798,6 +1805,7 @@ def screen_overnight_candidates(
     rejection_reasons: dict[str, int] = {}
     has_history_count = 0
     with_cycle_count = 0
+    trap_blocked: list[dict] = []
 
     def _reject(name: str, iid: int, category: str, flag: str, reason: str, priority: float) -> None:
         rejection_reasons[flag] = rejection_reasons.get(flag, 0) + 1
@@ -2050,6 +2058,60 @@ def screen_overnight_candidates(
         if est_net_profit_g < OVERNIGHT_MIN_TOTAL_PROFIT_G:
             continue
 
+        # 9b. Trap Shield (scripts/trap_filters.py): supply wall between buy and target from the order book,
+        # inflated listing-median anchor vs the realistic clearing price, bait/thin books, liquidity, falling
+        # knife (worst of cycle + Forever AH 7d), cycle noise, volatility, expected deposit loss on relists.
+        facts = trap_filters.facts_from_agg(
+            row, fah, cat_entry, cm, name=name, category=category, vendor_sell=vendor_sell, item_id=int(iid)
+        )
+        facts["spd"] = spd
+        trap = trap_filters.evaluate_flip(
+            facts, buy_max_copper, relist_target_copper, suggested_qty, section="overnight",
+            duration=relist_duration, bankroll_g=bankroll_val, budget_copper=max_budget_copper,
+        )
+        paper_target_copper = relist_target_copper
+        paper_profit_g = est_net_profit_g
+
+        def _trap_block(code: str, reason: str) -> None:
+            _reject(name, iid, category, trap_filters.TRAP_LABEL.get(code, code), reason, trap_priority + 40.0)
+            trap_blocked.append({
+                "item_id": int(iid),
+                "name": name,
+                "verdict": "block",
+                "flags": [x["code"] for x in trap["flags"] if x["severity"] == "block"][:4] or [code],
+                "reason": reason[:200],
+                "paper_profit_g": paper_profit_g,
+                "net_profit_g": trap["net_total_g"],
+                "buy_g": buy_max_g,
+                "paper_target_g": round(paper_target_copper / 10000.0, 2),
+                "realistic_target_g": round(trap["realistic_target"] / 10000.0, 2),
+                "wall_units": trap["wall"]["units"],
+                "wall_gold_g": trap["wall"]["gold_g"],
+            })
+
+        if trap["verdict"] == "block":
+            _trap_block(next(x["code"] for x in trap["flags"] if x["severity"] == "block"), trap["reason"])
+            continue
+        if trap["realistic_target"] < relist_target_copper:
+            relist_target_copper = trap["realistic_target"]
+            relist_target_g = round(relist_target_copper / 10000.0, 2)
+        net_unit_profit = trap["net_unit"]  # realistic target x 0.95 - effective buy - expected deposit loss
+        net_roi_pct = round(net_unit_profit / buy_max_copper * 100.0, 1)
+        est_net_profit_g = round((net_unit_profit * suggested_qty) / 10000.0, 2)
+        if (
+            net_unit_profit < OVERNIGHT_MIN_UNIT_PROFIT_COPPER
+            or net_roi_pct < OVERNIGHT_MIN_NET_ROI_PCT
+            or (relist_target_g * AH_CUT - buy_max_g) <= 0
+            or est_net_profit_g < OVERNIGHT_MIN_TOTAL_PROFIT_G
+        ):
+            capped = relist_target_copper < paper_target_copper
+            _trap_block(
+                "inflated_anchor" if capped else "deposit_bleed",
+                (f"Realistic target {relist_target_g:.2f}g (paper {paper_target_copper / 10000:.2f}g) " if capped else "")
+                + f"leaves {net_unit_profit / 10000:.4f}g/u net ({net_roi_pct:+.0f}% ROI, {est_net_profit_g:.2f}g total) after cut + deposits",
+            )
+            continue
+
         # 10. Confidence & composite score
         if has_history:
             has_history_count += 1
@@ -2063,7 +2125,7 @@ def screen_overnight_candidates(
             and net_roi_pct >= 12.0
             and (has_history or (p25 >= buy_max_copper * 1.12 and aucs >= 10))
         )
-        confidence = "high" if high_conf else "medium"
+        confidence = "high" if high_conf and trap["verdict"] == "ok" else "medium"
 
         roi_pts = min(35.0, net_roi_pct * 0.9)
         profit_pts = min(25.0, math.log10(max(est_net_profit_g * 10.0, 1.0)) * 12.0)
@@ -2078,7 +2140,7 @@ def screen_overnight_candidates(
             bonus += min(6.0, reset_boost_pct * 0.6)
         if is_comm:
             bonus += 4.0
-        score = round(roi_pts + profit_pts + liq_pts + depth_pts + bonus, 1)
+        score = round(roi_pts + profit_pts + liq_pts + depth_pts + bonus - trap["conf_penalty"], 1)
 
         parts = [f"{disc_pct:.0f}% below {'14d med' if has_history else 'AH med'}"]
         if spd is not None:
@@ -2091,6 +2153,8 @@ def screen_overnight_candidates(
             parts.append(f"thin {qty_5}u dip")
         if trend_7d is not None and trend_7d < -10.0:
             parts.append(f"7d {trend_7d:+.0f}% caution")
+        if relist_target_copper < paper_target_copper:
+            parts.append(f"target capped to realistic {relist_target_g:.2f}g")
         reason = " · ".join(parts)
 
         candidates.append(
@@ -2118,6 +2182,9 @@ def screen_overnight_candidates(
                 "confidence": confidence,
                 "score": score,
                 "reason": reason,
+                "paper_target_copper": paper_target_copper,
+                "paper_net_profit_g": paper_profit_g,
+                "trap": trap_filters.compact(trap),
             }
         )
 
@@ -2160,6 +2227,8 @@ def screen_overnight_candidates(
         "bankroll_g": round(bankroll_val, 2) if bankroll_val % 1 else int(bankroll_val),
         "candidates": top_candidates,
         "rejected": top_rejected,
+        "trap_checked": True,
+        "trap_blocked": sorted(trap_blocked, key=lambda b: -(b.get("paper_profit_g") or 0))[:40],
         "stats": {
             "items_screened": len(aggregated or {}),
             "candidates_found": len(candidates),
@@ -2171,5 +2240,6 @@ def screen_overnight_candidates(
             "history_days_count": len(hist.get("dates") or []),
             "per_item_cap_g": round(max_budget_copper / 10000.0, 2),
             "overnight_allocation_g": overnight_allocation_g,
+            "trap_blocked_count": len(trap_blocked),
         },
     }

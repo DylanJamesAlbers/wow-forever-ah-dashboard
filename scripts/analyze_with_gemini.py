@@ -55,6 +55,7 @@ from zoneinfo import ZoneInfo
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import quant_engine  # noqa: E402
+import trap_filters  # noqa: E402
 import scorecard  # noqa: E402
 
 LATEST_PATH = ROOT / "data" / "latest.json"
@@ -417,6 +418,14 @@ def format_full_ah_digest(full_ah: dict | None, bucket_limits: dict[str, int] | 
     return lines
 
 
+def _trap_cell(t) -> str:
+    """Trap Shield verdict for a digest cell: ok / warn:code+code / '-' (not checked)."""
+    if not isinstance(t, dict) or not t.get("v"):
+        return "-"
+    codes = [c for c in t.get("codes") or []][:2]
+    return t["v"] if t["v"] == "ok" or not codes else f"{t['v']}:{'+'.join(codes)}"
+
+
 def format_overnight_digest(oc: dict | None, limit: int = 12) -> list[str]:
     """Compact Overnight Buy-Before-Bed (CT) screener digest (pipe tables)."""
     if not isinstance(oc, dict):
@@ -445,10 +454,11 @@ def format_overnight_digest(oc: dict | None, limit: int = 12) -> list[str]:
             nv(r.get("sold_per_day")), pv(r.get("discount_vs_baseline_pct"), False),
             "14d" if r.get("baseline_source") == "14d_median" else "snap",
             pv(r.get("overnight_dip_pct")), "Y" if r.get("fits_overnight_budget") else "N",
+            _trap_cell(r.get("trap")),
         ])
     lines.extend(table(
-        "Screener candidates (buy<=/relist/budget/net in gold)",
-        "item|id|cat|buy<=|relist|qty|budget|net|roi%|dur|sell|conf|sold/d|disc%|base|night_vs_day%|fits_budget",
+        "Screener candidates (buy<=/relist/budget/net in gold; relist = realistic target after Trap Shield caps)",
+        "item|id|cat|buy<=|relist|qty|budget|net|roi%|dur|sell|conf|sold/d|disc%|base|night_vs_day%|fits_budget|trap",
         rows,
     ))
     if rejs:
@@ -576,6 +586,7 @@ def build_summary(
     mode = d.get("data_source_mode") or ("bnet_full_ah_hybrid" if (d.get("full_ah") or {}).get("enabled") else "forever_ah_v2")
     lines.append(f"Snapshot: {d.get('as_of_ct') or d.get('as_of')} | realm {d.get('realm')} | mode={mode}")
     lines.append(TABLE_LEGEND)
+    lines.extend(trap_filters.prompt_section(d))
     if scan:
         lines.append(
             f"Scan coverage: {scan.get('total_unique_items_scanned', 0)} unique items | "
@@ -749,7 +760,10 @@ AUDIT_CHECKLIST = """ADVERSARIAL AUDIT (apply to every candidate before promotin
 4. Real net after 5% AH cut + deposits, worth the capital?
 5. Skill/cooldown accuracy (Alchemy 300 / Tailoring 240; Mooncloth IS unlocked).
 6. Capital fit within ~250g (<= ~55g per overnight item, keep a reserve, never starve cooldown uptime).
-7. Overnight: late-night dip (10 PM-2 AM CT) -> morning/prime or Tue reset rebound, liquid, low deposit risk."""
+7. Overnight: late-night dip (10 PM-2 AM CT) -> morning/prime or Tue reset rebound, liquid, low deposit risk.
+8. TRAP SHIELD: never promote a HARD-BLOCKED item (supply wall, inflated median anchor, bait/penny listing, stale deal,
+   falling knife, illiquid BoE, crafting mirage); size down soft-warned ones. Sell targets = realistic clearing price
+   (market value / p10), never the raw listing median."""
 
 
 SINGLE_PASS_PROMPT_TEMPLATE = """You are a World of Warcraft: Forever gold-making strategist acting as BOTH market screener and
@@ -1274,6 +1288,25 @@ def _apply_overnight_fallback(analysis: dict, data: dict, preferred_source: str 
         traps = build_overnight_traps_fallback(data, max_items=5)
     analysis["overnight_rejected_traps"] = traps
     return source
+
+
+def apply_trap_shield(analysis: dict, data: dict) -> dict:
+    """Post-filter: hard-blocked items never survive in top_actions / flip_candidates / overnight_buy_before_bed
+    (moved to rejected_traps / overnight_rejected_traps, listed in trap_filtered). If every top action was a trap,
+    the deterministic fallback actions (cooldowns/crafts, filtered the same way) keep the brief usable."""
+    try:
+        trap_filters.filter_analysis(analysis, data)
+    except Exception as e:  # noqa: BLE001
+        log(f"WARN trap post-filter failed ({sanitize(e)})")
+        return analysis
+    if not analysis.get("top_actions"):
+        try:
+            fb = trap_filters.filter_analysis(build_fallback(data), data)
+            analysis["top_actions"] = fb.get("top_actions") or []
+            log(f"trap post-filter emptied top_actions; {len(analysis['top_actions'])} rule-based action(s) used instead")
+        except (ValueError, TypeError, KeyError) as e:
+            log(f"WARN trap post-filter left no top action and no rule-based fallback ({sanitize(e)})")
+    return analysis
 
 
 def pass1_to_fallback_analysis(p1: dict, data: dict) -> dict:
@@ -1862,6 +1895,12 @@ def main() -> int:
         data["quant"] = quant_engine.refresh_track_record(quant_engine.ensure_quant(data, sc=sc), sc)
     except Exception as e:  # noqa: BLE001
         log(f"WARN quant signals unavailable for the prompt ({sanitize(e)})")
+    try:
+        # Fetch-step audit block, or computed in memory for older snapshots (deals/overnight filtered in `data`)
+        ts = trap_filters.ensure_trap_shield(data)
+        log(f"trap shield: blocked={ts.get('blocked_count')} warned={ts.get('warned_count')} ({ts.get('mode')})")
+    except Exception as e:  # noqa: BLE001
+        log(f"WARN trap shield unavailable for the prompt ({sanitize(e)})")
 
     key = os.environ.get("GEMINI_API_KEY", "").strip()
     candidates = api_candidates(key, budget) if key else []
@@ -1949,6 +1988,7 @@ def main() -> int:
                     "checked_at_ct": now.astimezone(CT).strftime("%Y-%m-%d %H:%M %Z"),
                     "scorecard_snapshot": sc.get("summary") or {},
                 }
+                out = apply_trap_shield(out, data)
                 write(out)
                 log(f"all backends failed; preserved prior brief (cached, overnight_source={overnight_source})")
                 return 0
@@ -1962,6 +2002,7 @@ def main() -> int:
         status = "fallback"
         engine = "rule-based"
 
+    final_analysis = apply_trap_shield(final_analysis, data)
     now = datetime.now(timezone.utc)
     out = {
         "status": status,

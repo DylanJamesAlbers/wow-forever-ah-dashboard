@@ -37,6 +37,7 @@ from zoneinfo import ZoneInfo
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bnet_ah  # noqa: E402
 import quant_engine  # noqa: E402
+import trap_filters  # noqa: E402
 
 BASE_URL = "https://forever-ah.com/v1"
 HOUSE_KEY = 3
@@ -2758,6 +2759,20 @@ def main() -> int:
     except Exception as e:  # noqa: BLE001
         log(f"WARN quant engine failed ({bnet_ah.sanitize_error(e, bnet_secrets)}); dashboard computes it offline")
     timer.record("quant_engine", time.monotonic() - t0)
+    t0 = time.monotonic()
+    try:
+        # Trap Shield: deals (stale/phantom/thin/illiquid BoE removed), crafting mirages, quant verdicts + the
+        # audit block; overnight candidates were already trap-checked inside the screener. In-memory only.
+        ts = trap_filters.build_trap_shield(
+            out, history=full_hist or None, agg=bnet_agg if bnet_ok else None, catalog=catalog, now=now
+        )
+        log(
+            f"trap shield: checked={ts['checked_count']} blocked={ts['blocked_count']} warned={ts['warned_count']} "
+            f"by_section={ts['counts_by_section']} books={len(ts.get('books') or {})}"
+        )
+    except Exception as e:  # noqa: BLE001
+        log(f"WARN trap shield failed ({bnet_ah.sanitize_error(e, bnet_secrets)}); dashboard recomputes it offline")
+    timer.record("trap_shield", time.monotonic() - t0)
     market_scan_stats["phase_durations_s"] = dict(timer.durations)
     as_of = out["as_of"]
     if as_of:
