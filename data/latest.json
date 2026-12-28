@@ -1,6 +1,6 @@
 {
- "generated_at_utc": "2026-12-28T00:36:09Z",
- "generated_at_ct": "2026-12-27 18:36 CST",
+ "generated_at_utc": "2026-12-28T00:50:11Z",
+ "generated_at_ct": "2026-12-27 18:50 CST",
  "realm": "US PvE Alliance (us-111)",
  "house": {
   "house_key": 3,
@@ -28,8 +28,8 @@
   "last_modified": "Mon, 28 Dec 2026 00:16:04 GMT",
   "regular_last_modified": "Mon, 28 Dec 2026 00:16:04 GMT",
   "commodities_last_modified": "Mon, 28 Dec 2026 00:16:04 GMT",
-  "fetched_at_utc": "2026-12-28T00:36:12Z",
-  "fetch_duration_s": 2.7,
+  "fetched_at_utc": "2026-12-28T00:50:13Z",
+  "fetch_duration_s": 1.9,
   "total_unique_items": 7564,
   "priced_unique_items": 7564,
   "regular_unique_items": 6137,
@@ -43,7 +43,7 @@
   "history_days_count": 7,
   "history_items_count": 7808,
   "catalog_items_count": 2020,
-  "catalog_lookups_performed": 5,
+  "catalog_lookups_performed": 0,
   "opportunity_counts": {
    "underpriced_snipes": 1190,
    "thin_supply_resets": 392,
@@ -1500,7 +1500,7 @@
     "total_value_copper": 6663903,
     "days_observed": 7,
     "avg_qty_14d": 36.6,
-    "sold_per_day": null,
+    "sold_per_day": 24.28,
     "anomaly_score": 88.3,
     "signal": "thin_supply_reset",
     "reason": "Only 4 units within 15% of min vs 37 avg 14d supply"
@@ -2879,16 +2879,16 @@
   "bnet_live_auctions": 305139,
   "category_counts": {
    "other": 84,
-   "consumables": 39,
-   "cloth_leather": 38,
+   "consumables": 40,
+   "cloth_leather": 36,
    "metals": 28,
-   "herbs": 16,
+   "herbs": 17,
    "recipes": 14,
    "elementals": 11,
    "enchanting": 10
   },
-  "history_items_count": 26,
-  "hourly_history_items_count": 10,
+  "history_items_count": 42,
+  "hourly_history_items_count": 26,
   "professions_scanned": [
    "alchemy",
    "tailoring",
@@ -2902,17 +2902,17 @@
    "bnet_full_ah:7564items/305139aucs",
    "market:screen_candidates(60/60)"
   ],
-  "fetch_duration_s": 110.4,
-  "forever_ah_duration_s": 106.3,
-  "forever_ah_requests": 37,
+  "fetch_duration_s": 92.3,
+  "forever_ah_duration_s": 88.8,
+  "forever_ah_requests": 48,
   "forever_ah_backoffs": 2,
   "phase_durations_s": {
-   "bnet_full_ah_scan": 3.8,
+   "bnet_full_ah_scan": 3.3,
    "preliminary_screen": 0.2,
-   "catalog_enrich(overlapped)": 4.8,
-   "forever_ah_batch": 85.0,
+   "mid_batch_rescreen": 0.2,
+   "forever_ah_batch": 81.5,
    "expanded_market_and_full_ah_scan": 0.2,
-   "hourly_topup_and_screens": 21.2
+   "hourly_topup_and_screens": 7.0
   }
  },
  "tracked_items": [
@@ -5015,6 +5015,36 @@
    "bnet_anomaly_score": 0.0
   },
   {
+   "item_id": 3369,
+   "name": "Grave Moss",
+   "category": "herbs",
+   "quality": "COMMON",
+   "item_class": "Trade Goods",
+   "item_subclass": "Herb",
+   "price": 242,
+   "min_unit": 175,
+   "p10_unit": 242,
+   "median_unit": 328,
+   "market_value": 360,
+   "sold_per_day": 9675.96,
+   "quantity": 3782,
+   "listings": 224,
+   "trend_pct": -38.1,
+   "discount_pct": 32.8,
+   "change_24h_pct": 64.8,
+   "change_7d_pct": null,
+   "in_deals": false,
+   "in_movers": false,
+   "is_tracked": false,
+   "bnet_min_buyout": 175,
+   "bnet_median": 328,
+   "bnet_qty": 3782,
+   "bnet_auctions": 224,
+   "bnet_qty_within_5pct": 100,
+   "bnet_spread_ratio": 1.874,
+   "bnet_anomaly_score": 24.7
+  },
+  {
    "item_id": 13932,
    "name": "Poached Sunscale Salmon",
    "category": "cloth_leather",
@@ -5195,6 +5225,36 @@
    "bnet_anomaly_score": 0.0
   },
   {
+   "item_id": 262890,
+   "name": "Sealed Artisan's Writ",
+   "category": "consumables",
+   "quality": "RARE",
+   "item_class": "Consumable",
+   "item_subclass": "Other",
+   "price": 220,
+   "min_unit": 200,
+   "p10_unit": 220,
+   "median_unit": 404,
+   "market_value": 285,
+   "sold_per_day": 3702.27,
+   "quantity": 9548,
+   "listings": 150,
+   "trend_pct": -25.9,
+   "discount_pct": 22.8,
+   "change_24h_pct": -9.8,
+   "change_7d_pct": 13.99,
+   "in_deals": false,
+   "in_movers": false,
+   "is_tracked": false,
+   "bnet_min_buyout": 200,
+   "bnet_median": 404,
+   "bnet_qty": 9548,
+   "bnet_auctions": 150,
+   "bnet_qty_within_5pct": 533,
+   "bnet_spread_ratio": 2.02,
+   "bnet_anomaly_score": 24.3
+  },
+  {
    "item_id": 250349,
    "name": "Elixir of Strength",
    "category": "consumables",
@@ -5223,36 +5283,6 @@
    "bnet_qty_within_5pct": 217,
    "bnet_spread_ratio": 1.538,
    "bnet_anomaly_score": 73.8
-  },
-  {
-   "item_id": 15416,
-   "name": "Black Dragonscale",
-   "category": "cloth_leather",
-   "quality": "COMMON",
-   "item_class": "Trade Goods",
-   "item_subclass": "Leather",
-   "price": 2450,
-   "min_unit": 2447,
-   "p10_unit": 2450,
-   "median_unit": 3500,
-   "market_value": 4490,
-   "sold_per_day": 3222.82,
-   "quantity": 2385,
-   "listings": 443,
-   "trend_pct": 27.1,
-   "discount_pct": 45.4,
-   "change_24h_pct": -22.1,
-   "change_7d_pct": -38.36,
-   "in_deals": false,
-   "in_movers": false,
-   "is_tracked": false,
-   "bnet_min_buyout": 2447,
-   "bnet_median": 3500,
-   "bnet_qty": 2385,
-   "bnet_auctions": 443,
-   "bnet_qty_within_5pct": 256,
-   "bnet_spread_ratio": 1.43,
-   "bnet_anomaly_score": 74.7
   },
   {
    "item_id": 249431,
@@ -5302,7 +5332,7 @@
    "trend_pct": 5.8,
    "discount_pct": 6.8,
    "change_24h_pct": 85.5,
-   "change_7d_pct": null,
+   "change_7d_pct": 0.18,
    "in_deals": false,
    "in_movers": false,
    "is_tracked": false,
@@ -5392,7 +5422,7 @@
    "trend_pct": 38.9,
    "discount_pct": 30.7,
    "change_24h_pct": 40.1,
-   "change_7d_pct": null,
+   "change_7d_pct": -42.15,
    "in_deals": false,
    "in_movers": false,
    "is_tracked": false,
@@ -5422,7 +5452,7 @@
    "trend_pct": -16.2,
    "discount_pct": 8.7,
    "change_24h_pct": 46.1,
-   "change_7d_pct": null,
+   "change_7d_pct": -17.24,
    "in_deals": false,
    "in_movers": false,
    "is_tracked": false,
@@ -5512,7 +5542,7 @@
    "trend_pct": -10.9,
    "discount_pct": 25.1,
    "change_24h_pct": 16.3,
-   "change_7d_pct": null,
+   "change_7d_pct": 14.71,
    "in_deals": false,
    "in_movers": false,
    "is_tracked": false,
@@ -5542,7 +5572,7 @@
    "trend_pct": -41.0,
    "discount_pct": 13.1,
    "change_24h_pct": -0.3,
-   "change_7d_pct": null,
+   "change_7d_pct": -23.56,
    "in_deals": false,
    "in_movers": false,
    "is_tracked": false,
@@ -5572,7 +5602,7 @@
    "trend_pct": 50.8,
    "discount_pct": 11.0,
    "change_24h_pct": -0.1,
-   "change_7d_pct": null,
+   "change_7d_pct": 23.76,
    "in_deals": false,
    "in_movers": false,
    "is_tracked": false,
@@ -5902,7 +5932,7 @@
    "trend_pct": 57.1,
    "discount_pct": 52.5,
    "change_24h_pct": -71.8,
-   "change_7d_pct": null,
+   "change_7d_pct": -25.0,
    "in_deals": false,
    "in_movers": false,
    "is_tracked": false,
@@ -6262,7 +6292,7 @@
    "trend_pct": 15.3,
    "discount_pct": 13.4,
    "change_24h_pct": 18.5,
-   "change_7d_pct": null,
+   "change_7d_pct": -19.9,
    "in_deals": false,
    "in_movers": false,
    "is_tracked": false,
@@ -6412,7 +6442,7 @@
    "trend_pct": 10.0,
    "discount_pct": 29.8,
    "change_24h_pct": -68.6,
-   "change_7d_pct": null,
+   "change_7d_pct": -7.24,
    "in_deals": false,
    "in_movers": false,
    "is_tracked": false,
@@ -6892,7 +6922,7 @@
    "trend_pct": 8.9,
    "discount_pct": 23.7,
    "change_24h_pct": -36.2,
-   "change_7d_pct": null,
+   "change_7d_pct": -37.0,
    "in_deals": false,
    "in_movers": false,
    "is_tracked": false,
@@ -6999,20 +7029,20 @@
    "name": "Green Winter Clothes",
    "category": "cloth_leather",
    "quality": "COMMON",
-   "item_class": "Armor",
-   "item_subclass": "Cosmetic",
-   "price": 48898,
-   "min_unit": 48898,
-   "p10_unit": 48898,
-   "median_unit": 48898,
+   "item_class": null,
+   "item_subclass": null,
+   "price": 34850,
+   "min_unit": null,
+   "p10_unit": null,
+   "median_unit": null,
    "market_value": 34850,
    "sold_per_day": 198.01,
-   "quantity": 55,
-   "listings": 55,
-   "trend_pct": -37.7,
-   "discount_pct": -40.3,
-   "change_24h_pct": 68.6,
-   "change_7d_pct": null,
+   "quantity": null,
+   "listings": null,
+   "trend_pct": null,
+   "discount_pct": 0.0,
+   "change_24h_pct": null,
+   "change_7d_pct": 75.27,
    "in_deals": false,
    "in_movers": false,
    "is_tracked": false,
@@ -7432,7 +7462,7 @@
    "trend_pct": -4.5,
    "discount_pct": -5.5,
    "change_24h_pct": -4.1,
-   "change_7d_pct": null,
+   "change_7d_pct": -8.64,
    "in_deals": false,
    "in_movers": false,
    "is_tracked": false,
@@ -7443,36 +7473,6 @@
    "bnet_qty_within_5pct": 11,
    "bnet_spread_ratio": 2.235,
    "bnet_anomaly_score": 86.6
-  },
-  {
-   "item_id": 7415,
-   "name": "Dervish Spaulders",
-   "category": "cloth_leather",
-   "quality": "UNCOMMON",
-   "item_class": "Armor",
-   "item_subclass": "Leather",
-   "price": 2300,
-   "min_unit": 2299,
-   "p10_unit": 2300,
-   "median_unit": 12500,
-   "market_value": 3664,
-   "sold_per_day": 105.29,
-   "quantity": 80,
-   "listings": 80,
-   "trend_pct": 8.9,
-   "discount_pct": 37.2,
-   "change_24h_pct": 19.0,
-   "change_7d_pct": -39.39,
-   "in_deals": false,
-   "in_movers": false,
-   "is_tracked": false,
-   "bnet_min_buyout": 2299,
-   "bnet_median": 11399,
-   "bnet_qty": 80,
-   "bnet_auctions": 80,
-   "bnet_qty_within_5pct": 13,
-   "bnet_spread_ratio": 4.958,
-   "bnet_anomaly_score": 83.1
   },
   {
    "item_id": 11969,
@@ -7732,7 +7732,7 @@
    "trend_pct": 2.9,
    "discount_pct": 8.4,
    "change_24h_pct": -9.8,
-   "change_7d_pct": null,
+   "change_7d_pct": -23.2,
    "in_deals": false,
    "in_movers": false,
    "is_tracked": false,
@@ -7972,7 +7972,7 @@
    "trend_pct": 23.5,
    "discount_pct": -12.0,
    "change_24h_pct": 57.0,
-   "change_7d_pct": null,
+   "change_7d_pct": 45.72,
    "in_deals": false,
    "in_movers": false,
    "is_tracked": false,
@@ -8032,7 +8032,7 @@
    "trend_pct": 73.3,
    "discount_pct": 80.9,
    "change_24h_pct": -16.1,
-   "change_7d_pct": null,
+   "change_7d_pct": -85.38,
    "in_deals": false,
    "in_movers": false,
    "is_tracked": false,
@@ -8212,7 +8212,7 @@
    "trend_pct": 23.7,
    "discount_pct": -12.6,
    "change_24h_pct": 58.3,
-   "change_7d_pct": null,
+   "change_7d_pct": 70.22,
    "in_deals": false,
    "in_movers": false,
    "is_tracked": false,
@@ -8572,7 +8572,7 @@
    "trend_pct": -2.4,
    "discount_pct": 15.1,
    "change_24h_pct": -13.0,
-   "change_7d_pct": null,
+   "change_7d_pct": -5.09,
    "in_deals": false,
    "in_movers": false,
    "is_tracked": false,
@@ -8872,7 +8872,7 @@
    "trend_pct": 24.9,
    "discount_pct": 12.9,
    "change_24h_pct": -35.5,
-   "change_7d_pct": null,
+   "change_7d_pct": 3.03,
    "in_deals": false,
    "in_movers": false,
    "is_tracked": false,
@@ -9123,6 +9123,36 @@
    "bnet_qty_within_5pct": 9,
    "bnet_spread_ratio": 1.069,
    "bnet_anomaly_score": 28.8
+  },
+  {
+   "item_id": 2911,
+   "name": "Keller's Girdle",
+   "category": "cloth_leather",
+   "quality": "RARE",
+   "item_class": "Armor",
+   "item_subclass": "Cloth",
+   "price": 22500,
+   "min_unit": 22498,
+   "p10_unit": 22500,
+   "median_unit": 40000,
+   "market_value": 15199,
+   "sold_per_day": 24.28,
+   "quantity": 69,
+   "listings": 69,
+   "trend_pct": 65.5,
+   "discount_pct": -48.0,
+   "change_24h_pct": 325.5,
+   "change_7d_pct": 857.9,
+   "in_deals": false,
+   "in_movers": true,
+   "is_tracked": false,
+   "bnet_min_buyout": 14500,
+   "bnet_median": 35000,
+   "bnet_qty": 75,
+   "bnet_auctions": 75,
+   "bnet_qty_within_5pct": 4,
+   "bnet_spread_ratio": 2.414,
+   "bnet_anomaly_score": 88.3
   },
   {
    "item_id": 3309,
@@ -9543,36 +9573,6 @@
    "bnet_qty_within_5pct": 13,
    "bnet_spread_ratio": 1.25,
    "bnet_anomaly_score": 57.2
-  },
-  {
-   "item_id": 2911,
-   "name": "Keller's Girdle",
-   "category": "cloth_leather",
-   "quality": "RARE",
-   "item_class": null,
-   "item_subclass": null,
-   "price": 20588,
-   "min_unit": 14500,
-   "p10_unit": 20588,
-   "median_unit": 35000,
-   "market_value": null,
-   "sold_per_day": null,
-   "quantity": 75,
-   "listings": 75,
-   "trend_pct": null,
-   "discount_pct": null,
-   "change_24h_pct": null,
-   "change_7d_pct": 857.9,
-   "in_deals": false,
-   "in_movers": true,
-   "is_tracked": false,
-   "bnet_min_buyout": 14500,
-   "bnet_median": 35000,
-   "bnet_qty": 75,
-   "bnet_auctions": 75,
-   "bnet_qty_within_5pct": 4,
-   "bnet_spread_ratio": 2.414,
-   "bnet_anomaly_score": 88.3
   },
   {
    "item_id": 11137,
@@ -13142,84 +13142,6 @@
    "best_buy_window": "Fri (CT avg low)",
    "best_sell_window": "Wed (7 PM-1 AM CT)"
   },
-  "248690": {
-   "item_id": 248690,
-   "name": "Waylaid Crate: Earthly Expert Herbs",
-   "category": "consumables",
-   "resolution": "hour",
-   "points_count": 278,
-   "days_covered": 13.9,
-   "day_of_week_avg": {
-    "Mon": {
-     "avg_copper": 3332,
-     "rel_pct": -14.6,
-     "samples": 39
-    },
-    "Tue": {
-     "avg_copper": 3027,
-     "rel_pct": -22.4,
-     "samples": 39
-    },
-    "Wed": {
-     "avg_copper": 3817,
-     "rel_pct": -2.1,
-     "samples": 37
-    },
-    "Thu": {
-     "avg_copper": 2858,
-     "rel_pct": -26.7,
-     "samples": 40
-    },
-    "Fri": {
-     "avg_copper": 3938,
-     "rel_pct": 1.0,
-     "samples": 42
-    },
-    "Sat": {
-     "avg_copper": 4208,
-     "rel_pct": 7.9,
-     "samples": 41
-    },
-    "Sun": {
-     "avg_copper": 3983,
-     "rel_pct": 2.1,
-     "samples": 40
-    }
-   },
-   "peak_vs_offpeak": {
-    "raid_peak_avg_copper": 3417,
-    "offpeak_avg_copper": 3662,
-    "peak_to_offpeak_ratio": 0.933,
-    "peak_premium_pct": -6.7,
-    "tue_reset_avg_copper": 2917,
-    "midweek_avg_copper": 3537,
-    "reset_vs_midweek_ratio": 0.825,
-    "reset_vs_midweek_pct": -17.5
-   },
-   "trend_7d_pct": -11.28,
-   "trend_14d_pct": 335.22,
-   "trend_30d_pct": null,
-   "volatility_iqr_pct": 67.7,
-   "p25_copper": 1849,
-   "p50_copper": 3900,
-   "p75_copper": 4488,
-   "min_copper": 697,
-   "max_copper": 9995,
-   "est_daily_volume": 1246.08,
-   "best_buy_window": "Thu raid peak (dip listing)",
-   "best_sell_window": "Sat daytime (10 AM-6 PM CT)",
-   "overnight_window": {
-    "late_night_avg_copper": 3176,
-    "daytime_avg_copper": 3799,
-    "morning_avg_copper": 3577,
-    "late_night_vs_daytime_pct": -16.4,
-    "samples": {
-     "late_night": 44,
-     "daytime": 126,
-     "morning": 47
-    }
-   }
-  },
   "248710": {
    "item_id": 248710,
    "name": "Waylaid Crate: Expert Parts",
@@ -13298,77 +13220,155 @@
     }
    }
   },
-  "15416": {
-   "item_id": 15416,
-   "name": "Black Dragonscale",
-   "category": "cloth_leather",
+  "248690": {
+   "item_id": 248690,
+   "name": "Waylaid Crate: Earthly Expert Herbs",
+   "category": "consumables",
    "resolution": "hour",
    "points_count": 278,
    "days_covered": 13.9,
    "day_of_week_avg": {
     "Mon": {
-     "avg_copper": 3441,
-     "rel_pct": -13.9,
+     "avg_copper": 3332,
+     "rel_pct": -14.6,
      "samples": 39
     },
     "Tue": {
-     "avg_copper": 4481,
-     "rel_pct": 12.1,
+     "avg_copper": 3027,
+     "rel_pct": -22.4,
      "samples": 39
     },
     "Wed": {
-     "avg_copper": 4208,
-     "rel_pct": 5.3,
+     "avg_copper": 3817,
+     "rel_pct": -2.1,
      "samples": 37
     },
     "Thu": {
-     "avg_copper": 4367,
-     "rel_pct": 9.3,
+     "avg_copper": 2858,
+     "rel_pct": -26.7,
      "samples": 40
     },
     "Fri": {
-     "avg_copper": 4216,
-     "rel_pct": 5.5,
+     "avg_copper": 3938,
+     "rel_pct": 1.0,
      "samples": 42
     },
     "Sat": {
-     "avg_copper": 4532,
-     "rel_pct": 13.4,
+     "avg_copper": 4208,
+     "rel_pct": 7.9,
      "samples": 41
     },
     "Sun": {
-     "avg_copper": 3799,
-     "rel_pct": -5.0,
+     "avg_copper": 3983,
+     "rel_pct": 2.1,
      "samples": 40
     }
    },
    "peak_vs_offpeak": {
-    "raid_peak_avg_copper": 4284,
-    "offpeak_avg_copper": 4107,
-    "peak_to_offpeak_ratio": 1.043,
-    "peak_premium_pct": 4.3,
-    "tue_reset_avg_copper": 5580,
-    "midweek_avg_copper": 4264,
-    "reset_vs_midweek_ratio": 1.309,
-    "reset_vs_midweek_pct": 30.9
+    "raid_peak_avg_copper": 3417,
+    "offpeak_avg_copper": 3662,
+    "peak_to_offpeak_ratio": 0.933,
+    "peak_premium_pct": -6.7,
+    "tue_reset_avg_copper": 2917,
+    "midweek_avg_copper": 3537,
+    "reset_vs_midweek_ratio": 0.825,
+    "reset_vs_midweek_pct": -17.5
    },
-   "trend_7d_pct": -38.36,
-   "trend_14d_pct": -13.94,
+   "trend_7d_pct": -11.28,
+   "trend_14d_pct": 335.22,
    "trend_30d_pct": null,
-   "volatility_iqr_pct": 27.2,
-   "p25_copper": 3500,
-   "p50_copper": 3997,
-   "p75_copper": 4589,
-   "min_copper": 1899,
-   "max_copper": 7999,
-   "est_daily_volume": 3222.82,
-   "best_buy_window": "Mon off-peak (2 AM-12 PM CT)",
-   "best_sell_window": "Sat raid peak (7 PM-1 AM CT)",
+   "volatility_iqr_pct": 67.7,
+   "p25_copper": 1849,
+   "p50_copper": 3900,
+   "p75_copper": 4488,
+   "min_copper": 697,
+   "max_copper": 9995,
+   "est_daily_volume": 1246.08,
+   "best_buy_window": "Thu raid peak (dip listing)",
+   "best_sell_window": "Sat daytime (10 AM-6 PM CT)",
    "overnight_window": {
-    "late_night_avg_copper": 4232,
-    "daytime_avg_copper": 4079,
-    "morning_avg_copper": 4228,
-    "late_night_vs_daytime_pct": 3.8,
+    "late_night_avg_copper": 3176,
+    "daytime_avg_copper": 3799,
+    "morning_avg_copper": 3577,
+    "late_night_vs_daytime_pct": -16.4,
+    "samples": {
+     "late_night": 44,
+     "daytime": 126,
+     "morning": 47
+    }
+   }
+  },
+  "250955": {
+   "item_id": 250955,
+   "name": "Potion of Beast Slaying",
+   "category": "consumables",
+   "resolution": "hour",
+   "points_count": 278,
+   "days_covered": 13.9,
+   "day_of_week_avg": {
+    "Mon": {
+     "avg_copper": 1945,
+     "rel_pct": 22.3,
+     "samples": 39
+    },
+    "Tue": {
+     "avg_copper": 1652,
+     "rel_pct": 3.8,
+     "samples": 39
+    },
+    "Wed": {
+     "avg_copper": 1783,
+     "rel_pct": 12.1,
+     "samples": 37
+    },
+    "Thu": {
+     "avg_copper": 2079,
+     "rel_pct": 30.7,
+     "samples": 40
+    },
+    "Fri": {
+     "avg_copper": 1759,
+     "rel_pct": 10.6,
+     "samples": 42
+    },
+    "Sat": {
+     "avg_copper": 1415,
+     "rel_pct": -11.0,
+     "samples": 41
+    },
+    "Sun": {
+     "avg_copper": 1246,
+     "rel_pct": -21.6,
+     "samples": 40
+    }
+   },
+   "peak_vs_offpeak": {
+    "raid_peak_avg_copper": 1776,
+    "offpeak_avg_copper": 1667,
+    "peak_to_offpeak_ratio": 1.065,
+    "peak_premium_pct": 6.5,
+    "tue_reset_avg_copper": 1672,
+    "midweek_avg_copper": 1874,
+    "reset_vs_midweek_ratio": 0.892,
+    "reset_vs_midweek_pct": -10.8
+   },
+   "trend_7d_pct": 14.71,
+   "trend_14d_pct": -31.77,
+   "trend_30d_pct": null,
+   "volatility_iqr_pct": 37.8,
+   "p25_copper": 1288,
+   "p50_copper": 1590,
+   "p75_copper": 1890,
+   "min_copper": 891,
+   "max_copper": 5000,
+   "est_daily_volume": 2519.32,
+   "best_buy_window": "Sun off-peak (2 AM-12 PM CT)",
+   "best_sell_window": "Thu raid peak (7 PM-1 AM CT)",
+   "overnight_window": {
+    "late_night_avg_copper": 1718,
+    "daytime_avg_copper": 1759,
+    "morning_avg_copper": 1623,
+    "late_night_vs_daytime_pct": -2.3,
     "samples": {
      "late_night": 44,
      "daytime": 126,
@@ -13439,7 +13439,7 @@
    "p75_copper": 400,
    "min_copper": 82,
    "max_copper": 1417,
-   "est_daily_volume": null,
+   "est_daily_volume": 3702.27,
    "best_buy_window": "Sun raid peak (dip listing)",
    "best_sell_window": "Wed daytime (10 AM-6 PM CT)",
    "overnight_window": {
@@ -13454,80 +13454,470 @@
     }
    }
   },
-  "7415": {
-   "item_id": 7415,
-   "name": "Dervish Spaulders",
+  "213548": {
+   "item_id": 213548,
+   "name": "Scroll of Liminal Passage",
+   "category": "consumables",
+   "resolution": "hour",
+   "points_count": 278,
+   "days_covered": 13.9,
+   "day_of_week_avg": {
+    "Mon": {
+     "avg_copper": 1292,
+     "rel_pct": 42.0,
+     "samples": 39
+    },
+    "Tue": {
+     "avg_copper": 879,
+     "rel_pct": -3.4,
+     "samples": 39
+    },
+    "Wed": {
+     "avg_copper": 761,
+     "rel_pct": -16.4,
+     "samples": 37
+    },
+    "Thu": {
+     "avg_copper": 1228,
+     "rel_pct": 34.9,
+     "samples": 40
+    },
+    "Fri": {
+     "avg_copper": 1055,
+     "rel_pct": 16.0,
+     "samples": 42
+    },
+    "Sat": {
+     "avg_copper": 990,
+     "rel_pct": 8.8,
+     "samples": 41
+    },
+    "Sun": {
+     "avg_copper": 991,
+     "rel_pct": 8.9,
+     "samples": 40
+    }
+   },
+   "peak_vs_offpeak": {
+    "raid_peak_avg_copper": 1003,
+    "offpeak_avg_copper": 1040,
+    "peak_to_offpeak_ratio": 0.964,
+    "peak_premium_pct": -3.6,
+    "tue_reset_avg_copper": 899,
+    "midweek_avg_copper": 1022,
+    "reset_vs_midweek_ratio": 0.88,
+    "reset_vs_midweek_pct": -12.0
+   },
+   "trend_7d_pct": 23.76,
+   "trend_14d_pct": 38.89,
+   "trend_30d_pct": null,
+   "volatility_iqr_pct": 48.7,
+   "p25_copper": 744,
+   "p50_copper": 910,
+   "p75_copper": 1188,
+   "min_copper": 499,
+   "max_copper": 4997,
+   "est_daily_volume": 1554.24,
+   "best_buy_window": "Wed raid peak (dip listing)",
+   "best_sell_window": "Mon daytime (10 AM-6 PM CT)",
+   "overnight_window": {
+    "late_night_avg_copper": 1007,
+    "daytime_avg_copper": 1033,
+    "morning_avg_copper": 1037,
+    "late_night_vs_daytime_pct": -2.5,
+    "samples": {
+     "late_night": 44,
+     "daytime": 126,
+     "morning": 47
+    }
+   }
+  },
+  "248686": {
+   "item_id": 248686,
+   "name": "Waylaid Crate: Journeyman Herbs",
+   "category": "consumables",
+   "resolution": "hour",
+   "points_count": 277,
+   "days_covered": 13.9,
+   "day_of_week_avg": {
+    "Mon": {
+     "avg_copper": 3706,
+     "rel_pct": 5.9,
+     "samples": 39
+    },
+    "Tue": {
+     "avg_copper": 3509,
+     "rel_pct": 0.3,
+     "samples": 39
+    },
+    "Wed": {
+     "avg_copper": 3676,
+     "rel_pct": 5.0,
+     "samples": 36
+    },
+    "Thu": {
+     "avg_copper": 3672,
+     "rel_pct": 4.9,
+     "samples": 40
+    },
+    "Fri": {
+     "avg_copper": 3751,
+     "rel_pct": 7.2,
+     "samples": 42
+    },
+    "Sat": {
+     "avg_copper": 3532,
+     "rel_pct": 0.9,
+     "samples": 41
+    },
+    "Sun": {
+     "avg_copper": 3457,
+     "rel_pct": -1.2,
+     "samples": 40
+    }
+   },
+   "peak_vs_offpeak": {
+    "raid_peak_avg_copper": 3362,
+    "offpeak_avg_copper": 3700,
+    "peak_to_offpeak_ratio": 0.909,
+    "peak_premium_pct": -9.1,
+    "tue_reset_avg_copper": 3816,
+    "midweek_avg_copper": 3701,
+    "reset_vs_midweek_ratio": 1.031,
+    "reset_vs_midweek_pct": 3.1
+   },
+   "trend_7d_pct": -19.9,
+   "trend_14d_pct": -0.44,
+   "trend_30d_pct": null,
+   "volatility_iqr_pct": 17.6,
+   "p25_copper": 3184,
+   "p50_copper": 3500,
+   "p75_copper": 3800,
+   "min_copper": 2252,
+   "max_copper": 8891,
+   "est_daily_volume": 875.24,
+   "best_buy_window": "Sun raid peak (dip listing)",
+   "best_sell_window": "Fri daytime (10 AM-6 PM CT)",
+   "overnight_window": {
+    "late_night_avg_copper": 3400,
+    "daytime_avg_copper": 3734,
+    "morning_avg_copper": 3715,
+    "late_night_vs_daytime_pct": -8.9,
+    "samples": {
+     "late_night": 44,
+     "daytime": 126,
+     "morning": 47
+    }
+   }
+  },
+  "16696": {
+   "item_id": 16696,
+   "name": "Devout Belt",
    "category": "cloth_leather",
    "resolution": "hour",
    "points_count": 278,
    "days_covered": 13.9,
    "day_of_week_avg": {
     "Mon": {
-     "avg_copper": 3614,
-     "rel_pct": 16.8,
+     "avg_copper": 23038,
+     "rel_pct": 12.9,
      "samples": 39
     },
     "Tue": {
-     "avg_copper": 2643,
-     "rel_pct": -14.6,
+     "avg_copper": 22109,
+     "rel_pct": 8.4,
      "samples": 39
     },
     "Wed": {
-     "avg_copper": 4011,
-     "rel_pct": 29.6,
+     "avg_copper": 35010,
+     "rel_pct": 71.6,
      "samples": 37
     },
     "Thu": {
-     "avg_copper": 3782,
-     "rel_pct": 22.2,
+     "avg_copper": 20788,
+     "rel_pct": 1.9,
      "samples": 40
     },
     "Fri": {
-     "avg_copper": 3611,
-     "rel_pct": 16.7,
+     "avg_copper": 25602,
+     "rel_pct": 25.5,
      "samples": 42
     },
     "Sat": {
-     "avg_copper": 4066,
-     "rel_pct": 31.4,
+     "avg_copper": 49278,
+     "rel_pct": 141.6,
      "samples": 41
     },
     "Sun": {
-     "avg_copper": 3316,
-     "rel_pct": 7.1,
+     "avg_copper": 42913,
+     "rel_pct": 110.4,
      "samples": 40
     }
    },
    "peak_vs_offpeak": {
-    "raid_peak_avg_copper": 3488,
-    "offpeak_avg_copper": 3608,
-    "peak_to_offpeak_ratio": 0.967,
-    "peak_premium_pct": -3.3,
-    "tue_reset_avg_copper": 2884,
-    "midweek_avg_copper": 3793,
-    "reset_vs_midweek_ratio": 0.76,
-    "reset_vs_midweek_pct": -24.0
+    "raid_peak_avg_copper": 23043,
+    "offpeak_avg_copper": 34071,
+    "peak_to_offpeak_ratio": 0.676,
+    "peak_premium_pct": -32.4,
+    "tue_reset_avg_copper": 23000,
+    "midweek_avg_copper": 26909,
+    "reset_vs_midweek_ratio": 0.855,
+    "reset_vs_midweek_pct": -14.5
    },
-   "trend_7d_pct": -39.39,
-   "trend_14d_pct": -32.35,
+   "trend_7d_pct": 45.72,
+   "trend_14d_pct": 45.92,
    "trend_30d_pct": null,
-   "volatility_iqr_pct": 74.7,
-   "p25_copper": 2189,
-   "p50_copper": 3095,
-   "p75_copper": 4500,
-   "min_copper": 1700,
-   "max_copper": 9900,
-   "est_daily_volume": 105.29,
-   "best_buy_window": "Tue raid peak (dip listing)",
+   "volatility_iqr_pct": 16.9,
+   "p25_copper": 19876,
+   "p50_copper": 20400,
+   "p75_copper": 23325,
+   "min_copper": 17988,
+   "max_copper": 465069,
+   "est_daily_volume": 75.49,
+   "best_buy_window": "Thu raid peak (dip listing)",
    "best_sell_window": "Sat daytime (10 AM-6 PM CT)",
    "overnight_window": {
-    "late_night_avg_copper": 3587,
-    "daytime_avg_copper": 3637,
-    "morning_avg_copper": 3485,
-    "late_night_vs_daytime_pct": -1.4,
+    "late_night_avg_copper": 22928,
+    "daytime_avg_copper": 35526,
+    "morning_avg_copper": 46446,
+    "late_night_vs_daytime_pct": -35.5,
     "samples": {
      "late_night": 44,
      "daytime": 127,
+     "morning": 47
+    }
+   }
+  },
+  "10258": {
+   "item_id": 10258,
+   "name": "Adventurer's Cape",
+   "category": "cloth_leather",
+   "resolution": "hour",
+   "points_count": 278,
+   "days_covered": 13.9,
+   "day_of_week_avg": {
+    "Mon": {
+     "avg_copper": 19163,
+     "rel_pct": 4.7,
+     "samples": 39
+    },
+    "Tue": {
+     "avg_copper": 19858,
+     "rel_pct": 8.5,
+     "samples": 39
+    },
+    "Wed": {
+     "avg_copper": 20305,
+     "rel_pct": 11.0,
+     "samples": 37
+    },
+    "Thu": {
+     "avg_copper": 24358,
+     "rel_pct": 33.1,
+     "samples": 40
+    },
+    "Fri": {
+     "avg_copper": 24242,
+     "rel_pct": 32.5,
+     "samples": 42
+    },
+    "Sat": {
+     "avg_copper": 20222,
+     "rel_pct": 10.5,
+     "samples": 41
+    },
+    "Sun": {
+     "avg_copper": 19188,
+     "rel_pct": 4.9,
+     "samples": 40
+    }
+   },
+   "peak_vs_offpeak": {
+    "raid_peak_avg_copper": 20534,
+    "offpeak_avg_copper": 21273,
+    "peak_to_offpeak_ratio": 0.965,
+    "peak_premium_pct": -3.5,
+    "tue_reset_avg_copper": 17748,
+    "midweek_avg_copper": 23057,
+    "reset_vs_midweek_ratio": 0.77,
+    "reset_vs_midweek_pct": -23.0
+   },
+   "trend_7d_pct": -23.2,
+   "trend_14d_pct": 14.29,
+   "trend_30d_pct": null,
+   "volatility_iqr_pct": 53.5,
+   "p25_copper": 16300,
+   "p50_copper": 18300,
+   "p75_copper": 26094,
+   "min_copper": 15000,
+   "max_copper": 43300,
+   "est_daily_volume": 85.43,
+   "best_buy_window": "Mon raid peak (dip listing)",
+   "best_sell_window": "Thu daytime (10 AM-6 PM CT)",
+   "overnight_window": {
+    "late_night_avg_copper": 19236,
+    "daytime_avg_copper": 22274,
+    "morning_avg_copper": 21585,
+    "late_night_vs_daytime_pct": -13.6,
+    "samples": {
+     "late_night": 44,
+     "daytime": 127,
+     "morning": 47
+    }
+   }
+  },
+  "249424": {
+   "item_id": 249424,
+   "name": "Rosecap",
+   "category": "herbs",
+   "resolution": "hour",
+   "points_count": 278,
+   "days_covered": 13.9,
+   "day_of_week_avg": {
+    "Mon": {
+     "avg_copper": 616,
+     "rel_pct": 6.7,
+     "samples": 39
+    },
+    "Tue": {
+     "avg_copper": 820,
+     "rel_pct": 42.1,
+     "samples": 39
+    },
+    "Wed": {
+     "avg_copper": 591,
+     "rel_pct": 2.5,
+     "samples": 37
+    },
+    "Thu": {
+     "avg_copper": 613,
+     "rel_pct": 6.2,
+     "samples": 40
+    },
+    "Fri": {
+     "avg_copper": 509,
+     "rel_pct": -11.8,
+     "samples": 42
+    },
+    "Sat": {
+     "avg_copper": 510,
+     "rel_pct": -11.6,
+     "samples": 41
+    },
+    "Sun": {
+     "avg_copper": 665,
+     "rel_pct": 15.3,
+     "samples": 40
+    }
+   },
+   "peak_vs_offpeak": {
+    "raid_peak_avg_copper": 571,
+    "offpeak_avg_copper": 631,
+    "peak_to_offpeak_ratio": 0.903,
+    "peak_premium_pct": -9.7,
+    "tue_reset_avg_copper": 985,
+    "midweek_avg_copper": 570,
+    "reset_vs_midweek_ratio": 1.73,
+    "reset_vs_midweek_pct": 73.0
+   },
+   "trend_7d_pct": 0.18,
+   "trend_14d_pct": -19.25,
+   "trend_30d_pct": null,
+   "volatility_iqr_pct": 23.1,
+   "p25_copper": 510,
+   "p50_copper": 577,
+   "p75_copper": 644,
+   "min_copper": 300,
+   "max_copper": 2877,
+   "est_daily_volume": 3106.71,
+   "best_buy_window": "Fri raid peak (dip listing)",
+   "best_sell_window": "Tue daytime (10 AM-6 PM CT)",
+   "overnight_window": {
+    "late_night_avg_copper": 558,
+    "daytime_avg_copper": 670,
+    "morning_avg_copper": 686,
+    "late_night_vs_daytime_pct": -16.8,
+    "samples": {
+     "late_night": 44,
+     "daytime": 126,
+     "morning": 47
+    }
+   }
+  },
+  "248683": {
+   "item_id": 248683,
+   "name": "Waylaid Crate: Apprentice Ore",
+   "category": "metals",
+   "resolution": "hour",
+   "points_count": 278,
+   "days_covered": 13.9,
+   "day_of_week_avg": {
+    "Mon": {
+     "avg_copper": 865,
+     "rel_pct": 112.4,
+     "samples": 39
+    },
+    "Tue": {
+     "avg_copper": 1196,
+     "rel_pct": 193.9,
+     "samples": 39
+    },
+    "Wed": {
+     "avg_copper": 544,
+     "rel_pct": 33.7,
+     "samples": 37
+    },
+    "Thu": {
+     "avg_copper": 532,
+     "rel_pct": 30.6,
+     "samples": 40
+    },
+    "Fri": {
+     "avg_copper": 455,
+     "rel_pct": 11.7,
+     "samples": 42
+    },
+    "Sat": {
+     "avg_copper": 392,
+     "rel_pct": -3.7,
+     "samples": 41
+    },
+    "Sun": {
+     "avg_copper": 489,
+     "rel_pct": 20.1,
+     "samples": 40
+    }
+   },
+   "peak_vs_offpeak": {
+    "raid_peak_avg_copper": 608,
+    "offpeak_avg_copper": 644,
+    "peak_to_offpeak_ratio": 0.944,
+    "peak_premium_pct": -5.6,
+    "tue_reset_avg_copper": 491,
+    "midweek_avg_copper": 508,
+    "reset_vs_midweek_ratio": 0.966,
+    "reset_vs_midweek_pct": -3.4
+   },
+   "trend_7d_pct": -25.0,
+   "trend_14d_pct": -40.12,
+   "trend_30d_pct": null,
+   "volatility_iqr_pct": 65.5,
+   "p25_copper": 330,
+   "p50_copper": 407,
+   "p75_copper": 597,
+   "min_copper": 190,
+   "max_copper": 8800,
+   "est_daily_volume": 1191.78,
+   "best_buy_window": "Sat raid peak (dip listing)",
+   "best_sell_window": "Tue daytime (10 AM-6 PM CT)",
+   "overnight_window": {
+    "late_night_avg_copper": 480,
+    "daytime_avg_copper": 626,
+    "morning_avg_copper": 433,
+    "late_night_vs_daytime_pct": -23.4,
+    "samples": {
+     "late_night": 44,
+     "daytime": 126,
      "morning": 47
     }
    }
@@ -13606,6 +13996,474 @@
     "samples": {
      "late_night": 44,
      "daytime": 127,
+     "morning": 47
+    }
+   }
+  },
+  "9892": {
+   "item_id": 9892,
+   "name": "Huntsman's Gloves",
+   "category": "cloth_leather",
+   "resolution": "hour",
+   "points_count": 278,
+   "days_covered": 13.9,
+   "day_of_week_avg": {
+    "Mon": {
+     "avg_copper": 3245,
+     "rel_pct": 11.9,
+     "samples": 39
+    },
+    "Tue": {
+     "avg_copper": 3401,
+     "rel_pct": 17.3,
+     "samples": 39
+    },
+    "Wed": {
+     "avg_copper": 3172,
+     "rel_pct": 9.4,
+     "samples": 37
+    },
+    "Thu": {
+     "avg_copper": 3608,
+     "rel_pct": 24.4,
+     "samples": 40
+    },
+    "Fri": {
+     "avg_copper": 3750,
+     "rel_pct": 29.4,
+     "samples": 42
+    },
+    "Sat": {
+     "avg_copper": 4897,
+     "rel_pct": 68.9,
+     "samples": 41
+    },
+    "Sun": {
+     "avg_copper": 3446,
+     "rel_pct": 18.9,
+     "samples": 40
+    }
+   },
+   "peak_vs_offpeak": {
+    "raid_peak_avg_copper": 3306,
+    "offpeak_avg_copper": 3777,
+    "peak_to_offpeak_ratio": 0.875,
+    "peak_premium_pct": -12.5,
+    "tue_reset_avg_copper": 4023,
+    "midweek_avg_copper": 3522,
+    "reset_vs_midweek_ratio": 1.142,
+    "reset_vs_midweek_pct": 14.2
+   },
+   "trend_7d_pct": 3.03,
+   "trend_14d_pct": 17.28,
+   "trend_30d_pct": null,
+   "volatility_iqr_pct": 41.0,
+   "p25_copper": 2884,
+   "p50_copper": 2899,
+   "p75_copper": 4073,
+   "min_copper": 2871,
+   "max_copper": 8500,
+   "est_daily_volume": 46.58,
+   "best_buy_window": "Wed raid peak (dip listing)",
+   "best_sell_window": "Sat daytime (10 AM-6 PM CT)",
+   "overnight_window": {
+    "late_night_avg_copper": 3292,
+    "daytime_avg_copper": 3800,
+    "morning_avg_copper": 4264,
+    "late_night_vs_daytime_pct": -13.4,
+    "samples": {
+     "late_night": 44,
+     "daytime": 127,
+     "morning": 47
+    }
+   }
+  },
+  "5051": {
+   "item_id": 5051,
+   "name": "Dig Rat",
+   "category": "other",
+   "resolution": "hour",
+   "points_count": 218,
+   "days_covered": 13.9,
+   "day_of_week_avg": {
+    "Mon": {
+     "avg_copper": 21549,
+     "rel_pct": 50.1,
+     "samples": 33
+    },
+    "Tue": {
+     "avg_copper": 14928,
+     "rel_pct": 4.0,
+     "samples": 39
+    },
+    "Wed": {
+     "avg_copper": 14088,
+     "rel_pct": -1.9,
+     "samples": 17
+    },
+    "Thu": {
+     "avg_copper": 11220,
+     "rel_pct": -21.8,
+     "samples": 22
+    },
+    "Fri": {
+     "avg_copper": 29589,
+     "rel_pct": 106.1,
+     "samples": 30
+    },
+    "Sat": {
+     "avg_copper": 18937,
+     "rel_pct": 31.9,
+     "samples": 38
+    },
+    "Sun": {
+     "avg_copper": 43101,
+     "rel_pct": 200.3,
+     "samples": 39
+    }
+   },
+   "peak_vs_offpeak": {
+    "raid_peak_avg_copper": 18470,
+    "offpeak_avg_copper": 25061,
+    "peak_to_offpeak_ratio": 0.737,
+    "peak_premium_pct": -26.3,
+    "tue_reset_avg_copper": 15750,
+    "midweek_avg_copper": 19913,
+    "reset_vs_midweek_ratio": 0.791,
+    "reset_vs_midweek_pct": -20.9
+   },
+   "trend_7d_pct": -85.38,
+   "trend_14d_pct": -52.12,
+   "trend_30d_pct": null,
+   "volatility_iqr_pct": 203.8,
+   "p25_copper": 3000,
+   "p50_copper": 14355,
+   "p75_copper": 32250,
+   "min_copper": 1399,
+   "max_copper": 110000,
+   "est_daily_volume": 71.96,
+   "best_buy_window": "Thu raid peak (dip listing)",
+   "best_sell_window": "Sun daytime (10 AM-6 PM CT)",
+   "overnight_window": {
+    "late_night_avg_copper": 20168,
+    "daytime_avg_copper": 21208,
+    "morning_avg_copper": 25510,
+    "late_night_vs_daytime_pct": -4.9,
+    "samples": {
+     "late_night": 39,
+     "daytime": 93,
+     "morning": 37
+    }
+   }
+  },
+  "4575": {
+   "item_id": 4575,
+   "name": "Medicine Staff",
+   "category": "other",
+   "resolution": "hour",
+   "points_count": 278,
+   "days_covered": 13.9,
+   "day_of_week_avg": {
+    "Mon": {
+     "avg_copper": 2234,
+     "rel_pct": -6.9,
+     "samples": 39
+    },
+    "Tue": {
+     "avg_copper": 2318,
+     "rel_pct": -3.4,
+     "samples": 39
+    },
+    "Wed": {
+     "avg_copper": 2537,
+     "rel_pct": 5.7,
+     "samples": 37
+    },
+    "Thu": {
+     "avg_copper": 2287,
+     "rel_pct": -4.7,
+     "samples": 40
+    },
+    "Fri": {
+     "avg_copper": 2146,
+     "rel_pct": -10.6,
+     "samples": 42
+    },
+    "Sat": {
+     "avg_copper": 2902,
+     "rel_pct": 20.9,
+     "samples": 41
+    },
+    "Sun": {
+     "avg_copper": 2540,
+     "rel_pct": 5.8,
+     "samples": 40
+    }
+   },
+   "peak_vs_offpeak": {
+    "raid_peak_avg_copper": 2203,
+    "offpeak_avg_copper": 2497,
+    "peak_to_offpeak_ratio": 0.882,
+    "peak_premium_pct": -11.8,
+    "tue_reset_avg_copper": 2120,
+    "midweek_avg_copper": 2315,
+    "reset_vs_midweek_ratio": 0.916,
+    "reset_vs_midweek_pct": -8.4
+   },
+   "trend_7d_pct": -37.0,
+   "trend_14d_pct": 2.72,
+   "trend_30d_pct": null,
+   "volatility_iqr_pct": 43.0,
+   "p25_copper": 1899,
+   "p50_copper": 2400,
+   "p75_copper": 2930,
+   "min_copper": 1498,
+   "max_copper": 4099,
+   "est_daily_volume": 252.53,
+   "best_buy_window": "Fri raid peak (dip listing)",
+   "best_sell_window": "Sat daytime (10 AM-6 PM CT)",
+   "overnight_window": {
+    "late_night_avg_copper": 2117,
+    "daytime_avg_copper": 2464,
+    "morning_avg_copper": 2676,
+    "late_night_vs_daytime_pct": -14.1,
+    "samples": {
+     "late_night": 44,
+     "daytime": 127,
+     "morning": 47
+    }
+   }
+  },
+  "8483": {
+   "item_id": 8483,
+   "name": "Wastewander Water Pouch",
+   "category": "other",
+   "resolution": "hour",
+   "points_count": 277,
+   "days_covered": 13.9,
+   "day_of_week_avg": {
+    "Mon": {
+     "avg_copper": 409,
+     "rel_pct": -2.4,
+     "samples": 39
+    },
+    "Tue": {
+     "avg_copper": 443,
+     "rel_pct": 5.7,
+     "samples": 39
+    },
+    "Wed": {
+     "avg_copper": 487,
+     "rel_pct": 16.2,
+     "samples": 37
+    },
+    "Thu": {
+     "avg_copper": 384,
+     "rel_pct": -8.2,
+     "samples": 40
+    },
+    "Fri": {
+     "avg_copper": 469,
+     "rel_pct": 11.8,
+     "samples": 42
+    },
+    "Sat": {
+     "avg_copper": 462,
+     "rel_pct": 10.3,
+     "samples": 40
+    },
+    "Sun": {
+     "avg_copper": 545,
+     "rel_pct": 30.0,
+     "samples": 40
+    }
+   },
+   "peak_vs_offpeak": {
+    "raid_peak_avg_copper": 439,
+    "offpeak_avg_copper": 463,
+    "peak_to_offpeak_ratio": 0.947,
+    "peak_premium_pct": -5.3,
+    "tue_reset_avg_copper": 467,
+    "midweek_avg_copper": 446,
+    "reset_vs_midweek_ratio": 1.047,
+    "reset_vs_midweek_pct": 4.7
+   },
+   "trend_7d_pct": -42.15,
+   "trend_14d_pct": -10.71,
+   "trend_30d_pct": null,
+   "volatility_iqr_pct": 59.9,
+   "p25_copper": 313,
+   "p50_copper": 419,
+   "p75_copper": 564,
+   "min_copper": 195,
+   "max_copper": 1433,
+   "est_daily_volume": 3015.54,
+   "best_buy_window": "Thu raid peak (dip listing)",
+   "best_sell_window": "Sun daytime (10 AM-6 PM CT)",
+   "overnight_window": {
+    "late_night_avg_copper": 427,
+    "daytime_avg_copper": 448,
+    "morning_avg_copper": 464,
+    "late_night_vs_daytime_pct": -4.7,
+    "samples": {
+     "late_night": 44,
+     "daytime": 126,
+     "morning": 47
+    }
+   }
+  },
+  "9863": {
+   "item_id": 9863,
+   "name": "Archer's Shoulderpads",
+   "category": "cloth_leather",
+   "resolution": "hour",
+   "points_count": 278,
+   "days_covered": 13.9,
+   "day_of_week_avg": {
+    "Mon": {
+     "avg_copper": 4252,
+     "rel_pct": 31.4,
+     "samples": 39
+    },
+    "Tue": {
+     "avg_copper": 3767,
+     "rel_pct": 16.4,
+     "samples": 39
+    },
+    "Wed": {
+     "avg_copper": 3755,
+     "rel_pct": 16.1,
+     "samples": 37
+    },
+    "Thu": {
+     "avg_copper": 3230,
+     "rel_pct": -0.2,
+     "samples": 40
+    },
+    "Fri": {
+     "avg_copper": 3776,
+     "rel_pct": 16.7,
+     "samples": 42
+    },
+    "Sat": {
+     "avg_copper": 3954,
+     "rel_pct": 22.2,
+     "samples": 41
+    },
+    "Sun": {
+     "avg_copper": 3664,
+     "rel_pct": 13.3,
+     "samples": 40
+    }
+   },
+   "peak_vs_offpeak": {
+    "raid_peak_avg_copper": 3758,
+    "offpeak_avg_copper": 3774,
+    "peak_to_offpeak_ratio": 0.996,
+    "peak_premium_pct": -0.4,
+    "tue_reset_avg_copper": 4164,
+    "midweek_avg_copper": 3586,
+    "reset_vs_midweek_ratio": 1.161,
+    "reset_vs_midweek_pct": 16.1
+   },
+   "trend_7d_pct": -5.09,
+   "trend_14d_pct": -2.79,
+   "trend_30d_pct": null,
+   "volatility_iqr_pct": 23.8,
+   "p25_copper": 3231,
+   "p50_copper": 3235,
+   "p75_copper": 4000,
+   "min_copper": 3208,
+   "max_copper": 7570,
+   "est_daily_volume": 56.51,
+   "best_buy_window": "Thu (CT avg low)",
+   "best_sell_window": "Mon (7 PM-1 AM CT)",
+   "overnight_window": {
+    "late_night_avg_copper": 3598,
+    "daytime_avg_copper": 3849,
+    "morning_avg_copper": 4006,
+    "late_night_vs_daytime_pct": -6.5,
+    "samples": {
+     "late_night": 44,
+     "daytime": 127,
+     "morning": 47
+    }
+   }
+  },
+  "4235": {
+   "item_id": 4235,
+   "name": "Heavy Hide",
+   "category": "cloth_leather",
+   "resolution": "hour",
+   "points_count": 278,
+   "days_covered": 13.9,
+   "day_of_week_avg": {
+    "Mon": {
+     "avg_copper": 891,
+     "rel_pct": 11.5,
+     "samples": 39
+    },
+    "Tue": {
+     "avg_copper": 930,
+     "rel_pct": 16.4,
+     "samples": 39
+    },
+    "Wed": {
+     "avg_copper": 835,
+     "rel_pct": 4.4,
+     "samples": 37
+    },
+    "Thu": {
+     "avg_copper": 978,
+     "rel_pct": 22.3,
+     "samples": 40
+    },
+    "Fri": {
+     "avg_copper": 798,
+     "rel_pct": -0.3,
+     "samples": 42
+    },
+    "Sat": {
+     "avg_copper": 731,
+     "rel_pct": -8.6,
+     "samples": 41
+    },
+    "Sun": {
+     "avg_copper": 773,
+     "rel_pct": -3.3,
+     "samples": 40
+    }
+   },
+   "peak_vs_offpeak": {
+    "raid_peak_avg_copper": 793,
+    "offpeak_avg_copper": 865,
+    "peak_to_offpeak_ratio": 0.917,
+    "peak_premium_pct": -8.3,
+    "tue_reset_avg_copper": 958,
+    "midweek_avg_copper": 870,
+    "reset_vs_midweek_ratio": 1.101,
+    "reset_vs_midweek_pct": 10.1
+   },
+   "trend_7d_pct": -17.24,
+   "trend_14d_pct": -16.28,
+   "trend_30d_pct": null,
+   "volatility_iqr_pct": 20.5,
+   "p25_copper": 736,
+   "p50_copper": 800,
+   "p75_copper": 900,
+   "min_copper": 599,
+   "max_copper": 3499,
+   "est_daily_volume": 2878.9,
+   "best_buy_window": "Sat raid peak (dip listing)",
+   "best_sell_window": "Thu daytime (10 AM-6 PM CT)",
+   "overnight_window": {
+    "late_night_avg_copper": 798,
+    "daytime_avg_copper": 853,
+    "morning_avg_copper": 854,
+    "late_night_vs_daytime_pct": -6.4,
+    "samples": {
+     "late_night": 44,
+     "daytime": 126,
      "morning": 47
     }
    }
@@ -13921,10 +14779,400 @@
      "morning": 47
     }
    }
+  },
+  "16680": {
+   "item_id": 16680,
+   "name": "Beaststalker's Belt",
+   "category": "other",
+   "resolution": "hour",
+   "points_count": 278,
+   "days_covered": 13.9,
+   "day_of_week_avg": {
+    "Mon": {
+     "avg_copper": 52179,
+     "rel_pct": 137.2,
+     "samples": 39
+    },
+    "Tue": {
+     "avg_copper": 21418,
+     "rel_pct": -2.6,
+     "samples": 39
+    },
+    "Wed": {
+     "avg_copper": 46316,
+     "rel_pct": 110.5,
+     "samples": 37
+    },
+    "Thu": {
+     "avg_copper": 34214,
+     "rel_pct": 55.5,
+     "samples": 40
+    },
+    "Fri": {
+     "avg_copper": 22648,
+     "rel_pct": 2.9,
+     "samples": 42
+    },
+    "Sat": {
+     "avg_copper": 53044,
+     "rel_pct": 141.1,
+     "samples": 41
+    },
+    "Sun": {
+     "avg_copper": 50990,
+     "rel_pct": 131.8,
+     "samples": 40
+    }
+   },
+   "peak_vs_offpeak": {
+    "raid_peak_avg_copper": 29547,
+    "offpeak_avg_copper": 43509,
+    "peak_to_offpeak_ratio": 0.679,
+    "peak_premium_pct": -32.1,
+    "tue_reset_avg_copper": 21874,
+    "midweek_avg_copper": 33895,
+    "reset_vs_midweek_ratio": 0.645,
+    "reset_vs_midweek_pct": -35.5
+   },
+   "trend_7d_pct": 70.22,
+   "trend_14d_pct": 97.73,
+   "trend_30d_pct": null,
+   "volatility_iqr_pct": 42.7,
+   "p25_copper": 20595,
+   "p50_copper": 22000,
+   "p75_copper": 30000,
+   "min_copper": 18800,
+   "max_copper": 500000,
+   "est_daily_volume": 66.22,
+   "best_buy_window": "Tue raid peak (dip listing)",
+   "best_sell_window": "Sat daytime (10 AM-6 PM CT)",
+   "overnight_window": {
+    "late_night_avg_copper": 28598,
+    "daytime_avg_copper": 42632,
+    "morning_avg_copper": 65288,
+    "late_night_vs_daytime_pct": -32.9,
+    "samples": {
+     "late_night": 44,
+     "daytime": 127,
+     "morning": 47
+    }
+   }
+  },
+  "34087": {
+   "item_id": 34087,
+   "name": "Green Winter Clothes",
+   "category": "cloth_leather",
+   "resolution": "hour",
+   "points_count": 251,
+   "days_covered": 12.4,
+   "day_of_week_avg": {
+    "Mon": {
+     "avg_copper": 41172,
+     "rel_pct": 37.3,
+     "samples": 21
+    },
+    "Tue": {
+     "avg_copper": 54498,
+     "rel_pct": 81.7,
+     "samples": 34
+    },
+    "Wed": {
+     "avg_copper": 41578,
+     "rel_pct": 38.6,
+     "samples": 37
+    },
+    "Thu": {
+     "avg_copper": 32070,
+     "rel_pct": 6.9,
+     "samples": 40
+    },
+    "Fri": {
+     "avg_copper": 37556,
+     "rel_pct": 25.2,
+     "samples": 42
+    },
+    "Sat": {
+     "avg_copper": 31036,
+     "rel_pct": 3.5,
+     "samples": 41
+    },
+    "Sun": {
+     "avg_copper": 37729,
+     "rel_pct": 25.8,
+     "samples": 36
+    }
+   },
+   "peak_vs_offpeak": {
+    "raid_peak_avg_copper": 32931,
+    "offpeak_avg_copper": 40768,
+    "peak_to_offpeak_ratio": 0.808,
+    "peak_premium_pct": -19.2,
+    "tue_reset_avg_copper": 113888,
+    "midweek_avg_copper": 36963,
+    "reset_vs_midweek_ratio": 3.081,
+    "reset_vs_midweek_pct": 208.1
+   },
+   "trend_7d_pct": 75.27,
+   "trend_14d_pct": -75.56,
+   "trend_30d_pct": null,
+   "volatility_iqr_pct": 70.7,
+   "p25_copper": 27699,
+   "p50_copper": 29998,
+   "p75_copper": 48893,
+   "min_copper": 15999,
+   "max_copper": 500000,
+   "est_daily_volume": 198.01,
+   "best_buy_window": "Sat raid peak (dip listing)",
+   "best_sell_window": "Tue daytime (10 AM-6 PM CT)",
+   "overnight_window": {
+    "late_night_avg_copper": 31645,
+    "daytime_avg_copper": 42385,
+    "morning_avg_copper": 51425,
+    "late_night_vs_daytime_pct": -25.3,
+    "samples": {
+     "late_night": 38,
+     "daytime": 117,
+     "morning": 44
+    }
+   }
+  },
+  "262888": {
+   "item_id": 262888,
+   "name": "Sealed Journeyman's Writ",
+   "category": "consumables",
+   "resolution": "hour",
+   "points_count": 278,
+   "days_covered": 13.9,
+   "day_of_week_avg": {
+    "Mon": {
+     "avg_copper": 1038,
+     "rel_pct": 30.5,
+     "samples": 39
+    },
+    "Tue": {
+     "avg_copper": 954,
+     "rel_pct": 19.9,
+     "samples": 39
+    },
+    "Wed": {
+     "avg_copper": 775,
+     "rel_pct": -2.6,
+     "samples": 37
+    },
+    "Thu": {
+     "avg_copper": 641,
+     "rel_pct": -19.4,
+     "samples": 40
+    },
+    "Fri": {
+     "avg_copper": 972,
+     "rel_pct": 22.1,
+     "samples": 42
+    },
+    "Sat": {
+     "avg_copper": 876,
+     "rel_pct": 10.2,
+     "samples": 41
+    },
+    "Sun": {
+     "avg_copper": 814,
+     "rel_pct": 2.3,
+     "samples": 40
+    }
+   },
+   "peak_vs_offpeak": {
+    "raid_peak_avg_copper": 859,
+    "offpeak_avg_copper": 871,
+    "peak_to_offpeak_ratio": 0.987,
+    "peak_premium_pct": -1.3,
+    "tue_reset_avg_copper": 999,
+    "midweek_avg_copper": 799,
+    "reset_vs_midweek_ratio": 1.25,
+    "reset_vs_midweek_pct": 25.0
+   },
+   "trend_7d_pct": -23.56,
+   "trend_14d_pct": -61.69,
+   "trend_30d_pct": null,
+   "volatility_iqr_pct": 44.1,
+   "p25_copper": 649,
+   "p50_copper": 796,
+   "p75_copper": 1000,
+   "min_copper": 399,
+   "max_copper": 3400,
+   "est_daily_volume": 2426.83,
+   "best_buy_window": "Thu (CT avg low)",
+   "best_sell_window": "Mon (7 PM-1 AM CT)",
+   "overnight_window": {
+    "late_night_avg_copper": 864,
+    "daytime_avg_copper": 860,
+    "morning_avg_copper": 904,
+    "late_night_vs_daytime_pct": 0.6,
+    "samples": {
+     "late_night": 44,
+     "daytime": 126,
+     "morning": 47
+    }
+   }
+  },
+  "248682": {
+   "item_id": 248682,
+   "name": "Waylaid Crate: Apprentice Herbs",
+   "category": "consumables",
+   "resolution": "hour",
+   "points_count": 278,
+   "days_covered": 13.9,
+   "day_of_week_avg": {
+    "Mon": {
+     "avg_copper": 2088,
+     "rel_pct": 4.4,
+     "samples": 39
+    },
+    "Tue": {
+     "avg_copper": 2210,
+     "rel_pct": 10.5,
+     "samples": 39
+    },
+    "Wed": {
+     "avg_copper": 2376,
+     "rel_pct": 18.8,
+     "samples": 37
+    },
+    "Thu": {
+     "avg_copper": 2681,
+     "rel_pct": 34.1,
+     "samples": 40
+    },
+    "Fri": {
+     "avg_copper": 2708,
+     "rel_pct": 35.4,
+     "samples": 42
+    },
+    "Sat": {
+     "avg_copper": 2296,
+     "rel_pct": 14.8,
+     "samples": 41
+    },
+    "Sun": {
+     "avg_copper": 2143,
+     "rel_pct": 7.1,
+     "samples": 40
+    }
+   },
+   "peak_vs_offpeak": {
+    "raid_peak_avg_copper": 2037,
+    "offpeak_avg_copper": 2470,
+    "peak_to_offpeak_ratio": 0.824,
+    "peak_premium_pct": -17.6,
+    "tue_reset_avg_copper": 2018,
+    "midweek_avg_copper": 2596,
+    "reset_vs_midweek_ratio": 0.777,
+    "reset_vs_midweek_pct": -22.3
+   },
+   "trend_7d_pct": -7.24,
+   "trend_14d_pct": -16.75,
+   "trend_30d_pct": null,
+   "volatility_iqr_pct": 29.0,
+   "p25_copper": 1820,
+   "p50_copper": 2000,
+   "p75_copper": 2400,
+   "min_copper": 1300,
+   "max_copper": 10900,
+   "est_daily_volume": 688.93,
+   "best_buy_window": "Mon raid peak (dip listing)",
+   "best_sell_window": "Fri daytime (10 AM-6 PM CT)",
+   "overnight_window": {
+    "late_night_avg_copper": 1986,
+    "daytime_avg_copper": 2694,
+    "morning_avg_copper": 2284,
+    "late_night_vs_daytime_pct": -26.3,
+    "samples": {
+     "late_night": 44,
+     "daytime": 126,
+     "morning": 47
+    }
+   }
+  },
+  "15242": {
+   "item_id": 15242,
+   "name": "Honed Stiletto",
+   "category": "other",
+   "resolution": "hour",
+   "points_count": 278,
+   "days_covered": 13.9,
+   "day_of_week_avg": {
+    "Mon": {
+     "avg_copper": 4867,
+     "rel_pct": 8.2,
+     "samples": 39
+    },
+    "Tue": {
+     "avg_copper": 4578,
+     "rel_pct": 1.8,
+     "samples": 39
+    },
+    "Wed": {
+     "avg_copper": 4764,
+     "rel_pct": 5.9,
+     "samples": 37
+    },
+    "Thu": {
+     "avg_copper": 4737,
+     "rel_pct": 5.3,
+     "samples": 40
+    },
+    "Fri": {
+     "avg_copper": 4505,
+     "rel_pct": 0.1,
+     "samples": 42
+    },
+    "Sat": {
+     "avg_copper": 5010,
+     "rel_pct": 11.4,
+     "samples": 41
+    },
+    "Sun": {
+     "avg_copper": 5204,
+     "rel_pct": 15.7,
+     "samples": 40
+    }
+   },
+   "peak_vs_offpeak": {
+    "raid_peak_avg_copper": 4706,
+    "offpeak_avg_copper": 4844,
+    "peak_to_offpeak_ratio": 0.971,
+    "peak_premium_pct": -2.9,
+    "tue_reset_avg_copper": 4474,
+    "midweek_avg_copper": 4664,
+    "reset_vs_midweek_ratio": 0.959,
+    "reset_vs_midweek_pct": -4.1
+   },
+   "trend_7d_pct": -8.64,
+   "trend_14d_pct": 13.64,
+   "trend_30d_pct": null,
+   "volatility_iqr_pct": 10.4,
+   "p25_copper": 4434,
+   "p50_copper": 4499,
+   "p75_copper": 4900,
+   "min_copper": 4417,
+   "max_copper": 7300,
+   "est_daily_volume": 116.33,
+   "best_buy_window": "Fri raid peak (dip listing)",
+   "best_sell_window": "Sun daytime (10 AM-6 PM CT)",
+   "overnight_window": {
+    "late_night_avg_copper": 4782,
+    "daytime_avg_copper": 4820,
+    "morning_avg_copper": 4992,
+    "late_night_vs_daytime_pct": -0.8,
+    "samples": {
+     "late_night": 44,
+     "daytime": 127,
+     "morning": 47
+    }
+   }
   }
  },
  "overnight_candidates": {
-  "generated_at_ct": "2026-12-27 18:36 CST",
+  "generated_at_ct": "2026-12-27 18:50 CST",
   "buy_window_ct": "10:00 PM\u20132:00 AM CT",
   "sell_window_ct": "Morning/Prime 10 AM\u20137 PM CT (Tue 9:00 AM CT reset)",
   "bankroll_g": 250,
@@ -13982,29 +15230,29 @@
     "fits_overnight_budget": true
    },
    {
-    "item_id": 250955,
-    "item_name": "Potion of Beast Slaying",
-    "category": "consumables",
-    "is_commodity": true,
-    "buy_max_copper": 1100,
-    "relist_target_copper": 3014,
-    "buy_max_g": 0.11,
-    "relist_target_g": 0.3,
-    "suggested_qty": 21,
-    "max_budget_g": 2.31,
-    "est_net_profit_g": 3.7,
-    "est_net_roi_pct": 160.3,
-    "relist_duration": "12h",
-    "best_sell_window_ct": "Morning/Prime 10 AM\u20137 PM CT",
-    "discount_vs_baseline_pct": 64.2,
+    "item_id": 34087,
+    "item_name": "Green Winter Clothes",
+    "category": "cloth_leather",
+    "is_commodity": false,
+    "buy_max_copper": 16999,
+    "relist_target_copper": 46962,
+    "buy_max_g": 1.7,
+    "relist_target_g": 4.7,
+    "suggested_qty": 7,
+    "max_budget_g": 11.9,
+    "est_net_profit_g": 19.33,
+    "est_net_roi_pct": 162.5,
+    "relist_duration": "24h",
+    "best_sell_window_ct": "Tue 9:00 AM\u201312:00 PM CT reset",
+    "discount_vs_baseline_pct": 65.2,
     "baseline_source": "14d_median",
-    "sold_per_day": 2519.3,
-    "total_qty": 1965,
-    "auction_count": 65,
-    "overnight_dip_pct": null,
-    "confidence": "high",
-    "score": 92.6,
-    "reason": "64% below 14d med \u00b7 2519/d \u00b7 thin 21u dip \u00b7 7d -11% caution",
+    "sold_per_day": 198.0,
+    "total_qty": 83,
+    "auction_count": 83,
+    "overnight_dip_pct": -25.3,
+    "confidence": "medium",
+    "score": 96.3,
+    "reason": "65% below 14d med \u00b7 198/d \u00b7 night -25.3% vs day \u00b7 thin 7u dip",
     "fits_overnight_budget": true
    },
    {
@@ -14024,39 +15272,13 @@
     "best_sell_window_ct": "Morning/Prime 10 AM\u20137 PM CT",
     "discount_vs_baseline_pct": 50.5,
     "baseline_source": "14d_median",
-    "sold_per_day": null,
+    "sold_per_day": 3702.3,
     "total_qty": 9548,
     "auction_count": 150,
     "overnight_dip_pct": -0.9,
-    "confidence": "medium",
-    "score": 92.2,
-    "reason": "50% below 14d med \u00b7 thin 533u dip",
-    "fits_overnight_budget": true
-   },
-   {
-    "item_id": 213548,
-    "item_name": "Scroll of Liminal Passage",
-    "category": "consumables",
-    "is_commodity": true,
-    "buy_max_copper": 1000,
-    "relist_target_copper": 1469,
-    "buy_max_g": 0.1,
-    "relist_target_g": 0.15,
-    "suggested_qty": 74,
-    "max_budget_g": 7.4,
-    "est_net_profit_g": 2.93,
-    "est_net_roi_pct": 39.6,
-    "relist_duration": "12h",
-    "best_sell_window_ct": "Morning/Prime 10 AM\u20137 PM CT",
-    "discount_vs_baseline_pct": 33.3,
-    "baseline_source": "14d_median",
-    "sold_per_day": 1554.2,
-    "total_qty": 658,
-    "auction_count": 71,
-    "overnight_dip_pct": null,
     "confidence": "high",
-    "score": 89.4,
-    "reason": "33% below 14d med \u00b7 1554/d \u00b7 thin 74u dip",
+    "score": 96.3,
+    "reason": "50% below 14d med \u00b7 3702/d \u00b7 thin 533u dip",
     "fits_overnight_budget": true
    },
    {
@@ -14079,10 +15301,36 @@
     "sold_per_day": 875.2,
     "total_qty": 292,
     "auction_count": 85,
-    "overnight_dip_pct": null,
+    "overnight_dip_pct": -8.9,
     "confidence": "high",
-    "score": 88.8,
-    "reason": "68% below 14d med \u00b7 875/d \u00b7 thin 8u dip",
+    "score": 95.9,
+    "reason": "68% below 14d med \u00b7 875/d \u00b7 night -8.9% vs day \u00b7 thin 8u dip \u00b7 7d -20% caution",
+    "fits_overnight_budget": true
+   },
+   {
+    "item_id": 250955,
+    "item_name": "Potion of Beast Slaying",
+    "category": "consumables",
+    "is_commodity": true,
+    "buy_max_copper": 1100,
+    "relist_target_copper": 3014,
+    "buy_max_g": 0.11,
+    "relist_target_g": 0.3,
+    "suggested_qty": 21,
+    "max_budget_g": 2.31,
+    "est_net_profit_g": 3.7,
+    "est_net_roi_pct": 160.3,
+    "relist_duration": "24h",
+    "best_sell_window_ct": "Raid Peak 7 PM\u20131 AM CT",
+    "discount_vs_baseline_pct": 64.2,
+    "baseline_source": "14d_median",
+    "sold_per_day": 2519.3,
+    "total_qty": 1965,
+    "auction_count": 65,
+    "overnight_dip_pct": -2.3,
+    "confidence": "high",
+    "score": 94.4,
+    "reason": "64% below 14d med \u00b7 2519/d \u00b7 night -2.3% vs day \u00b7 thin 21u dip",
     "fits_overnight_budget": true
    },
    {
@@ -14098,17 +15346,17 @@
     "max_budget_g": 31.07,
     "est_net_profit_g": 20.49,
     "est_net_roi_pct": 66.0,
-    "relist_duration": "24h",
+    "relist_duration": "12h",
     "best_sell_window_ct": "Morning/Prime 10 AM\u20137 PM CT",
     "discount_vs_baseline_pct": 45.0,
     "baseline_source": "14d_median",
     "sold_per_day": 75.5,
     "total_qty": 181,
     "auction_count": 181,
-    "overnight_dip_pct": null,
+    "overnight_dip_pct": -35.5,
     "confidence": "medium",
-    "score": 85.9,
-    "reason": "45% below 14d med \u00b7 75/d \u00b7 thin 12u dip",
+    "score": 93.9,
+    "reason": "45% below 14d med \u00b7 75/d \u00b7 night -35.5% vs day \u00b7 thin 12u dip",
     "fits_overnight_budget": true
    },
    {
@@ -14124,17 +15372,17 @@
     "max_budget_g": 17.6,
     "est_net_profit_g": 23.45,
     "est_net_roi_pct": 133.3,
-    "relist_duration": "24h",
+    "relist_duration": "12h",
     "best_sell_window_ct": "Morning/Prime 10 AM\u20137 PM CT",
     "discount_vs_baseline_pct": 64.9,
     "baseline_source": "14d_median",
     "sold_per_day": 85.4,
     "total_qty": 112,
     "auction_count": 112,
-    "overnight_dip_pct": null,
+    "overnight_dip_pct": -13.6,
     "confidence": "medium",
-    "score": 85.6,
-    "reason": "65% below 14d med \u00b7 85/d \u00b7 thin 11u dip",
+    "score": 93.6,
+    "reason": "65% below 14d med \u00b7 85/d \u00b7 night -13.6% vs day \u00b7 thin 11u dip \u00b7 7d -23% caution",
     "fits_overnight_budget": true
    },
    {
@@ -14150,17 +15398,17 @@
     "max_budget_g": 1.3,
     "est_net_profit_g": 0.77,
     "est_net_roi_pct": 59.3,
-    "relist_duration": "12h",
-    "best_sell_window_ct": "Morning/Prime 10 AM\u20137 PM CT",
+    "relist_duration": "24h",
+    "best_sell_window_ct": "Tue 9:00 AM\u201312:00 PM CT reset",
     "discount_vs_baseline_pct": 41.6,
     "baseline_source": "14d_median",
     "sold_per_day": 3106.7,
     "total_qty": 1530,
     "auction_count": 395,
-    "overnight_dip_pct": null,
+    "overnight_dip_pct": -16.8,
     "confidence": "high",
-    "score": 84.3,
-    "reason": "42% below 14d med \u00b7 3107/d \u00b7 thin 26u dip",
+    "score": 92.3,
+    "reason": "42% below 14d med \u00b7 3107/d \u00b7 night -16.8% vs day \u00b7 thin 26u dip",
     "fits_overnight_budget": true
    },
    {
@@ -14183,10 +15431,88 @@
     "sold_per_day": 1191.8,
     "total_qty": 1327,
     "auction_count": 421,
-    "overnight_dip_pct": null,
+    "overnight_dip_pct": -23.4,
     "confidence": "high",
-    "score": 84.0,
-    "reason": "85% below 14d med \u00b7 1192/d \u00b7 thin 22u dip",
+    "score": 92.0,
+    "reason": "85% below 14d med \u00b7 1192/d \u00b7 night -23.4% vs day \u00b7 thin 22u dip \u00b7 7d -25% caution",
+    "fits_overnight_budget": true
+   },
+   {
+    "item_id": 213548,
+    "item_name": "Scroll of Liminal Passage",
+    "category": "consumables",
+    "is_commodity": true,
+    "buy_max_copper": 1000,
+    "relist_target_copper": 1469,
+    "buy_max_g": 0.1,
+    "relist_target_g": 0.15,
+    "suggested_qty": 74,
+    "max_budget_g": 7.4,
+    "est_net_profit_g": 2.93,
+    "est_net_roi_pct": 39.6,
+    "relist_duration": "12h",
+    "best_sell_window_ct": "Morning/Prime 10 AM\u20137 PM CT",
+    "discount_vs_baseline_pct": 33.3,
+    "baseline_source": "14d_median",
+    "sold_per_day": 1554.2,
+    "total_qty": 658,
+    "auction_count": 71,
+    "overnight_dip_pct": -2.5,
+    "confidence": "high",
+    "score": 91.4,
+    "reason": "33% below 14d med \u00b7 1554/d \u00b7 night -2.5% vs day \u00b7 thin 74u dip",
+    "fits_overnight_budget": true
+   },
+   {
+    "item_id": 248682,
+    "item_name": "Waylaid Crate: Apprentice Herbs",
+    "category": "consumables",
+    "is_commodity": true,
+    "buy_max_copper": 1391,
+    "relist_target_copper": 2562,
+    "buy_max_g": 0.14,
+    "relist_target_g": 0.26,
+    "suggested_qty": 5,
+    "max_budget_g": 0.7,
+    "est_net_profit_g": 0.52,
+    "est_net_roi_pct": 75.0,
+    "relist_duration": "12h",
+    "best_sell_window_ct": "Morning/Prime 10 AM\u20137 PM CT",
+    "discount_vs_baseline_pct": 61.3,
+    "baseline_source": "14d_median",
+    "sold_per_day": 688.9,
+    "total_qty": 551,
+    "auction_count": 220,
+    "overnight_dip_pct": -26.3,
+    "confidence": "high",
+    "score": 88.9,
+    "reason": "61% below 14d med \u00b7 689/d \u00b7 night -26.3% vs day \u00b7 thin 5u dip",
+    "fits_overnight_budget": true
+   },
+   {
+    "item_id": 9863,
+    "item_name": "Archer's Shoulderpads",
+    "category": "cloth_leather",
+    "is_commodity": false,
+    "buy_max_copper": 3207,
+    "relist_target_copper": 9604,
+    "buy_max_g": 0.32,
+    "relist_target_g": 0.96,
+    "suggested_qty": 14,
+    "max_budget_g": 4.49,
+    "est_net_profit_g": 8.28,
+    "est_net_roi_pct": 184.5,
+    "relist_duration": "24h",
+    "best_sell_window_ct": "Tue 9:00 AM\u201312:00 PM CT reset",
+    "discount_vs_baseline_pct": 72.0,
+    "baseline_source": "14d_median",
+    "sold_per_day": 56.5,
+    "total_qty": 101,
+    "auction_count": 101,
+    "overnight_dip_pct": -6.5,
+    "confidence": "medium",
+    "score": 86.9,
+    "reason": "72% below 14d med \u00b7 57/d \u00b7 night -6.5% vs day \u00b7 thin 14u dip",
     "fits_overnight_budget": true
    },
    {
@@ -14216,107 +15542,29 @@
     "fits_overnight_budget": true
    },
    {
-    "item_id": 4235,
-    "item_name": "Heavy Hide",
-    "category": "cloth_leather",
+    "item_id": 262888,
+    "item_name": "Sealed Journeyman's Writ",
+    "category": "consumables",
     "is_commodity": true,
-    "buy_max_copper": 600,
-    "relist_target_copper": 862,
-    "buy_max_g": 0.06,
-    "relist_target_g": 0.09,
-    "suggested_qty": 49,
-    "max_budget_g": 2.94,
-    "est_net_profit_g": 1.07,
-    "est_net_roi_pct": 36.5,
-    "relist_duration": "12h",
-    "best_sell_window_ct": "Morning/Prime 10 AM\u20137 PM CT",
-    "discount_vs_baseline_pct": 31.8,
+    "buy_max_copper": 300,
+    "relist_target_copper": 727,
+    "buy_max_g": 0.03,
+    "relist_target_g": 0.07,
+    "suggested_qty": 15,
+    "max_budget_g": 0.45,
+    "est_net_profit_g": 0.59,
+    "est_net_roi_pct": 130.2,
+    "relist_duration": "24h",
+    "best_sell_window_ct": "Tue 9:00 AM\u201312:00 PM CT reset",
+    "discount_vs_baseline_pct": 59.9,
     "baseline_source": "14d_median",
-    "sold_per_day": 2878.9,
-    "total_qty": 1352,
-    "auction_count": 419,
-    "overnight_dip_pct": null,
+    "sold_per_day": 2426.8,
+    "total_qty": 4046,
+    "auction_count": 201,
+    "overnight_dip_pct": 0.6,
     "confidence": "high",
-    "score": 83.5,
-    "reason": "32% below 14d med \u00b7 2879/d \u00b7 thin 49u dip \u00b7 7d -16% caution",
-    "fits_overnight_budget": true
-   },
-   {
-    "item_id": 6586,
-    "item_name": "Scouting Gloves",
-    "category": "cloth_leather",
-    "is_commodity": false,
-    "buy_max_copper": 798,
-    "relist_target_copper": 6007,
-    "buy_max_g": 0.08,
-    "relist_target_g": 0.6,
-    "suggested_qty": 12,
-    "max_budget_g": 0.96,
-    "est_net_profit_g": 5.89,
-    "est_net_roi_pct": 615.1,
-    "relist_duration": "12h",
-    "best_sell_window_ct": "Morning/Prime 10 AM\u20137 PM CT",
-    "discount_vs_baseline_pct": 89.2,
-    "baseline_source": "14d_median",
-    "sold_per_day": 134.9,
-    "total_qty": 111,
-    "auction_count": 111,
-    "overnight_dip_pct": null,
-    "confidence": "medium",
-    "score": 82.9,
-    "reason": "89% below 14d med \u00b7 135/d \u00b7 thin 12u dip",
-    "fits_overnight_budget": true
-   },
-   {
-    "item_id": 7444,
-    "item_name": "Sentinel Boots",
-    "category": "cloth_leather",
-    "is_commodity": false,
-    "buy_max_copper": 3396,
-    "relist_target_copper": 9604,
-    "buy_max_g": 0.34,
-    "relist_target_g": 0.96,
-    "suggested_qty": 16,
-    "max_budget_g": 5.43,
-    "est_net_profit_g": 9.16,
-    "est_net_roi_pct": 168.7,
-    "relist_duration": "24h",
-    "best_sell_window_ct": "Morning/Prime 10 AM\u20137 PM CT",
-    "discount_vs_baseline_pct": 66.3,
-    "baseline_source": "14d_median",
-    "sold_per_day": 65.1,
-    "total_qty": 89,
-    "auction_count": 89,
-    "overnight_dip_pct": null,
-    "confidence": "medium",
-    "score": 81.8,
-    "reason": "66% below 14d med \u00b7 65/d",
-    "fits_overnight_budget": true
-   },
-   {
-    "item_id": 9863,
-    "item_name": "Archer's Shoulderpads",
-    "category": "cloth_leather",
-    "is_commodity": false,
-    "buy_max_copper": 3207,
-    "relist_target_copper": 9604,
-    "buy_max_g": 0.32,
-    "relist_target_g": 0.96,
-    "suggested_qty": 14,
-    "max_budget_g": 4.49,
-    "est_net_profit_g": 8.28,
-    "est_net_roi_pct": 184.5,
-    "relist_duration": "24h",
-    "best_sell_window_ct": "Morning/Prime 10 AM\u20137 PM CT",
-    "discount_vs_baseline_pct": 72.0,
-    "baseline_source": "14d_median",
-    "sold_per_day": 56.5,
-    "total_qty": 101,
-    "auction_count": 101,
-    "overnight_dip_pct": null,
-    "confidence": "medium",
-    "score": 81.7,
-    "reason": "72% below 14d med \u00b7 57/d \u00b7 thin 14u dip",
+    "score": 83.2,
+    "reason": "60% below 14d med \u00b7 2427/d \u00b7 thin 15u dip \u00b7 7d -24% caution",
     "fits_overnight_budget": true
    }
   ],
@@ -14329,25 +15577,11 @@
     "reason": "buyout wall: 67 units (69% of supply) within 5% of min"
    },
    {
-    "item_name": "Dervish Spaulders",
-    "item_id": 7415,
-    "category": "cloth_leather",
+    "item_name": "Wastewander Water Pouch",
+    "item_id": 8483,
+    "category": "other",
     "flag": "falling knife",
-    "reason": "falling knife: 7d trend -39.4% without rebound confirmation"
-   },
-   {
-    "item_name": "Green Winter Clothes",
-    "item_id": 34087,
-    "category": "cloth_leather",
-    "flag": "falling knife",
-    "reason": "falling knife: 7d trend -37.7% without rebound confirmation"
-   },
-   {
-    "item_name": "Sealed Journeyman's Writ",
-    "item_id": 262888,
-    "category": "consumables",
-    "flag": "falling knife",
-    "reason": "falling knife: 7d trend -41.0% without rebound confirmation"
+    "reason": "falling knife: 7d trend -42.1% without rebound confirmation"
    },
    {
     "item_name": "Egg Nog",
@@ -14355,27 +15589,41 @@
     "category": "other",
     "flag": "wall",
     "reason": "buyout wall: 177 units (75% of supply) within 5% of min"
+   },
+   {
+    "item_name": "Greater Mender's Potion",
+    "item_id": 250947,
+    "category": "consumables",
+    "flag": "wall",
+    "reason": "outlier 82% discount (>60%) without p25/14d confirmation"
+   },
+   {
+    "item_name": "Dig Rat",
+    "item_id": 5051,
+    "category": "other",
+    "flag": "wall",
+    "reason": "outlier 77% discount (>60%) without p25/14d confirmation"
    }
   ],
   "stats": {
    "items_screened": 7564,
-   "candidates_found": 108,
+   "candidates_found": 109,
    "candidates_returned": 15,
    "rejected_count": 723,
    "rejection_reasons": {
-    "illiquid": 456,
+    "illiquid": 457,
     "wall": 254,
-    "falling knife": 6,
-    "deposit risk": 5,
+    "deposit risk": 6,
+    "falling knife": 4,
     "over bankroll": 2
    },
-   "has_history_baselines_count": 108,
-   "with_cycle_metrics_count": 5,
+   "has_history_baselines_count": 109,
+   "with_cycle_metrics_count": 16,
    "history_days_count": 7,
    "per_item_cap_g": 55.0,
    "overnight_allocation_g": 150.0,
    "source_mode": "bnet_full_ah",
-   "hourly_histories_fetched": 10
+   "hourly_histories_fetched": 26
   }
  },
  "cooldown_margins": {
@@ -39531,7 +40779,17 @@
   "crafting.engineering",
   "crafting.cooking",
   "movers.h24",
-  "movers.d7"
+  "movers.d7",
+  "history.flask_distilled_wisdom",
+  "history.flask_natural_swiftness",
+  "history.flask_natural_precision",
+  "history.flask_natural_aggression",
+  "history.flask_natural_accuracy",
+  "cycle_metrics.flask_distilled_wisdom",
+  "cycle_metrics.flask_natural_swiftness",
+  "cycle_metrics.flask_natural_precision",
+  "cycle_metrics.flask_natural_aggression",
+  "cycle_metrics.flask_natural_accuracy"
  ],
  "as_of_ct": "2026-12-27 18:16 CST"
 }

@@ -1333,7 +1333,7 @@
   "name": "Grave Moss",
   "category": "herbs",
   "quality": "COMMON",
-  "vendor_sell": null,
+  "vendor_sell": 25,
   "source": "forever_ah"
  },
  "3371": {
@@ -12323,7 +12323,7 @@
   "name": "Sealed Artisan's Writ",
   "category": "consumables",
   "quality": "RARE",
-  "vendor_sell": null,
+  "vendor_sell": 0,
   "source": "forever_ah"
  },
  "263509": {
