@@ -279,6 +279,13 @@
   "vendor_sell": null,
   "source": "forever_ah_mover"
  },
+ "1315": {
+  "name": "Lei of Lilies",
+  "category": "other",
+  "quality": "EPIC",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "1357": {
   "name": "Captain Sander's Treasure Map",
   "category": "other",
@@ -356,10 +363,24 @@
   "vendor_sell": null,
   "source": "forever_ah"
  },
+ "1483": {
+  "name": "Face Smasher",
+  "category": "other",
+  "quality": "RARE",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "1529": {
   "name": "Jade",
   "category": "other",
   "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "1602": {
+  "name": "Sickle Axe",
+  "category": "other",
+  "quality": "RARE",
   "vendor_sell": null,
   "source": "forever_ah"
  },
@@ -488,6 +509,13 @@
   "quality": "Uncommon",
   "vendor_sell": 323,
   "source": "bnet_classic1x"
+ },
+ "2236": {
+  "name": "Blackfang",
+  "category": "other",
+  "quality": "RARE",
+  "vendor_sell": null,
+  "source": "forever_ah"
  },
  "2251": {
   "name": "Gooey Spider Leg",
@@ -2336,6 +2364,13 @@
   "quality": "COMMON",
   "vendor_sell": null,
   "source": "forever_ah_craft"
+ },
+ "4379": {
+  "name": "Silver-plated Shotgun",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
  },
  "4381": {
   "name": "Minor Recombobulator",
@@ -4295,6 +4330,13 @@
   "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": 4296,
+  "source": "forever_ah"
+ },
+ "7545": {
+  "name": "Champion's Bracers",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
   "source": "forever_ah"
  },
  "7553": {
@@ -6589,9 +6631,9 @@
  "11965": {
   "name": "Quartz Ring",
   "category": "other",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 464,
-  "source": "bnet_classic1x"
+  "source": "forever_ah"
  },
  "11967": {
   "name": "Zircon Band",
@@ -7426,6 +7468,13 @@
   "vendor_sell": null,
   "source": "forever_ah"
  },
+ "12975": {
+  "name": "Prospector Axe",
+  "category": "other",
+  "quality": "RARE",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "12977": {
   "name": "Magefist Gloves",
   "category": "cloth_leather",
@@ -7590,6 +7639,13 @@
  "13063": {
   "name": "Starfaller",
   "category": "other",
+  "quality": "RARE",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "13070": {
+  "name": "Sapphiron's Scale Boots",
+  "category": "cloth_leather",
   "quality": "RARE",
   "vendor_sell": null,
   "source": "forever_ah"
@@ -8553,6 +8609,13 @@
   "vendor_sell": null,
   "source": "forever_ah"
  },
+ "14906": {
+  "name": "Brutish Belt",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "14920": {
   "name": "Jade Legplates",
   "category": "other",
@@ -8626,9 +8689,9 @@
  "15018": {
   "name": "Lupine Vest",
   "category": "cloth_leather",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 706,
-  "source": "bnet_classic1x"
+  "source": "forever_ah"
  },
  "15047": {
   "name": "Red Dragonscale Breastplate",
@@ -12389,6 +12452,13 @@
   "vendor_sell": null,
   "source": "forever_ah"
  },
+ "254128": {
+  "name": "Pattern: Ghostweave Mantle",
+  "category": "recipes",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "254132": {
   "name": "Pattern: Earthenweave Cuffs",
   "category": "recipes",
@@ -13452,6 +13522,13 @@
   "quality": "COMMON",
   "vendor_sell": null,
   "source": "forever_ah_craft"
+ },
+ "271675": {
+  "name": "Grove Scoundrel's Shirt",
+  "category": "other",
+  "quality": "COMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
  },
  "273050": {
   "name": "Blackmaw Pouch",
