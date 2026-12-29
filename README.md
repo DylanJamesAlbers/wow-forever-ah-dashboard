@@ -509,6 +509,28 @@ than 10 resolved outcomes are flagged low sample. `verify.py` checks counts (hit
 resolved + pending/expired/open = total; groups sum to the total; scorecard call count matches), rates in 0–100,
 ROI ≥ −100%, ordered quartiles and no NaN.
 
+### Honest flip backtest (`scripts/flip_backtest.py`, `scripts/honest_grade.py`)
+
+Profitability audit, phase 1 (measure only; run by hand, not by the workflow): `python3 scripts/flip_backtest.py`
+(offline, deterministic, ~25 s) writes `data/flip_backtest.json` and prints a summary; the build renders a compact
+**Honest backtest** panel on the Stats tab from it (skipped while the file is missing).
+
+- **Walk-forward replay** of the current deterministic logic: every past UTC day (and every Battle.net scan) is
+  rebuilt from data up to that point only and run through the live functions (screener → quant → Trap Shield →
+  long-run trends → pure-flip gate → rule-based brief → `build_dashboard.select_plan`, the same plan-card selection
+  and sizing the page renders). The Forever AH history lacks some live inputs, so they are synthesized and listed
+  under `approx` in the output (snapshot min = (lowest + p10) / 2, synthetic order book, sold/day = 1.76 × listed
+  quantity, market value = 7-day mean p10, daily instead of hourly cycle data). Gemini picks and live deals cannot be
+  replayed; they are graded only as **actual picks** (every recorded `latest.json` / `gemini_analysis.json` in git,
+  entry at the commit time, repeats within the hold window deduplicated; cooldown crafts excluded and counted).
+- **Honest grade** (`honest_grade.grade`, shared with the scorecard in phase 2): filled only from listings at or
+  under the buy price that day (partial fills); sold only on window days whose *lowest* price held at or above the
+  relist on ≥ 2 scans/days, up to the units-decline sold/day × held days (a touch never counts); net after the 5%
+  cut and deposits (60% of the vendor price per expired 24h listing; unknown vendor price → the category's p75
+  vendor/price ratio × buy); unsold units marked to the end-of-window lowest. Battle.net scans grade with
+  confidence *high*, the Forever AH daily lowest (an all-day minimum) *low*; a sensitivity block re-grades with a
+  scan-equivalent Forever AH low and without deposits.
+
 ## Automation (GitHub Actions)
 
 `.github/workflows/update-ah.yml` runs at 14:00 and 23:00 UTC (8 AM / 5 PM CT in winter) and on demand, then commits
