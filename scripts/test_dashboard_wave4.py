@@ -30,6 +30,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import bnet_ah  # noqa: E402
 import build_dashboard as bd  # noqa: E402
+import flip_setups  # noqa: E402
 import highlights  # noqa: E402
 import quant_engine as qe  # noqa: E402
 import test_quant_engine as tqe  # noqa: E402
@@ -140,7 +141,7 @@ class TestPageStructure(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         d, a, sc, hist = real_inputs()
-        cls.page, cls.drawer = bd.build_page(d, a, sc, hist)
+        cls.page, cls.drawer = bd.build_page(d, a, sc, hist, track=flip_setups.proven_table())  # picks render as PROVEN (gate: own tests)
         cls.d = d
 
     def test_budget_pills_default_250_and_documented(self):

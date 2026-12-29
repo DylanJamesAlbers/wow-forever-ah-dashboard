@@ -21,6 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import analyze_with_gemini  # noqa: E402
 import bnet_ah  # noqa: E402
 import build_dashboard  # noqa: E402
+import flip_setups  # noqa: E402
 import highlights  # noqa: E402
 import pure_flip  # noqa: E402
 import quant_engine  # noqa: E402
@@ -591,6 +592,10 @@ class TestGeminiIntegration(unittest.TestCase):
 
 
 class TestScorecardRealisticGrading(unittest.TestCase):
+    """Phase 2 replaced the touch-based grade with the honest one (test_flip_phase2.TestHonestScorecard covers the fair
+    win / loss rules): a touch of the target -- listing median or realistic price -- is never a hit by itself; old touch
+    grades are kept, labelled, under legacy_touch. These keep the observation-tracking checks."""
+
     def call(self, **kw) -> dict:
         c = {"call_id": "x", "category": "flip", "item_id": 250955, "item_name": "Potion of Beast Slaying",
              "max_buy_copper": 1300, "target_sell_copper": 3000, "status": "open", "ever_hit_buy": True,
@@ -603,29 +608,37 @@ class TestScorecardRealisticGrading(unittest.TestCase):
         return {"expanded_market": [{"item_id": 250955, "name": "Potion of Beast Slaying", "price": price,
                                      "median_unit": median, "p10_unit": p10 or price, "min_unit": mn or price}]}
 
+    def grade(self, sc, latest):
+        import honest_grade  # noqa: PLC0415
+        return scorecard.grade_open_calls(sc, latest, now=NOW, market=honest_grade.Market({}, {}), vendor={})
+
     def test_median_touch_is_not_a_hit(self):
         sc = {"calls": [self.call()]}
-        scorecard.grade_open_calls(sc, self.latest(price=1300, median=5000), now=NOW)
+        self.grade(sc, self.latest(price=1300, median=5000))
         c = sc["calls"][0]
         self.assertEqual(c["status"], "open")
         self.assertEqual(c["max_observed_copper"], 5000)  # raw high kept for transparency
         self.assertEqual(c["max_realistic_after_buy_copper"], 1300)
-        self.assertEqual(c["grading"], scorecard.REALISTIC_GRADING)
+        self.assertEqual(c["grading"], scorecard.HONEST_GRADING)
 
-    def test_realistic_price_reaching_target_is_a_hit(self):
+    def test_realistic_touch_alone_is_not_a_hit(self):
+        """Replaced behaviour: the old grader called this a hit (realistic price >= target once)."""
         sc = {"calls": [self.call()]}
-        scorecard.grade_open_calls(sc, self.latest(price=3050, median=3100, p10=3050, mn=2990), now=NOW)
+        self.grade(sc, self.latest(price=3050, median=3100, p10=3050, mn=2990))
         c = sc["calls"][0]
-        self.assertEqual((c["status"], c["grade_reason"]), ("hit", "target_hit"))
+        self.assertNotEqual(c["status"], "hit")
+        self.assertEqual(c["max_realistic_after_buy_copper"], 3050)
 
-    def test_historical_median_hits_are_annotated_not_rewritten(self):
+    def test_historical_touch_hits_are_kept_as_legacy(self):
+        """Replaced behaviour: old touch hits are no longer kept as hits; they move to legacy_touch (labelled)."""
         old = self.call(status="hit", grade_reason="target_hit", last_price_copper=1300, max_observed_copper=5000,
                         theoretical_net_roi_pct=119.2)
         sc = {"calls": [old]}
-        scorecard.grade_open_calls(sc, self.latest(price=1300, median=5000), now=NOW)
+        self.grade(sc, self.latest(price=1300, median=5000))
         c = sc["calls"][0]
-        self.assertEqual((c["status"], c["theoretical_net_roi_pct"]), ("hit", 119.2))
-        self.assertTrue(c["median_touch_suspect"])
+        self.assertEqual((c["legacy_touch"]["status"], c["legacy_touch"]["theoretical_net_roi_pct"]), ("hit", 119.2))
+        self.assertTrue(c["legacy_touch"]["median_touch_suspect"])
+        self.assertNotEqual(c["status"], "hit")
         self.assertEqual(scorecard.compute_summary(sc["calls"])["median_touch_suspect_hits"], 1)
 
 
@@ -665,7 +678,7 @@ class TestTrapShieldUi(unittest.TestCase):
         d = self.latest()
         a = {"status": "live", "market_verdict": {"top_play_now": "Test"}, "overnight_buy_before_bed": [],
              "flip_candidates": [{"item": "Snickerfang Jowl", "buy_below": "0.09g", "target_sell": "0.17g"}]}
-        page = build_dashboard.build_html(d, a, {})
+        page = build_dashboard.build_html(d, a, {}, track=flip_setups.proven_table())  # rows render as PROVEN picks
         self.assertIn("✓ Trap-checked", page)
         self.assertIn("⚠ volatility", page)
         self.assertIn("wall 40u / 12.5g below target", page)

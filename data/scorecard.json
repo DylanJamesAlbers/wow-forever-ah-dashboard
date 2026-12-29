@@ -1,7 +1,7 @@
 {
   "version": 2,
-  "updated_at_utc": "2026-12-29T13:49:40Z",
-  "updated_at_ct": "2026-12-29 07:49 CST",
+  "updated_at_utc": "2026-12-29T15:45:01Z",
+  "updated_at_ct": "2026-12-29 09:45 CST",
   "calls": [
     {
       "call_id": "77a0dfb90704",
@@ -26,10 +26,44 @@
       "ever_hit_buy": false,
       "last_price_copper": 400000,
       "last_checked_utc": "2026-12-21T21:54:49Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-21T21:54:49Z",
-      "grade_reason": "craft_target_hit",
-      "theoretical_net_roi_pct": 3354.5
+      "status": "expired",
+      "graded_at_utc": "2026-12-28T23:59:59Z",
+      "grade_reason": "never_fillable_at_buy",
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "craft_target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 3354.5,
+        "graded_at_utc": "2026-12-21T21:54:49Z",
+        "median_touch_suspect": false
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 168
+      }
     },
     {
       "call_id": "26929f5a1129",
@@ -55,11 +89,44 @@
       "last_price_copper": 256899,
       "last_checked_utc": "2026-12-28T22:11:54Z",
       "status": "expired",
-      "graded_at_utc": "2026-12-28T22:11:54Z",
-      "grade_reason": "never_reached_max_buy",
+      "graded_at_utc": "2026-12-28T23:59:59Z",
+      "grade_reason": "never_fillable_at_buy",
       "theoretical_net_roi_pct": null,
       "max_realistic_copper": 256899,
-      "grading": "realistic_v1"
+      "grading": "honest_v1",
+      "legacy_touch": {
+        "status": "expired",
+        "grade_reason": "never_reached_max_buy",
+        "grading": "realistic_v1",
+        "theoretical_net_roi_pct": null,
+        "graded_at_utc": "2026-12-28T22:11:54Z",
+        "median_touch_suspect": false
+      },
+      "honest": {
+        "fair": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 168
+      }
     },
     {
       "call_id": "4b0bffa63d2a",
@@ -84,11 +151,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 6549,
       "last_checked_utc": "2026-12-22T03:53:37Z",
-      "status": "miss",
-      "graded_at_utc": "2026-12-28T22:11:54Z",
-      "grade_reason": "expired_below_target",
-      "theoretical_net_roi_pct": 38.3,
-      "grading": "realistic_v1"
+      "status": "expired",
+      "graded_at_utc": "2026-12-28T23:59:59Z",
+      "grade_reason": "no_market_data",
+      "theoretical_net_roi_pct": null,
+      "grading": "honest_v1",
+      "legacy_touch": {
+        "status": "miss",
+        "grade_reason": "expired_below_target",
+        "grading": "realistic_v1",
+        "theoretical_net_roi_pct": 38.3,
+        "graded_at_utc": "2026-12-28T22:11:54Z",
+        "median_touch_suspect": false
+      },
+      "honest": {
+        "fair": {
+          "status": "unobserved",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "unobserved",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": null,
+        "unit": 1,
+        "hold_h": 168
+      }
     },
     {
       "call_id": "e59dd74a28fe",
@@ -113,10 +213,44 @@
       "ever_hit_buy": false,
       "last_price_copper": 43847,
       "last_checked_utc": "2026-12-21T21:54:49Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-21T21:54:49Z",
-      "grade_reason": "craft_target_hit",
-      "theoretical_net_roi_pct": 726.5
+      "status": "expired",
+      "graded_at_utc": "2026-12-28T23:59:59Z",
+      "grade_reason": "never_fillable_at_buy",
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "craft_target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 726.5,
+        "graded_at_utc": "2026-12-21T21:54:49Z",
+        "median_touch_suspect": false
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 168
+      }
     },
     {
       "call_id": "ea6d2571be9a",
@@ -141,10 +275,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 120000,
       "last_checked_utc": "2026-12-23T20:01:32Z",
-      "status": "miss",
-      "graded_at_utc": "2026-12-27T02:32:28Z",
-      "grade_reason": "expired_below_target",
-      "theoretical_net_roi_pct": -18.6
+      "status": "expired",
+      "graded_at_utc": "2026-12-26T23:59:59Z",
+      "grade_reason": "no_market_data",
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "miss",
+        "grade_reason": "expired_below_target",
+        "grading": "touch",
+        "theoretical_net_roi_pct": -18.6,
+        "graded_at_utc": "2026-12-27T02:32:28Z",
+        "median_touch_suspect": false
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "unobserved",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "unobserved",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": null,
+        "unit": 1,
+        "hold_h": 120
+      }
     },
     {
       "call_id": "f391383dadd6",
@@ -169,10 +337,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 5864,
       "last_checked_utc": "2026-12-21T21:54:49Z",
-      "status": "miss",
-      "graded_at_utc": "2026-12-27T02:32:28Z",
-      "grade_reason": "expired_below_target",
-      "theoretical_net_roi_pct": -14.3
+      "status": "expired",
+      "graded_at_utc": "2026-12-26T23:59:59Z",
+      "grade_reason": "no_market_data",
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "miss",
+        "grade_reason": "expired_below_target",
+        "grading": "touch",
+        "theoretical_net_roi_pct": -14.3,
+        "graded_at_utc": "2026-12-27T02:32:28Z",
+        "median_touch_suspect": false
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "unobserved",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "unobserved",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": null,
+        "unit": 1,
+        "hold_h": 120
+      }
     },
     {
       "call_id": "12b93e7e0e14",
@@ -197,11 +399,44 @@
       "ever_hit_buy": false,
       "last_price_copper": 399899,
       "last_checked_utc": "2026-12-22T01:27:50Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-22T01:27:50Z",
-      "grade_reason": "craft_target_hit",
-      "theoretical_net_roi_pct": 3354.5,
-      "median_touch_suspect": true
+      "status": "expired",
+      "graded_at_utc": "2026-12-23T23:59:59Z",
+      "grade_reason": "never_fillable_at_buy",
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "craft_target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 3354.5,
+        "graded_at_utc": "2026-12-22T01:27:50Z",
+        "median_touch_suspect": true
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "1ba08ef45ff7",
@@ -226,10 +461,44 @@
       "ever_hit_buy": false,
       "last_price_copper": 43847,
       "last_checked_utc": "2026-12-22T01:27:50Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-22T01:27:50Z",
-      "grade_reason": "craft_target_hit",
-      "theoretical_net_roi_pct": 726.5
+      "status": "expired",
+      "graded_at_utc": "2026-12-23T23:59:59Z",
+      "grade_reason": "never_fillable_at_buy",
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "craft_target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 726.5,
+        "graded_at_utc": "2026-12-22T01:27:50Z",
+        "median_touch_suspect": false
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "b98d954c9079",
@@ -255,9 +524,43 @@
       "last_price_copper": 294998,
       "last_checked_utc": "2026-12-24T03:15:24Z",
       "status": "expired",
-      "graded_at_utc": "2026-12-24T03:15:24Z",
-      "grade_reason": "never_reached_max_buy",
-      "theoretical_net_roi_pct": null
+      "graded_at_utc": "2026-12-23T23:59:59Z",
+      "grade_reason": "never_fillable_at_buy",
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "expired",
+        "grade_reason": "never_reached_max_buy",
+        "grading": "touch",
+        "theoretical_net_roi_pct": null,
+        "graded_at_utc": "2026-12-24T03:15:24Z",
+        "median_touch_suspect": false
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "817095f9ec6f",
@@ -283,9 +586,43 @@
       "last_price_copper": 12500,
       "last_checked_utc": "2026-12-28T00:38:00Z",
       "status": "expired",
-      "graded_at_utc": "2026-12-28T00:38:00Z",
-      "grade_reason": "never_reached_max_buy",
-      "theoretical_net_roi_pct": null
+      "graded_at_utc": "2026-12-27T23:59:59Z",
+      "grade_reason": "never_fillable_at_buy",
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "expired",
+        "grade_reason": "never_reached_max_buy",
+        "grading": "touch",
+        "theoretical_net_roi_pct": null,
+        "graded_at_utc": "2026-12-28T00:38:00Z",
+        "median_touch_suspect": false
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "graded",
+          "filled": 1,
+          "sold": 1,
+          "net_c": -575,
+          "dep_c": 3600,
+          "win": false,
+          "held_obs": 3
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 144
+      }
     },
     {
       "call_id": "c9e5df657581",
@@ -311,9 +648,43 @@
       "last_price_copper": 88799,
       "last_checked_utc": "2026-12-24T03:15:24Z",
       "status": "miss",
-      "graded_at_utc": "2026-12-24T03:15:24Z",
-      "grade_reason": "expired_below_target",
-      "theoretical_net_roi_pct": -21.5
+      "graded_at_utc": "2026-12-23T23:59:59Z",
+      "grade_reason": "honest_fair_loss",
+      "theoretical_net_roi_pct": -21.6,
+      "legacy_touch": {
+        "status": "miss",
+        "grade_reason": "expired_below_target",
+        "grading": "touch",
+        "theoretical_net_roi_pct": -21.5,
+        "graded_at_utc": "2026-12-24T03:15:24Z",
+        "median_touch_suspect": false
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "graded",
+          "filled": 1,
+          "sold": 0,
+          "net_c": -23200,
+          "dep_c": 1200,
+          "win": false,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "graded",
+          "filled": 1,
+          "sold": 0,
+          "net_c": -23200,
+          "dep_c": 1200,
+          "win": false,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "07c85c34d885",
@@ -338,11 +709,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 1400,
       "last_checked_utc": "2026-12-22T20:27:48Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-22T20:27:48Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 58.3,
-      "median_touch_suspect": true
+      "status": "expired",
+      "graded_at_utc": "2026-12-26T23:59:59Z",
+      "grade_reason": "never_fillable_at_buy",
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 58.3,
+        "graded_at_utc": "2026-12-22T20:27:48Z",
+        "median_touch_suspect": true
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "graded",
+          "filled": 1,
+          "sold": 0,
+          "net_c": -2310,
+          "dep_c": 3000,
+          "win": false,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 120
+      }
     },
     {
       "call_id": "69468510174e",
@@ -368,9 +772,43 @@
       "last_price_copper": 14999,
       "last_checked_utc": "2026-12-27T02:32:28Z",
       "status": "expired",
-      "graded_at_utc": "2026-12-27T02:32:28Z",
-      "grade_reason": "never_reached_max_buy",
-      "theoretical_net_roi_pct": null
+      "graded_at_utc": "2026-12-26T23:59:59Z",
+      "grade_reason": "never_fillable_at_buy",
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "expired",
+        "grade_reason": "never_reached_max_buy",
+        "grading": "touch",
+        "theoretical_net_roi_pct": null,
+        "graded_at_utc": "2026-12-27T02:32:28Z",
+        "median_touch_suspect": false
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "graded",
+          "filled": 1,
+          "sold": 1,
+          "net_c": -575,
+          "dep_c": 3600,
+          "win": false,
+          "held_obs": 2
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 120
+      }
     },
     {
       "call_id": "1cdde9e0db57",
@@ -396,9 +834,43 @@
       "last_price_copper": 71499,
       "last_checked_utc": "2026-12-25T02:59:41Z",
       "status": "miss",
-      "graded_at_utc": "2026-12-25T02:59:41Z",
-      "grade_reason": "stop_loss_25pct",
-      "theoretical_net_roi_pct": -36.8
+      "graded_at_utc": "2026-12-26T23:59:59Z",
+      "grade_reason": "honest_fair_loss",
+      "theoretical_net_roi_pct": -39.6,
+      "legacy_touch": {
+        "status": "miss",
+        "grade_reason": "stop_loss_25pct",
+        "grading": "touch",
+        "theoretical_net_roi_pct": -36.8,
+        "graded_at_utc": "2026-12-25T02:59:41Z",
+        "median_touch_suspect": false
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "graded",
+          "filled": 1,
+          "sold": 0,
+          "net_c": -42558,
+          "dep_c": 3000,
+          "win": false,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "graded",
+          "filled": 1,
+          "sold": 0,
+          "net_c": -42558,
+          "dep_c": 3000,
+          "win": false,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 120
+      }
     },
     {
       "call_id": "a4382f40c604",
@@ -423,11 +895,44 @@
       "ever_hit_buy": false,
       "last_price_copper": 399899,
       "last_checked_utc": "2026-12-22T01:49:06Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-22T01:49:06Z",
-      "grade_reason": "craft_target_hit",
-      "theoretical_net_roi_pct": 3899.0,
-      "median_touch_suspect": true
+      "status": "expired",
+      "graded_at_utc": "2026-12-26T23:59:59Z",
+      "grade_reason": "never_fillable_at_buy",
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "craft_target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 3899.0,
+        "graded_at_utc": "2026-12-22T01:49:06Z",
+        "median_touch_suspect": true
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 96
+      }
     },
     {
       "call_id": "c53427524087",
@@ -452,12 +957,45 @@
       "ever_hit_buy": false,
       "last_price_copper": 40000,
       "last_checked_utc": "2026-12-29T05:20:27Z",
-      "status": "expired",
-      "graded_at_utc": "2026-12-29T05:20:27Z",
-      "grade_reason": "never_reached_max_buy",
+      "status": "open",
+      "graded_at_utc": null,
+      "grade_reason": null,
       "theoretical_net_roi_pct": null,
       "max_realistic_copper": 40000,
-      "grading": "realistic_v1"
+      "grading": "honest_v1",
+      "legacy_touch": {
+        "status": "expired",
+        "grade_reason": "never_reached_max_buy",
+        "grading": "realistic_v1",
+        "theoretical_net_roi_pct": null,
+        "graded_at_utc": "2026-12-29T05:20:27Z",
+        "median_touch_suspect": false
+      },
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 168
+      }
     },
     {
       "call_id": "5f7bae8e955f",
@@ -483,9 +1021,43 @@
       "last_price_copper": 3083,
       "last_checked_utc": "2026-12-25T02:59:41Z",
       "status": "miss",
-      "graded_at_utc": "2026-12-25T02:59:41Z",
-      "grade_reason": "expired_below_target",
-      "theoretical_net_roi_pct": -24.9
+      "graded_at_utc": "2026-12-25T23:59:59Z",
+      "grade_reason": "honest_fair_loss",
+      "theoretical_net_roi_pct": -38.7,
+      "legacy_touch": {
+        "status": "miss",
+        "grade_reason": "expired_below_target",
+        "grading": "touch",
+        "theoretical_net_roi_pct": -24.9,
+        "graded_at_utc": "2026-12-25T02:59:41Z",
+        "median_touch_suspect": false
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "graded",
+          "filled": 1,
+          "sold": 0,
+          "net_c": -1508,
+          "dep_c": 180,
+          "win": false,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "graded",
+          "filled": 1,
+          "sold": 0,
+          "net_c": -1508,
+          "dep_c": 180,
+          "win": false,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 72
+      }
     },
     {
       "call_id": "93dec74b5820",
@@ -510,10 +1082,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 1252,
       "last_checked_utc": "2026-12-22T03:53:37Z",
-      "status": "miss",
-      "graded_at_utc": "2026-12-22T03:53:37Z",
-      "grade_reason": "stop_loss_25pct",
-      "theoretical_net_roi_pct": -98.3
+      "status": "expired",
+      "graded_at_utc": "2026-12-24T23:59:59Z",
+      "grade_reason": "never_fillable_at_buy",
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "miss",
+        "grade_reason": "stop_loss_25pct",
+        "grading": "touch",
+        "theoretical_net_roi_pct": -98.3,
+        "graded_at_utc": "2026-12-22T03:53:37Z",
+        "median_touch_suspect": false
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "9e67e8a51b7e",
@@ -538,10 +1144,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 18098,
       "last_checked_utc": "2026-12-22T01:49:06Z",
-      "status": "miss",
-      "graded_at_utc": "2026-12-27T02:32:28Z",
-      "grade_reason": "expired_below_target",
-      "theoretical_net_roi_pct": -5.0
+      "status": "expired",
+      "graded_at_utc": "2026-12-27T23:59:59Z",
+      "grade_reason": "never_fillable_at_buy",
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "miss",
+        "grade_reason": "expired_below_target",
+        "grading": "touch",
+        "theoretical_net_roi_pct": -5.0,
+        "graded_at_utc": "2026-12-27T02:32:28Z",
+        "median_touch_suspect": false
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 120
+      }
     },
     {
       "call_id": "399aefc339a9",
@@ -566,11 +1206,44 @@
       "ever_hit_buy": false,
       "last_price_copper": 390300,
       "last_checked_utc": "2026-12-22T03:53:37Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-22T03:53:37Z",
-      "grade_reason": "craft_target_hit",
-      "theoretical_net_roi_pct": 3899.0,
-      "median_touch_suspect": true
+      "status": "expired",
+      "graded_at_utc": "2026-12-26T23:59:59Z",
+      "grade_reason": "never_fillable_at_buy",
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "craft_target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 3899.0,
+        "graded_at_utc": "2026-12-22T03:53:37Z",
+        "median_touch_suspect": true
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 96
+      }
     },
     {
       "call_id": "4fa32b391d76",
@@ -595,11 +1268,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 3620,
       "last_checked_utc": "2026-12-22T03:53:37Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-22T03:53:37Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 53.7,
-      "median_touch_suspect": true
+      "status": "miss",
+      "graded_at_utc": "2026-12-24T23:59:59Z",
+      "grade_reason": "honest_fair_loss",
+      "theoretical_net_roi_pct": -51.9,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 53.7,
+        "graded_at_utc": "2026-12-22T03:53:37Z",
+        "median_touch_suspect": true
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "graded",
+          "filled": 1,
+          "sold": 0,
+          "net_c": -1766,
+          "dep_c": 1200,
+          "win": false,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "graded",
+          "filled": 1,
+          "sold": 0,
+          "net_c": -1766,
+          "dep_c": 1200,
+          "win": false,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "2e2cc381450d",
@@ -624,11 +1330,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 3497,
       "last_checked_utc": "2026-12-22T03:53:37Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-22T03:53:37Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 438.3,
-      "median_touch_suspect": true
+      "status": "miss",
+      "graded_at_utc": "2026-12-24T23:59:59Z",
+      "grade_reason": "honest_fair_loss",
+      "theoretical_net_roi_pct": -116.7,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 438.3,
+        "graded_at_utc": "2026-12-22T03:53:37Z",
+        "median_touch_suspect": true
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "graded",
+          "filled": 1,
+          "sold": 0,
+          "net_c": -1750,
+          "dep_c": 450,
+          "win": false,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "graded",
+          "filled": 1,
+          "sold": 0,
+          "net_c": -1750,
+          "dep_c": 450,
+          "win": false,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "a6dfdcea99b0",
@@ -653,11 +1392,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 3999,
       "last_checked_utc": "2026-12-22T06:07:25Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-22T06:07:25Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 113.8,
-      "median_touch_suspect": true
+      "status": "expired",
+      "graded_at_utc": "2026-12-27T23:59:59Z",
+      "grade_reason": "never_fillable_at_buy",
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 113.8,
+        "graded_at_utc": "2026-12-22T06:07:25Z",
+        "median_touch_suspect": true
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 120
+      }
     },
     {
       "call_id": "620d8cabfa14",
@@ -682,11 +1454,44 @@
       "ever_hit_buy": false,
       "last_price_copper": 382900,
       "last_checked_utc": "2026-12-22T06:07:25Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-22T06:07:25Z",
-      "grade_reason": "craft_target_hit",
-      "theoretical_net_roi_pct": 1811.3,
-      "median_touch_suspect": true
+      "status": "expired",
+      "graded_at_utc": "2026-12-24T23:59:59Z",
+      "grade_reason": "never_fillable_at_buy",
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "craft_target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 1811.3,
+        "graded_at_utc": "2026-12-22T06:07:25Z",
+        "median_touch_suspect": true
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "2a66411f4198",
@@ -711,11 +1516,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 500,
       "last_checked_utc": "2026-12-22T06:07:25Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-22T06:07:25Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 1515.0,
-      "median_touch_suspect": true
+      "status": "miss",
+      "graded_at_utc": "2026-12-24T23:59:59Z",
+      "grade_reason": "honest_fair_loss",
+      "theoretical_net_roi_pct": -90.0,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 1515.0,
+        "graded_at_utc": "2026-12-22T06:07:25Z",
+        "median_touch_suspect": true
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "graded",
+          "filled": 1,
+          "sold": 0,
+          "net_c": -450,
+          "dep_c": 150,
+          "win": false,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "graded",
+          "filled": 1,
+          "sold": 0,
+          "net_c": -450,
+          "dep_c": 150,
+          "win": false,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "3bbc0b1d5a8b",
@@ -740,11 +1578,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 4000,
       "last_checked_utc": "2026-12-23T03:22:35Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-23T03:22:35Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 127.1,
-      "median_touch_suspect": true
+      "status": "miss",
+      "graded_at_utc": "2026-12-24T23:59:59Z",
+      "grade_reason": "honest_fair_loss",
+      "theoretical_net_roi_pct": -47.7,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 127.1,
+        "graded_at_utc": "2026-12-23T03:22:35Z",
+        "median_touch_suspect": true
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "graded",
+          "filled": 1,
+          "sold": 0,
+          "net_c": -1957,
+          "dep_c": 1230,
+          "win": false,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "graded",
+          "filled": 1,
+          "sold": 0,
+          "net_c": -1957,
+          "dep_c": 1230,
+          "win": false,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "84d6c5998b0b",
@@ -770,9 +1641,43 @@
       "last_price_copper": 293,
       "last_checked_utc": "2026-12-25T02:59:41Z",
       "status": "miss",
-      "graded_at_utc": "2026-12-25T02:59:41Z",
-      "grade_reason": "expired_below_target",
-      "theoretical_net_roi_pct": -20.5
+      "graded_at_utc": "2026-12-24T23:59:59Z",
+      "grade_reason": "honest_fair_loss",
+      "theoretical_net_roi_pct": -50.0,
+      "legacy_touch": {
+        "status": "miss",
+        "grade_reason": "expired_below_target",
+        "grading": "touch",
+        "theoretical_net_roi_pct": -20.5,
+        "graded_at_utc": "2026-12-25T02:59:41Z",
+        "median_touch_suspect": false
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "graded",
+          "filled": 1,
+          "sold": 0,
+          "net_c": -175,
+          "dep_c": 105,
+          "win": false,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "graded",
+          "filled": 1,
+          "sold": 0,
+          "net_c": -175,
+          "dep_c": 105,
+          "win": false,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "4cd6c3b15d54",
@@ -798,9 +1703,43 @@
       "last_price_copper": 348000,
       "last_checked_utc": "2026-12-25T02:59:41Z",
       "status": "expired",
-      "graded_at_utc": "2026-12-25T02:59:41Z",
-      "grade_reason": "never_reached_max_buy",
-      "theoretical_net_roi_pct": null
+      "graded_at_utc": "2026-12-24T23:59:59Z",
+      "grade_reason": "never_fillable_at_buy",
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "expired",
+        "grade_reason": "never_reached_max_buy",
+        "grading": "touch",
+        "theoretical_net_roi_pct": null,
+        "graded_at_utc": "2026-12-25T02:59:41Z",
+        "median_touch_suspect": false
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "d7dd1cebefa5",
@@ -826,9 +1765,43 @@
       "last_price_copper": 100,
       "last_checked_utc": "2026-12-25T12:32:36Z",
       "status": "miss",
-      "graded_at_utc": "2026-12-25T12:32:36Z",
-      "grade_reason": "stop_loss_25pct",
-      "theoretical_net_roi_pct": -76.2
+      "graded_at_utc": "2026-12-27T23:59:59Z",
+      "grade_reason": "honest_fair_loss",
+      "theoretical_net_roi_pct": -75.2,
+      "legacy_touch": {
+        "status": "miss",
+        "grade_reason": "stop_loss_25pct",
+        "grading": "touch",
+        "theoretical_net_roi_pct": -76.2,
+        "graded_at_utc": "2026-12-25T12:32:36Z",
+        "median_touch_suspect": false
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "graded",
+          "filled": 1,
+          "sold": 0,
+          "net_c": -301,
+          "dep_c": 300,
+          "win": false,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "graded",
+          "filled": 1,
+          "sold": 0,
+          "net_c": -301,
+          "dep_c": 300,
+          "win": false,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 120
+      }
     },
     {
       "call_id": "779143211be8",
@@ -853,10 +1826,44 @@
       "ever_hit_buy": false,
       "last_price_copper": 397800,
       "last_checked_utc": "2026-12-23T12:42:49Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-23T12:42:49Z",
-      "grade_reason": "craft_target_hit",
-      "theoretical_net_roi_pct": 1596.4
+      "status": "expired",
+      "graded_at_utc": "2026-12-25T23:59:59Z",
+      "grade_reason": "never_fillable_at_buy",
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "craft_target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 1596.4,
+        "graded_at_utc": "2026-12-23T12:42:49Z",
+        "median_touch_suspect": false
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "cb885dbe1f33",
@@ -882,9 +1889,43 @@
       "last_price_copper": 30000,
       "last_checked_utc": "2026-12-23T12:42:49Z",
       "status": "hit",
-      "graded_at_utc": "2026-12-23T12:42:49Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 166.9
+      "graded_at_utc": "2026-12-28T23:59:59Z",
+      "grade_reason": "honest_fair_win",
+      "theoretical_net_roi_pct": 5.0,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 166.9,
+        "graded_at_utc": "2026-12-23T12:42:49Z",
+        "median_touch_suspect": false
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "graded",
+          "filled": 1,
+          "sold": 0,
+          "net_c": 502,
+          "dep_c": 7500,
+          "win": true,
+          "held_obs": 1,
+          "q_obs": 1,
+          "q_days": 1.0
+        },
+        "strict": {
+          "status": "graded",
+          "filled": 1,
+          "sold": 0,
+          "net_c": 502,
+          "dep_c": 7500,
+          "win": true,
+          "held_obs": 1
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 120
+      }
     },
     {
       "call_id": "37c1024d49e6",
@@ -910,9 +1951,43 @@
       "last_price_copper": 14202,
       "last_checked_utc": "2026-12-23T20:01:32Z",
       "status": "miss",
-      "graded_at_utc": "2026-12-23T20:01:32Z",
-      "grade_reason": "stop_loss_25pct",
-      "theoretical_net_roi_pct": -94.6
+      "graded_at_utc": "2026-12-28T23:59:59Z",
+      "grade_reason": "honest_fair_loss",
+      "theoretical_net_roi_pct": -133.2,
+      "legacy_touch": {
+        "status": "miss",
+        "grade_reason": "stop_loss_25pct",
+        "grading": "touch",
+        "theoretical_net_roi_pct": -94.6,
+        "graded_at_utc": "2026-12-23T20:01:32Z",
+        "median_touch_suspect": false
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "graded",
+          "filled": 1,
+          "sold": 0,
+          "net_c": -333001,
+          "dep_c": 187500,
+          "win": false,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "graded",
+          "filled": 1,
+          "sold": 0,
+          "net_c": -333001,
+          "dep_c": 187500,
+          "win": false,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 120
+      }
     },
     {
       "call_id": "8b77f9196ec9",
@@ -937,10 +2012,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 4200,
       "last_checked_utc": "2026-12-23T03:35:00Z",
-      "status": "miss",
-      "graded_at_utc": "2026-12-28T05:05:12Z",
-      "grade_reason": "expired_below_target",
-      "theoretical_net_roi_pct": -5.0
+      "status": "expired",
+      "graded_at_utc": "2026-12-28T23:59:59Z",
+      "grade_reason": "never_fillable_at_buy",
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "miss",
+        "grade_reason": "expired_below_target",
+        "grading": "touch",
+        "theoretical_net_roi_pct": -5.0,
+        "graded_at_utc": "2026-12-28T05:05:12Z",
+        "median_touch_suspect": false
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 120
+      }
     },
     {
       "call_id": "69f7a7816377",
@@ -965,11 +2074,44 @@
       "ever_hit_buy": false,
       "last_price_copper": 389999,
       "last_checked_utc": "2026-12-23T20:01:32Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-23T20:01:32Z",
-      "grade_reason": "craft_target_hit",
-      "theoretical_net_roi_pct": 1752.5,
-      "median_touch_suspect": true
+      "status": "expired",
+      "graded_at_utc": "2026-12-26T23:59:59Z",
+      "grade_reason": "never_fillable_at_buy",
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "craft_target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 1752.5,
+        "graded_at_utc": "2026-12-23T20:01:32Z",
+        "median_touch_suspect": true
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 72
+      }
     },
     {
       "call_id": "e84fcf9cbc01",
@@ -994,11 +2136,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 5080,
       "last_checked_utc": "2026-12-23T20:01:32Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-23T20:01:32Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 113.8,
-      "median_touch_suspect": true
+      "status": "miss",
+      "graded_at_utc": "2026-12-25T23:59:59Z",
+      "grade_reason": "honest_fair_loss",
+      "theoretical_net_roi_pct": -45.6,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 113.8,
+        "graded_at_utc": "2026-12-23T20:01:32Z",
+        "median_touch_suspect": true
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "graded",
+          "filled": 1,
+          "sold": 0,
+          "net_c": -1824,
+          "dep_c": 1200,
+          "win": false,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "graded",
+          "filled": 1,
+          "sold": 0,
+          "net_c": -1824,
+          "dep_c": 1200,
+          "win": false,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "980339ade803",
@@ -1023,11 +2198,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 350,
       "last_checked_utc": "2026-12-23T20:01:32Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-23T20:01:32Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 802.5,
-      "median_touch_suspect": true
+      "status": "miss",
+      "graded_at_utc": "2026-12-25T23:59:59Z",
+      "grade_reason": "honest_fair_loss",
+      "theoretical_net_roi_pct": -4.5,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 802.5,
+        "graded_at_utc": "2026-12-23T20:01:32Z",
+        "median_touch_suspect": true
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "graded",
+          "filled": 1,
+          "sold": 0,
+          "net_c": -18,
+          "dep_c": 120,
+          "win": false,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "graded",
+          "filled": 1,
+          "sold": 0,
+          "net_c": -18,
+          "dep_c": 120,
+          "win": false,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "f1cdf5fdcfd6",
@@ -1052,11 +2260,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 1975,
       "last_checked_utc": "2026-12-23T20:01:32Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-23T20:01:32Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 80.5,
-      "median_touch_suspect": true
+      "status": "miss",
+      "graded_at_utc": "2026-12-25T23:59:59Z",
+      "grade_reason": "honest_fair_loss",
+      "theoretical_net_roi_pct": -128.7,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 80.5,
+        "graded_at_utc": "2026-12-23T20:01:32Z",
+        "median_touch_suspect": true
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "graded",
+          "filled": 1,
+          "sold": 0,
+          "net_c": -2574,
+          "dep_c": 600,
+          "win": false,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "graded",
+          "filled": 1,
+          "sold": 0,
+          "net_c": -2574,
+          "dep_c": 600,
+          "win": false,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "d1b69bd7a40b",
@@ -1082,9 +2323,43 @@
       "last_price_copper": 152006,
       "last_checked_utc": "2026-12-26T18:52:43Z",
       "status": "expired",
-      "graded_at_utc": "2026-12-26T18:52:43Z",
-      "grade_reason": "never_reached_max_buy",
-      "theoretical_net_roi_pct": null
+      "graded_at_utc": "2026-12-26T23:59:59Z",
+      "grade_reason": "never_fillable_at_buy",
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "expired",
+        "grade_reason": "never_reached_max_buy",
+        "grading": "touch",
+        "theoretical_net_roi_pct": null,
+        "graded_at_utc": "2026-12-26T18:52:43Z",
+        "median_touch_suspect": false
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 72
+      }
     },
     {
       "call_id": "a265da97a7cf",
@@ -1109,11 +2384,44 @@
       "ever_hit_buy": false,
       "last_price_copper": 374098,
       "last_checked_utc": "2026-12-24T03:15:24Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-24T03:15:24Z",
-      "grade_reason": "craft_target_hit",
-      "theoretical_net_roi_pct": 3005.5,
-      "median_touch_suspect": true
+      "status": "expired",
+      "graded_at_utc": "2026-12-27T23:59:59Z",
+      "grade_reason": "never_fillable_at_buy",
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "craft_target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 3005.5,
+        "graded_at_utc": "2026-12-24T03:15:24Z",
+        "median_touch_suspect": true
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 96
+      }
     },
     {
       "call_id": "8cc3af354add",
@@ -1138,11 +2446,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 3800,
       "last_checked_utc": "2026-12-25T12:32:36Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-25T12:32:36Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 132.8,
-      "median_touch_suspect": true
+      "status": "miss",
+      "graded_at_utc": "2026-12-25T23:59:59Z",
+      "grade_reason": "honest_fair_loss",
+      "theoretical_net_roi_pct": -45.6,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 132.8,
+        "graded_at_utc": "2026-12-25T12:32:36Z",
+        "median_touch_suspect": true
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "graded",
+          "filled": 1,
+          "sold": 0,
+          "net_c": -1824,
+          "dep_c": 1200,
+          "win": false,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "graded",
+          "filled": 1,
+          "sold": 0,
+          "net_c": -1824,
+          "dep_c": 1200,
+          "win": false,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "147084df3adc",
@@ -1167,11 +2508,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 1725,
       "last_checked_utc": "2026-12-25T12:32:36Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-25T12:32:36Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 216.7,
-      "median_touch_suspect": true
+      "status": "miss",
+      "graded_at_utc": "2026-12-25T23:59:59Z",
+      "grade_reason": "honest_fair_loss",
+      "theoretical_net_roi_pct": -7.1,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 216.7,
+        "graded_at_utc": "2026-12-25T12:32:36Z",
+        "median_touch_suspect": true
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "graded",
+          "filled": 1,
+          "sold": 0,
+          "net_c": -106,
+          "dep_c": 1,
+          "win": false,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "graded",
+          "filled": 1,
+          "sold": 0,
+          "net_c": -106,
+          "dep_c": 1,
+          "win": false,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "5d2dfd19b24d",
@@ -1197,9 +2571,43 @@
       "last_price_copper": 150,
       "last_checked_utc": "2026-12-24T03:15:24Z",
       "status": "miss",
-      "graded_at_utc": "2026-12-24T03:15:24Z",
-      "grade_reason": "stop_loss_25pct",
-      "theoretical_net_roi_pct": -76.2
+      "graded_at_utc": "2026-12-25T23:59:59Z",
+      "grade_reason": "honest_fair_loss",
+      "theoretical_net_roi_pct": -125.7,
+      "legacy_touch": {
+        "status": "miss",
+        "grade_reason": "stop_loss_25pct",
+        "grading": "touch",
+        "theoretical_net_roi_pct": -76.2,
+        "graded_at_utc": "2026-12-24T03:15:24Z",
+        "median_touch_suspect": false
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "graded",
+          "filled": 1,
+          "sold": 0,
+          "net_c": -754,
+          "dep_c": 180,
+          "win": false,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "graded",
+          "filled": 1,
+          "sold": 0,
+          "net_c": -754,
+          "dep_c": 180,
+          "win": false,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "d1a9fa83eb89",
@@ -1224,10 +2632,44 @@
       "ever_hit_buy": false,
       "last_price_copper": 399978,
       "last_checked_utc": "2026-12-24T12:50:33Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-24T12:50:33Z",
-      "grade_reason": "craft_target_hit",
-      "theoretical_net_roi_pct": 2990.4
+      "status": "expired",
+      "graded_at_utc": "2026-12-28T23:59:59Z",
+      "grade_reason": "never_fillable_at_buy",
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "craft_target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 2990.4,
+        "graded_at_utc": "2026-12-24T12:50:33Z",
+        "median_touch_suspect": false
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 96
+      }
     },
     {
       "call_id": "667f3f8cbadc",
@@ -1253,9 +2695,43 @@
       "last_price_copper": 318500,
       "last_checked_utc": "2026-12-26T11:59:16Z",
       "status": "expired",
-      "graded_at_utc": "2026-12-26T11:59:16Z",
-      "grade_reason": "never_reached_max_buy",
-      "theoretical_net_roi_pct": null
+      "graded_at_utc": "2026-12-26T23:59:59Z",
+      "grade_reason": "never_fillable_at_buy",
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "expired",
+        "grade_reason": "never_reached_max_buy",
+        "grading": "touch",
+        "theoretical_net_roi_pct": null,
+        "graded_at_utc": "2026-12-26T11:59:16Z",
+        "median_touch_suspect": false
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "b44ea7f8b419",
@@ -1281,9 +2757,43 @@
       "last_price_copper": 8900,
       "last_checked_utc": "2026-12-26T11:59:16Z",
       "status": "expired",
-      "graded_at_utc": "2026-12-26T11:59:16Z",
-      "grade_reason": "never_reached_max_buy",
-      "theoretical_net_roi_pct": null
+      "graded_at_utc": "2026-12-26T23:59:59Z",
+      "grade_reason": "never_fillable_at_buy",
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "expired",
+        "grade_reason": "never_reached_max_buy",
+        "grading": "touch",
+        "theoretical_net_roi_pct": null,
+        "graded_at_utc": "2026-12-26T11:59:16Z",
+        "median_touch_suspect": false
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "aef4bbab82b6",
@@ -1308,11 +2818,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 4640,
       "last_checked_utc": "2026-12-24T20:01:04Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-24T20:01:04Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 75.4,
-      "median_touch_suspect": true
+      "status": "expired",
+      "graded_at_utc": "2026-12-26T23:59:59Z",
+      "grade_reason": "never_fillable_at_buy",
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 75.4,
+        "graded_at_utc": "2026-12-24T20:01:04Z",
+        "median_touch_suspect": true
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "3e6a395b2ee8",
@@ -1337,10 +2880,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 309478,
       "last_checked_utc": "2026-12-28T05:05:12Z",
-      "status": "miss",
-      "graded_at_utc": "2026-12-28T05:05:12Z",
-      "grade_reason": "expired_below_target",
-      "theoretical_net_roi_pct": 4.7
+      "status": "expired",
+      "graded_at_utc": "2026-12-28T23:59:59Z",
+      "grade_reason": "never_fillable_at_buy",
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "miss",
+        "grade_reason": "expired_below_target",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 4.7,
+        "graded_at_utc": "2026-12-28T05:05:12Z",
+        "median_touch_suspect": false
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 96
+      }
     },
     {
       "call_id": "a7a1fa8017e9",
@@ -1365,11 +2942,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 3599,
       "last_checked_utc": "2026-12-26T02:59:23Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-26T02:59:23Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 68.3,
-      "median_touch_suspect": true
+      "status": "open",
+      "graded_at_utc": null,
+      "grade_reason": null,
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 68.3,
+        "graded_at_utc": "2026-12-26T02:59:23Z",
+        "median_touch_suspect": true
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 120
+      }
     },
     {
       "call_id": "8972f3dc6fbc",
@@ -1395,10 +3005,18 @@
       "last_price_copper": null,
       "last_checked_utc": null,
       "status": "expired",
-      "graded_at_utc": "2026-12-29T05:20:27Z",
-      "grade_reason": "never_reached_max_buy",
+      "graded_at_utc": "2026-12-29T03:22:03Z",
+      "grade_reason": "no_market_data",
       "theoretical_net_roi_pct": null,
-      "grading": "realistic_v1"
+      "grading": "honest_v1",
+      "legacy_touch": {
+        "status": "expired",
+        "grade_reason": "never_reached_max_buy",
+        "grading": "realistic_v1",
+        "theoretical_net_roi_pct": null,
+        "graded_at_utc": "2026-12-29T05:20:27Z",
+        "median_touch_suspect": false
+      }
     },
     {
       "call_id": "9956f1cd95bd",
@@ -1423,10 +3041,44 @@
       "ever_hit_buy": false,
       "last_price_copper": 391000,
       "last_checked_utc": "2026-12-24T20:01:04Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-24T20:01:04Z",
-      "grade_reason": "craft_target_hit",
-      "theoretical_net_roi_pct": 1740.6
+      "status": "expired",
+      "graded_at_utc": "2026-12-28T23:59:59Z",
+      "grade_reason": "never_fillable_at_buy",
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "craft_target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 1740.6,
+        "graded_at_utc": "2026-12-24T20:01:04Z",
+        "median_touch_suspect": false
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 96
+      }
     },
     {
       "call_id": "b4e73c8c1b2d",
@@ -1451,10 +3103,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 3898,
       "last_checked_utc": "2026-12-26T18:52:43Z",
-      "status": "miss",
-      "graded_at_utc": "2026-12-26T18:52:43Z",
-      "grade_reason": "expired_below_target",
-      "theoretical_net_roi_pct": -13.9
+      "status": "expired",
+      "graded_at_utc": "2026-12-26T23:59:59Z",
+      "grade_reason": "never_fillable_at_buy",
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "miss",
+        "grade_reason": "expired_below_target",
+        "grading": "touch",
+        "theoretical_net_roi_pct": -13.9,
+        "graded_at_utc": "2026-12-26T18:52:43Z",
+        "median_touch_suspect": false
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "e7bc8a85a125",
@@ -1480,9 +3166,43 @@
       "last_price_copper": 274000,
       "last_checked_utc": "2026-12-26T18:52:43Z",
       "status": "expired",
-      "graded_at_utc": "2026-12-26T18:52:43Z",
-      "grade_reason": "never_reached_max_buy",
-      "theoretical_net_roi_pct": null
+      "graded_at_utc": "2026-12-26T23:59:59Z",
+      "grade_reason": "never_fillable_at_buy",
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "expired",
+        "grade_reason": "never_reached_max_buy",
+        "grading": "touch",
+        "theoretical_net_roi_pct": null,
+        "graded_at_utc": "2026-12-26T18:52:43Z",
+        "median_touch_suspect": false
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "a1420a109942",
@@ -1507,11 +3227,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 1074,
       "last_checked_utc": "2026-12-24T20:01:04Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-24T20:01:04Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 28.9,
-      "median_touch_suspect": true
+      "status": "open",
+      "graded_at_utc": null,
+      "grade_reason": null,
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 28.9,
+        "graded_at_utc": "2026-12-24T20:01:04Z",
+        "median_touch_suspect": true
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 120
+      }
     },
     {
       "call_id": "8e73113b4b59",
@@ -1536,10 +3289,44 @@
       "ever_hit_buy": false,
       "last_price_copper": 394948,
       "last_checked_utc": "2026-12-25T02:59:41Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-25T02:59:41Z",
-      "grade_reason": "craft_target_hit",
-      "theoretical_net_roi_pct": 1588.4
+      "status": "expired",
+      "graded_at_utc": "2026-12-28T23:59:59Z",
+      "grade_reason": "never_fillable_at_buy",
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "craft_target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 1588.4,
+        "graded_at_utc": "2026-12-25T02:59:41Z",
+        "median_touch_suspect": false
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 96
+      }
     },
     {
       "call_id": "80ae2b16a74f",
@@ -1565,9 +3352,43 @@
       "last_price_copper": 839,
       "last_checked_utc": "2026-12-25T12:32:36Z",
       "status": "miss",
-      "graded_at_utc": "2026-12-25T12:32:36Z",
-      "grade_reason": "stop_loss_25pct",
-      "theoretical_net_roi_pct": -43.1
+      "graded_at_utc": "2026-12-26T23:59:59Z",
+      "grade_reason": "honest_fair_loss",
+      "theoretical_net_roi_pct": -27.0,
+      "legacy_touch": {
+        "status": "miss",
+        "grade_reason": "stop_loss_25pct",
+        "grading": "touch",
+        "theoretical_net_roi_pct": -43.1,
+        "graded_at_utc": "2026-12-25T12:32:36Z",
+        "median_touch_suspect": false
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "graded",
+          "filled": 1,
+          "sold": 0,
+          "net_c": -378,
+          "dep_c": 60,
+          "win": false,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "graded",
+          "filled": 1,
+          "sold": 0,
+          "net_c": -378,
+          "dep_c": 60,
+          "win": false,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "c30a3421c9af",
@@ -1592,10 +3413,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 500,
       "last_checked_utc": "2026-12-26T02:59:23Z",
-      "status": "miss",
-      "graded_at_utc": "2026-12-26T02:59:23Z",
-      "grade_reason": "stop_loss_25pct",
-      "theoretical_net_roi_pct": -32.1
+      "status": "open",
+      "graded_at_utc": null,
+      "grade_reason": null,
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "miss",
+        "grade_reason": "stop_loss_25pct",
+        "grading": "touch",
+        "theoretical_net_roi_pct": -32.1,
+        "graded_at_utc": "2026-12-26T02:59:23Z",
+        "median_touch_suspect": false
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 120
+      }
     },
     {
       "call_id": "775daf634a0b",
@@ -1620,10 +3475,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 1500,
       "last_checked_utc": "2026-12-25T19:49:33Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-25T19:49:33Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 58.3
+      "status": "open",
+      "graded_at_utc": null,
+      "grade_reason": null,
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 58.3,
+        "graded_at_utc": "2026-12-25T19:49:33Z",
+        "median_touch_suspect": false
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 120
+      }
     },
     {
       "call_id": "04799956bd17",
@@ -1648,10 +3537,44 @@
       "ever_hit_buy": false,
       "last_price_copper": 391050,
       "last_checked_utc": "2026-12-25T12:32:36Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-25T12:32:36Z",
-      "grade_reason": "craft_target_hit",
-      "theoretical_net_roi_pct": 2543.0
+      "status": "open",
+      "graded_at_utc": null,
+      "grade_reason": null,
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "craft_target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 2543.0,
+        "graded_at_utc": "2026-12-25T12:32:36Z",
+        "median_touch_suspect": false
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 96
+      }
     },
     {
       "call_id": "3acf4dc8748a",
@@ -1677,9 +3600,43 @@
       "last_price_copper": 16898,
       "last_checked_utc": "2026-12-27T12:03:32Z",
       "status": "expired",
-      "graded_at_utc": "2026-12-27T12:03:32Z",
-      "grade_reason": "never_reached_max_buy",
-      "theoretical_net_roi_pct": null
+      "graded_at_utc": "2026-12-27T23:59:59Z",
+      "grade_reason": "never_fillable_at_buy",
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "expired",
+        "grade_reason": "never_reached_max_buy",
+        "grading": "touch",
+        "theoretical_net_roi_pct": null,
+        "graded_at_utc": "2026-12-27T12:03:32Z",
+        "median_touch_suspect": false
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "167439cad32f",
@@ -1704,11 +3661,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 13520,
       "last_checked_utc": "2026-12-28T05:36:12Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-28T05:36:12Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 40.1,
-      "median_touch_suspect": true
+      "status": "open",
+      "graded_at_utc": null,
+      "grade_reason": null,
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 40.1,
+        "graded_at_utc": "2026-12-28T05:36:12Z",
+        "median_touch_suspect": true
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 120
+      }
     },
     {
       "call_id": "89f6f72d7ecf",
@@ -1733,11 +3723,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 1695,
       "last_checked_utc": "2026-12-27T02:32:28Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-27T02:32:28Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 202.3,
-      "median_touch_suspect": true
+      "status": "open",
+      "graded_at_utc": null,
+      "grade_reason": null,
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 202.3,
+        "graded_at_utc": "2026-12-27T02:32:28Z",
+        "median_touch_suspect": true
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 120
+      }
     },
     {
       "call_id": "9f6aa4d288f6",
@@ -1762,11 +3785,44 @@
       "ever_hit_buy": false,
       "last_price_copper": 379993,
       "last_checked_utc": "2026-12-25T19:49:33Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-25T19:49:33Z",
-      "grade_reason": "craft_target_hit",
-      "theoretical_net_roi_pct": 1543.6,
-      "median_touch_suspect": true
+      "status": "expired",
+      "graded_at_utc": "2026-12-28T23:59:59Z",
+      "grade_reason": "never_fillable_at_buy",
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "craft_target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 1543.6,
+        "graded_at_utc": "2026-12-25T19:49:33Z",
+        "median_touch_suspect": true
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 72
+      }
     },
     {
       "call_id": "b617ed5a9850",
@@ -1792,9 +3848,43 @@
       "last_price_copper": 90000,
       "last_checked_utc": "2026-12-27T02:32:28Z",
       "status": "hit",
-      "graded_at_utc": "2026-12-27T02:32:28Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 225.0
+      "graded_at_utc": "2026-12-28T23:59:59Z",
+      "grade_reason": "honest_fair_win",
+      "theoretical_net_roi_pct": 195.0,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 225.0,
+        "graded_at_utc": "2026-12-27T02:32:28Z",
+        "median_touch_suspect": false
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "graded",
+          "filled": 1,
+          "sold": 1,
+          "net_c": 37050,
+          "dep_c": 5700,
+          "win": true,
+          "held_obs": 3,
+          "q_obs": 3,
+          "q_days": 0.2
+        },
+        "strict": {
+          "status": "graded",
+          "filled": 1,
+          "sold": 0,
+          "net_c": -4750,
+          "dep_c": 8550,
+          "win": false,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 72
+      }
     },
     {
       "call_id": "fb7aecd5fef8",
@@ -1818,14 +3908,39 @@
       "max_after_buy_copper": 1021,
       "ever_hit_buy": true,
       "last_price_copper": 420,
-      "last_checked_utc": "2026-12-29T13:49:40Z",
+      "last_checked_utc": "2026-12-29T15:45:00Z",
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
       "theoretical_net_roi_pct": null,
       "max_realistic_copper": 599,
       "max_realistic_after_buy_copper": 599,
-      "grading": "realistic_v1"
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 120
+      }
     },
     {
       "call_id": "45a97c31340a",
@@ -1850,10 +3965,44 @@
       "ever_hit_buy": false,
       "last_price_copper": 381500,
       "last_checked_utc": "2026-12-28T14:33:42Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-28T14:33:42Z",
-      "grade_reason": "craft_target_hit",
-      "theoretical_net_roi_pct": 2442.3
+      "status": "open",
+      "graded_at_utc": null,
+      "grade_reason": null,
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "craft_target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 2442.3,
+        "graded_at_utc": "2026-12-28T14:33:42Z",
+        "median_touch_suspect": false
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 96
+      }
     },
     {
       "call_id": "754ffe7c9128",
@@ -1878,11 +4027,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 3599,
       "last_checked_utc": "2026-12-26T02:59:23Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-26T02:59:23Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 153.3,
-      "median_touch_suspect": true
+      "status": "miss",
+      "graded_at_utc": "2026-12-27T23:59:59Z",
+      "grade_reason": "honest_fair_loss",
+      "theoretical_net_roi_pct": -48.2,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 153.3,
+        "graded_at_utc": "2026-12-26T02:59:23Z",
+        "median_touch_suspect": true
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "graded",
+          "filled": 1,
+          "sold": 0,
+          "net_c": -1735,
+          "dep_c": 1080,
+          "win": false,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "graded",
+          "filled": 1,
+          "sold": 0,
+          "net_c": -1735,
+          "dep_c": 1080,
+          "win": false,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "79731b40f282",
@@ -1906,13 +4088,38 @@
       "max_after_buy_copper": null,
       "ever_hit_buy": false,
       "last_price_copper": 4897,
-      "last_checked_utc": "2026-12-29T13:49:40Z",
+      "last_checked_utc": "2026-12-29T15:45:00Z",
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
       "theoretical_net_roi_pct": null,
       "max_realistic_copper": 5018,
-      "grading": "realistic_v1"
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 120
+      }
     },
     {
       "call_id": "d4001ef82be8",
@@ -1941,8 +4148,33 @@
       "graded_at_utc": null,
       "grade_reason": null,
       "theoretical_net_roi_pct": null,
-      "grading": "realistic_v1",
-      "max_realistic_copper": 11034
+      "grading": "honest_v1",
+      "max_realistic_copper": 11034,
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 120
+      }
     },
     {
       "call_id": "0bc2fa18775c",
@@ -1967,11 +4199,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 3900,
       "last_checked_utc": "2026-12-27T02:32:28Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-27T02:32:28Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 185.0,
-      "median_touch_suspect": true
+      "status": "expired",
+      "graded_at_utc": "2026-12-28T23:59:59Z",
+      "grade_reason": "never_fillable_at_buy",
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 185.0,
+        "graded_at_utc": "2026-12-27T02:32:28Z",
+        "median_touch_suspect": true
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "fe0bc5d0a323",
@@ -1996,10 +4261,44 @@
       "ever_hit_buy": false,
       "last_price_copper": 9999,
       "last_checked_utc": "2026-12-26T11:59:16Z",
-      "status": "expired",
-      "graded_at_utc": "2026-12-28T05:05:12Z",
-      "grade_reason": "never_reached_max_buy",
-      "theoretical_net_roi_pct": null
+      "status": "miss",
+      "graded_at_utc": "2026-12-28T23:59:59Z",
+      "grade_reason": "honest_fair_loss",
+      "theoretical_net_roi_pct": -85.9,
+      "legacy_touch": {
+        "status": "expired",
+        "grade_reason": "never_reached_max_buy",
+        "grading": "touch",
+        "theoretical_net_roi_pct": null,
+        "graded_at_utc": "2026-12-28T05:05:12Z",
+        "median_touch_suspect": false
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "graded",
+          "filled": 1,
+          "sold": 0,
+          "net_c": -1460,
+          "dep_c": 510,
+          "win": false,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "graded",
+          "filled": 1,
+          "sold": 0,
+          "net_c": -1564,
+          "dep_c": 510,
+          "win": false,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "28f2fa9e6b67",
@@ -2023,14 +4322,39 @@
       "max_after_buy_copper": 2997,
       "ever_hit_buy": true,
       "last_price_copper": 2997,
-      "last_checked_utc": "2026-12-29T13:49:40Z",
+      "last_checked_utc": "2026-12-29T15:45:00Z",
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
       "theoretical_net_roi_pct": null,
-      "grading": "realistic_v1",
+      "grading": "honest_v1",
       "max_realistic_copper": 2997,
-      "max_realistic_after_buy_copper": 2997
+      "max_realistic_after_buy_copper": 2997,
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 120
+      }
     },
     {
       "call_id": "db42f20edc21",
@@ -2056,9 +4380,43 @@
       "last_price_copper": 3400,
       "last_checked_utc": "2026-12-27T12:03:32Z",
       "status": "expired",
-      "graded_at_utc": "2026-12-28T14:33:42Z",
-      "grade_reason": "never_reached_max_buy",
-      "theoretical_net_roi_pct": null
+      "graded_at_utc": "2026-12-28T23:59:59Z",
+      "grade_reason": "never_fillable_at_buy",
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "expired",
+        "grade_reason": "never_reached_max_buy",
+        "grading": "touch",
+        "theoretical_net_roi_pct": null,
+        "graded_at_utc": "2026-12-28T14:33:42Z",
+        "median_touch_suspect": false
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "9b69c5731636",
@@ -2084,9 +4442,43 @@
       "last_price_copper": 274,
       "last_checked_utc": "2026-12-28T05:36:12Z",
       "status": "miss",
-      "graded_at_utc": "2026-12-28T05:36:12Z",
-      "grade_reason": "stop_loss_25pct",
-      "theoretical_net_roi_pct": -34.9
+      "graded_at_utc": "2026-12-28T23:59:59Z",
+      "grade_reason": "honest_fair_loss",
+      "theoretical_net_roi_pct": -70.8,
+      "legacy_touch": {
+        "status": "miss",
+        "grade_reason": "stop_loss_25pct",
+        "grading": "touch",
+        "theoretical_net_roi_pct": -34.9,
+        "graded_at_utc": "2026-12-28T05:36:12Z",
+        "median_touch_suspect": false
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "graded",
+          "filled": 1,
+          "sold": 0,
+          "net_c": -283,
+          "dep_c": 120,
+          "win": false,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "graded",
+          "filled": 1,
+          "sold": 0,
+          "net_c": -371,
+          "dep_c": 120,
+          "win": false,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "dc782f92d0b8",
@@ -2110,13 +4502,38 @@
       "max_after_buy_copper": null,
       "ever_hit_buy": false,
       "last_price_copper": 350000,
-      "last_checked_utc": "2026-12-29T13:49:40Z",
+      "last_checked_utc": "2026-12-29T15:45:00Z",
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
       "theoretical_net_roi_pct": null,
       "max_realistic_copper": 355097,
-      "grading": "realistic_v1"
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 72
+      }
     },
     {
       "call_id": "842220d0b53a",
@@ -2142,11 +4559,44 @@
       "last_price_copper": 63999,
       "last_checked_utc": "2026-12-28T22:11:54Z",
       "status": "expired",
-      "graded_at_utc": "2026-12-28T22:11:54Z",
-      "grade_reason": "never_reached_max_buy",
+      "graded_at_utc": "2026-12-28T23:59:59Z",
+      "grade_reason": "never_fillable_at_buy",
       "theoretical_net_roi_pct": null,
       "max_realistic_copper": 64599,
-      "grading": "realistic_v1"
+      "grading": "honest_v1",
+      "legacy_touch": {
+        "status": "expired",
+        "grade_reason": "never_reached_max_buy",
+        "grading": "realistic_v1",
+        "theoretical_net_roi_pct": null,
+        "graded_at_utc": "2026-12-28T22:11:54Z",
+        "median_touch_suspect": false
+      },
+      "honest": {
+        "fair": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "unfilled",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "b9fb28508c4f",
@@ -2175,7 +4625,32 @@
       "graded_at_utc": null,
       "grade_reason": null,
       "theoretical_net_roi_pct": null,
-      "grading": "realistic_v1"
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 120
+      }
     },
     {
       "call_id": "219e5ef56f3d",
@@ -2200,10 +4675,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 799998,
       "last_checked_utc": "2026-12-27T02:32:28Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-27T02:32:28Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 89.8
+      "status": "open",
+      "graded_at_utc": null,
+      "grade_reason": null,
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 89.8,
+        "graded_at_utc": "2026-12-27T02:32:28Z",
+        "median_touch_suspect": false
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 120
+      }
     },
     {
       "call_id": "309967b61af0",
@@ -2232,7 +4741,32 @@
       "graded_at_utc": null,
       "grade_reason": null,
       "theoretical_net_roi_pct": null,
-      "grading": "realistic_v1"
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 120
+      }
     },
     {
       "call_id": "09fa0be89d21",
@@ -2257,11 +4791,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 3793,
       "last_checked_utc": "2026-12-28T14:33:42Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-28T14:33:42Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 194.8,
-      "median_touch_suspect": true
+      "status": "open",
+      "graded_at_utc": null,
+      "grade_reason": null,
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 194.8,
+        "graded_at_utc": "2026-12-28T14:33:42Z",
+        "median_touch_suspect": true
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "dc3dc1c6aa4c",
@@ -2286,12 +4853,45 @@
       "ever_hit_buy": false,
       "last_price_copper": 290996,
       "last_checked_utc": "2026-12-29T05:20:27Z",
-      "status": "expired",
-      "graded_at_utc": "2026-12-29T05:20:27Z",
-      "grade_reason": "never_reached_max_buy",
+      "status": "open",
+      "graded_at_utc": null,
+      "grade_reason": null,
       "theoretical_net_roi_pct": null,
       "max_realistic_copper": 314999,
-      "grading": "realistic_v1"
+      "grading": "honest_v1",
+      "legacy_touch": {
+        "status": "expired",
+        "grade_reason": "never_reached_max_buy",
+        "grading": "realistic_v1",
+        "theoretical_net_roi_pct": null,
+        "graded_at_utc": "2026-12-29T05:20:27Z",
+        "median_touch_suspect": false
+      },
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "030d97987d2a",
@@ -2316,13 +4916,46 @@
       "ever_hit_buy": true,
       "last_price_copper": 83200,
       "last_checked_utc": "2026-12-29T05:20:27Z",
-      "status": "miss",
-      "graded_at_utc": "2026-12-29T05:20:27Z",
-      "grade_reason": "expired_below_target",
-      "theoretical_net_roi_pct": -7.0,
+      "status": "open",
+      "graded_at_utc": null,
+      "grade_reason": null,
+      "theoretical_net_roi_pct": null,
       "max_realistic_copper": 83899,
       "max_realistic_after_buy_copper": 83899,
-      "grading": "realistic_v1"
+      "grading": "honest_v1",
+      "legacy_touch": {
+        "status": "miss",
+        "grade_reason": "expired_below_target",
+        "grading": "realistic_v1",
+        "theoretical_net_roi_pct": -7.0,
+        "graded_at_utc": "2026-12-29T05:20:27Z",
+        "median_touch_suspect": false
+      },
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "9ee92dfb6865",
@@ -2347,11 +4980,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 1224,
       "last_checked_utc": "2026-12-28T00:38:00Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-28T00:38:00Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 55.5,
-      "median_touch_suspect": true
+      "status": "open",
+      "graded_at_utc": null,
+      "grade_reason": null,
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 55.5,
+        "graded_at_utc": "2026-12-28T00:38:00Z",
+        "median_touch_suspect": true
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "a4af79b3c644",
@@ -2376,11 +5042,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 3999,
       "last_checked_utc": "2026-12-28T00:38:00Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-28T00:38:00Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 20.9,
-      "median_touch_suspect": true
+      "status": "open",
+      "graded_at_utc": null,
+      "grade_reason": null,
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 20.9,
+        "graded_at_utc": "2026-12-28T00:38:00Z",
+        "median_touch_suspect": true
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "e019a17ca161",
@@ -2405,10 +5104,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 2450,
       "last_checked_utc": "2026-12-28T00:38:00Z",
-      "status": "miss",
-      "graded_at_utc": "2026-12-28T00:38:00Z",
-      "grade_reason": "stop_loss_25pct",
-      "theoretical_net_roi_pct": -37.1
+      "status": "open",
+      "graded_at_utc": null,
+      "grade_reason": null,
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "miss",
+        "grade_reason": "stop_loss_25pct",
+        "grading": "touch",
+        "theoretical_net_roi_pct": -37.1,
+        "graded_at_utc": "2026-12-28T00:38:00Z",
+        "median_touch_suspect": false
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "224ed23dc61a",
@@ -2437,7 +5170,32 @@
       "graded_at_utc": null,
       "grade_reason": null,
       "theoretical_net_roi_pct": null,
-      "grading": "realistic_v1"
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 120
+      }
     },
     {
       "call_id": "1141ffb10f61",
@@ -2462,11 +5220,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 1224,
       "last_checked_utc": "2026-12-28T00:38:00Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-28T00:38:00Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 133.2,
-      "median_touch_suspect": true
+      "status": "open",
+      "graded_at_utc": null,
+      "grade_reason": null,
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 133.2,
+        "graded_at_utc": "2026-12-28T00:38:00Z",
+        "median_touch_suspect": true
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "41c50153ce23",
@@ -2491,13 +5282,46 @@
       "ever_hit_buy": true,
       "last_price_copper": 3565,
       "last_checked_utc": "2026-12-29T08:15:15Z",
-      "status": "miss",
-      "graded_at_utc": "2026-12-29T08:15:15Z",
-      "grade_reason": "stop_loss_25pct",
-      "theoretical_net_roi_pct": -32.3,
+      "status": "open",
+      "graded_at_utc": null,
+      "grade_reason": null,
+      "theoretical_net_roi_pct": null,
       "max_realistic_copper": 7898,
       "max_realistic_after_buy_copper": 7898,
-      "grading": "realistic_v1"
+      "grading": "honest_v1",
+      "legacy_touch": {
+        "status": "miss",
+        "grade_reason": "stop_loss_25pct",
+        "grading": "realistic_v1",
+        "theoretical_net_roi_pct": -32.3,
+        "graded_at_utc": "2026-12-29T08:15:15Z",
+        "median_touch_suspect": false
+      },
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 120
+      }
     },
     {
       "call_id": "9b3dd336699f",
@@ -2528,7 +5352,32 @@
       "theoretical_net_roi_pct": null,
       "max_realistic_copper": 3835,
       "max_realistic_after_buy_copper": 3835,
-      "grading": "realistic_v1"
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "6016122ec6bb",
@@ -2553,11 +5402,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 1224,
       "last_checked_utc": "2026-12-28T00:51:43Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-28T00:51:43Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 159.1,
-      "median_touch_suspect": true
+      "status": "open",
+      "graded_at_utc": null,
+      "grade_reason": null,
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 159.1,
+        "graded_at_utc": "2026-12-28T00:51:43Z",
+        "median_touch_suspect": true
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "693343e3063f",
@@ -2582,11 +5464,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 243498,
       "last_checked_utc": "2026-12-28T00:51:43Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-28T00:51:43Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 20.9,
-      "median_touch_suspect": true
+      "status": "open",
+      "graded_at_utc": null,
+      "grade_reason": null,
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 20.9,
+        "graded_at_utc": "2026-12-28T00:51:43Z",
+        "median_touch_suspect": true
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 72
+      }
     },
     {
       "call_id": "0fcb43c21a35",
@@ -2615,8 +5530,33 @@
       "graded_at_utc": null,
       "grade_reason": null,
       "theoretical_net_roi_pct": null,
-      "grading": "realistic_v1",
-      "max_realistic_copper": 16898
+      "grading": "honest_v1",
+      "max_realistic_copper": 16898,
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 120
+      }
     },
     {
       "call_id": "dcc933f5be4d",
@@ -2641,11 +5581,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 39975,
       "last_checked_utc": "2026-12-28T01:56:10Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-28T01:56:10Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 134.3,
-      "median_touch_suspect": true
+      "status": "open",
+      "graded_at_utc": null,
+      "grade_reason": null,
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 134.3,
+        "graded_at_utc": "2026-12-28T01:56:10Z",
+        "median_touch_suspect": true
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 120
+      }
     },
     {
       "call_id": "ac4e4ffde1de",
@@ -2674,9 +5647,34 @@
       "graded_at_utc": null,
       "grade_reason": null,
       "theoretical_net_roi_pct": null,
-      "grading": "realistic_v1",
+      "grading": "honest_v1",
       "max_realistic_copper": 5900,
-      "max_realistic_after_buy_copper": 5900
+      "max_realistic_after_buy_copper": 5900,
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 120
+      }
     },
     {
       "call_id": "0fb849a0dfac",
@@ -2700,13 +5698,38 @@
       "max_after_buy_copper": null,
       "ever_hit_buy": false,
       "last_price_copper": 35928,
-      "last_checked_utc": "2026-12-29T13:49:40Z",
+      "last_checked_utc": "2026-12-29T15:45:00Z",
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
       "theoretical_net_roi_pct": null,
       "max_realistic_copper": 39998,
-      "grading": "realistic_v1"
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "201e2bfb0f10",
@@ -2731,13 +5754,46 @@
       "ever_hit_buy": true,
       "last_price_copper": 179945,
       "last_checked_utc": "2026-12-28T17:05:49Z",
-      "status": "miss",
-      "graded_at_utc": "2026-12-28T17:05:49Z",
-      "grade_reason": "stop_loss_25pct",
-      "theoretical_net_roi_pct": -29.8,
+      "status": "open",
+      "graded_at_utc": null,
+      "grade_reason": null,
+      "theoretical_net_roi_pct": null,
       "max_realistic_copper": 179945,
       "max_realistic_after_buy_copper": 179945,
-      "grading": "realistic_v1"
+      "grading": "honest_v1",
+      "legacy_touch": {
+        "status": "miss",
+        "grade_reason": "stop_loss_25pct",
+        "grading": "realistic_v1",
+        "theoretical_net_roi_pct": -29.8,
+        "graded_at_utc": "2026-12-28T17:05:49Z",
+        "median_touch_suspect": false
+      },
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "b9f3ff47d9c7",
@@ -2762,11 +5818,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 1224,
       "last_checked_utc": "2026-12-28T01:25:00Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-28T01:25:00Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 159.1,
-      "median_touch_suspect": true
+      "status": "open",
+      "graded_at_utc": null,
+      "grade_reason": null,
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 159.1,
+        "graded_at_utc": "2026-12-28T01:25:00Z",
+        "median_touch_suspect": true
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "7a02369cc2b3",
@@ -2791,11 +5880,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 3204,
       "last_checked_utc": "2026-12-28T01:25:00Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-28T01:25:00Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 191.3,
-      "median_touch_suspect": true
+      "status": "open",
+      "graded_at_utc": null,
+      "grade_reason": null,
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 191.3,
+        "graded_at_utc": "2026-12-28T01:25:00Z",
+        "median_touch_suspect": true
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 120
+      }
     },
     {
       "call_id": "5e0eaa96d8e0",
@@ -2820,11 +5942,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 1350,
       "last_checked_utc": "2026-12-28T05:36:12Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-28T05:36:12Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 137.5,
-      "median_touch_suspect": true
+      "status": "open",
+      "graded_at_utc": null,
+      "grade_reason": null,
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 137.5,
+        "graded_at_utc": "2026-12-28T05:36:12Z",
+        "median_touch_suspect": true
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "454c16985d2d",
@@ -2849,11 +6004,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 600,
       "last_checked_utc": "2026-12-28T14:33:42Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-28T14:33:42Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 679.0,
-      "median_touch_suspect": true
+      "status": "open",
+      "graded_at_utc": null,
+      "grade_reason": null,
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 679.0,
+        "graded_at_utc": "2026-12-28T14:33:42Z",
+        "median_touch_suspect": true
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "6be9c5f9965a",
@@ -2877,13 +6065,38 @@
       "max_after_buy_copper": null,
       "ever_hit_buy": false,
       "last_price_copper": 3598,
-      "last_checked_utc": "2026-12-29T13:49:40Z",
+      "last_checked_utc": "2026-12-29T15:45:00Z",
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
       "theoretical_net_roi_pct": null,
       "max_realistic_copper": 3817,
-      "grading": "realistic_v1"
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "819ace855f41",
@@ -2912,8 +6125,33 @@
       "graded_at_utc": null,
       "grade_reason": null,
       "theoretical_net_roi_pct": null,
-      "grading": "realistic_v1",
-      "max_realistic_copper": 4430
+      "grading": "honest_v1",
+      "max_realistic_copper": 4430,
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 120
+      }
     },
     {
       "call_id": "139ecd07f6ae",
@@ -2938,11 +6176,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 1350,
       "last_checked_utc": "2026-12-28T05:36:12Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-28T05:36:12Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 137.5,
-      "median_touch_suspect": true
+      "status": "open",
+      "graded_at_utc": null,
+      "grade_reason": null,
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 137.5,
+        "graded_at_utc": "2026-12-28T05:36:12Z",
+        "median_touch_suspect": true
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "943195015ed2",
@@ -2967,11 +6238,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 3189,
       "last_checked_utc": "2026-12-28T02:41:53Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-28T02:41:53Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 36.6,
-      "median_touch_suspect": true
+      "status": "open",
+      "graded_at_utc": null,
+      "grade_reason": null,
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 36.6,
+        "graded_at_utc": "2026-12-28T02:41:53Z",
+        "median_touch_suspect": true
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "1104c6ccaa0e",
@@ -2995,14 +6299,39 @@
       "max_after_buy_copper": 12200,
       "ever_hit_buy": true,
       "last_price_copper": 4999,
-      "last_checked_utc": "2026-12-29T13:49:40Z",
+      "last_checked_utc": "2026-12-29T15:45:00Z",
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
       "theoretical_net_roi_pct": null,
       "max_realistic_copper": 6000,
       "max_realistic_after_buy_copper": 6000,
-      "grading": "realistic_v1"
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "20b5469ad323",
@@ -3033,7 +6362,32 @@
       "theoretical_net_roi_pct": null,
       "max_realistic_copper": 3835,
       "max_realistic_after_buy_copper": 3835,
-      "grading": "realistic_v1"
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "01c8aaba04ce",
@@ -3062,9 +6416,34 @@
       "graded_at_utc": null,
       "grade_reason": null,
       "theoretical_net_roi_pct": null,
-      "grading": "realistic_v1",
+      "grading": "honest_v1",
       "max_realistic_copper": 3684,
-      "max_realistic_after_buy_copper": 3684
+      "max_realistic_after_buy_copper": 3684,
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "e660cd24b206",
@@ -3093,8 +6472,33 @@
       "graded_at_utc": null,
       "grade_reason": null,
       "theoretical_net_roi_pct": null,
-      "grading": "realistic_v1",
-      "max_realistic_copper": 16898
+      "grading": "honest_v1",
+      "max_realistic_copper": 16898,
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "cb4099234708",
@@ -3123,7 +6527,32 @@
       "graded_at_utc": null,
       "grade_reason": null,
       "theoretical_net_roi_pct": null,
-      "grading": "realistic_v1"
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 120
+      }
     },
     {
       "call_id": "0a8190d644f8",
@@ -3148,11 +6577,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 9397,
       "last_checked_utc": "2026-12-28T02:45:21Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-28T02:45:21Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 185.0,
-      "median_touch_suspect": true
+      "status": "open",
+      "graded_at_utc": null,
+      "grade_reason": null,
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 185.0,
+        "graded_at_utc": "2026-12-28T02:45:21Z",
+        "median_touch_suspect": true
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 120
+      }
     },
     {
       "call_id": "27ff363d189a",
@@ -3177,11 +6639,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 9400,
       "last_checked_utc": "2026-12-28T05:05:12Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-28T05:05:12Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 185.0,
-      "median_touch_suspect": true
+      "status": "open",
+      "graded_at_utc": null,
+      "grade_reason": null,
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 185.0,
+        "graded_at_utc": "2026-12-28T05:05:12Z",
+        "median_touch_suspect": true
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "c10e4f6ea7a1",
@@ -3205,13 +6700,38 @@
       "max_after_buy_copper": null,
       "ever_hit_buy": false,
       "last_price_copper": 5099,
-      "last_checked_utc": "2026-12-29T13:49:40Z",
+      "last_checked_utc": "2026-12-29T15:45:00Z",
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
       "theoretical_net_roi_pct": null,
       "max_realistic_copper": 10000,
-      "grading": "realistic_v1"
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 120
+      }
     },
     {
       "call_id": "67ed02b58bd5",
@@ -3236,11 +6756,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 9999,
       "last_checked_utc": "2026-12-28T05:36:12Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-28T05:36:12Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 220.6,
-      "median_touch_suspect": true
+      "status": "open",
+      "graded_at_utc": null,
+      "grade_reason": null,
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 220.6,
+        "graded_at_utc": "2026-12-28T05:36:12Z",
+        "median_touch_suspect": true
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "8992ef870c02",
@@ -3264,14 +6817,39 @@
       "max_after_buy_copper": 14011,
       "ever_hit_buy": true,
       "last_price_copper": 9769,
-      "last_checked_utc": "2026-12-29T13:49:40Z",
+      "last_checked_utc": "2026-12-29T15:45:00Z",
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
       "theoretical_net_roi_pct": null,
       "max_realistic_copper": 9999,
       "max_realistic_after_buy_copper": 9999,
-      "grading": "realistic_v1"
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 120
+      }
     },
     {
       "call_id": "89a1abcf2d9c",
@@ -3296,11 +6874,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 13520,
       "last_checked_utc": "2026-12-28T06:06:19Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-28T06:06:19Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 64.5,
-      "median_touch_suspect": true
+      "status": "open",
+      "graded_at_utc": null,
+      "grade_reason": null,
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 64.5,
+        "graded_at_utc": "2026-12-28T06:06:19Z",
+        "median_touch_suspect": true
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "452fe94a3d0c",
@@ -3325,11 +6936,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 9999,
       "last_checked_utc": "2026-12-28T06:06:19Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-28T06:06:19Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 156.5,
-      "median_touch_suspect": true
+      "status": "open",
+      "graded_at_utc": null,
+      "grade_reason": null,
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 156.5,
+        "graded_at_utc": "2026-12-28T06:06:19Z",
+        "median_touch_suspect": true
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "d0e83dd96556",
@@ -3354,11 +6998,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 3596,
       "last_checked_utc": "2026-12-28T06:06:19Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-28T06:06:19Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 50.7,
-      "median_touch_suspect": true
+      "status": "open",
+      "graded_at_utc": null,
+      "grade_reason": null,
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 50.7,
+        "graded_at_utc": "2026-12-28T06:06:19Z",
+        "median_touch_suspect": true
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "09e4dd123079",
@@ -3389,7 +7066,32 @@
       "theoretical_net_roi_pct": null,
       "max_realistic_copper": 1606,
       "max_realistic_after_buy_copper": 1606,
-      "grading": "realistic_v1"
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 120
+      }
     },
     {
       "call_id": "eb125c2d9b60",
@@ -3414,11 +7116,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 5000,
       "last_checked_utc": "2026-12-28T14:33:42Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-28T14:33:42Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 280.0,
-      "median_touch_suspect": true
+      "status": "open",
+      "graded_at_utc": null,
+      "grade_reason": null,
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 280.0,
+        "graded_at_utc": "2026-12-28T14:33:42Z",
+        "median_touch_suspect": true
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 120
+      }
     },
     {
       "call_id": "e0f0d122c148",
@@ -3443,10 +7178,44 @@
       "ever_hit_buy": false,
       "last_price_copper": 381500,
       "last_checked_utc": "2026-12-28T14:36:23Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-28T14:36:23Z",
-      "grade_reason": "craft_target_hit",
-      "theoretical_net_roi_pct": 1410.1
+      "status": "open",
+      "graded_at_utc": null,
+      "grade_reason": null,
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "craft_target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 1410.1,
+        "graded_at_utc": "2026-12-28T14:36:23Z",
+        "median_touch_suspect": false
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 96
+      }
     },
     {
       "call_id": "fa81e2ba549c",
@@ -3471,11 +7240,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 3793,
       "last_checked_utc": "2026-12-28T14:36:23Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-28T14:36:23Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 214.5,
-      "median_touch_suspect": true
+      "status": "open",
+      "graded_at_utc": null,
+      "grade_reason": null,
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 214.5,
+        "graded_at_utc": "2026-12-28T14:36:23Z",
+        "median_touch_suspect": true
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "b482a33e6dab",
@@ -3500,11 +7302,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 1300,
       "last_checked_utc": "2026-12-28T14:36:23Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-28T14:36:23Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 119.2,
-      "median_touch_suspect": true
+      "status": "open",
+      "graded_at_utc": null,
+      "grade_reason": null,
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 119.2,
+        "graded_at_utc": "2026-12-28T14:36:23Z",
+        "median_touch_suspect": true
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "8025067deae6",
@@ -3528,13 +7363,38 @@
       "max_after_buy_copper": null,
       "ever_hit_buy": false,
       "last_price_copper": 2099,
-      "last_checked_utc": "2026-12-29T13:49:40Z",
+      "last_checked_utc": "2026-12-29T15:45:00Z",
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
       "theoretical_net_roi_pct": null,
       "max_realistic_copper": 2099,
-      "grading": "realistic_v1"
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 120
+      }
     },
     {
       "call_id": "53cfb4906e89",
@@ -3565,7 +7425,32 @@
       "theoretical_net_roi_pct": null,
       "max_realistic_copper": 4772,
       "max_realistic_after_buy_copper": 4772,
-      "grading": "realistic_v1"
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 120
+      }
     },
     {
       "call_id": "ff6a5d610eb9",
@@ -3590,10 +7475,44 @@
       "ever_hit_buy": false,
       "last_price_copper": 381500,
       "last_checked_utc": "2026-12-28T14:41:48Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-28T14:41:48Z",
-      "grade_reason": "craft_target_hit",
-      "theoretical_net_roi_pct": 2920.2
+      "status": "open",
+      "graded_at_utc": null,
+      "grade_reason": null,
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "craft_target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 2920.2,
+        "graded_at_utc": "2026-12-28T14:41:48Z",
+        "median_touch_suspect": false
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 96
+      }
     },
     {
       "call_id": "b20b8691ddae",
@@ -3618,11 +7537,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 3793,
       "last_checked_utc": "2026-12-28T14:41:48Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-28T14:41:48Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 214.5,
-      "median_touch_suspect": true
+      "status": "open",
+      "graded_at_utc": null,
+      "grade_reason": null,
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 214.5,
+        "graded_at_utc": "2026-12-28T14:41:48Z",
+        "median_touch_suspect": true
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "510d4423124f",
@@ -3647,11 +7599,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 1300,
       "last_checked_utc": "2026-12-28T14:41:48Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-28T14:41:48Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 119.2,
-      "median_touch_suspect": true
+      "status": "open",
+      "graded_at_utc": null,
+      "grade_reason": null,
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 119.2,
+        "graded_at_utc": "2026-12-28T14:41:48Z",
+        "median_touch_suspect": true
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "3ad87d953f6d",
@@ -3676,11 +7661,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 4550,
       "last_checked_utc": "2026-12-28T14:41:48Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-28T14:41:48Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 755.0,
-      "median_touch_suspect": true
+      "status": "open",
+      "graded_at_utc": null,
+      "grade_reason": null,
+      "theoretical_net_roi_pct": null,
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "touch",
+        "theoretical_net_roi_pct": 755.0,
+        "graded_at_utc": "2026-12-28T14:41:48Z",
+        "median_touch_suspect": true
+      },
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 120
+      }
     },
     {
       "call_id": "5c1d1209e31c",
@@ -3711,7 +7729,32 @@
       "theoretical_net_roi_pct": null,
       "max_realistic_copper": 1718,
       "max_realistic_after_buy_copper": 1718,
-      "grading": "realistic_v1"
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 120
+      }
     },
     {
       "call_id": "820feb9c91e9",
@@ -3735,13 +7778,38 @@
       "max_after_buy_copper": null,
       "ever_hit_buy": false,
       "last_price_copper": 379600,
-      "last_checked_utc": "2026-12-29T13:49:40Z",
+      "last_checked_utc": "2026-12-29T15:45:00Z",
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
       "theoretical_net_roi_pct": null,
       "max_realistic_copper": 379600,
-      "grading": "realistic_v1"
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "c7af3755c1b6",
@@ -3765,13 +7833,38 @@
       "max_after_buy_copper": null,
       "ever_hit_buy": false,
       "last_price_copper": 4010,
-      "last_checked_utc": "2026-12-29T13:49:40Z",
+      "last_checked_utc": "2026-12-29T15:45:00Z",
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
       "theoretical_net_roi_pct": null,
       "max_realistic_copper": 8000,
-      "grading": "realistic_v1"
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "87162b0d04fb",
@@ -3796,13 +7889,46 @@
       "ever_hit_buy": true,
       "last_price_copper": 7800,
       "last_checked_utc": "2026-12-29T06:32:40Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-29T06:32:40Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 119.2,
+      "status": "open",
+      "graded_at_utc": null,
+      "grade_reason": null,
+      "theoretical_net_roi_pct": null,
       "max_realistic_copper": 7800,
       "max_realistic_after_buy_copper": 7800,
-      "grading": "realistic_v1"
+      "grading": "honest_v1",
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "realistic_v1",
+        "theoretical_net_roi_pct": 119.2,
+        "graded_at_utc": "2026-12-29T06:32:40Z",
+        "median_touch_suspect": false
+      },
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "65ce896705ab",
@@ -3833,7 +7959,32 @@
       "graded_at_utc": null,
       "grade_reason": null,
       "theoretical_net_roi_pct": null,
-      "grading": "realistic_v1"
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "d0bbae30b264",
@@ -3864,7 +8015,32 @@
       "graded_at_utc": null,
       "grade_reason": null,
       "theoretical_net_roi_pct": null,
-      "grading": "realistic_v1"
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 120
+      }
     },
     {
       "call_id": "4fb7213e21fb",
@@ -3890,12 +8066,37 @@
       "max_realistic_after_buy_copper": null,
       "ever_hit_buy": false,
       "last_price_copper": 255499,
-      "last_checked_utc": "2026-12-29T13:49:40Z",
+      "last_checked_utc": "2026-12-29T15:45:00Z",
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
       "theoretical_net_roi_pct": null,
-      "grading": "realistic_v1"
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "dadc9098acd2",
@@ -3922,11 +8123,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 4700,
       "last_checked_utc": "2026-12-28T23:43:27Z",
-      "status": "miss",
-      "graded_at_utc": "2026-12-28T23:43:27Z",
-      "grade_reason": "stop_loss_25pct",
-      "theoretical_net_roi_pct": -31.3,
-      "grading": "realistic_v1"
+      "status": "open",
+      "graded_at_utc": null,
+      "grade_reason": null,
+      "theoretical_net_roi_pct": null,
+      "grading": "honest_v1",
+      "legacy_touch": {
+        "status": "miss",
+        "grade_reason": "stop_loss_25pct",
+        "grading": "realistic_v1",
+        "theoretical_net_roi_pct": -31.3,
+        "graded_at_utc": "2026-12-28T23:43:27Z",
+        "median_touch_suspect": false
+      },
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "8f56582f9aab",
@@ -3952,12 +8186,37 @@
       "max_realistic_after_buy_copper": null,
       "ever_hit_buy": false,
       "last_price_copper": 66820,
-      "last_checked_utc": "2026-12-29T13:49:40Z",
+      "last_checked_utc": "2026-12-29T15:45:00Z",
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
       "theoretical_net_roi_pct": null,
-      "grading": "realistic_v1"
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "8ce0c70a6619",
@@ -3984,11 +8243,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 8894,
       "last_checked_utc": "2026-12-29T05:20:27Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-29T05:20:27Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 11.3,
-      "grading": "realistic_v1"
+      "status": "open",
+      "graded_at_utc": null,
+      "grade_reason": null,
+      "theoretical_net_roi_pct": null,
+      "grading": "honest_v1",
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "realistic_v1",
+        "theoretical_net_roi_pct": 11.3,
+        "graded_at_utc": "2026-12-29T05:20:27Z",
+        "median_touch_suspect": false
+      },
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "75906f9cb3b9",
@@ -4015,11 +8307,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 7999,
       "last_checked_utc": "2026-12-28T22:28:47Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-28T22:28:47Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 56.2,
-      "grading": "realistic_v1"
+      "status": "open",
+      "graded_at_utc": null,
+      "grade_reason": null,
+      "theoretical_net_roi_pct": null,
+      "grading": "honest_v1",
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "realistic_v1",
+        "theoretical_net_roi_pct": 56.2,
+        "graded_at_utc": "2026-12-28T22:28:47Z",
+        "median_touch_suspect": false
+      },
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 120
+      }
     },
     {
       "call_id": "f7b7e0ffcd6e",
@@ -4045,12 +8370,37 @@
       "max_realistic_after_buy_copper": 3899,
       "ever_hit_buy": true,
       "last_price_copper": 3388,
-      "last_checked_utc": "2026-12-29T13:49:40Z",
+      "last_checked_utc": "2026-12-29T15:45:00Z",
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
       "theoretical_net_roi_pct": null,
-      "grading": "realistic_v1"
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "f46e352fb84c",
@@ -4077,11 +8427,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 9900,
       "last_checked_utc": "2026-12-29T08:31:55Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-29T08:31:55Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 56.2,
-      "grading": "realistic_v1"
+      "status": "open",
+      "graded_at_utc": null,
+      "grade_reason": null,
+      "theoretical_net_roi_pct": null,
+      "grading": "honest_v1",
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "realistic_v1",
+        "theoretical_net_roi_pct": 56.2,
+        "graded_at_utc": "2026-12-29T08:31:55Z",
+        "median_touch_suspect": false
+      },
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 72
+      }
     },
     {
       "call_id": "3dfda58d016d",
@@ -4108,11 +8491,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 15000,
       "last_checked_utc": "2026-12-29T05:20:27Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-29T05:20:27Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 20.0,
-      "grading": "realistic_v1"
+      "status": "open",
+      "graded_at_utc": null,
+      "grade_reason": null,
+      "theoretical_net_roi_pct": null,
+      "grading": "honest_v1",
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "realistic_v1",
+        "theoretical_net_roi_pct": 20.0,
+        "graded_at_utc": "2026-12-29T05:20:27Z",
+        "median_touch_suspect": false
+      },
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": true,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "bbf13a726515",
@@ -4143,7 +8559,32 @@
       "graded_at_utc": null,
       "grade_reason": null,
       "theoretical_net_roi_pct": null,
-      "grading": "realistic_v1"
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "b742e032557b",
@@ -4174,7 +8615,32 @@
       "graded_at_utc": null,
       "grade_reason": null,
       "theoretical_net_roi_pct": null,
-      "grading": "realistic_v1"
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "d1c25b678c70",
@@ -4200,12 +8666,37 @@
       "max_realistic_after_buy_copper": 2799,
       "ever_hit_buy": true,
       "last_price_copper": 2799,
-      "last_checked_utc": "2026-12-29T13:49:40Z",
+      "last_checked_utc": "2026-12-29T15:45:00Z",
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
       "theoretical_net_roi_pct": null,
-      "grading": "realistic_v1"
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "a51e9b42d333",
@@ -4232,11 +8723,44 @@
       "ever_hit_buy": true,
       "last_price_copper": 24200,
       "last_checked_utc": "2026-12-29T13:49:40Z",
-      "status": "hit",
-      "graded_at_utc": "2026-12-29T13:49:40Z",
-      "grade_reason": "target_hit",
-      "theoretical_net_roi_pct": 97.5,
-      "grading": "realistic_v1"
+      "status": "open",
+      "graded_at_utc": null,
+      "grade_reason": null,
+      "theoretical_net_roi_pct": null,
+      "grading": "honest_v1",
+      "legacy_touch": {
+        "status": "hit",
+        "grade_reason": "target_hit",
+        "grading": "realistic_v1",
+        "theoretical_net_roi_pct": 97.5,
+        "graded_at_utc": "2026-12-29T13:49:40Z",
+        "median_touch_suspect": false
+      },
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "3c3b51992319",
@@ -4267,7 +8791,32 @@
       "graded_at_utc": null,
       "grade_reason": null,
       "theoretical_net_roi_pct": null,
-      "grading": "realistic_v1"
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "0fdd75211a42",
@@ -4293,12 +8842,37 @@
       "max_realistic_after_buy_copper": 8195,
       "ever_hit_buy": true,
       "last_price_copper": 5000,
-      "last_checked_utc": "2026-12-29T13:49:40Z",
+      "last_checked_utc": "2026-12-29T15:45:00Z",
       "status": "open",
       "graded_at_utc": null,
       "grade_reason": null,
       "theoretical_net_roi_pct": null,
-      "grading": "realistic_v1"
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "8d5e21612c6d",
@@ -4329,7 +8903,32 @@
       "graded_at_utc": null,
       "grade_reason": null,
       "theoretical_net_roi_pct": null,
-      "grading": "realistic_v1"
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "c8e63ae1391e",
@@ -4360,7 +8959,32 @@
       "graded_at_utc": null,
       "grade_reason": null,
       "theoretical_net_roi_pct": null,
-      "grading": "realistic_v1"
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 48
+      }
     },
     {
       "call_id": "f6e44364667b",
@@ -4391,133 +9015,74 @@
       "graded_at_utc": null,
       "grade_reason": null,
       "theoretical_net_roi_pct": null,
-      "grading": "realistic_v1"
+      "grading": "honest_v1",
+      "honest": {
+        "fair": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0,
+          "q_obs": 0,
+          "q_days": 0.0
+        },
+        "strict": {
+          "status": "pending",
+          "filled": 0,
+          "sold": 0,
+          "net_c": 0,
+          "dep_c": 0,
+          "win": null,
+          "held_obs": 0
+        },
+        "touch": false,
+        "unit": 1,
+        "hold_h": 120
+      }
     }
   ],
   "summary": {
     "total_calls": 150,
-    "graded_calls": 110,
-    "hits": 71,
-    "misses": 23,
-    "expired": 16,
-    "open_calls": 40,
-    "win_rate_pct": 75.5,
-    "avg_net_roi_pct": 76.0,
+    "graded_calls": 61,
+    "hits": 2,
+    "misses": 20,
+    "expired": 39,
+    "open_calls": 89,
+    "win_rate_pct": 9.1,
+    "avg_net_roi_pct": -30.5,
     "recent_hits": [
       {
-        "call_id": "a51e9b42d333",
-        "title": "Fused Wiring Reset Flip",
-        "item_name": "Fused Wiring",
+        "call_id": "cb885dbe1f33",
+        "title": "Flip: Dig Rat Stew",
+        "item_name": "Dig Rat Stew",
         "category": "flip",
         "status": "hit",
-        "max_buy_copper": 11400,
-        "target_sell_copper": 23700,
-        "last_price_copper": 24200,
-        "theoretical_net_roi_pct": 97.5,
-        "grade_reason": "target_hit",
-        "created_at_utc": "2026-12-29T06:33:17Z",
-        "graded_at_utc": "2026-12-29T13:49:40Z"
+        "max_buy_copper": 10000,
+        "target_sell_copper": 28100,
+        "last_price_copper": 30000,
+        "theoretical_net_roi_pct": 5.0,
+        "grade_reason": "honest_fair_win",
+        "created_at_utc": "2026-12-23T03:35:00Z",
+        "graded_at_utc": "2026-12-28T23:59:59Z"
       },
       {
-        "call_id": "f46e352fb84c",
-        "title": "Amber Hoop Thin-Supply Flip",
-        "item_name": "Amber Hoop",
+        "call_id": "b617ed5a9850",
+        "title": "Libram of Rapidity Asymmetric Discount Flip (Capped)",
+        "item_name": "Libram of Rapidity",
         "category": "flip",
         "status": "hit",
-        "max_buy_copper": 4500,
-        "target_sell_copper": 7400,
-        "last_price_copper": 9900,
-        "theoretical_net_roi_pct": 56.2,
-        "grade_reason": "target_hit",
-        "created_at_utc": "2026-12-28T22:29:08Z",
-        "graded_at_utc": "2026-12-29T08:31:55Z"
-      },
-      {
-        "call_id": "87162b0d04fb",
-        "title": "Flip Potion of Beast Slaying",
-        "item_name": "Potion of Beast Slaying",
-        "category": "flip",
-        "status": "hit",
-        "max_buy_copper": 1300,
-        "target_sell_copper": 3000,
-        "last_price_copper": 7800,
-        "theoretical_net_roi_pct": 119.2,
-        "grade_reason": "target_hit",
-        "created_at_utc": "2026-12-28T14:42:23Z",
-        "graded_at_utc": "2026-12-29T06:32:40Z"
-      },
-      {
-        "call_id": "8ce0c70a6619",
-        "title": "Jacinth Circle Thin Flip",
-        "item_name": "Jacinth Circle",
-        "category": "flip",
-        "status": "hit",
-        "max_buy_copper": 7000,
-        "target_sell_copper": 8200,
-        "last_price_copper": 8894,
-        "theoretical_net_roi_pct": 11.3,
-        "grade_reason": "target_hit",
-        "created_at_utc": "2026-12-28T22:13:12Z",
-        "graded_at_utc": "2026-12-29T05:20:27Z"
-      },
-      {
-        "call_id": "3dfda58d016d",
-        "title": "Fused Wiring Overnight Flip",
-        "item_name": "Fused Wiring",
-        "category": "flip",
-        "status": "hit",
-        "max_buy_copper": 11400,
-        "target_sell_copper": 14400,
-        "last_price_copper": 15000,
-        "theoretical_net_roi_pct": 20.0,
-        "grade_reason": "target_hit",
-        "created_at_utc": "2026-12-28T22:29:08Z",
-        "graded_at_utc": "2026-12-29T05:20:27Z"
+        "max_buy_copper": 19000,
+        "target_sell_copper": 65000,
+        "last_price_copper": 90000,
+        "theoretical_net_roi_pct": 195.0,
+        "grade_reason": "honest_fair_win",
+        "created_at_utc": "2026-12-25T12:35:38Z",
+        "graded_at_utc": "2026-12-28T23:59:59Z"
       }
     ],
     "recent_misses": [
-      {
-        "call_id": "41c50153ce23",
-        "title": "Flip: Dig Rat",
-        "item_name": "Dig Rat",
-        "category": "flip",
-        "status": "miss",
-        "max_buy_copper": 5000,
-        "target_sell_copper": 12800,
-        "last_price_copper": 3565,
-        "theoretical_net_roi_pct": -32.3,
-        "grade_reason": "stop_loss_25pct",
-        "created_at_utc": "2026-12-27T18:57:48Z",
-        "graded_at_utc": "2026-12-29T08:15:15Z"
-      },
-      {
-        "call_id": "030d97987d2a",
-        "title": "Disciplined Dip Swing: Black Lotus",
-        "item_name": "Black Lotus",
-        "category": "timing",
-        "status": "miss",
-        "max_buy_copper": 85000,
-        "target_sell_copper": 108000,
-        "last_price_copper": 83200,
-        "theoretical_net_roi_pct": -7.0,
-        "grade_reason": "expired_below_target",
-        "created_at_utc": "2026-12-27T02:38:57Z",
-        "graded_at_utc": "2026-12-29T05:20:27Z"
-      },
-      {
-        "call_id": "c53427524087",
-        "title": "Transmute: Undeath to Water",
-        "item_name": "Essence of Water",
-        "category": "shuffle",
-        "status": "expired",
-        "max_buy_copper": 5000,
-        "target_sell_copper": 43500,
-        "last_price_copper": 40000,
-        "theoretical_net_roi_pct": null,
-        "grade_reason": "never_reached_max_buy",
-        "created_at_utc": "2026-12-22T01:33:49Z",
-        "graded_at_utc": "2026-12-29T05:20:27Z"
-      },
       {
         "call_id": "8972f3dc6fbc",
         "title": "Flip: Scroll of Agility II",
@@ -4528,74 +9093,116 @@
         "target_sell_copper": 2000,
         "last_price_copper": null,
         "theoretical_net_roi_pct": null,
-        "grade_reason": "never_reached_max_buy",
+        "grade_reason": "no_market_data",
         "created_at_utc": "2026-12-24T03:22:03Z",
-        "graded_at_utc": "2026-12-29T05:20:27Z"
+        "graded_at_utc": "2026-12-29T03:22:03Z"
       },
       {
-        "call_id": "dc3dc1c6aa4c",
-        "title": "Craft Flask of Natural Precision (Trimmed Batch)",
-        "item_name": "Flask of Natural Precision",
-        "category": "craft",
+        "call_id": "37c1024d49e6",
+        "title": "Flip: Plans: Mithril Shield Spike",
+        "item_name": "Plans: Mithril Shield Spike",
+        "category": "flip",
+        "status": "miss",
+        "max_buy_copper": 250000,
+        "target_sell_copper": 393600,
+        "last_price_copper": 14202,
+        "theoretical_net_roi_pct": -133.2,
+        "grade_reason": "honest_fair_loss",
+        "created_at_utc": "2026-12-23T03:35:00Z",
+        "graded_at_utc": "2026-12-28T23:59:59Z"
+      },
+      {
+        "call_id": "fe0bc5d0a323",
+        "title": "Overnight Liquid Dip: Snickerfang Jowl",
+        "item_name": "Snickerfang Jowl",
+        "category": "flip",
+        "status": "miss",
+        "max_buy_copper": 1700,
+        "target_sell_copper": 3000,
+        "last_price_copper": 9999,
+        "theoretical_net_roi_pct": -85.9,
+        "grade_reason": "honest_fair_loss",
+        "created_at_utc": "2026-12-26T03:04:40Z",
+        "graded_at_utc": "2026-12-28T23:59:59Z"
+      },
+      {
+        "call_id": "9b69c5731636",
+        "title": "Waylaid Crate: Apprentice Ore Micro-Snipe",
+        "item_name": "Waylaid Crate: Apprentice Ore",
+        "category": "flip",
+        "status": "miss",
+        "max_buy_copper": 400,
+        "target_sell_copper": 1900,
+        "last_price_copper": 274,
+        "theoretical_net_roi_pct": -70.8,
+        "grade_reason": "honest_fair_loss",
+        "created_at_utc": "2026-12-26T12:01:40Z",
+        "graded_at_utc": "2026-12-28T23:59:59Z"
+      },
+      {
+        "call_id": "77a0dfb90704",
+        "title": "Execute Mooncloth Cooldown (Tailoring 240 Unlocked)",
+        "item_name": "Mooncloth",
+        "category": "cooldown",
         "status": "expired",
-        "max_buy_copper": 238100,
-        "target_sell_copper": 274000,
-        "last_price_copper": 290996,
+        "max_buy_copper": 11000,
+        "target_sell_copper": 400000,
+        "last_price_copper": 400000,
         "theoretical_net_roi_pct": null,
-        "grade_reason": "never_reached_max_buy",
-        "created_at_utc": "2026-12-27T02:38:57Z",
-        "graded_at_utc": "2026-12-29T05:20:27Z"
+        "grade_reason": "never_fillable_at_buy",
+        "created_at_utc": "2026-12-21T21:29:07Z",
+        "graded_at_utc": "2026-12-28T23:59:59Z"
       }
     ],
     "median_touch_suspect_hits": 50,
     "by_strategy": {
       "Flips": {
         "calls": 102,
-        "hits": 49,
+        "hits": 2,
         "misses": 18,
-        "expired": 6,
-        "open": 29,
-        "graded": 73,
-        "win_rate_pct": 73.1,
-        "realized_roi_pct": 84.6,
-        "roi_n": 63,
+        "expired": 16,
+        "open": 66,
+        "graded": 36,
+        "win_rate_pct": 10.0,
+        "realized_roi_pct": -30.6,
+        "roi_n": 16,
         "roi_excluded": 4
       },
       "Overnight": {
         "calls": 17,
-        "hits": 4,
-        "misses": 4,
+        "hits": 0,
+        "misses": 2,
         "expired": 2,
-        "open": 7,
-        "graded": 10,
-        "win_rate_pct": 50.0,
-        "realized_roi_pct": 16.6,
-        "roi_n": 8,
+        "open": 13,
+        "graded": 4,
+        "win_rate_pct": 0.0,
+        "realized_roi_pct": -30.2,
+        "roi_n": 2,
         "roi_excluded": 0
       },
       "Cooldowns": {
         "calls": 22,
-        "hits": 17,
+        "hits": 0,
         "misses": 0,
-        "expired": 2,
-        "open": 3,
-        "graded": 19,
-        "win_rate_pct": 100.0,
+        "expired": 15,
+        "open": 7,
+        "graded": 15,
+        "win_rate_pct": null,
         "realized_roi_pct": null,
         "roi_n": 0,
-        "roi_excluded": 17
+        "roi_excluded": 0
       },
       "Crafting": {
         "calls": 9,
-        "hits": 1,
-        "misses": 1,
+        "hits": 0,
+        "misses": 0,
         "expired": 6,
-        "open": 1,
-        "graded": 8,
-        "win_rate_pct": 50.0,
-        "realized_roi_pct": 4.7,
-        "roi_n": 1,
-        "roi_excluded": 1
+        "open": 3,
+        "graded": 6,
+        "win_rate_pct": null,
+        "realized_roi_pct": null,
+        "roi_n": 0,
+        "roi_excluded": 0
       },
       "Other": {
         "calls": 0,
@@ -4609,6 +9216,14 @@
         "roi_n": 0,
         "roi_excluded": 0
       }
+    },
+    "grading": "honest_v1",
+    "strict_wins": 1,
+    "legacy_touch": {
+      "label": "legacy touch grade (old rule: a price observation reached the target)",
+      "hits": 71,
+      "misses": 23,
+      "win_rate_pct": 75.5
     }
   }
 }

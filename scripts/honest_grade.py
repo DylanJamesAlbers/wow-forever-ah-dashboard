@@ -1,42 +1,68 @@
 #!/usr/bin/env python3
-"""Honest flip grading (pure Python 3.12 stdlib, no I/O): one shared definition of "would this flip have made gold",
-used by scripts/flip_backtest.py and meant for the scorecard (Phase 2).
+"""Honest flip grading (pure Python 3.12 stdlib, no network): one shared definition of "would this flip have made gold",
+used by scripts/flip_backtest.py, scripts/scorecard.py and scripts/backtest.py.
 
 A pick = buy up to `buy_c` copper, relist at `sell_c`, `qty` units, decided at time t. The market around it is a list of
 per-UTC-day observations ("day obs", see `day_obs`): every scan's lowest price that day (Battle.net per-run / daily
 snapshots, confidence "high") or the Forever AH daily lowest (one all-day minimum, confidence "low"), plus the day's
 median, p10 (Forever AH), listed quantity and listings / auctions.
 
-FILLED   only what was plausibly listed at or under the buy price on the fill day: 0 when the day's lowest > buy, else
-         `available_at` (a piecewise-linear quantity CDF through (lowest, one average listing = qty / listings),
-         (p10, 10% of the listed units, Forever AH only) and (median, 50%); never more than 50% of the listed units).
-         Partial fills are allowed: filled = min(qty, available).
-SOLD     only on window days where the market HELD at or above the relist price: the day's LOWEST >= relist on every
-         scan of that day (a median that touches the target never counts). Nothing sells unless at least
-         MIN_HELD_OBS (2) separate scans or days held. Then sold = min(filled, floor(sold/day x held days)) with
-         sold/day = the conservative units-decline rate (mean positive day-over-day drop of the listed quantity,
-         from data up to the decision only; see `units_decline_rate`). A single touch never counts; partial sells
-         are allowed.
-NET      realized net per sold unit = relist x 0.95 - buy - deposits lost; unsold units are marked to market at
-         min(end-of-window lowest, relist) x 0.95 - buy - deposits lost (a loss when the market ended below the buy).
+Two grades are computed for every pick (plus the legacy touch grade):
+
+FAIR (primary: used for tuning, setup classes and gating; `grade_fair`)
+  LOW      fills and sells read the SAME calibrated snapshot low: a Battle.net scan's own min buyout, or for a Forever AH
+           day the scan-equivalent (lowest + p10) / 2 (`snap_min`; on 3,991 overlapping item-days a Battle.net scan's min
+           sits at the median 53% of the way from the Forever AH all-day lowest to its p10). The all-day lowest is
+           never used on either side.
+  FILLED   `available_at` on the fill day with that low (0 when the snapshot low > buy).
+  SOLD     a unit can only sell in a period (one scan, or one Forever AH day) whose competing floor -- the snapshot low --
+           is >= the relist (you would be the cheapest listing). Qualifying periods convert to days: a qualifying
+           Forever AH day = 1 day, a qualifying scan = 1 / (scans that day) days. sold = min(filled,
+           floor(sold/day x qualifying days)); at least MIN_HELD_OBS (2) qualifying scans/days, so a single touch
+           never sells. sold/day = the units-decline rate from data up to the decision (`units_decline_rate`).
+  NET      same formula as the strict grade (below), the unsold units marked at the end-of-window snapshot low.
+  Assumptions (none optimistic on purpose): the snapshot low is the price a buyer actually saw at a random scan
+  time; we would be first in line only while our relist is at or under that floor (no credit for selling above it,
+  no credit for undercutting); every sale inside a qualifying period happens at the relist, never above; sales per
+  qualifying day are the conservative units-decline rate (relists and new supply hide real sales); deposits and the
+  5% cut as below.
+
+STRICT (Phase 1, reported alongside; `grade`)
+  FILLED   only what was plausibly listed at or under the buy price on the fill day: 0 when the day's lowest > buy, else
+           `available_at` (a piecewise-linear quantity CDF through (lowest, one average listing = qty / listings),
+           (p10, 10% of the listed units, Forever AH only) and (median, 50%); never more than 50% of the listed units).
+           Partial fills are allowed: filled = min(qty, available).
+  SOLD     only on window days where the market HELD at or above the relist price: the day's LOWEST >= relist on every
+           scan of that day (a median that touches the target never counts). Nothing sells unless at least
+           MIN_HELD_OBS (2) separate scans or days held. Then sold = min(filled, floor(sold/day x held days)).
+           Known asymmetry: on Forever AH days that lowest is an all-day minimum (~34% under the median), which is
+           generous to fills and harsh to sells -- the reason the fair grade exists.
+  NET      realized net per sold unit = relist x 0.95 - buy - deposits lost; unsold units are marked to market at
+           min(end-of-window lowest, relist) x 0.95 - buy - deposits lost (a loss when the market ended below the buy).
 DEPOSIT  dep24 = vendor sell x 2.5% per listing hour x 24 h (trap_filters.DEPOSIT_RATE_PER_HOUR: the deposit is 60% of
          the vendor price per 24h listing, refunded on a sale, lost on every expiry). Unknown vendor price ->
          conservative proxy VENDOR_PROXY_FRAC (25%) of the buy price (about the 75th percentile of the observed
          vendor / median ratios). Expiries charged: a sold unit pays one dep24 per window day before the day the LAST
          sold unit sold (every sold unit is charged like the slowest one); an unsold unit pays one dep24 for every
          window day (relisted daily, every listing expired).
-WIN      net > 0 for the filled quantity, after deposits and mark-to-market. OLD (touch) grade for comparison: any
-         window observation (lowest or median, any scan) reached the relist price.
+WIN      net > 0 for the filled quantity, after deposits and mark-to-market. OLD (legacy touch) grade for comparison: any
+         window observation (lowest or median, any scan) reached the relist price. entry >= relist is never a win.
+
+SETUP CLASSES (`class_stats`, `is_proven`): a pick's coarse setup key (see scripts/flip_backtest.py) with n resolved,
+wins, the Wilson 95% lower bound and mean fair net; PROVEN = n >= PROVEN_MIN_N, mean net > 0 and Wilson LB > the
+breakeven win rate implied by the class's own average win / loss sizes (avg loss / (avg win + avg loss)), never below
+PROVEN_MIN_LB (50%) when the class has no losses to size it.
 """
 
 from __future__ import annotations
 
 import math
+import statistics
 import sys
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from quant_engine import wilson_lower  # noqa: E402,F401  (re-exported: Wilson 95% lower bound, 0..1)
 from trap_filters import DEPOSIT_RATE_PER_HOUR  # noqa: E402  (12h listing 30%, 24h 60% of the vendor price)
 
 AH_KEEP = 0.95
@@ -45,6 +71,28 @@ VENDOR_PROXY_FRAC = 0.25
 MIN_HELD_OBS = 2
 MAX_FILL_FRAC = 0.50  # above the median the book is unknown: never assume more than half of the listed units
 DECLINE_DAYS = 14
+PROVEN_MIN_N = 8  # resolved (filled) picks a setup class needs before it can be PROVEN
+PROVEN_MIN_LB = 0.50  # Wilson LB floor when the class's own breakeven win rate cannot be computed (no losses yet)
+TRACK_MIN_N = 3  # below this a track-record line says "no track record yet"
+
+
+def wilson_lower(hits: int, n: int, z: float = 1.96) -> float:
+    """Wilson 95% lower bound of a win rate (0..1); same formula as quant_engine.wilson_lower (kept here so the
+    scorecard can import this module without a quant_engine <-> scorecard import cycle)."""
+    if n <= 0:
+        return 0.0
+    p = hits / n
+    denom = 1 + z * z / n
+    centre = p + z * z / (2 * n)
+    margin = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
+    return max(0.0, (centre - margin) / denom)
+
+
+def snap_min(row: list) -> int:
+    """Scan-equivalent snapshot low of a Forever AH day row [lowest, median, p10, ...]: (lowest + p10) / 2 (the
+    calibration in the module docstring); the lowest itself when p10 is missing or not above it."""
+    lo, _med, p10 = row[0], row[1], row[2]
+    return int(round((lo + p10) / 2)) if p10 and p10 > lo else int(lo)
 
 
 def _num(v) -> float | None:
@@ -151,6 +199,211 @@ def grade(buy_c, sell_c, qty, fill_obs: dict | None, window: list, rate, vendor_
     out.update(sold=sold, held_days=held_days, held_obs=held_obs, net_c=int(round(net)), dep_c=int(round(dep_c)),
                win=net > 0, dep24=round(dep, 1), last_low=last_low)
     return out
+
+
+def grade_fair(buy_c, sell_c, qty, fill_obs: dict | None, window: list, rate, vendor_c=None, complete: bool = True,
+               vendor_frac: float = VENDOR_PROXY_FRAC) -> dict:
+    """FAIR grade of one pick (module docstring). fill_obs / window must carry CALIBRATED snapshot lows (a Battle.net
+    scan min per scan, a Forever AH day's `snap_min`), the same on both sides. Same return shape as `grade`, plus
+    "q_obs" (qualifying scans/days) and "q_days" (qualifying periods converted to days); held_days / held_obs mirror
+    them so the reports can share code. `touch` is left to the strict grade (it reads the raw lowest / median)."""
+    buy, sell, want = _num(buy_c), _num(sell_c), int(_num(qty) or 0)
+    out = {"status": "unobserved", "filled": 0, "sold": 0, "held_days": 0, "held_obs": 0, "q_days": 0.0, "q_obs": 0,
+           "net_c": 0, "dep_c": 0, "win": None, "conf": None, "dep24": None, "last_low": None}
+    if not buy or not sell or buy <= 0 or sell <= 0 or want < 1:
+        out["status"] = "invalid"
+        return out
+    if fill_obs is None:
+        return out
+    seen = [o for o in window if o]
+    if not complete:
+        out["status"] = "pending"
+        return out
+    filled = min(want, available_at(fill_obs, buy))
+    out["filled"] = filled
+    out["conf"] = "high" if fill_obs["src"] == "bnet" and seen and all(o["src"] == "bnet" for o in seen) else "low"
+    if filled < 1:
+        out["status"] = "unfilled"
+        return out
+    if not seen:
+        return out
+    out["status"] = "graded"
+    r = max(0.0, _num(rate) or 0.0)
+    q_obs, q_days, sold, last_sale_idx = 0, 0.0, 0, 0
+    for i, o in enumerate(window, 1):
+        if not o:
+            continue
+        ok = sum(1 for v in o["lows"] if v >= sell)  # scans where we would be the cheapest listing
+        if not ok:
+            continue
+        q_obs += ok
+        q_days += ok / len(o["lows"])
+        cap = int(math.floor(r * q_days + 1e-9))
+        if min(filled, cap) > sold:
+            sold, last_sale_idx = min(filled, cap), i
+    if q_obs < MIN_HELD_OBS:
+        sold, last_sale_idx = 0, 0
+    dep = deposit_24h(buy, vendor_c, vendor_frac)
+    last_low = seen[-1]["lows"][-1]  # the end-of-window snapshot
+    unsold = filled - sold
+    dep_c = dep * (sold * max(0, last_sale_idx - 1) + unsold * len(window))
+    net = sold * (sell * AH_KEEP - buy) + unsold * (min(last_low, sell) * AH_KEEP - buy) - dep_c
+    out.update(sold=sold, q_obs=q_obs, q_days=round(q_days, 3), held_obs=q_obs, held_days=round(q_days, 3),
+               net_c=int(round(net)), dep_c=int(round(dep_c)), win=net > 0, dep24=round(dep, 1), last_low=last_low)
+    return out
+
+
+# --------------------------------------------------------------------------- setup classes
+
+
+def class_stats(nets_c: list) -> dict:
+    """Track record of one setup class from its resolved (filled) picks' fair net copper: n, wins, Wilson LB, mean net,
+    average win / loss and the breakeven win rate those sizes imply (None without both wins and losses)."""
+    nets = [float(v) for v in nets_c if _num(v) is not None]
+    n, wins = len(nets), sum(1 for v in nets if v > 0)
+    w = [v for v in nets if v > 0]
+    lo = [-v for v in nets if v <= 0]
+    avg_w = statistics.mean(w) if w else None
+    avg_l = statistics.mean(lo) if lo else None
+    be = avg_l / (avg_w + avg_l) if avg_w and avg_l is not None and avg_w + avg_l > 0 else None
+    return {"n": n, "wins": wins, "wr": round(wins / n, 3) if n else None, "lb": round(wilson_lower(wins, n), 3),
+            "mean_g": round(statistics.mean(nets) / 10000, 2) if n else None,
+            "avg_win_g": round(avg_w / 10000, 2) if avg_w is not None else None,
+            "avg_loss_g": round(avg_l / 10000, 2) if avg_l is not None else None,
+            "breakeven": round(be, 3) if be is not None else None}
+
+
+def is_proven(st: dict | None) -> bool:
+    """PROVEN: n >= PROVEN_MIN_N, mean fair net > 0 and the Wilson LB above the breakeven win rate implied by the
+    class's own average win / loss (PROVEN_MIN_LB when it cannot be computed: no losses observed)."""
+    if not isinstance(st, dict) or (st.get("n") or 0) < PROVEN_MIN_N or not ((st.get("mean_g") or 0) > 0):
+        return False
+    be = st.get("breakeven")
+    return (st.get("lb") or 0) > (be if isinstance(be, (int, float)) else PROVEN_MIN_LB)
+
+
+def track_text(st: dict | None) -> str:
+    """'similar setups: won 7/9, avg +3.10g' (or 'no track record yet' under TRACK_MIN_N resolved picks)."""
+    if not isinstance(st, dict) or (st.get("n") or 0) < TRACK_MIN_N or st.get("mean_g") is None:
+        n = (st or {}).get("n") or 0
+        return "similar setups: no track record yet" + (f" (n={n})" if n else "")
+    return f"similar setups: won {st['wins']}/{st['n']}, avg {st['mean_g']:+.2f}g"
+
+
+# --------------------------------------------------------------------------- observations
+
+
+def _day(dt: datetime) -> str:
+    return dt.astimezone(timezone.utc).strftime("%Y-%m-%d")
+
+
+class Market:
+    """Every observed price per item and UTC day: Forever AH daily rows, Battle.net daily rollups and per-run scans.
+    fah = the fah_history store (fah_history.load), bnet = the full_ah_history store (bnet_ah.load_full_ah_history)."""
+
+    def __init__(self, fah: dict, bnet: dict):
+        import bnet_ah  # noqa: PLC0415  (lazy: the scorecard imports this module)
+        import fah_history  # noqa: PLC0415
+        self.fah: dict[int, dict[str, list]] = {}
+        for k in ((fah or {}).get("items") or {}):
+            if str(k).isdigit():
+                pts = dict(fah_history.series(fah, k))
+                if pts:
+                    self.fah[int(k)] = pts
+        self.fah_days = sorted({d for pts in self.fah.values() for d in pts})
+        self.fah_updated = fah_history.parse_iso((fah or {}).get("updated"))
+        # Battle.net: {iid: {day: [(ts or None, min, med, qty, auctions), ...]}}; a daily rollup is that day's latest
+        # run, so it is only used for days without a per-run scan of the item
+        self.bnet: dict[int, dict[str, list]] = {}
+        bnet = bnet or {}
+        dates = bnet.get("dates") or []
+        runs_by: dict[int, dict[str, list]] = {}
+        for run in bnet_ah.get_runs(bnet):
+            ts = bnet_ah._parse_iso(run.get("ts"))
+            if not ts:
+                continue
+            for iid, (mn, med, qty, auc) in bnet_ah.decode_run(run).items():
+                runs_by.setdefault(int(iid), {}).setdefault(_day(ts), []).append((ts, mn, med, qty, auc))
+        for k, rows in (bnet.get("items") or {}).items():
+            if not str(k).isdigit():
+                continue
+            iid = int(k)
+            per = self.bnet.setdefault(iid, {})
+            for r in rows:
+                if isinstance(r, list) and len(r) >= 5 and 0 <= r[0] < len(dates) and r[1] > 0:
+                    per[dates[r[0]]] = [(None, r[1], r[2], r[3], r[4])]
+            for day, scans in (runs_by.get(iid) or {}).items():
+                per[day] = sorted(scans, key=lambda s: s[0])
+        for iid, per in runs_by.items():
+            if iid not in self.bnet:
+                self.bnet[iid] = dict(per)
+        stamps = [bnet_ah._parse_iso(bnet.get("updated_at_utc")), self.fah_updated]
+        newest = max([s for s in stamps if s] or [datetime(2000, 1, 1, tzinfo=timezone.utc)])
+        self.last_full_day = _day(newest - timedelta(days=1))  # the newest UTC day is still incomplete
+
+    def obs(self, iid: int, day: str, fah_low: str = "lowest") -> dict | None:
+        """The day's observations: Battle.net scans (high) when the item was scanned that day, else Forever AH (low).
+        fah_low="snapshot" (the FAIR grade): a Forever AH day's lowest is replaced by the scan-equivalent `snap_min`
+        -- the all-day minimum sits 34% under the median on the median item-day. Battle.net scans are snapshots
+        already and are used as they are by both grades."""
+        scans = (self.bnet.get(iid) or {}).get(day)
+        if scans:
+            last = scans[-1]
+            return day_obs(day, [s[1] for s in scans], med=statistics.median([s[2] for s in scans]),
+                           qty=last[3], listings=last[4], src="bnet")
+        row = (self.fah.get(iid) or {}).get(day)
+        if row and row[0]:
+            low = snap_min(row) if fah_low == "snapshot" else row[0]
+            return day_obs(day, [low], med=row[1], qty=row[3], listings=row[4], p10=row[2], src="fah")
+        return None
+
+    def snap_series(self, iid: int, last_day: str, days: int = 14) -> list[int]:
+        """Daily calibrated snapshot lows (Forever AH `snap_min`) of the `days` days ending at last_day (inclusive)."""
+        pts = self.fah.get(iid) or {}
+        ds = sorted(d for d in pts if d <= last_day and pts[d][0])[-days:]
+        return [snap_min(pts[d]) for d in ds]
+
+    def rate(self, iid: int, day: str) -> float | None:
+        """Units-decline sold/day from data up to `day` (Forever AH daily quantity, else Battle.net daily)."""
+        pts = self.fah.get(iid) or {}
+        days = [d for d in pts if d <= day]
+        if len(days) >= 4:
+            ordered = [pts[d][3] for d in sorted(days)]
+            r = units_decline_rate(ordered)
+            if r is not None:
+                return r
+        b = self.bnet.get(iid) or {}
+        qs = [b[d][-1][3] for d in sorted(b) if d <= day]
+        return units_decline_rate(qs)
+
+    def known(self, iid: int) -> bool:
+        return iid in self.fah or iid in self.bnet
+
+
+def window_days(t_iso: str, hold_h: float) -> tuple[str, list[str]]:
+    """(fill day, the UTC days after it whose start falls before t + hold): the grading window of a pick made at t."""
+    t = datetime.fromisoformat(str(t_iso).replace("Z", "+00:00")).astimezone(timezone.utc)
+    end = t + timedelta(hours=float(hold_h))
+    fill = _day(t)
+    days, d = [], datetime.strptime(fill, "%Y-%m-%d").replace(tzinfo=timezone.utc) + timedelta(days=1)
+    while d < end:
+        days.append(_day(d))
+        d += timedelta(days=1)
+    return fill, days
+
+
+def grade_both(m: "Market", iid: int, t_iso: str, hold_h: float, buy_c, sell_c, qty, vendor_c=None,
+               vendor_frac: float = VENDOR_PROXY_FRAC) -> dict:
+    """STRICT + FAIR grades of one pick made at t_iso from a Market (same rules as scripts/flip_backtest.py):
+    {"fair": grade_fair(...), "strict": grade(...), "complete": window covered by complete data days}."""
+    fill, days = window_days(t_iso, hold_h)
+    complete = bool(days) and days[-1] <= m.last_full_day
+    rate = m.rate(iid, fill)
+    strict = grade(buy_c, sell_c, qty, m.obs(iid, fill), [m.obs(iid, x) for x in days], rate, vendor_c,
+                   complete=complete, vendor_frac=vendor_frac)
+    fair = grade_fair(buy_c, sell_c, qty, m.obs(iid, fill, "snapshot"), [m.obs(iid, x, "snapshot") for x in days], rate,
+                      vendor_c, complete=complete, vendor_frac=vendor_frac)
+    return {"fair": fair, "strict": strict, "complete": complete}
 
 
 def simulate_bankroll(trades: list[dict], bankroll_c: int) -> dict:

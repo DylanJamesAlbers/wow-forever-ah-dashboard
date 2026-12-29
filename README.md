@@ -12,7 +12,9 @@ Pure Python 3 standard library. No `pip install`, no build step.
    verdict and sentiment. Never a cooldown craft (see [Pure flips only](#pure-flips-only-scriptspure_flippy)).
 2. **KPI strip** – pure-flip picks that passed the data gate (plays / flips / overnight, and how many were held back),
    the top flask and scan & scorecard. Cooldown margins are not headline numbers (side note + charts only).
-3. **Highest-ROI gold plays** – up to 5 pure-flip action cards: buy target, sell target, expected net profit, batch
+3. **Tonight's plan (proven setups only)** – a pick becomes a card only when its setup class is PROVEN in the honest
+   backtest (see [Proven-setup gate](#proven-setup-gate-scriptsflip_setupspy)); otherwise the plan says **"No confident
+   flips tonight — here's why"** with the reasons and the best near misses as a watchlist (not buy advice). Each card: buy target, sell target, expected net profit, batch
    size, posting window and a **Data** line (observations · days · sold/day · the median the target is backed by).
 4. **Capital deployment plan** – how to split ~250g, the reserve to keep, risk per bucket, and the 500g / 1,000g+ scale-up rule, next to the watchouts.
 5. **7-day charts** – cooldown net margins vs. item prices; herbs & flasks indexed to day 1 (or raw price).
@@ -102,6 +104,7 @@ prices only where samples exist, and that every entry matches its cycle metric's
 | Trap Shield | `scripts/trap_filters.py` (called by fetch; standalone = offline report) | `latest.json["trap_shield"]` |
 | History | `scripts/fah_history.py` (top-ups called by fetch; `scripts/backfill_fah_history.py` = one-off backfill) | `data/fah_history.json.gz` |
 | Trends | `scripts/fah_trends.py` (called by fetch, analyze and build) | `data/fah_trends.json` (build) |
+| Honest backtest | `scripts/flip_backtest.py` (`--daily`, started in the background by the analyze step) | `data/flip_backtest.json`, `data/setup_track_record.json` |
 | Build | `scripts/build_dashboard.py` | `index.html`, `data/build.json`, `data/drawer_history.json`, `data/fah_trends.json` |
 | Verify | `scripts/verify.py` | exit code 0 / 1 |
 
@@ -298,12 +301,16 @@ Snapshots without the block get it computed in memory by the analyze/build steps
   (`allocate_overnight`, also for the Gemini overnight picks): gold freed by a shrunk pick lets the next qualifying
   picks in, and the funded total never exceeds the allocation.
 
-**Realistic grading.** The scorecard now grades a flip/overnight hit only when the observed clearing price
-(price / p10 / min buyout) reaches the target after the buy — never the raw listing median (still recorded as
-`max_observed_copper` for transparency). Older hits are not rewritten; those graded on a median touch while the last
-realistic price stayed below target get `median_touch_suspect: true` (counted in `summary.median_touch_suspect_hits`
-and the backtest's scorecard replay). The snapshot backtest already graded on later floors (min buyout) with
-entry-time data only (no lookahead found).
+**Honest grading (phase 2, `grading: "honest_v1"`).** The scorecard grades every call with the flip backtest's FAIR
+grade (`honest_grade.grade_both`, 1 unit per call) once its hold window is covered by complete data days in
+`data/fah_history.json.gz` + the Battle.net history: **hit** = buyable at the max buy on the creation day (snapshot low)
+and net > 0 after the 5% cut and deposits, selling only while the relist was the cheapest listing on 2+ scans/days;
+**miss** = filled, net ≤ 0; **expired** = never fillable at the buy (no trade) or no market data; **open** = window not
+complete. A call with entry ≥ target can never be a hit (cooldown crafts included). The STRICT grade and the legacy touch
+flag are stored alongside (`call.honest`). The old touch-based results are kept, labelled, under `call.legacy_touch`
+(`summary.legacy_touch`, the backtest's `scorecard_replay.legacy_touch`); nothing reads them for win rates. The
+observed-price fields (`max_observed_copper`, `max_realistic_after_buy_copper`, …) are still tracked for transparency
+only. On 2026-12-29: 2 hits / 20 misses (9%) vs the legacy touch grade's 71 / 23 (76%).
 
 ### Pure flips only (`scripts/pure_flip.py`)
 
@@ -373,12 +380,12 @@ uses the fetch step's request gate (≥ 0.5 s between request starts, one retry 
 pause on 429/5xx) and checkpoints the file every 10 items (Ctrl-C keeps what was fetched).
 
 **Incremental top-up (every workflow run, only once the file exists).** `fetch_ah_data.py` plans at most
-`TOPUP_MAX_REQUESTS = 6` history requests: never-backfilled priority items (full range), priority items not fetched
+`TOPUP_MAX_REQUESTS = 4` history requests (6 before phase 2; the backfill is complete): never-backfilled priority items (full range), priority items not fetched
 since 00:00 UTC (oldest `at` first, from the day before the last fetch, ≥ 3 days), then the same for the other items;
-an item fetched today is not due, so ~6 × 3 runs/day rotate through the universe. The first request runs on the idle
+an item fetched today is not due, so ~4 × 3 runs/day rotate through the universe. The first request runs on the idle
 4th main worker during the Battle.net scan (like the early Forever AH batch tasks); the rest join the batch as the
 lowest main-lane tier with a 62 s start-by deadline and no retry, so they never delay higher tiers and the batch's
-worst-case end (80 s deadline + one request) is unchanged: ≤ 6 × ~9 s of worker time spread over 4 workers, typically
+worst-case end (80 s deadline + one request) is unchanged: ≤ 4 × ~9 s of worker time spread over 4 workers, typically
 ≤ 15 s of extra wall time. Free merges every run: today's point from this run's Forever AH market rows (tracked items
 and screener candidates: same min/p10/median/quantity/listings fields) and the completed days in
 `data/fah_daily_cache.json`. Merge rules: a history response replaces the stored points of the dates it covers; a
@@ -467,13 +474,14 @@ CLIs run in a throwaway temp directory so they can't touch the repo. If all fail
 written (status **Fallback**). Scorecard calls are recorded only for a live brief.
 
 **Thinking config (Wave 5).** API calls send `thinkingConfig.thinkingLevel` (`GEMINI_THINKING_LEVEL`, default `low`;
-`off` disables it) and `maxOutputTokens` 16384. A 400, a `MAX_TOKENS` finish or output that fails validation retries
+`off` disables it) and `maxOutputTokens` 12288 (16384 before phase 2; live answers use ~5–6K output + ~2.5K thought tokens). A 400, a `MAX_TOKENS` finish or output that fails validation retries
 the same model once without those fields. Each call's duration and token usage (prompt/output/thoughts) is logged and
 stored in `gemini_analysis.json["gemini_calls"]`.
 
 **Step budget (Wave 5).** Live run 52228668333 spent 17m47s here (503s, 150s timeouts and 429s across 9 models). The
-whole step now runs inside one wall-clock budget, `GEMINI_STEP_BUDGET_S` (default 230s, so the worst case is about
-4 minutes):
+whole step now runs inside one wall-clock budget, `GEMINI_STEP_BUDGET_S` (default 150s since phase 2, was 230s: recorded
+successes took 17–60s, and the ~200s+ steps were runs where every model failed and the step burned its whole budget
+before keeping the cached brief; with 150s such a run still tries one strong model and two flash models):
 - A low-thinking call gets a 60s slice, a default-thinking (legacy body) call up to 150s. This rests on only two live
   low-thinking samples: run 52232653801 succeeded in 20.2s, run 52236561559 hung on `gemini-4-helium` for the old 150s
   slice, which left only one flash try and a cached brief. With 60s slices a run where every model hangs still tries
@@ -486,6 +494,10 @@ whole step now runs inside one wall-clock budget, `GEMINI_STEP_BUDGET_S` (defaul
 - Non-flash models keep 85s in reserve for the flash fallbacks (one 60s flash slice plus a second flash try) and are
   skipped when less than 60s would be left to them.
 - Model discovery is capped at 15s, and the CLI fallbacks' timeouts are clamped to the budget.
+- **Phase 2 trims.** Prompt 28.0 KB → 26.8 KB (summary cap 21 → 18 KB, 3 instead of 5 recent hits / misses) despite the new
+  HONEST BACKTEST block (fair-grade headline, proven setup classes, live rules; ≤ 1.2 KB); the honest backtest's daily
+  refresh runs concurrently with the Gemini call (see below), so it adds no wall time. Estimated step time: typical
+  success ~25–70 s (unchanged: model latency), worst case ~230 s → ~150 s; the whole run's worst case ~5 min → ~3.5 min.
 
 ### Backtest (`scripts/backtest.py`)
 
@@ -509,11 +521,20 @@ than 10 resolved outcomes are flagged low sample. `verify.py` checks counts (hit
 resolved + pending/expired/open = total; groups sum to the total; scorecard call count matches), rates in 0–100,
 ROI ≥ −100%, ordered quartiles and no NaN.
 
-### Honest flip backtest (`scripts/flip_backtest.py`, `scripts/honest_grade.py`)
+### Honest flip backtest (`scripts/flip_backtest.py`, `scripts/honest_grade.py`, `scripts/flip_setups.py`)
 
-Profitability audit, phase 1 (measure only; run by hand, not by the workflow): `python3 scripts/flip_backtest.py`
-(offline, deterministic, ~25 s) writes `data/flip_backtest.json` and prints a summary; the build renders a compact
-**Honest backtest** panel on the Stats tab from it (skipped while the file is missing).
+Profitability audit. `python3 scripts/flip_backtest.py` (offline, deterministic, ~25 s) writes `data/flip_backtest.json`
+and `data/setup_track_record.json` and prints a summary; the build renders the **Honest backtest** panel on the Stats
+tab (skipped while the file is missing) and gates the plan with the track record.
+
+**Workflow integration.** The workflow file is unchanged: `analyze_with_gemini.py` starts `flip_backtest.py --daily`
+in the background right after grading the scorecard (only when `GITHUB_ACTIONS=true` or `FAHD_BACKTEST_REFRESH=1`, as
+`scripts/run_daily.sh` sets it) and waits for it, at most 60 s from its start, before it rewrites the scorecard. `--daily`
+exits at once unless its inputs changed (a new complete data day, new live rules or code version: `inputs` in the
+track record), so the ~25 s replay runs about once per day, overlapped with the ~20–60 s Gemini call. Both files are
+written atomically: a stopped or failed refresh leaves the committed ones, which the build reads. The checkout is
+shallow, so the git-based "actual picks" section is carried over from the previous file in the workflow; run the
+script by hand (full clone) to refresh it.
 
 - **Walk-forward replay** of the current deterministic logic: every past UTC day (and every Battle.net scan) is
   rebuilt from data up to that point only and run through the live functions (screener → quant → Trap Shield →
@@ -529,8 +550,42 @@ Profitability audit, phase 1 (measure only; run by hand, not by the workflow): `
   cut and deposits (60% of the vendor price per expired 24h listing; unknown vendor price → the category's p75
   vendor/price ratio × buy); unsold units marked to the end-of-window lowest. Battle.net scans grade with
   confidence *high*, the Forever AH daily lowest (an all-day minimum) *low*; a sensitivity block re-grades with a
-  scan-equivalent Forever AH low and without deposits.
+  scan-equivalent Forever AH low and without deposits. This is the **STRICT** grade, reported alongside. Its known
+  asymmetry: on Forever AH days the "lowest" is an all-day minimum (~34% under the median), generous to fills and
+  harsh to sells.
+- **FAIR grade** (`honest_grade.grade_fair`, primary for tuning, classes, gating and the scorecard): fills **and**
+  sells read the same calibrated snapshot low (a Battle.net scan's min buyout, or a Forever AH day's (lowest + p10) / 2);
+  a unit can only sell in a scan / day whose snapshot low (the competing floor) is ≥ the relist, i.e. while we would be
+  the cheapest listing; qualifying periods convert to days (a Forever AH day = 1, a scan = 1 / scans that day), sold =
+  min(filled, ⌊units-decline sold/day × qualifying days⌋), ≥ 2 qualifying scans/days (a single touch never sells); same
+  net, deposit and mark-to-market rules (unsold at the end-of-window snapshot low, capped at the relist). Not optimistic
+  by design: sales only at the relist, never above it; no credit for undercutting; sold/day is a floor; all
+  assumptions are listed in the output (`fair_rules`).
+- **Recalibration (out of sample).** Replay days split chronologically: TRAIN = first 60%, VALIDATE = the rest; TRAIN
+  picks whose window closes after the first VALIDATE day are embargoed. Coarse lever grids (`flip_setups.LEVERS`: relist at
+  a 14-day snapshot-low quantile, discount vs the 14-day snapshot-low median, min sold/day, buy-price ceiling, category,
+  long-run trend / range position, deposit-to-margin ratio, hold window, dropping trap-warned picks; 46 configs) are
+  searched greedily on TRAIN only (fair mean net per filled pick, ≥ 20 picks, +0.05g per step); VALIDATE can only veto a
+  selected rule (kept only if removing it lowers VALIDATE gold/pick and does not raise TRAIN's). The live rules are
+  `flip_setups.FINAL_RULES` (copied from the search; the report flags a disagreement). 2026-12-29 result: only
+  `max_buy_g = 1.0` survives (TRAIN −0.66 → −0.34 g/pick, VALIDATE −1.46 → −1.18 g/pick); still negative.
+- **Setup classes** = category group × dip depth vs the 14-day snapshot-low median (deep ≥ 10% / shallow); per class n,
+  wins, Wilson 95% lower bound, mean fair net, average win / loss and the breakeven win rate they imply.
+  **PROVEN** = n ≥ 8, mean > 0 and Wilson LB > that breakeven (50% when the class has no losses). The before / after
+  comparison replays the gate walk-forward (a pick is judged on the classes as they stood at its decision).
 
+### Proven-setup gate (`scripts/flip_setups.py`)
+
+The build evaluates every Tonight's-plan candidate and Buy-before-bed row (Gemini, rule-based or screener alike) with
+the track record's rules and its setup class (decision-time features from the Forever AH history, the live Battle.net
+min and the long-run trend stats). Only PROVEN picks render as plan cards / overnight rows; the rest become a
+watch-only list with the reason in plain words. Every card and row carries **"similar setups: won 7/9, avg +3.10g"**
+("no track record yet" under 3 resolved picks), and the confidence badge comes from the class (proven with Wilson LB
+≥ 65% = high, proven = medium, otherwise no badge; the old heuristic badge ranked backwards in the backtest). Gemini's
+prompt carries the same headline and proven classes, Ask AI's system prompt and context carry the gate state, and
+`verify.py` fails a page that shows a plan card or overnight row while no class is proven. One relist per item:
+`build_dashboard.pick_targets` feeds the card, the overnight row and (via the item's quant targets) the drawer chart,
+its net row and Ask AI's item stats.
 ## Automation (GitHub Actions)
 
 `.github/workflows/update-ah.yml` runs at 14:00 and 23:00 UTC (8 AM / 5 PM CT in winter) and on demand, then commits

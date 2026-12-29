@@ -24,7 +24,11 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import analyze_with_gemini  # noqa: E402
 import bnet_ah  # noqa: E402
 import build_dashboard  # noqa: E402
+import flip_setups  # noqa: E402
 import fetch_ah_data  # noqa: E402
+
+# the overnight / plan presentation tests render picks as PROVEN (the proven-setup gate has its own tests)
+PROVEN = flip_setups.proven_table()
 
 
 class FakeHeaders(dict):
@@ -433,13 +437,13 @@ class TestCatalogAndScanner(unittest.TestCase):
             "movers": {"h24": {"risers": [], "fallers": []}, "d7": {"risers": [], "fallers": []}},
             "deals": [],
         }
-        html_on = build_dashboard.build_html(base_latest, {"status": "live", "market_verdict": {"top_play_now": "Test"}}, {})
+        html_on = build_dashboard.build_html(base_latest, {"status": "live", "market_verdict": {"top_play_now": "Test"}}, {}, track=PROVEN)
         self.assertIn("Battle.net 100% Full-AH + Forever AH", html_on)
         self.assertIn("Full-AH Opportunity Scanner", html_on)
         self.assertIn("Arcane Schematic", html_on)
 
         base_off = {**base_latest, "data_source_mode": "forever_ah_v2", "full_ah": {"enabled": False, "mode": "forever_ah_v2"}}
-        html_off = build_dashboard.build_html(base_off, {"status": "live", "market_verdict": {"top_play_now": "Test"}}, {})
+        html_off = build_dashboard.build_html(base_off, {"status": "live", "market_verdict": {"top_play_now": "Test"}}, {}, track=PROVEN)
         self.assertIn("Forever AH 240-item scan (Battle.net Full-AH ready)", html_off)
         self.assertIn("BNET_CLIENT_ID", html_off)
 
@@ -675,7 +679,7 @@ class TestOvernightScreener(unittest.TestCase):
             "overnight_source": "gemini",
             "overnight_buy_before_bed": [{**v2["overnight_buy_before_bed"][0], "item_name": "<script>alert(1)</script>"}],
         }
-        html_on = build_dashboard.build_html(base_latest, xss_analysis, {})
+        html_on = build_dashboard.build_html(base_latest, xss_analysis, {}, track=PROVEN)
         self.assertIn("Gemini two-pass", html_on)
         self.assertNotIn("<script>alert(1)</script>", html_on)
         self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", html_on)
@@ -841,7 +845,7 @@ class TestOvernightScreener(unittest.TestCase):
             "status": "live", "market_verdict": {"top_play_now": "Test"},
             "overnight_buy_before_bed": [],
         }
-        html_fb = build_dashboard.build_html(base_latest, empty_analysis, {})
+        html_fb = build_dashboard.build_html(base_latest, empty_analysis, {}, track=PROVEN)
         self.assertIn("Heuristic fallback", html_fb)
         self.assertIn("overnight allocation 150g of 250g bankroll", html_fb)
         self.assertNotIn("Delta Ore", html_fb)
@@ -858,7 +862,7 @@ class TestOvernightScreener(unittest.TestCase):
                 {"item_name": "GemFits", "buy_max_g": 5.0, "relist_target_g": 7.0, "suggested_qty": 4, "max_budget_g": 20.0, "est_net_profit_g": 6.6},
             ],
         }
-        html_gem = build_dashboard.build_html(base_latest, gem_analysis, {})
+        html_gem = build_dashboard.build_html(base_latest, gem_analysis, {}, track=PROVEN)
         self.assertIn("Gemini two-pass", html_gem)
         self.assertIn("140.00g", html_gem)
         self.assertIn("overnight allocation 150g of 250g bankroll", html_gem)

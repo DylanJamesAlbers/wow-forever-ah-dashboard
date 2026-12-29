@@ -32,6 +32,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import analyze_with_gemini as gem  # noqa: E402
 import bnet_ah  # noqa: E402
 import build_dashboard as bd  # noqa: E402
+import flip_setups  # noqa: E402
 import highlights  # noqa: E402
 import pure_flip as pf  # noqa: E402
 import quant_engine as qe  # noqa: E402
@@ -547,7 +548,7 @@ class TestDataGate(unittest.TestCase):
 
     def test_headline_picks_render_their_evidence(self):
         d, a, sc, hist = real_pipeline()
-        page, _ = bd.build_page(d, a, sc, hist)
+        page, _ = bd.build_page(d, a, sc, hist, track=flip_setups.proven_table())  # every pick proven: presentation only
         brief = re.search(r'<section id="brief".*?</section>', page, re.S).group(0)
         plays = re.search(r'<section id="plays".*?</section>', page, re.S).group(0)
         on = re.search(r'<section id="overnight".*?</section>', page, re.S).group(0)

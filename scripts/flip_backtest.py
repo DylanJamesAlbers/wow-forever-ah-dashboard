@@ -57,6 +57,7 @@ import build_dashboard  # noqa: E402
 import fah_history  # noqa: E402
 import fah_trends  # noqa: E402
 import fetch_ah_data  # noqa: E402
+import flip_setups  # noqa: E402
 import honest_grade as hg  # noqa: E402
 import pure_flip  # noqa: E402
 import quant_engine  # noqa: E402
@@ -65,7 +66,7 @@ import trap_filters  # noqa: E402
 DATA_DIR = ROOT / "data"
 OUT_PATH = DATA_DIR / "flip_backtest.json"
 CT = ZoneInfo("America/Chicago")
-VERSION = 1
+VERSION = 2
 
 BANKROLL_G = 250
 DEFAULT_HOLD_H = 48
@@ -140,103 +141,71 @@ def git_json(sha: str, path: str):
         return None
 
 
-class Market:
-    """Every observed price per item and UTC day: Forever AH daily rows, Battle.net daily rollups and per-run scans."""
-
-    def __init__(self, fah: dict, bnet: dict):
-        self.fah: dict[int, dict[str, list]] = {}
-        for k in (fah.get("items") or {}):
-            if str(k).isdigit():
-                pts = dict(fah_history.series(fah, k))
-                if pts:
-                    self.fah[int(k)] = pts
-        self.fah_days = sorted({d for pts in self.fah.values() for d in pts})
-        self.fah_updated = fah_history.parse_iso(fah.get("updated"))
-        # Battle.net: {iid: {day: [(ts or None, min, med, qty, auctions), ...]}}; a daily rollup is that day's latest
-        # run, so it is only used for days without a per-run scan of the item
-        self.bnet: dict[int, dict[str, list]] = {}
-        dates = bnet.get("dates") or []
-        runs_by: dict[int, dict[str, list]] = {}
-        for run in bnet_ah.get_runs(bnet):
-            ts = bnet_ah._parse_iso(run.get("ts"))
-            if not ts:
-                continue
-            for iid, (mn, med, qty, auc) in bnet_ah.decode_run(run).items():
-                runs_by.setdefault(int(iid), {}).setdefault(_day(ts), []).append((ts, mn, med, qty, auc))
-        for k, rows in (bnet.get("items") or {}).items():
-            if not str(k).isdigit():
-                continue
-            iid = int(k)
-            per = self.bnet.setdefault(iid, {})
-            for r in rows:
-                if isinstance(r, list) and len(r) >= 5 and 0 <= r[0] < len(dates) and r[1] > 0:
-                    per[dates[r[0]]] = [(None, r[1], r[2], r[3], r[4])]
-            for day, scans in (runs_by.get(iid) or {}).items():
-                per[day] = sorted(scans, key=lambda s: s[0])
-        for iid, per in runs_by.items():
-            if iid not in self.bnet:
-                self.bnet[iid] = dict(per)
-        stamps = [bnet_ah._parse_iso(bnet.get("updated_at_utc")), self.fah_updated]
-        newest = max([s for s in stamps if s] or [datetime(2000, 1, 1, tzinfo=timezone.utc)])
-        self.last_full_day = _day(newest - timedelta(days=1))  # the newest UTC day is still incomplete
-
-    def obs(self, iid: int, day: str, fah_low: str = "lowest") -> dict | None:
-        """The day's observations: Battle.net scans (high) when the item was scanned that day, else Forever AH (low).
-        fah_low="snapshot" (sensitivity only): a Forever AH day's lowest is replaced by the scan-equivalent
-        (lowest + p10) / 2 -- the all-day minimum sits 34% under the median on the median item-day."""
-        scans = (self.bnet.get(iid) or {}).get(day)
-        if scans:
-            last = scans[-1]
-            return hg.day_obs(day, [s[1] for s in scans], med=statistics.median([s[2] for s in scans]),
-                              qty=last[3], listings=last[4], src="bnet")
-        row = (self.fah.get(iid) or {}).get(day)
-        if row and row[0]:
-            low = snap_min(row) if fah_low == "snapshot" else row[0]
-            return hg.day_obs(day, [low], med=row[1], qty=row[3], listings=row[4], p10=row[2], src="fah")
-        return None
-
-    def rate(self, iid: int, day: str) -> float | None:
-        """Units-decline sold/day from data up to `day` (Forever AH daily quantity, else Battle.net daily)."""
-        pts = self.fah.get(iid) or {}
-        days = [d for d in pts if d <= day]
-        if len(days) >= 4:
-            ordered = [pts[d][3] for d in sorted(days)]
-            r = hg.units_decline_rate(ordered)
-            if r is not None:
-                return r
-        b = self.bnet.get(iid) or {}
-        qs = [b[d][-1][3] for d in sorted(b) if d <= day]
-        return hg.units_decline_rate(qs)
-
-    def known(self, iid: int) -> bool:
-        return iid in self.fah or iid in self.bnet
+Market = hg.Market  # moved to honest_grade (shared with the scorecard / backtest); re-exported for callers
+snap_min = hg.snap_min
 
 
 # --------------------------------------------------------------------------- grading one pick
 
 
-def grade_pick(m: Market, p: dict, vendor: dict, vendor_frac: dict, fah_low: str = "lowest", deposits: bool = True) -> dict:
-    """Window = UTC days after the fill day whose start falls before decision time + hold; complete when the last
-    of them is a full day of data. vendor_frac: {category: proxy vendor price / buy price} for unknown vendor prices."""
+def window_days(p: dict) -> list[str]:
+    """UTC days after the fill day whose start falls before decision time + hold."""
     t = datetime.fromisoformat(p["t"].replace("Z", "+00:00"))
-    fill_day = p["day"]
     end = t + timedelta(hours=p["hold_h"])
-    days = []
-    d = _dt(fill_day) + timedelta(days=1)
+    days, d = [], _dt(p["day"]) + timedelta(days=1)
     while d < end:
         days.append(_day(d))
         d += timedelta(days=1)
+    return days
+
+
+GRADE_FIELDS = frozenset({"status", "filled", "sold", "held_days", "held_obs", "net_c", "dep_c", "win", "touch", "conf_grade",
+                          "dep24", "last_low", "rate", "t_close", "fair"})
+FAIR_KEYS = ("status", "filled", "sold", "q_obs", "q_days", "net_c", "dep_c", "win", "conf", "last_low")
+
+
+def grade_pick(m: Market, p: dict, vendor: dict, vendor_frac: dict, fah_low: str = "lowest", deposits: bool = True,
+               fair: bool = True) -> dict:
+    """Window = UTC days after the fill day whose start falls before decision time + hold; complete when the last
+    of them is a full day of data. vendor_frac: {category: proxy vendor price / buy price} for unknown vendor prices.
+    Top-level fields = the STRICT grade (+ the legacy touch grade); p["fair"] = the FAIR grade (honest_grade)."""
+    fill_day = p["day"]
+    days = window_days(p)
     complete = bool(days) and days[-1] <= m.last_full_day
     if not m.known(p["iid"]):
-        return {**p, "status": "unobserved"}
+        return {**p, "status": "unobserved", "fair": {"status": "unobserved"}}
+    vend = vendor.get(p["iid"]) if deposits else None
+    vfrac = vendor_frac.get(p["cat"], vendor_frac[""]) if deposits else 0.0
+    rate = m.rate(p["iid"], fill_day)
     g = hg.grade(p["buy_c"], p["sell_c"], p["qty"], m.obs(p["iid"], fill_day, fah_low),
-                 [m.obs(p["iid"], x, fah_low) for x in days], m.rate(p["iid"], fill_day),
-                 vendor.get(p["iid"]) if deposits else None, complete=complete,
-                 vendor_frac=vendor_frac.get(p["cat"], vendor_frac[""]) if deposits else 0.0)
+                 [m.obs(p["iid"], x, fah_low) for x in days], rate, vend, complete=complete, vendor_frac=vfrac)
     g["conf_grade"] = g.pop("conf")  # the grade's data confidence; "conf" stays the pick's own confidence
-    g["rate"] = round(m.rate(p["iid"], fill_day) or 0.0, 1)
+    g["rate"] = round(rate or 0.0, 1)
     g["t_close"] = _iso(_dt(days[-1]) + timedelta(days=1)) if days else p["t"]
+    if fair:
+        fg = hg.grade_fair(p["buy_c"], p["sell_c"], p["qty"], m.obs(p["iid"], fill_day, "snapshot"),
+                           [m.obs(p["iid"], x, "snapshot") for x in days], rate, vend, complete=complete, vendor_frac=vfrac)
+        g["fair"] = {k: fg.get(k) for k in FAIR_KEYS}
     return {**p, **g}
+
+
+def pick_features(ctx: dict, p: dict) -> dict:
+    """flip_setups.features of a pick at its decision (data before / at its day only): the REF_DAYS calibrated snapshot
+    lows before the day, the decision-time snapshot min (the replay's live row; for recorded picks the day's
+    snapshot low), units-decline sold/day, the 24h deposit and the long-run trend stats as of that day."""
+    m: Market = ctx["market"]
+    facts: Facts = ctx["facts"]
+    prev = _day(_dt(p["day"]) - timedelta(days=1))
+    now = p.get("now_c")
+    if not now:
+        o = m.obs(p["iid"], p["day"], "snapshot")
+        now = o["lows"][0] if o else None
+    vf = ctx["vendor_frac"]
+    dep = hg.deposit_24h(p["buy_c"], facts.vendor.get(p["iid"]), vf.get(p["cat"], vf[""]))
+    tr = ctx["trends_at"](p["day"])
+    tr = (tr.get("items") if isinstance(tr.get("items"), dict) else tr) if isinstance(tr, dict) else {}
+    return flip_setups.features(m.snap_series(p["iid"], prev, flip_setups.REF_DAYS), now, m.rate(p["iid"], p["day"]),
+                                dep, tr.get(str(p["iid"])))
 
 
 # --------------------------------------------------------------------------- static item facts
@@ -329,11 +298,6 @@ def _interp(pts: list[tuple[float, float]], u: float) -> float:
         if u <= u1:
             return p0 + (p1 - p0) * ((u - u0) / (u1 - u0) if u1 > u0 else 0.0)
     return pts[-1][1]
-
-
-def snap_min(row: list) -> int:
-    lo, _med, p10 = row[0], row[1], row[2]
-    return int(round((lo + p10) / 2)) if p10 and p10 > lo else int(lo)
 
 
 def synth_listings(iid: int, smin: int, p10, med: int, qty: int, listings: int, commodity: bool) -> list[dict]:
@@ -456,6 +420,7 @@ def walk_forward_day(ctx: dict, day: str, now: datetime | None = None, cur: dict
     pure_flip.apply(a, out)
     t = _iso(now or _dt(day) + timedelta(days=1))
     q = (out.get("quant") or {}).get("items") or {}
+    now_by = {r["item_id"]: r.get("min_unit") for r in out.get("expanded_market") or []}  # the live snapshot min
     picks = []
 
     def add(strategy, iid, buy, sell, qty, conf, trap, hold_h, spd):
@@ -465,7 +430,7 @@ def walk_forward_day(ctx: dict, day: str, now: datetime | None = None, cur: dict
         picks.append({"src": src, "strategy": strategy, "card": strategy == "plan", "t": t, "day": day, "iid": iid, "name": facts.name(iid),
                       "cat": facts.category(iid), "conf": str(conf or "n/a").lower(), "trap": v or "n/a", "codes": codes,
                       "buy_c": int(buy), "sell_c": int(sell), "qty": int(qty), "hold_h": hold_h,
-                      "spd": round(spd, 1) if _num(spd) is not None else None})
+                      "spd": round(spd, 1) if _num(spd) is not None else None, "now_c": now_by.get(iid)})
 
     plan, _hold = build_dashboard.select_plan(a, out)
     for pd in plan:
@@ -612,25 +577,35 @@ def _g(c) -> float:
     return round(c / 10000.0, 2)
 
 
+def _core(picks: list[dict], grade: str) -> dict:
+    G = (lambda p: p) if grade == "strict" else (lambda p: p.get("fair") or {})  # noqa: E731
+    graded = [p for p in picks if G(p).get("status") == "graded"]
+    resolved = graded + [p for p in picks if G(p).get("status") == "unfilled"]
+    wins = sum(1 for p in graded if G(p)["win"])
+    nets = [G(p)["net_c"] for p in graded]
+    return {"resolved": len(resolved), "filled": len(graded),
+            "fill_rate_pct": round(len(graded) / len(resolved) * 100, 1) if resolved else None,
+            "wins": wins, "win_rate_pct": round(wins / len(graded) * 100, 1) if graded else None,
+            "win_wilson_lb_pct": round(hg.wilson_lower(wins, len(graded)) * 100, 1) if graded else None,
+            "median_net_g": _g(statistics.median(nets)) if nets else None, "mean_net_g": _g(statistics.mean(nets)) if nets else None,
+            "total_net_g": _g(sum(nets)), "spent_g": _g(sum(G(p)["filled"] * p["buy_c"] for p in graded)),
+            "deposits_g": _g(sum(G(p).get("dep_c") or 0 for p in graded)), "sold_any": sum(1 for p in graded if G(p)["sold"] > 0)}
+
+
 def stats(picks: list[dict]) -> dict:
+    """STRICT grade at the top level (+ the legacy touch grade), the FAIR grade as fair_* keys."""
+    out = _core(picks, "strict")
     graded = [p for p in picks if p.get("status") == "graded"]
-    resolved = graded + [p for p in picks if p.get("status") == "unfilled"]
-    wins = sum(1 for p in graded if p["win"])
     touch = sum(1 for p in graded if p["touch"])
-    nets = [p["net_c"] for p in graded]
-    return {
-        "picks": len(picks), "resolved": len(resolved), "pending": sum(1 for p in picks if p.get("status") == "pending"),
+    out.update({
+        "picks": len(picks), "pending": sum(1 for p in picks if p.get("status") == "pending"),
         "unobserved": sum(1 for p in picks if p.get("status") in ("unobserved", "invalid")),
-        "filled": len(graded), "fill_rate_pct": round(len(graded) / len(resolved) * 100, 1) if resolved else None,
-        "wins": wins, "win_rate_pct": round(wins / len(graded) * 100, 1) if graded else None,
-        "win_wilson_lb_pct": round(hg.wilson_lower(wins, len(graded)) * 100, 1) if graded else None,
         "touch_wins": touch, "touch_rate_pct": round(touch / len(graded) * 100, 1) if graded else None,
         "touch_wilson_lb_pct": round(hg.wilson_lower(touch, len(graded)) * 100, 1) if graded else None,
-        "median_net_g": _g(statistics.median(nets)) if nets else None, "mean_net_g": _g(statistics.mean(nets)) if nets else None,
-        "total_net_g": _g(sum(nets)), "spent_g": _g(sum(p["filled"] * p["buy_c"] for p in graded)),
-        "deposits_g": _g(sum(p.get("dep_c") or 0 for p in graded)), "sold_any": sum(1 for p in graded if p["sold"] > 0),
         "high_conf_grades": sum(1 for p in graded if p.get("conf_grade") == "high"),
-    }
+    })
+    out.update({f"fair_{k}": v for k, v in _core(picks, "fair").items()})
+    return out
 
 
 def band(v, bands) -> str:
@@ -652,12 +627,15 @@ def pick_row(p: dict) -> dict:
     return {"t": p["t"][:16], "name": p["name"], "iid": p["iid"], "strategy": p["strategy"], "conf": p["conf"],
             "trap": p["trap"], "codes": p["codes"], "buy_g": _g(p["buy_c"]), "sell_g": _g(p["sell_c"]), "qty": p["qty"],
             "filled": p["filled"], "sold": p["sold"], "held_days": p["held_days"], "net_g": _g(p["net_c"]),
-            "last_low_g": _g(p["last_low"]) if p.get("last_low") else None, "grade": p.get("conf_grade"), "touch": p["touch"]}
+            "last_low_g": _g(p["last_low"]) if p.get("last_low") else None, "grade": p.get("conf_grade"), "touch": p["touch"],
+            "fair_filled": (p.get("fair") or {}).get("filled"), "fair_sold": (p.get("fair") or {}).get("sold"),
+            "fair_net_g": _g((p.get("fair") or {}).get("net_c") or 0), "key": p.get("key")}
 
 
-def bankroll(picks: list[dict]) -> dict:
-    trades = [{"t_open": p["t"], "t_close": p["t_close"], "key": p["iid"], "cost_c": p["filled"] * p["buy_c"],
-               "net_c": p["net_c"]} for p in picks if p.get("status") == "graded"]
+def bankroll(picks: list[dict], grade: str = "strict") -> dict:
+    G = (lambda p: p) if grade == "strict" else (lambda p: p.get("fair") or {})  # noqa: E731
+    trades = [{"t_open": p["t"], "t_close": p["t_close"], "key": p["iid"], "cost_c": G(p)["filled"] * p["buy_c"],
+               "net_c": G(p)["net_c"]} for p in picks if G(p).get("status") == "graded"]
     r = hg.simulate_bankroll(trades, BANKROLL_G * 10000)
     return {"bankroll_g": BANKROLL_G, "trades": len(trades), "taken": r["taken"], "skipped": r["skipped"],
             "total_net_g": _g(r["total_net_c"]), "final_g": _g(r["final_c"]), "max_drawdown_g": _g(r["max_drawdown_c"]),
@@ -671,6 +649,7 @@ def population(picks: list[dict], excluded: dict | None = None) -> dict:
     days = sorted({p["day"] for p in dd})
     cut = days[min(len(days) - 1, int(math.ceil(len(days) * EARLY_SHARE)) - 1)] if days else ""
     graded = [p for p in dd_item if p.get("status") == "graded"]
+    fgraded = [p for p in dd_item if (p.get("fair") or {}).get("status") == "graded"]
     warned = lambda p: "warned" if p["trap"] in ("warn", "block") else ("unwarned" if p["trap"] == "ok" else "no trap record")  # noqa: E731
     return {
         "raw": stats(picks),
@@ -684,13 +663,213 @@ def population(picks: list[dict], excluded: dict | None = None) -> dict:
         "by_trap_reason": breakdown(dd, lambda p: p["codes"] or ["none"]),
         "warned_vs_unwarned": breakdown(dd, warned),
         "by_grade_confidence": breakdown(dd, lambda p: p.get("conf_grade") or "n/a"),
+        "by_setup_class": breakdown(dd, lambda p: p.get("key") or "unknown"),
         "time_split": {"early_last_day": cut, "early": stats([p for p in dd if p["day"] <= cut]),
                        "late": stats([p for p in dd if p["day"] > cut])},
         "bankroll_plan_cards": bankroll([p for p in dd if p.get("card")]),
+        "bankroll_plan_cards_fair": bankroll([p for p in dd if p.get("card")], "fair"),
+        "bankroll_all_fair": bankroll(dd_item, "fair"),
         "top_winners": [pick_row(p) for p in sorted(graded, key=lambda p: (-p["net_c"], p["t"]))[:10]],
         "top_losers": [pick_row(p) for p in sorted(graded, key=lambda p: (p["net_c"], p["t"]))[:10]],
+        "top_winners_fair": [pick_row(p) for p in sorted(fgraded, key=lambda p: (-p["fair"]["net_c"], p["t"]))[:10]],
+        "top_losers_fair": [pick_row(p) for p in sorted(fgraded, key=lambda p: (p["fair"]["net_c"], p["t"]))[:10]],
         "window": {"first": days[0] if days else None, "last": days[-1] if days else None, "days": len(days)},
         **({"excluded": excluded} if excluded is not None else {}),
+    }
+
+
+# --------------------------------------------------------------------------- E. recalibration (phase 2)
+
+TRAIN_SHARE = 0.60
+MIN_TUNE_N = 20  # a rule set must keep this many filled TRAIN picks (fair grade) to be considered
+TUNE_EPS_G = 0.05  # a lever must raise TRAIN fair mean net/pick by more than this (gold) to be added
+
+
+def split_days(days: list[str]) -> tuple[list[str], list[str]]:
+    """Chronological split of the replay days: TRAIN = the first TRAIN_SHARE, VALIDATE = the rest."""
+    days = sorted(set(days))
+    cut = int(math.ceil(len(days) * TRAIN_SHARE))
+    return days[:cut], days[cut:]
+
+
+def recal_pick(p: dict, rules: dict) -> dict | None:
+    """The pick the recalibrated logic would make instead of p (None = it would skip it); p needs "f" (features)."""
+    r, _why = flip_setups.apply_rules(p["buy_c"], p["sell_c"], p["qty"], p["cat"], p["f"], rules, p.get("trap"), p["hold_h"])
+    if r is None:
+        return None
+    return {**{k: v for k, v in p.items() if k not in GRADE_FIELDS}, "buy_c": r["buy_c"], "sell_c": r["sell_c"],
+            "qty": r["qty"], "hold_h": max(MIN_HOLD_H, r["hold_h"] or p["hold_h"]), "key": r["key"]}
+
+
+def make_grader(ctx: dict):
+    """grade(pick) with a cache keyed on everything the grade reads (recalibrated picks repeat across configs)."""
+    m, facts = ctx["market"], ctx["facts"]
+    cache: dict = {}
+
+    def grade(p: dict) -> dict:
+        k = (p["iid"], p["t"], p["day"], p["buy_c"], p["sell_c"], p["qty"], p["hold_h"])
+        if k not in cache:
+            g = grade_pick(m, {x: v for x, v in p.items() if x not in GRADE_FIELDS}, facts.vendor, ctx["vendor_frac"])
+            cache[k] = {x: g[x] for x in GRADE_FIELDS if x in g}
+        return {**{x: v for x, v in p.items() if x not in GRADE_FIELDS}, **cache[k]}
+    return grade
+
+
+def logic_picks(pool: list[dict], rules: dict, grade) -> list[dict]:
+    """The recalibrated logic's picks over a pool (rules applied first, then one pick per item per hold window)."""
+    out = []
+    for p in pool:
+        r = recal_pick(p, rules)
+        if r is not None:
+            out.append(grade(r))
+    return dedupe(out, by_strategy=False)
+
+
+def score(picks: list[dict], days, embargo: str | None = None) -> dict:
+    """Fair-grade metrics of the picks decided on `days`; embargo = drop picks whose window closes after it (TRAIN
+    picks must not read VALIDATE prices)."""
+    ds = set(days)
+    sel = [p for p in picks if p["day"] in ds and (embargo is None or p.get("t_close", p["t"]) <= embargo)]
+    c = _core(sel, "fair")
+    return {"n": c["filled"], "wins": c["wins"], "win_rate_pct": c["win_rate_pct"], "wilson_lb_pct": c["win_wilson_lb_pct"],
+            "mean_net_g": c["mean_net_g"], "total_net_g": c["total_net_g"], "resolved": c["resolved"]}
+
+
+def _mean(sc: dict) -> float:
+    return sc["mean_net_g"] if sc["mean_net_g"] is not None else -math.inf
+
+
+def tune(pool: list[dict], grade, train: list[str], validate: list[str], levers: dict | None = None) -> dict:
+    """Greedy forward selection of lever values on TRAIN only (fair mean net per filled pick, >= MIN_TUNE_N filled,
+    each addition must raise it by > TUNE_EPS_G), then a VALIDATE check per selected rule (ablation): a rule is kept
+    only if removing it lowers VALIDATE mean net/pick and does not raise TRAIN's. VALIDATE never chooses a value; it
+    can only veto. TRAIN picks whose hold window closes after the first VALIDATE day are embargoed."""
+    levers = levers or flip_setups.LEVERS
+    emb = (_dt(validate[0]).strftime("%Y-%m-%dT00:00:00Z") if validate else None)
+    T = lambda r: score(logic_picks(pool, r, grade), train, emb)  # noqa: E731
+    V = lambda r: score(logic_picks(pool, r, grade), validate)  # noqa: E731
+    searched, log_ = 0, []
+    rules: dict = {}
+    cur = T(rules)
+    singles = []
+    for lever, vals in levers.items():
+        for v in vals[1:]:
+            r1 = {lever: v}
+            singles.append({"lever": lever, "value": v, "train": T(r1), "validate": V(r1)})
+    while True:
+        best = None
+        for lever, vals in levers.items():
+            if lever in rules:
+                continue
+            for v in vals[1:]:
+                r2 = {**rules, lever: v}
+                st = T(r2)
+                searched += 1
+                if st["n"] >= MIN_TUNE_N and _mean(st) > _mean(cur) + TUNE_EPS_G and (best is None or _mean(st) > _mean(best[1])):
+                    best = (r2, st, lever, v)
+        if best is None:
+            break
+        rules, cur = best[0], best[1]
+        log_.append({"add": best[2], "value": best[3], "train": cur})
+    selected = dict(rules)
+    checks = []
+    while True:  # drop the selected rule that fails the VALIDATE check worst, re-check the rest
+        full_v, full_t = V(rules), T(rules)
+        worst = None
+        for lever in sorted(rules):
+            wo = {k: v for k, v in rules.items() if k != lever}
+            wv, wt = V(wo), T(wo)
+            ok = _mean(full_v) > _mean(wv) and _mean(full_t) >= _mean(wt)
+            gain = _mean(full_v) - _mean(wv)
+            checks.append({"lever": lever, "value": rules[lever], "with": {"train": full_t, "validate": full_v},
+                           "without": {"train": wt, "validate": wv}, "kept": ok})
+            if not ok and (worst is None or gain < worst[1]):
+                worst = (lever, gain)
+        if worst is None:
+            break
+        rules = {k: v for k, v in rules.items() if k != worst[0]}
+    return {"selected_on_train": selected, "kept": rules, "configs_searched": searched + len(singles),
+            "steps": log_, "validate_checks": checks, "single_levers": singles,
+            "baseline": {"train": T({}), "validate": V({})}, "final": {"train": T(rules), "validate": V(rules)},
+            "embargo": emb, "min_train_n": MIN_TUNE_N}
+
+
+def class_table(picks: list[dict], before: str | None = None) -> dict:
+    """{setup class: class_stats + proven} from the fair-graded picks (windows closed by `before`, when given)."""
+    by: dict[str, list] = {}
+    for p in picks:
+        f = p.get("fair") or {}
+        if f.get("status") != "graded" or not p.get("key") or (before is not None and p.get("t_close", "9") > before):
+            continue
+        by.setdefault(p["key"], []).append(f["net_c"])
+    out = {}
+    for k, nets in sorted(by.items()):
+        st = hg.class_stats(nets)
+        st["proven"] = hg.is_proven(st)
+        out[k] = st
+    return out
+
+
+def gate_replay(picks: list[dict]) -> list[dict]:
+    """The picks the proven-class gate lets through, each judged with the class track record as it stood at its
+    decision (picks whose windows had closed by then): no look-ahead."""
+    return [p for p in picks if (class_table(picks, before=p["t"]).get(p.get("key")) or {}).get("proven")]
+
+
+def recalibration(ctx: dict, wf: list[dict], wf_days: list[str]) -> dict:
+    """Tune on TRAIN, check on VALIDATE, setup classes and the before / after comparison (all fair grade)."""
+    grade = make_grader(ctx)
+    train, validate = split_days(wf_days)
+    tun = tune(wf, grade, train, validate)
+    final = dict(flip_setups.FINAL_RULES)
+    after_pre = logic_picks(wf, final, grade)
+    after = gate_replay(after_pre)
+    table = class_table(after_pre)
+    graded_wf = [grade(p) for p in wf]
+    before = dedupe(graded_wf, by_strategy=False)
+    emb = tun["embargo"]
+    return {
+        "split": {"train_first": train[0] if train else None, "train_last": train[-1] if train else None,
+                  "validate_first": validate[0] if validate else None, "validate_last": validate[-1] if validate else None,
+                  "train_days": len(train), "validate_days": len(validate), "embargo": emb},
+        "tuning": tun,
+        "final_rules": final, "final_rules_text": flip_setups.rules_text(final),
+        "search_agrees": tun["kept"] == final,
+        "final_train_validate": {"train": score(after_pre, train, emb), "validate": score(after_pre, validate)},
+        "gated_train_validate": {"train": score(after, train, emb), "validate": score(after, validate)},
+        "before": {"all": score(before, wf_days), "bankroll_all": bankroll(before, "fair"),
+                   "bankroll_plan_cards": bankroll([p for p in dedupe(graded_wf) if p.get("card")], "fair")},
+        "after": {"rules_only": score(after_pre, wf_days), "gated": score(after, wf_days),
+                  "bankroll_rules_only": bankroll(after_pre, "fair"), "bankroll_gated": bankroll(after, "fair"),
+                  "gated_picks": [pick_row(p) for p in after[:20]]},
+        "classes": table,
+        "class_def": "category group (consumables / herbs / elementals / metals & ore / other) x discount band vs the item's "
+                     "14-day snapshot-low median (deep dip >= 10% / shallow < 10%)",
+        "proven_rule": f"n >= {hg.PROVEN_MIN_N} filled picks, mean fair net > 0 and Wilson 95% LB > the breakeven win rate "
+                       f"avg loss / (avg win + avg loss) of the class ({hg.PROVEN_MIN_LB:.0%} when it has no losses)",
+    }
+
+
+def track_record(rep: dict) -> dict:
+    """data/setup_track_record.json: the compact class table + headline numbers the live steps read."""
+    rc = rep.get("recalibration") or {}
+    wf = rep.get("walk_forward") or {}
+    d = wf.get("dedup") or {}
+    classes = rc.get("classes") or {}
+    ranked = sorted(((st["mean_g"], k) for k, st in classes.items() if st.get("n", 0) >= hg.TRACK_MIN_N and st.get("mean_g") is not None))
+    return {
+        "version": flip_setups.TRACK_VERSION, "data_through": rep["data"]["last_full_day"],
+        "rules": rc.get("final_rules") or {}, "rules_text": rc.get("final_rules_text"),
+        "class_def": rc.get("class_def"), "proven_rule": rc.get("proven_rule"), "min_n": hg.PROVEN_MIN_N,
+        "classes": classes, "proven": sorted(k for k, st in classes.items() if st.get("proven")),
+        "best": [k for _m, k in ranked[::-1][:3]], "worst": [k for _m, k in ranked[:3]],
+        "headline": {"window": wf.get("window"), "picks": d.get("picks"), "filled_fair": d.get("fair_filled"),
+                     "fair_win_pct": d.get("fair_win_rate_pct"), "fair_lb_pct": d.get("fair_win_wilson_lb_pct"),
+                     "fair_mean_g": d.get("fair_mean_net_g"), "strict_win_pct": d.get("win_rate_pct"),
+                     "strict_mean_g": d.get("mean_net_g"), "touch_win_pct": d.get("touch_rate_pct"),
+                     "before_250g": ((rc.get("before") or {}).get("bankroll_plan_cards") or {}).get("total_net_g"),
+                     "after_250g": ((rc.get("after") or {}).get("bankroll_gated") or {}).get("total_net_g")},
+        "inputs": rep.get("inputs"), "vendor_frac": rep.get("vendor_proxy_frac"),
     }
 
 
@@ -758,19 +937,27 @@ def run(fah: dict, bnet: dict, catalog: dict, sc: dict, latest: dict, versions: 
     first = market.fah_days[min(WARMUP_DAYS, len(market.fah_days) - 1)] if market.fah_days else ""
     for day, ts, cur in (bnet_scans(bnet, first) if scans else []):
         wfb += walk_forward_day(ctx, day, now=ts, cur=cur, src="walk_forward_bnet")
-    act, excluded = actual_picks(ctx, versions)
-    vfrac = facts.vendor_fracs(market)
+    act, excluded = actual_picks(ctx, versions) if versions else ([], {})
+    vfrac = ctx["vendor_frac"] = facts.vendor_fracs(market)
+    for p in wf + wfb + act:
+        p["f"] = pick_features(ctx, p)
+        p["key"] = flip_setups.class_key(p["cat"], p["f"]["disc"])
     variants = {}
     for name, kw in (("fah_snapshot_low", {"fah_low": "snapshot"}), ("no_deposits", {"deposits": False}),
                      ("fah_snapshot_low_no_deposits", {"fah_low": "snapshot", "deposits": False})):
-        variants[name] = {k: [grade_pick(market, p, facts.vendor, vfrac, **kw) for p in ps]
+        variants[name] = {k: [grade_pick(market, p, facts.vendor, vfrac, fair=False, **kw) for p in ps]
                           for k, ps in (("walk_forward", wf), ("walk_forward_bnet", wfb), ("actual", act))}
     for p in wf + wfb + act:
         g = grade_pick(market, p, facts.vendor, vfrac)
         p.clear()
         p.update(g)
+    rec = recalibration(ctx, wf, wf_days)
     return {"walk_forward": wf, "walk_forward_bnet": wfb, "actual": act, "excluded": excluded, "market": market,
-            "variants": variants, "vendor_frac": vfrac}
+            "variants": variants, "vendor_frac": vfrac, "recalibration": rec, "wf_days": wf_days}
+
+
+def _strict_only(st: dict) -> dict:
+    return {k: v for k, v in st.items() if not k.startswith("fair_")}
 
 
 def report(res: dict) -> dict:
@@ -791,6 +978,22 @@ def report(res: dict) -> dict:
                        "sold units pay one dep24 per window day before the last sale day, unsold units one per window day",
             "win": "net > 0; old grade = any window scan lowest or median touched the relist",
             "grade_confidence": "high = fill day and every window day on Battle.net scans, else low (Forever AH daily)",
+            "strict_note": "STRICT: fills on the all-day lowest (generous) and sells only when every scan's lowest held (harsh). "
+                           "Reported alongside the FAIR grade, which is primary for tuning, classes and gating.",
+        },
+        "fair_rules": {
+            "low": "fills AND sells read the same calibrated snapshot low: a Battle.net scan's min buyout, or a Forever AH "
+                   "day's (lowest + p10) / 2 (the scan-equivalent calibration); the all-day lowest is never used",
+            "fill": "available_at(the fill day's snapshot low, buy): 0 when the snapshot low > buy; partial fills allowed",
+            "sell": "a unit can only sell in a scan / day whose snapshot low (the competing floor) is >= the relist (we would "
+                    "be the cheapest listing); qualifying periods -> days (a Forever AH day = 1, a scan = 1 / scans that day); "
+                    f"sold = min(filled, floor(units-decline sold/day x qualifying days)); >= {hg.MIN_HELD_OBS} qualifying "
+                    "scans/days, a single touch never sells",
+            "net": "same as strict; unsold units marked at min(end-of-window snapshot low, relist) x 0.95 - buy - deposits",
+            "assumptions": ["sales only at the relist (never above it) and only while we are the cheapest listing",
+                            "sold/day = the units-decline rate (a floor: relists and new supply hide real sales)",
+                            "deposits: the existing vendor proxy, one 24h deposit lost per expiry",
+                            "decision at the end of UTC day D, fill on D's snapshot, window = the days after D within the hold"],
         },
         "approx": [
             "walk-forward universe = Forever AH history items (~540), not the full Battle.net AH",
@@ -803,7 +1006,9 @@ def report(res: dict) -> dict:
         "walk_forward": population(res["walk_forward"]),
         "walk_forward_bnet": population(res["walk_forward_bnet"]),
         "actual": population(res["actual"], res["excluded"]),
-        "sensitivity": {v: {k: {"dedup": stats(dedupe(ps, by_strategy=False)),
+        "recalibration": res["recalibration"],
+        "inputs": res.get("inputs"),
+        "sensitivity": {v: {k: {"dedup": _strict_only(stats(dedupe(ps, by_strategy=False))),
                                 "by_strategy": breakdown(dedupe(ps), lambda p: p["strategy"])}
                             for k, ps in pops.items()} for v, pops in res["variants"].items()},
     }
@@ -819,7 +1024,9 @@ def summary_text(rep: dict) -> str:
         return (f"  {lbl:<26} picks {s['picks']:>4} · resolved {s['resolved']:>4} · fill {s['fill_rate_pct'] or 0:>5.1f}% · "
                 f"honest win {s['win_rate_pct'] if s['win_rate_pct'] is not None else '—':>5}% (LB {s['win_wilson_lb_pct'] if s['win_wilson_lb_pct'] is not None else '—'}%) · "
                 f"old touch {s['touch_rate_pct'] if s['touch_rate_pct'] is not None else '—'}% · net/pick med {g(s['median_net_g'])} mean {g(s['mean_net_g'])} · "
-                f"total {g(s['total_net_g'])} (deposits {s['deposits_g']}g) · any sold {s['sold_any']}")
+                f"total {g(s['total_net_g'])} (deposits {s['deposits_g']}g) · any sold {s['sold_any']}" + ("" if "fair_filled" not in s else
+                f" || FAIR filled {s.get('fair_filled')} win {s.get('fair_win_rate_pct') if s.get('fair_win_rate_pct') is not None else '—'}% (LB {s.get('fair_win_wilson_lb_pct')}%) · "
+                f"mean {g(s.get('fair_mean_net_g'))} · total {g(s.get('fair_total_net_g'))} · any sold {s.get('fair_sold_any')}"))
 
     for key, title in (("walk_forward", "WALK-FORWARD (current logic replayed on each Forever AH day)"),
                        ("walk_forward_bnet", "WALK-FORWARD ON BATTLE.NET SCANS (real snapshot rows as the live input)"),
@@ -828,7 +1035,8 @@ def summary_text(rep: dict) -> str:
         lines.append(f"{title}  {p['window']['first']} → {p['window']['last']} ({p['window']['days']} days)")
         lines.append(head("raw", p["raw"]))
         lines.append(head("dedup (by item)", p["dedup"]))
-        for grp in ("by_strategy", "by_confidence", "by_price_band", "by_spd_band", "warned_vs_unwarned", "by_grade_confidence"):
+        for grp in ("by_strategy", "by_confidence", "by_price_band", "by_spd_band", "warned_vs_unwarned", "by_grade_confidence",
+                    "by_setup_class"):
             for r in p[grp]:
                 lines.append(head(f"{grp.removeprefix('by_')}={r['key']}", r))
         for r in p["by_trap_reason"]:
@@ -848,6 +1056,37 @@ def summary_text(rep: dict) -> str:
                              f"filled {r['filled']}/{r['qty']} sold {r['sold']} net {g(r['net_g'])} ({r['grade']})")
         if p.get("excluded"):
             lines.append(f"  excluded: {p['excluded']}")
+    rc = rep.get("recalibration") or {}
+    if rc:
+        def sc(x):
+            return (f"n {x['n']:>3} · win {x['win_rate_pct'] if x['win_rate_pct'] is not None else '—'}% "
+                    f"(LB {x['wilson_lb_pct']}%) · mean {g(x['mean_net_g'])} · total {g(x['total_net_g'])}")
+        sp, tu = rc["split"], rc["tuning"]
+        lines.append(f"RECALIBRATION (fair grade)  TRAIN {sp['train_first']} → {sp['train_last']} ({sp['train_days']} d, embargo "
+                     f"{sp['embargo']}) · VALIDATE {sp['validate_first']} → {sp['validate_last']} ({sp['validate_days']} d) · "
+                     f"{tu['configs_searched']} configs searched")
+        lines.append(f"  baseline (current logic)  TRAIN {sc(tu['baseline']['train'])}  |  VALIDATE {sc(tu['baseline']['validate'])}")
+        for x in tu["single_levers"]:
+            lines.append(f"  single {x['lever']}={x['value']!s:<14} TRAIN {sc(x['train'])}  |  VALIDATE {sc(x['validate'])}")
+        for x in tu["steps"]:
+            lines.append(f"  greedy +{x['add']}={x['value']}  TRAIN {sc(x['train'])}")
+        for x in tu["validate_checks"]:
+            lines.append(f"  check {x['lever']}={x['value']} kept={x['kept']}  with: T {sc(x['with']['train'])} | V {sc(x['with']['validate'])}"
+                         f"  without: T {sc(x['without']['train'])} | V {sc(x['without']['validate'])}")
+        lines.append(f"  selected on TRAIN: {tu['selected_on_train']} · kept after VALIDATE: {tu['kept']} · FINAL_RULES (live): "
+                     f"{rc['final_rules']} (search agrees: {rc['search_agrees']})")
+        ft, gt = rc["final_train_validate"], rc["gated_train_validate"]
+        lines.append(f"  final rules       TRAIN {sc(ft['train'])}  |  VALIDATE {sc(ft['validate'])}")
+        lines.append(f"  final + gate      TRAIN {sc(gt['train'])}  |  VALIDATE {sc(gt['validate'])}")
+        b, a_ = rc["before"], rc["after"]
+        lines.append(f"  BEFORE all {sc(b['all'])} · 250g plan cards {g(b['bankroll_plan_cards']['total_net_g'])} "
+                     f"({b['bankroll_plan_cards']['taken']} taken) · 250g all picks {g(b['bankroll_all']['total_net_g'])}")
+        lines.append(f"  AFTER rules {sc(a_['rules_only'])} · gated {sc(a_['gated'])} · 250g gated {g(a_['bankroll_gated']['total_net_g'])} "
+                     f"({a_['bankroll_gated']['taken']} taken) · 250g rules only {g(a_['bankroll_rules_only']['total_net_g'])}")
+        lines.append("  SETUP CLASSES (final rules, all resolved replay picks):")
+        for k, st in rc["classes"].items():
+            lines.append(f"    {k:<36} n {st['n']:>3} wins {st['wins']:>3} LB {st['lb']:.3f} mean {g(st['mean_g'])} "
+                         f"avg win {st['avg_win_g']} loss {st['avg_loss_g']} breakeven {st['breakeven']} proven {st['proven']}")
     lines.append(f"VENDOR PROXY (unknown vendor price / buy): {rep['vendor_proxy_frac']}")
     lines.append("SENSITIVITY (dedup by item; the primary grade above follows the spec)")
     for v, pops in rep["sensitivity"].items():
@@ -866,22 +1105,60 @@ def load_versions() -> list[tuple[str, datetime, dict | None, dict | None]]:
     return [tuple(e) for e in sorted(events.values(), key=lambda e: (e[1], e[0]))]
 
 
+def _write_atomic(path: Path, obj) -> None:
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(obj, separators=(",", ":"), sort_keys=True) + "\n", encoding="utf-8")
+    tmp.replace(path)
+
+
+def inputs_key(fah: dict, bnet: dict) -> dict:
+    """What the replay depends on: the newest complete data day, the code version and the live rules."""
+    m_days = [fah_history.parse_iso(fah.get("updated")), bnet_ah._parse_iso(bnet.get("updated_at_utc"))]
+    newest = max([x for x in m_days if x] or [datetime(2000, 1, 1, tzinfo=timezone.utc)])
+    return {"version": VERSION, "last_full_day": _day(newest - timedelta(days=1)),
+            "rules": flip_setups.rules_text(flip_setups.FINAL_RULES), "track_version": flip_setups.TRACK_VERSION}
+
+
+def is_due(inputs: dict, path: Path = flip_setups.TRACK_RECORD_PATH) -> bool:
+    prev = flip_setups.load_track_record(path)
+    return not prev or prev.get("inputs") != inputs
+
+
 def main(argv: list[str]) -> int:
+    """--daily: the workflow's refresh (scripts/analyze_with_gemini.py starts it in the background): exits at once
+    unless the inputs changed (a new complete data day, new rules or code version), and keeps the previous report's
+    git-based "actual" section when the checkout has no git history (actions/checkout is shallow)."""
+    daily = "--daily" in argv
     fah = fah_history.load(DATA_DIR / fah_history.HISTORY_NAME)
     if not fah:
         log("data/fah_history.json.gz missing: nothing to replay")
-        return 1
+        return 1 if not daily else 0
     bnet = bnet_ah.load_full_ah_history()
+    inputs = inputs_key(fah, bnet)
+    if daily and not is_due(inputs):
+        log(f"up to date ({inputs['last_full_day']}): nothing to do")
+        return 0
     catalog = bnet_ah.load_item_catalog()
     sc = json.loads((DATA_DIR / "scorecard.json").read_text(encoding="utf-8")) if (DATA_DIR / "scorecard.json").exists() else {}
     latest = json.loads((DATA_DIR / "latest.json").read_text(encoding="utf-8"))
     versions = load_versions()
-    log(f"{len(versions)} recorded snapshots / briefs")
-    res = run(fah, bnet, catalog, sc, latest, versions)
+    prev = None
+    try:
+        prev = json.loads(OUT_PATH.read_text(encoding="utf-8")) if OUT_PATH.exists() else None
+    except (OSError, json.JSONDecodeError):
+        prev = None
+    keep_actual = daily and len(versions) < 3 and isinstance((prev or {}).get("actual"), dict)
+    log(f"{len(versions)} recorded snapshots / briefs" + (" (shallow checkout: previous actual-picks section kept)" if keep_actual else ""))
+    res = run(fah, bnet, catalog, sc, latest, [] if keep_actual else versions)
+    res["inputs"] = inputs
     rep = report(res)
-    OUT_PATH.write_text(json.dumps(rep, separators=(",", ":"), sort_keys=True) + "\n", encoding="utf-8")
-    log(f"wrote {OUT_PATH.relative_to(ROOT)} ({OUT_PATH.stat().st_size // 1024} KB)")
-    if "--quiet" not in argv:
+    if keep_actual:
+        rep["actual"] = prev["actual"]
+    _write_atomic(OUT_PATH, rep)
+    _write_atomic(flip_setups.TRACK_RECORD_PATH, track_record(rep))
+    log(f"wrote {OUT_PATH.relative_to(ROOT)} ({OUT_PATH.stat().st_size // 1024} KB) and "
+        f"{flip_setups.TRACK_RECORD_PATH.relative_to(ROOT)}")
+    if "--quiet" not in argv and not daily:
         print(summary_text(rep))
     return 0
 

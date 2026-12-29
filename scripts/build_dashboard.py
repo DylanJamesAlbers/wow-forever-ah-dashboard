@@ -33,6 +33,8 @@ import trap_filters  # noqa: E402
 import pure_flip  # noqa: E402
 import fah_history  # noqa: E402
 import fah_trends  # noqa: E402
+import flip_setups  # noqa: E402
+import honest_grade  # noqa: E402
 
 LATEST_PATH = ROOT / "data" / "latest.json"
 ANALYSIS_PATH = ROOT / "data" / "gemini_analysis.json"
@@ -406,12 +408,19 @@ def render_brief(d: dict, a: dict) -> str:
     """Gemini brief (More tab): its highest-conviction play line with the data-gate evidence, the market summary and
     any cached-brief note."""
     mv = a.get("market_verdict") or {}
+    gate = d.get("setup_gate") if isinstance(d.get("setup_gate"), dict) else None
+    top_label = "Highest-conviction play"
+    if gate is not None:  # proven-setup gate: the brief's top pick is only "conviction" when it is a shown (proven) card
+        top = _norm(mv.get("top_play_now"))
+        shown = [k for k, ev in (gate.get("by") or {}).items() if isinstance(k, str) and ev.get("ok") and k and k in top]
+        if not shown:
+            top_label = "Gemini's top pick — unproven setup in the honest backtest: watchlist only, not buy advice"
     cached = f'<p class="cached-note small">{esc(a.get("cached_note"))} (brief from {esc(a.get("generated_at_ct"))})</p>' if a.get("cached_note") else ""
     return f"""
 <section id="brief" aria-labelledby="brief-h">
   <div class="sec-head"><h2 id="brief-h">Gemini brief</h2><p>Screen + adversarial audit of the full market, post-filtered by Trap Shield and the pure-flip data gate.</p></div>
   <div class="card">
-    <p class="muted small">Highest-conviction play</p>
+    <p class="muted small">{esc(top_label)}</p>
     <p class="hero-top">{esc(mv.get("top_play_now") or "No play available — check back after the next snapshot.")}</p>
     {f'<p class="small">{pf_ev(mv.get("ev"))}</p>' if mv.get("ev") else ""}
     <p class="brief-sum">{esc(mv.get("summary") or "")}</p>
@@ -619,6 +628,25 @@ def trap_line(t: dict | None) -> str:
     return f'<div class="reag">🛡 {esc(" · ".join(parts))}</div>' if parts else ""
 
 
+_SNAKE = re.compile(r"\b[a-z]+(?:_[a-z0-9]+)+\b")
+_VERDICT_PREFIX = re.compile(r"\b(warn|block):([a-z_]+(?:\+[a-z_]+)*)")
+
+
+def plain_reason(text) -> str:
+    """A screener / brief reason in plain words: Trap Shield codes ('warn:deposit_bleed+illiquid') become their labels
+    ('Trap Shield warning: deposit bleed, illiquid'); any other snake_case code is spelled out with spaces."""
+    t = str(text or "").strip()
+    if not t:
+        return ""
+    lbl = {**trap_filters.TRAP_LABEL, **{k: v.lower() for k, v in FLAG_LABEL.items()}}
+
+    def verdict(m):
+        codes = ", ".join(lbl.get(c, c.replace("_", " ")) for c in m.group(2).split("+"))
+        return ("Trap Shield warning: " if m.group(1) == "warn" else "Trap Shield block: ") + codes
+    t = _VERDICT_PREFIX.sub(verdict, t)
+    return _SNAKE.sub(lambda m: lbl.get(m.group(0), m.group(0).replace("_", " ")), t)
+
+
 def strategy_winrate_chip(stats: dict | None, strategy: str) -> str:
     """Scorecard hit rate for a strategy, e.g. 'Flips win 65% (24/37) · ROI +67.7%'."""
     st = (stats or {}).get(strategy) or {}
@@ -742,7 +770,7 @@ def _evidence_details(r: dict, stats: dict | None) -> str:
     pen = (r.get("trap") or {}).get("penalty") if isinstance(r.get("trap"), dict) else None
     if isinstance(pen, int) and pen > 0:
         parts_txt += f" − Trap Shield {pen}"
-    rows.append(_ev_row("Confidence", f"<b>{esc(r.get('conf'))}</b>/100 = {parts_txt}"))
+    rows.append(_ev_row("Confidence (heuristic)", f"<b>{esc(r.get('conf'))}</b>/100 = {parts_txt}"))
     rows.append(_ev_row("Data", f"{esc(r.get('days'))} days observed · {esc(r.get('runs'))} per-run snapshots · {esc(r.get('obs'))} obs in 14d"))
     return f'<dl class="ev-grid">{"".join(rows)}</dl>'
 
@@ -1169,6 +1197,18 @@ def render_overnight(d: dict, a: dict) -> str:
     def planned(r):
         return any(str(r.get(k)).lower() in in_plan for k in ("item_id", "item_name", "name") if r.get(k))
     picks.sort(key=planned)
+    gate = d.get("setup_gate") if isinstance(d.get("setup_gate"), dict) else None
+    cidx = _cand_index(d)
+    unproven: list[dict] = []
+    if gate is not None:  # proven-setup gate (same as Tonight's plan): unproven rows become a watch-only list
+        def ev_of(r):
+            return gate_for(gate, quant_key(q_on, r.get("item_id"), r.get("item_name") or r.get("name")) or r.get("item_id"),
+                            r.get("item_name") or r.get("name"))
+        unproven = [r for r in picks if not (ev_of(r) or {}).get("ok")]
+        picks = [r for r in picks if (ev_of(r) or {}).get("ok")]
+    else:
+        def ev_of(r):
+            return None
     if picks:
         total_spend = sum(float(r.get("max_budget_g") or 0) for r in picks if isinstance(r, dict))
         total_net = sum(float(r.get("est_net_profit_g") or 0) for r in picks if isinstance(r, dict))
@@ -1178,8 +1218,11 @@ def render_overnight(d: dict, a: dict) -> str:
                 continue
             name = r.get("item_name") or r.get("name") or "Unknown"
             iid = r.get("item_id")
+            ev = ev_of(r)
+            buy_t, rel_t = pick_targets(r, cidx.get(r.get("item_id")) or cidx.get(_norm(name)))
             conf = str(r.get("confidence") or "medium").lower()
             ci, ccls = CONF_META.get(conf, CONF_META["medium"])
+            cbadge = _class_badge(ev) if gate is not None else f'<span class="badge {ccls}">{ci} {esc(conf.title())}</span>'
             qty = r.get("suggested_qty")
             qty_txt = f"×{int(qty):,}" if isinstance(qty, (int, float)) else "—"
             budget_txt = _fmt_g_num(r.get("max_budget_g"))
@@ -1189,7 +1232,7 @@ def render_overnight(d: dict, a: dict) -> str:
             roi_sub = f'<span class="sr"> · {fmt_pct(roi_val)} ROI</span>' if isinstance(roi_val, (int, float)) else ""
             dur = str(r.get("relist_duration") or "12h")
             swin = r.get("best_sell_window_ct") or sell_win
-            reason = r.get("reason") or "—"
+            reason = plain_reason(r.get("reason")) or "—"
             dr_id = quant_key(q_on, iid, name) or (iid if isinstance(iid, int) else None)
             tr = r.get("trap") if isinstance(r.get("trap"), dict) else (trap_filters.lookup(vi, iid, name) if vi else None)
             tb = trap_badge(tr) if isinstance(tr, dict) and tr.get("v") in ("warn", "block") else ""
@@ -1200,9 +1243,9 @@ def render_overnight(d: dict, a: dict) -> str:
             cost_attr = _cost_attr(_g_to_copper(r.get("max_budget_g")))
             rows_html.append(
                 f"""<tr class="has-ev"{_drawer_attrs(dr_id, name)}{cost_attr}>
-  <td data-label="Item" class="bb-item"><b class="{quality_cls(iid)}">{esc(name)}</b> <span class="badge {ccls}">{ci} {esc(conf.title())}</span>{tb}{tag}{_drawer_btn(dr_id, name)}{detail}</td>
-  <td data-label="Buy at or under" class="num bb-buy"{_v(r.get("buy_max_g"))}>{money(_g_to_copper(r.get("buy_max_g")))}</td>
-  <td data-label="Relist at" class="num bb-rel"{_v(r.get("relist_target_g"))}>{money(_g_to_copper(r.get("relist_target_g")))}</td>
+  <td data-label="Item" class="bb-item"><b class="{quality_cls(iid)}">{esc(name)}</b> {cbadge}{tb}{tag}{_drawer_btn(dr_id, name)}{track_html(ev)}{detail}</td>
+  <td data-label="Buy at or under" class="num bb-buy"{_v(round(buy_t / 10000, 4) if buy_t else None)}>{money(buy_t)}</td>
+  <td data-label="Relist at" class="num bb-rel"{_v(round(rel_t / 10000, 4) if rel_t else None)}>{money(rel_t)}</td>
   <td data-label="Qty / spend" class="num bb-qty"{_v(r.get("max_budget_g"))}>{sz_html or f'{esc(qty_txt)} ({esc(budget_txt)})'}</td>
   <td data-label="Net after 5% cut" class="num bb-net {tone(net_val)}"{_v(net_val)}><b>{money(_g_to_copper(net_val), True)}</b>{roi_sub}</td>
   <td data-label="Sell window" class="bb-win"><span class="on-win">{esc(short_win(swin))}</span><span class="sr"> · relist <span class="on-timer">{esc(dur)}</span></span></td>
@@ -1229,11 +1272,22 @@ def render_overnight(d: dict, a: dict) -> str:
       <span>Total est. net profit (after 5% cut): <b class="{tone(total_net)}">{money(_g_to_copper(total_net), True)}</b></span>
       <span class="budget-note muted small" data-for="overnight"></span>
     </div>"""
+    elif gate is not None and unproven:
+        body_html = ('<p class="empty">No overnight pick belongs to a setup that has made money in the honest backtest tonight — '
+                     'hold the gold. The candidates are listed below as a watchlist only (not buy advice).</p>')
     else:
         body_html = (
             '<p class="empty">No overnight picks passed liquidity, margin (5% cut), and bankroll checks for this snapshot. '
             'Run the next scheduled 11:30 PM CT fetch or Gemini brief to refresh.</p>'
         )
+    if unproven:
+        items = "".join(
+            f'<li{_drawer_attrs(quant_key(q_on, r.get("item_id"), r.get("item_name") or r.get("name")) or (r.get("item_id") if isinstance(r.get("item_id"), int) else None), r.get("item_name") or r.get("name"))}>'
+            f'<b>{esc(r.get("item_name") or r.get("name"))}</b> <span class="muted">buy ≤ {money(pick_targets(r, cidx.get(r.get("item_id")) or cidx.get(_norm(r.get("item_name") or r.get("name"))))[0])} · '
+            f'relist {money(pick_targets(r, cidx.get(r.get("item_id")) or cidx.get(_norm(r.get("item_name") or r.get("name"))))[1])}</span>'
+            f' · {track_html(ev_of(r))} · <span class="muted">unproven: {esc((ev_of(r) or {}).get("reason") or "no track record")}</span></li>'
+            for r in unproven[:6])
+        body_html += f'<div class="nc-watch on-unproven"><h3>Unproven setups · watch only, not buy advice</h3><ul>{items}</ul></div>'
 
     # screener picks the pure-flip data gate held back (pure_flip.finalize), with the first few names
     names = ", ".join(str(x.get("item_name")) for x in (oc.get("data_gated") or [])[:6] if isinstance(x, dict))
@@ -1314,6 +1368,24 @@ def plan_sizing(x: dict, buy_c, cand: dict | None = None) -> dict | None:
     return trap_filters.position_size(buy_c, csz.get("depth"), None, "flips", DEFAULT_BUDGET_G, qty_cap=min(caps))
 
 
+def pick_targets(x: dict, cand: dict | None = None) -> tuple[int | None, int | None]:
+    """THE buy ≤ / relist copper of a pick (plan card, Buy-before-bed row, drawer and Ask AI all read this): a brief
+    action's max_buy / target_sell (gold text), an overnight row's buy_max_g / relist_target_g, or its exact
+    *_copper fields; the screener's exact copper wins over a brief's 2-decimal rounding of the same number."""
+    buy_c = x.get("buy_max_copper") if isinstance(x.get("buy_max_copper"), int) else None
+    sell_c = x.get("relist_target_copper") if isinstance(x.get("relist_target_copper"), int) else None
+    if buy_c is None:
+        buy_c = _g_to_copper(parse_gold(x.get("max_buy") or x.get("buy_target") or x.get("buy_max_g")))
+    if sell_c is None:
+        sell_c = _g_to_copper(parse_gold(x.get("target_sell") or x.get("sell_target") or x.get("relist_target_g")))
+    c = cand or {}
+    if isinstance(c.get("buy_max_copper"), int) and buy_c is not None and abs(c["buy_max_copper"] - buy_c) < 50:
+        buy_c = c["buy_max_copper"]
+    if isinstance(c.get("relist_target_copper"), int) and sell_c is not None and abs(c["relist_target_copper"] - sell_c) < 50:
+        sell_c = c["relist_target_copper"]
+    return buy_c, sell_c
+
+
 def plan_card_data(x: dict, q: dict, vi, cands: dict | None = None) -> dict:
     """The numbers behind one Tonight's-plan card at the default bankroll (render_plan's cards and the walk-forward
     replay in scripts/flip_backtest.py share it): item, confidence, Trap Shield verdict, buy ≤ / relist copper (the
@@ -1322,14 +1394,9 @@ def plan_card_data(x: dict, q: dict, vi, cands: dict | None = None) -> dict:
     name = x.get("item_name") or x.get("title") or ""
     iid = quant_key(q, x.get("item_id"), name) or (x.get("item_id") if isinstance(x.get("item_id"), int) else None)
     tr = trap_filters.lookup(vi, x.get("item_id"), name) if vi else None
-    buy_c = _g_to_copper(parse_gold(x.get("max_buy") or x.get("buy_target")))
-    sell_c = _g_to_copper(parse_gold(x.get("target_sell") or x.get("sell_target")))
     # the brief rounds to 2 decimals of gold: an overnight-screened item uses the screener's exact copper (same as Buy before bed)
     c = (cands or {}).get(x.get("item_id")) or (cands or {}).get(_norm(name)) or {}
-    if isinstance(c.get("buy_max_copper"), int) and buy_c is not None and abs(c["buy_max_copper"] - buy_c) < 50:
-        buy_c = c["buy_max_copper"]
-    if isinstance(c.get("relist_target_copper"), int) and sell_c is not None and abs(c["relist_target_copper"] - sell_c) < 50:
-        sell_c = c["relist_target_copper"]
+    buy_c, sell_c = pick_targets({k: v for k, v in x.items() if k not in ("buy_max_copper", "relist_target_copper")}, c)
     net_u = _js_round(sell_c * 0.95) - buy_c if buy_c is not None and sell_c is not None else None
     sz = plan_sizing(x, buy_c, c)
     za = sizing_attr(sz)
@@ -1363,16 +1430,205 @@ def select_plan(a: dict, d: dict | None = None) -> tuple[list[dict], dict | None
     return [plan_card_data(x, q, vi, cands) for x in named], next((x for x in acts if not x.get("item_name")), None)
 
 
-def _plan_card(i: int, x: dict, q: dict, vi, cands: dict | None = None, pd: dict | None = None) -> tuple[str, int | None, int | None]:
+# --------------------------------------------------------------------------- proven-setup gate (scripts/flip_setups.py)
+
+
+def _catalog_entry(iid) -> dict:
+    quality_cls(None)  # loads _CATALOG once
+    e = (_CATALOG or {}).get(str(iid)) if isinstance(iid, int) else None
+    return e if isinstance(e, dict) else {}
+
+
+def setup_eval(d: dict, iid, buy_c, sell_c, qty, trap_v, table: dict | None, fah: dict | None = None,
+               trends: dict | None = None, cat=None) -> dict:
+    """flip_setups.evaluate for one live pick: decision-time features from the Forever AH history (the 14 days of
+    calibrated snapshot lows before today, units-decline sold/day), the live Battle.net min (quant "cur"), the 24h
+    deposit (catalog vendor price, else the backtest's per-category proxy) and the item's long-run trend stats."""
+    e = _catalog_entry(iid)
+    cat = cat or e.get("category") or "other"
+    today = str(d.get("generated_at_utc") or "")[:10] or "9999-12-31"
+    rec = ((_quant(d).get("items") or {}).get(str(iid)) if isinstance(iid, int) else None) or {}
+    vf = (table or {}).get("vendor_frac") if isinstance((table or {}).get("vendor_frac"), dict) else {}
+    dep = honest_grade.deposit_24h(buy_c or 0, e.get("vendor_sell"), vf.get(cat, vf.get("", honest_grade.VENDOR_PROXY_FRAC)))
+    tr = (trends or {}).get(str(iid)) if isinstance(trends, dict) else None
+    f = flip_setups.features(flip_setups.ref_lows_from_fah(fah, iid, today), rec.get("cur"),
+                             flip_setups.rate_from_fah(fah, iid, today), dep, tr)
+    ev = flip_setups.evaluate(buy_c, sell_c, qty, cat, f, table, trap_v)
+    ev["name_cat"] = cat
+    return ev
+
+
+def setup_gate(d: dict, a: dict, table: dict | None, fah: dict | None = None, trends: dict | None = None) -> dict:
+    """The gate for every Tonight's-plan candidate and Buy-before-bed row: {"table": loaded?, "proven_n", "classes_n",
+    "by": {item id or normalized name: setup_eval}}. A pick may only render as a plan card / overnight pick when its
+    eval is ok (its setup class is PROVEN in data/setup_track_record.json); Gemini picks go through the same gate."""
+    by: dict = {}
+
+    def put(iid, name, ev):
+        for k in (iid if isinstance(iid, int) else None, _norm(name)):
+            if k:
+                by.setdefault(k, ev)
+
+    plan, _hold = select_plan(a, d)
+    for pd in plan:
+        tr = pd["trap"] if isinstance(pd["trap"], dict) else {}
+        put(pd["iid"], pd["name"], setup_eval(d, pd["iid"], pd["buy_c"], pd["sell_c"], (pd["sizing"] or {}).get("qty") or 1,
+                                              tr.get("v"), table, fah, trends))
+    oc = d.get("overnight_candidates") if isinstance(d.get("overnight_candidates"), dict) else {}
+    vi = trap_filters.verdict_index(d) if isinstance(d.get("trap_shield"), dict) else None
+    q = _quant(d)
+    for r in list(a.get("overnight_buy_before_bed") or []) + list(oc.get("candidates") or []):
+        if not isinstance(r, dict):
+            continue
+        name = r.get("item_name") or r.get("name")
+        iid = quant_key(q, r.get("item_id"), name) or (r.get("item_id") if isinstance(r.get("item_id"), int) else None)
+        if (iid if isinstance(iid, int) else _norm(name)) in by:
+            continue
+        b, sl = pick_targets(r, _cand_index(d).get(r.get("item_id")) or _cand_index(d).get(_norm(name)))
+        tr = r.get("trap") if isinstance(r.get("trap"), dict) else (trap_filters.lookup(vi, iid, name) if vi else None)
+        sz = pick_sizing(r) or {}
+        put(iid, name, setup_eval(d, iid, b, sl, sz.get("qty") or r.get("suggested_qty") or 1, (tr or {}).get("v"),
+                                  table, fah, trends, r.get("category")))
+    classes = (table or {}).get("classes") or {}
+    return {"table": table is not None, "proven_n": len(flip_setups.proven_keys(table)), "classes_n": len(classes),
+            "headline": (table or {}).get("headline") or {}, "by": by}
+
+
+def gate_for(gate: dict | None, iid, name) -> dict | None:
+    if not isinstance(gate, dict):
+        return None
+    by = gate.get("by") or {}
+    return by.get(iid) if isinstance(iid, int) and iid in by else by.get(_norm(name))
+
+
+def _cand_index(d: dict) -> dict:
+    cands = {}
+    for c in (d.get("overnight_candidates") or {}).get("candidates") or []:
+        if isinstance(c, dict):
+            for k in (c.get("item_id") if isinstance(c.get("item_id"), int) else None, _norm(c.get("item_name"))):
+                if k:
+                    cands.setdefault(k, c)
+    return cands
+
+
+def share_targets(d: dict, a: dict) -> dict:
+    """One relist per item everywhere: the buy ≤ / relist of every Tonight's-plan candidate and Buy-before-bed row
+    (pick_targets) replaces that item's quant targets in memory, so the drawer (chart lines + net row), the evidence
+    chips, Ask AI's item stats and the card / row all show the same numbers (net, ROI, buy cap and buy-now re-derived
+    with the quant engine's formulas). Plan candidates first. Returns {item id: (buy_c, sell_c)}."""
+    q = _quant(d)
+    out: dict[int, tuple[int, int]] = {}
+    plan, _hold = select_plan(a, d)
+    cands = _cand_index(d)
+    rows = [(pd["iid"], pd["buy_c"], pd["sell_c"]) for pd in plan]
+    oc = d.get("overnight_candidates") if isinstance(d.get("overnight_candidates"), dict) else {}
+    for r in list(a.get("overnight_buy_before_bed") or []) + list(oc.get("candidates") or []):
+        if isinstance(r, dict):
+            name = r.get("item_name") or r.get("name")
+            iid = quant_key(q, r.get("item_id"), name) or (r.get("item_id") if isinstance(r.get("item_id"), int) else None)
+            b, sl = pick_targets(r, cands.get(r.get("item_id")) or cands.get(_norm(name)))
+            rows.append((iid, b, sl))
+    for iid, b, sl in rows:
+        if not isinstance(iid, int) or iid in out or not isinstance(b, int) or not isinstance(sl, int) or b <= 0 or sl <= 0:
+            continue
+        out[iid] = (b, sl)
+        rec = (q.get("items") or {}).get(str(iid))
+        if not isinstance(rec, dict):
+            continue
+        tg = dict(rec.get("targets") or {})
+        if (tg.get("buy"), tg.get("sell")) == (b, sl):
+            continue
+        tg.update(buy=b, sell=sl, net=_js_round(sl * 0.95) - b, buy_cap=math.floor(sl * 0.95 / 1.1))
+        tg["roi_pct"] = _js_round(tg["net"] / b * 100 * 10) / 10
+        if _isnum(rec.get("cur")):
+            tg["buy_now"] = rec["cur"] <= tg["buy_cap"]
+        rec["targets"] = tg
+    return out
+
+
+def track_html(ev: dict | None) -> str:
+    """The track-record line under a plan card / overnight row ('similar setups: won 7/9, avg +3.10g')."""
+    if not isinstance(ev, dict):
+        return ""
+    st = ev.get("st") or {}
+    tip = (f"Setup class {ev.get('key')}: n {st.get('n')}, Wilson 95% low {st.get('lb', 0) * 100:.0f}%, breakeven "
+           f"{'' if st.get('breakeven') is None else f'{st['breakeven'] * 100:.0f}%'} (fair backtest grade)" if st else
+           f"Setup class {ev.get('key') or 'unknown'}: no resolved replay picks yet")
+    return f'<span class="trk" title="{esc(tip)}">{esc(ev.get("track"))}</span>'
+
+
+def _class_badge(ev: dict | None) -> str:
+    """Confidence badge from the setup class track record only (none for an unproven class)."""
+    c = (ev or {}).get("conf")
+    if c not in CONF_META:
+        return ""
+    ci, ccls = CONF_META[c]
+    return f'<span class="badge {ccls}" title="From the setup class track record (proven, Wilson 95% low ≥ breakeven)">{ci} {esc(c.title())}</span>'
+
+
+def _why_not(gate: dict, plan: list[dict], cands_n: int) -> list[str]:
+    """Plain-language reasons behind the 'No confident flips tonight' state."""
+    out = []
+    if not cands_n:
+        out.append("No pure flip passed the data gate and Trap Shield in this snapshot.")
+    if not gate.get("table"):
+        out.append("The backtest track record (data/setup_track_record.json) is missing, so no setup can be proven yet.")
+    elif cands_n:
+        out.append(f"None of tonight's {cands_n} candidate{'s' if cands_n != 1 else ''} belongs to a setup that has made money "
+                   f"in the honest backtest ({gate.get('proven_n', 0)} of {gate.get('classes_n', 0)} setup classes proven).")
+    evs = [(gate_for(gate, pd["iid"], pd["name"]) or {}, pd["name"]) for pd in plan]
+    reasons: dict[str, int] = {}
+    for ev, _n in evs:
+        if ev.get("reason"):
+            reasons[ev["reason"]] = reasons.get(ev["reason"], 0) + 1
+    for why, n in sorted(reasons.items(), key=lambda kv: -kv[1]):
+        out.append(f"{n} candidate{'s' if n != 1 else ''}: {why}.")
+    rated = [(ev["st"]["mean_g"], name, ev) for ev, name in evs
+             if (ev.get("st") or {}).get("mean_g") is not None and ev["st"].get("n", 0) >= honest_grade.TRACK_MIN_N]
+    if rated:
+        _m, name, ev = max(rated, key=lambda t: (t[0], t[1]))
+        out.append(f"Best candidate {name}: {ev['track']}.")
+    elif evs:
+        out.append(f"No candidate's setup has {honest_grade.TRACK_MIN_N}+ resolved replay picks yet (new or rarely picked items).")
+    h = gate.get("headline") or {}
+    if h.get("fair_win_pct") is not None:
+        out.append(f"Honest replay of the current logic ({h.get('filled_fair')} filled flips): won {h['fair_win_pct']:.0f}%, "
+                   f"avg {h.get('fair_mean_g') or 0:+.2f}g per flip after the 5% cut and deposits — holding gold beats that.")
+    return out
+
+
+def render_no_confident(gate: dict, plan: list[dict], cands_n: int) -> str:
+    """'No confident flips tonight — here's why' + the best near misses as a small watchlist (not buy advice)."""
+    why = "".join(f"<li>{esc(t)}</li>" for t in _why_not(gate, plan, cands_n))
+    def rank(pd):
+        m = ((gate_for(gate, pd["iid"], pd["name"]) or {}).get("st") or {}).get("mean_g")
+        return (m is None, -(m or 0), pd["name"])
+    near = sorted(plan, key=rank)[:3]
+    rows = "".join(
+        f'<li{_drawer_attrs(pd["iid"], pd["name"])}><b class="{quality_cls(pd["iid"])}">{esc(pd["name"])}</b> '
+        f'<span class="muted">buy ≤ {money(pd["buy_c"]) if pd["buy_c"] is not None else "—"} · relist {money(pd["sell_c"]) if pd["sell_c"] is not None else "—"}</span> · '
+        f'{track_html(gate_for(gate, pd["iid"], pd["name"]))} · <span class="muted">{esc((gate_for(gate, pd["iid"], pd["name"]) or {}).get("reason") or "")}</span></li>'
+        for pd in near)
+    watch = (f'<div class="nc-watch"><h3>Near misses · watchlist only, not buy advice</h3><ul>{rows}</ul></div>' if rows else "")
+    return (f'<div class="no-conf" id="no-confident"><p class="nc-h"><b>No confident flips tonight</b> — here&#39;s why</p>'
+            f'<ul class="nc-why">{why}</ul>{watch}</div>')
+
+
+def _plan_card(i: int, x: dict, q: dict, vi, cands: dict | None = None, pd: dict | None = None,
+               ev: dict | None = None) -> tuple[str, int | None, int | None]:
     """One Tonight's-plan card -> (html, spend copper, net copper; None when it cannot be sized) at the default bankroll: name
     in quality colour, the three numbers that matter (Buy ≤ / Relist / total net after the 5% cut, always through money() and
     re-derived by the page JS for the active bankroll), one muted "Buy N (spend) · buy … · sell …" line, a tinted sparkline
-    and the plain-words data-gate evidence. The drawer has the full math. pd: its precomputed plan_card_data."""
+    and the plain-words data-gate evidence. The drawer has the full math. pd: its precomputed plan_card_data; ev: its
+    setup-gate eval (setup_eval): the confidence badge then comes from the class track record and the card carries the
+    track-record line (without ev: the brief's own confidence, legacy unit-test path)."""
     pd = pd or plan_card_data(x, q, vi, cands)
     name, iid, conf, tr, cat = pd["name"], pd["iid"], pd["conf"], pd["trap"], pd["cat"]
     buy_c, sell_c, net_u, sz, za, spend, net = (pd[k] for k in ("buy_c", "sell_c", "net_u", "sizing", "za", "spend", "net"))
     badges = ""
-    if conf in CONF_META:
+    if ev is not None:
+        badges += _class_badge(ev)
+    elif conf in CONF_META:
         ci, ccls = CONF_META[conf]
         badges += f'<span class="badge {ccls}">{ci} {esc(conf.title())}</span>'
     if isinstance(tr, dict) and tr.get("v") in ("warn", "block"):
@@ -1402,7 +1658,7 @@ def _plan_card(i: int, x: dict, q: dict, vi, cands: dict | None = None, pd: dict
   <h3 class="{quality_cls(iid)}">{esc(name)}</h3>
   <dl class="facts"><div><dt data-k="buy_at_or_under">Buy ≤</dt><dd>{money(buy_c) if buy_c is not None else esc(x.get("max_buy") or "—")}</dd></div><div><dt data-k="relist_at">Relist</dt><dd>{target}</dd></div><div class="pc-net"><dt>Net after cut</dt><dd class="profit">{profit}</dd></div></dl>
   <p class="pc-when" title="{esc(tip)}">{size_html}{when}{hold}</p>
-  <div class="pc-ev">{spark}{pf_ev(x.get("ev")) or '<span class="pf-ev">no data-gate record</span>'}</div>
+  <div class="pc-ev">{spark}{pf_ev(x.get("ev")) or '<span class="pf-ev">no data-gate record</span>'}</div>{f'<p class="pc-trk">{track_html(ev)}</p>' if ev else ""}
 </article>""", spend, net
 
 
@@ -1421,13 +1677,20 @@ def render_plan(a: dict, d: dict | None = None) -> str:
     line and the data-gate count. Ships as #plays (Ask AI reads these cards)."""
     d = d or {}
     plan, hold = select_plan(a, d)
-    built = [_plan_card(i, pd["x"], None, None, pd=pd) for i, pd in enumerate(plan, 1)]
+    gate = d.get("setup_gate") if isinstance(d.get("setup_gate"), dict) else None
+    shown = [pd for pd in plan if gate is None or (gate_for(gate, pd["iid"], pd["name"]) or {}).get("ok")]
+    built = [_plan_card(i, pd["x"], None, None, pd=pd, ev=gate_for(gate, pd["iid"], pd["name"]) if gate else None)
+             for i, pd in enumerate(shown, 1)]
     cards = [h for h, _s, _n in built]
     sized = [b for b in built if b[1] is not None]
     spend, net = sum(b[1] for b in sized), sum(b[2] for b in sized)
-    body = (f'<div class="actions">{"".join(cards)}</div>' if cards else
-            f'<p class="empty">{esc((hold or {}).get("title") or "No pure flip passes the data gate in this snapshot — hold gold.")}'
-            f'{" " + esc(hold.get("roi_note")) if hold and hold.get("roi_note") else ""}</p>')
+    if cards:
+        body = f'<div class="actions">{"".join(cards)}</div>'
+    elif gate is not None:  # proven-setup gate: nothing passed -> say why, show the best near misses (not buy advice)
+        body = render_no_confident(gate, plan, len(plan))
+    else:
+        body = (f'<p class="empty">{esc((hold or {}).get("title") or "No pure flip passes the data gate in this snapshot — hold gold.")}'
+                f'{" " + esc(hold.get("roi_note")) if hold and hold.get("roi_note") else ""}</p>')
     summ = (f'<p class="plan-sum" id="plan-sum">{esc(plan_sum_text(spend, net, DEFAULT_BUDGET_G))}</p>' if sized else "")
     pf = a.get("pure_flip") if isinstance(a.get("pure_flip"), dict) else {}
     gone = {k: v for k, v in (pf.get("removed") or {}).items()}
@@ -1734,6 +1997,13 @@ def render_cycle_timing(d: dict, a: dict) -> str:
 </section>"""
 
 
+def legacy_note(sc: dict) -> str:
+    lt = ((sc or {}).get("summary") or {}).get("legacy_touch") or {}
+    if not isinstance(lt.get("win_rate_pct"), (int, float)):
+        return ""
+    return esc(f" Legacy touch grade of the same calls (old rule, comparison only): {lt['win_rate_pct']:.0f}% ({lt.get('hits')}/{(lt.get('hits') or 0) + (lt.get('misses') or 0)}).")
+
+
 def render_scorecard(sc: dict, a: dict) -> str:
     summary = (sc.get("summary") or a.get("scorecard_snapshot") or {}) if isinstance(sc, dict) else (a.get("scorecard_snapshot") or {})
     calls = (sc.get("calls") or []) if isinstance(sc, dict) else []
@@ -1822,7 +2092,7 @@ def render_scorecard(sc: dict, a: dict) -> str:
 
     return f"""
 <section id="scorecard" aria-labelledby="scorecard-h">
-  <div class="sec-head"><h2 id="scorecard-h">Gemini Self-Grading Scorecard</h2><p>Tracks prior calls against live Forever AH prices (rolling 60d / 200 calls). Results feed back into the Gemini prompt.</p></div>
+  <div class="sec-head"><h2 id="scorecard-h">Gemini Self-Grading Scorecard</h2><p>Tracks prior calls (rolling 60d / 200 calls), graded honestly once their hold window has complete data: a hit must have been buyable at the max buy and then sold while its relist was the cheapest listing on 2+ scans/days, net of the 5% cut and deposits (entry ≥ target is never a hit). Results feed back into the Gemini prompt.{legacy_note(sc)}</p></div>
   <div class="card">
     <div class="sc-grid">{stat_html}</div>
     {strat_html}
@@ -1938,50 +2208,93 @@ def _fb_rate(s: dict, key: str = "win") -> str:
     return "—" if r is None else f"{r:.0f}% <span class=\"muted\">(≥{lb:.0f}%)</span>"
 
 
+def _fb_fair(s: dict) -> str:
+    r, lb = s.get("fair_win_rate_pct"), s.get("fair_win_wilson_lb_pct")
+    return "—" if r is None else f"{r:.0f}% <span class=\"muted\">(≥{lb:.0f}%)</span>"
+
+
+def _fb_sc(x: dict | None) -> str:
+    """'n 33 · won 27% · -0.34g/pick' from a flip_backtest.score dict."""
+    x = x or {}
+    if not x.get("n"):
+        return "no picks"
+    return f'n {x["n"]} · won {x.get("win_rate_pct") or 0:.0f}% · {_fb_g(x.get("mean_net_g"))}/pick'
+
+
 def render_flip_backtest(fb: dict | None) -> str:
-    """Compact "Honest backtest" panel from data/flip_backtest.json (scripts/flip_backtest.py, Phase 1 of the flip audit):
-    honest vs old touch-based win rate, gold per pick, the 250g bankroll replay, best / worst setup classes and the top 3
-    winners / losers. '' when the file is missing (the panel is skipped)."""
+    """Compact "Honest backtest" panel from data/flip_backtest.json (scripts/flip_backtest.py): FAIR (primary) vs STRICT
+    vs the old touch win rate, gold per pick, the 250g bankroll replay before (current logic) vs after (recalibrated
+    rules + proven-setup gate), TRAIN vs VALIDATE of the final rules, proven setup classes, best / worst setups and the
+    top 3 winners / losers. '' when the file is missing (the panel is skipped)."""
     if not isinstance(fb, dict) or not isinstance(fb.get("walk_forward"), dict):
         return ""
     wf, act, wfb = fb["walk_forward"], fb.get("actual") or {}, fb.get("walk_forward_bnet") or {}
+    rc = fb.get("recalibration") if isinstance(fb.get("recalibration"), dict) else {}
     plan = next((r for r in wf.get("by_strategy") or [] if r.get("key") == "plan"), {})
-    rows = [("Replay · plan cards", plan, wf.get("bankroll_plan_cards") or {}),
+    rows = [("Replay · plan cards", plan, wf.get("bankroll_plan_cards_fair") or wf.get("bankroll_plan_cards") or {}),
             ("Replay · all picks", wf.get("dedup") or {}, None),
-            ("Replay on Battle.net scans", wfb.get("dedup") or {}, wfb.get("bankroll_plan_cards") or {}),
-            ("Actual picks (git)", act.get("dedup") or {}, act.get("bankroll_plan_cards") or {})]
+            ("Replay on Battle.net scans", wfb.get("dedup") or {}, wfb.get("bankroll_plan_cards_fair") or wfb.get("bankroll_plan_cards") or {}),
+            ("Actual picks (git)", act.get("dedup") or {}, act.get("bankroll_plan_cards_fair") or act.get("bankroll_plan_cards") or {})]
     body = "".join(
-        f'<tr><td><b>{esc(lbl)}</b></td><td class="num">{s.get("filled", 0)}/{s.get("resolved", 0)}</td>'
-        f'<td class="num">{_fb_rate(s)}</td><td class="num">{_fb_rate(s, "touch")}</td>'
-        f'<td class="num">{_fb_g(s.get("median_net_g"))} / {_fb_g(s.get("mean_net_g"))}</td>'
+        f'<tr><td><b>{esc(lbl)}</b></td><td class="num">{s.get("fair_filled", s.get("filled", 0))}/{s.get("fair_resolved", s.get("resolved", 0))}</td>'
+        f'<td class="num">{_fb_fair(s)}</td><td class="num">{_fb_rate(s)}</td><td class="num">{_fb_rate(s, "touch")}</td>'
+        f'<td class="num">{_fb_g(s.get("fair_mean_net_g", s.get("mean_net_g")))}</td>'
         f'<td class="num">{_fb_g(b.get("total_net_g")) + (f' <span class="muted">({b.get("taken")} taken)</span>') if b else "—"}</td></tr>'
         for lbl, s, b in rows if s.get("picks"))
-    classes = []
-    for grp, pre in FB_CLASS_GROUPS:
-        for r in wf.get(grp) or []:
-            if r.get("filled", 0) >= FB_CLASS_MIN_FILLED and isinstance(r.get("mean_net_g"), (int, float)):
-                classes.append((r["mean_net_g"], f'{pre}{r["key"]}', r))
-    classes.sort(key=lambda c: (-c[0], c[1]))
+    classes = rc.get("classes") if isinstance(rc.get("classes"), dict) else {}
+    ranked = sorted(((st.get("mean_g"), k, st) for k, st in classes.items()
+                     if (st.get("n") or 0) >= honest_grade.TRACK_MIN_N and isinstance(st.get("mean_g"), (int, float))),
+                    key=lambda c: (-c[0], c[1]))
 
     def cls(c) -> str:
-        return f'{esc(c[1])} {c[2].get("win_rate_pct", 0):.0f}% · {_fb_g(c[0])}/pick (n{c[2].get("filled")})'
-    best = " · ".join(cls(c) for c in classes[:3]) or "—"
-    worst = " · ".join(cls(c) for c in classes[::-1][:3]) or "—"
+        return f'{esc(c[1])} won {c[2].get("wins")}/{c[2].get("n")} · {_fb_g(c[0])}/pick'
+    best = " · ".join(cls(c) for c in ranked[:3]) or "—"
+    worst = " · ".join(cls(c) for c in ranked[::-1][:3]) or "—"
+    if not classes:  # a phase-1 file: the old per-dimension classes
+        for grp, pre in FB_CLASS_GROUPS:
+            for r in wf.get(grp) or []:
+                if r.get("filled", 0) >= FB_CLASS_MIN_FILLED and isinstance(r.get("mean_net_g"), (int, float)):
+                    ranked.append((r["mean_net_g"], f'{pre}{r["key"]}', {"wins": r.get("wins"), "n": r.get("filled")}))
+        ranked.sort(key=lambda c: (-c[0], c[1]))
+        best = " · ".join(cls(c) for c in ranked[:3]) or "—"
+        worst = " · ".join(cls(c) for c in ranked[::-1][:3]) or "—"
+    proven = [k for k, st in classes.items() if st.get("proven")]
 
-    def top(rows_: list) -> str:
-        return " · ".join(f'{esc(r.get("name"))} {_fb_g(r.get("net_g"))}' for r in rows_[:3]) or "—"
-    sens = (fb.get("sensitivity") or {}).get("fah_snapshot_low_no_deposits", {}).get("walk_forward", {}).get("dedup") or {}
+    def top(rows_: list, key: str = "net_g") -> str:
+        return " · ".join(f'{esc(r.get("name"))} {_fb_g(r.get(key))}' for r in rows_[:3]) or "—"
+    d = wf.get("dedup") or {}
     wn = wf.get("window") or {}
-    sens_txt = (f' Sensitivity: with the Forever AH low read as a scan-equivalent (lowest+p10)/2 and no deposits the replay wins '
+    head = (f'Honest replay of the current logic: won {d.get("fair_win_rate_pct") or 0:.0f}% of {d.get("fair_filled", 0)} filled flips '
+            f'(fair grade; strict {d.get("win_rate_pct") or 0:.0f}%, old touch grade {d.get("touch_rate_pct") or 0:.0f}%), '
+            f'{_fb_g(d.get("fair_mean_net_g"))} per flip; {len(proven)} of {len(classes)} setup classes proven.') if d.get("picks") else ""
+    ba = ""
+    if rc:
+        bf, af, sp = rc.get("before") or {}, rc.get("after") or {}, rc.get("split") or {}
+        ftv, gtv = rc.get("final_train_validate") or {}, rc.get("gated_train_validate") or {}
+        bpc, bg = bf.get("bankroll_plan_cards") or {}, af.get("bankroll_gated") or {}
+        tun = rc.get("tuning") or {}
+        ba = (f'<div class="tbl-wrap"><table class="data static-sort" id="fb-ba"><thead><tr><th>Fair grade</th><th class="num">Picks · win · gold/pick</th>'
+              f'<th class="num">At {BUDGET_PILLS_G[2]}g</th></tr></thead><tbody>'
+              f'<tr><td><b>Before</b> (current logic)</td><td class="num">{_fb_sc(bf.get("all"))}</td><td class="num">{_fb_g(bpc.get("total_net_g"))} <span class="muted">(plan cards, {bpc.get("taken", 0)} taken)</span></td></tr>'
+              f'<tr><td><b>After</b> rules only ({esc(rc.get("final_rules_text") or "—")})</td><td class="num">{_fb_sc(af.get("rules_only"))}</td><td class="num">{_fb_g((af.get("bankroll_rules_only") or {}).get("total_net_g"))}</td></tr>'
+              f'<tr><td><b>After</b> rules + proven-setup gate</td><td class="num">{_fb_sc(af.get("gated"))}</td><td class="num">{_fb_g(bg.get("total_net_g"))} <span class="muted">({bg.get("taken", 0)} taken)</span></td></tr>'
+              f'<tr><td>Final rules · TRAIN {esc(sp.get("train_first") or "")} → {esc(sp.get("train_last") or "")}</td><td class="num">{_fb_sc(ftv.get("train"))}</td><td class="num">gated: {_fb_sc(gtv.get("train"))}</td></tr>'
+              f'<tr><td>Final rules · VALIDATE {esc(sp.get("validate_first") or "")} → {esc(sp.get("validate_last") or "")}</td><td class="num">{_fb_sc(ftv.get("validate"))}</td><td class="num">gated: {_fb_sc(gtv.get("validate"))}</td></tr>'
+              f'</tbody></table></div><p class="muted small">Rules tuned on TRAIN days only ({tun.get("configs_searched", 0)} coarse configs) and kept only when they also '
+              f'raised VALIDATE gold per pick. A class is proven with n ≥ {honest_grade.PROVEN_MIN_N}, mean net &gt; 0 and a Wilson 95% low above its breakeven win rate.</p>')
+    sens = (fb.get("sensitivity") or {}).get("fah_snapshot_low_no_deposits", {}).get("walk_forward", {}).get("dedup") or {}
+    sens_txt = (f' Sensitivity: with the scan-equivalent low and no deposits the strict replay wins '
                 f'{sens.get("win_rate_pct", 0):.0f}% at {_fb_g(sens.get("mean_net_g"))}/pick.' if sens.get("filled") else "")
     return f"""
 <section id="honest-bt" aria-labelledby="honest-bt-h">
-  <div class="sec-head"><h2 id="honest-bt-h">Honest backtest · pure flips</h2><p>Current pick logic replayed day by day on data up to that day ({esc(wn.get("first") or "—")} → {esc(wn.get("last") or "—")}), plus every pick recorded in git. A flip only counts as a win when it could be bought at the buy price and the market's lowest price then held at the relist on 2+ scans/days long enough to sell, net of the 5% cut, deposits and unsold units marked to market. Old = any touch of the target.</p></div>
+  <div class="sec-head"><h2 id="honest-bt-h">Honest backtest · pure flips</h2><p>Current pick logic replayed day by day on data up to that day ({esc(wn.get("first") or "—")} → {esc(wn.get("last") or "—")}), plus every pick recorded in git. Fair grade (primary): fills and sells read the same snapshot low; a unit sells only while the relist is the cheapest listing on 2+ scans/days, net of the 5% cut, deposits and unsold units marked to market. Strict: the all-day lowest must hold at the relist. Old = any touch of the target.</p></div>
   <div class="card">
-  <div class="tbl-wrap"><table class="data static-sort" id="fb-table"><thead><tr><th>Population (dedup)</th><th class="num">Filled</th><th class="num">Honest win (95% low)</th><th class="num">Old touch win</th><th class="num">Net/pick med / mean</th><th class="num">Plan cards at {BUDGET_PILLS_G[2]}g</th></tr></thead><tbody>{body}</tbody></table></div>
-  <p class="small"><b>Best setups:</b> {best}<br><b>Worst setups:</b> {worst}</p>
-  <p class="small"><b>Top winners:</b> {top(wf.get("top_winners") or [])}<br><b>Top losers:</b> {top(wf.get("top_losers") or [])}</p>
-  <p class="muted small">Replay = synthetic live inputs rebuilt from the Forever AH day (no Gemini, deals or hourly data); Battle.net scans grade with high confidence, Forever AH days low. Measure only: nothing here changes the picks.{esc(sens_txt)} Full numbers: data/flip_backtest.json.</p>
+  <p class="fb-head"><b>{esc(head)}</b></p>
+  <div class="tbl-wrap"><table class="data static-sort" id="fb-table"><thead><tr><th>Population (dedup)</th><th class="num">Filled</th><th class="num">Fair win (95% low)</th><th class="num">Strict win</th><th class="num">Old touch win</th><th class="num">Fair net/pick</th><th class="num">Plan cards at {BUDGET_PILLS_G[2]}g</th></tr></thead><tbody>{body}</tbody></table></div>
+  {ba}
+  <p class="small"><b>Proven setups:</b> {esc(", ".join(proven) or "none")}<br><b>Best setups:</b> {best}<br><b>Worst setups:</b> {worst}</p>
+  <p class="small"><b>Top winners:</b> {top(wf.get("top_winners_fair") or wf.get("top_winners") or [], "fair_net_g" if wf.get("top_winners_fair") else "net_g")}<br><b>Top losers:</b> {top(wf.get("top_losers_fair") or wf.get("top_losers") or [], "fair_net_g" if wf.get("top_losers_fair") else "net_g")}</p>
+  <p class="muted small">Replay = synthetic live inputs rebuilt from the Forever AH day (no Gemini, deals or hourly data); Battle.net scans grade with high confidence, Forever AH days low.{esc(sens_txt)} Full numbers: data/flip_backtest.json · data/setup_track_record.json.</p>
   </div>
 </section>"""
 
@@ -2864,6 +3177,10 @@ input[type=search]{min-width:180px;flex:1;max-width:320px}
 .facts .profit{font-size:22px;line-height:1.2}
 .pc-when{margin:0;font-size:12px;color:var(--muted)}
 .pc-ev{margin-top:auto;padding-top:6px;border-top:1px solid var(--line)}
+.trk{display:block;font-size:12px;color:var(--ink-2)}.pc-trk{margin:4px 0 0}
+.no-conf{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);padding:12px 16px}
+.nc-h{margin:0 0 6px;font-size:16px}.nc-why{margin:0;padding-left:18px;color:var(--ink-2)}
+.nc-watch h3{font-size:13px;color:var(--muted);margin:10px 0 4px;font-weight:600}.nc-watch ul{margin:0;padding-left:18px;font-size:13px}.nc-watch .trk{display:inline}
 .pf-ev{color:var(--muted);font-size:12px}
 .spark{display:block;height:24px;margin-bottom:2px;color:var(--muted)}.spark svg{display:block;width:100%;height:24px}
 .spark.up{color:#4f9a6c}.spark.dn{color:#b8696b}.sp-ref{stroke:var(--ink-2);stroke-width:1;stroke-dasharray:3 3;opacity:.45;vector-effect:non-scaling-stroke}
@@ -3681,7 +3998,7 @@ JS = r"""
     d.push(evRow("Signals", Object.keys(sg).map(k => '<span class="' + (sg[k] === true ? "pos" : sg[k] === false ? "neg" : "muted") + '">' + (sg[k] === true ? "✓" : sg[k] === false ? "✗" : "–") + " " + esc(SIG[k] || k) + "</span>").join(" ") + ' <span class="muted">(' + ag[0] + "/" + ag[1] + " agree)</span>"));
     const cp = r.conf_parts || [];
     const tp = (r.trap || {}).penalty;
-    d.push(evRow("Confidence", "<b>" + EVN(r.conf) + "</b>/100 = " + Object.keys(P.cw).map((k, i) => CPL[k] + " " + (+(cp[i] || 0).toFixed(1)) + "/" + P.cw[k]).join(" · ") + (tp > 0 ? " − Trap Shield " + tp : "")));
+    d.push(evRow("Confidence (heuristic)", "<b>" + EVN(r.conf) + "</b>/100 = " + Object.keys(P.cw).map((k, i) => CPL[k] + " " + (+(cp[i] || 0).toFixed(1)) + "/" + P.cw[k]).join(" · ") + (tp > 0 ? " − Trap Shield " + tp : "")));
     d.push(evRow("Data", EVN(r.days) + " days observed · " + EVN(r.runs) + " per-run snapshots · " + EVN(r.obs) + " obs in 14d"));
     return d;
   }
@@ -4219,7 +4536,7 @@ JS = r"""
       ? "sell " + gold(tg.sell) + " × 0.95 = " + gold(tg.net + tg.buy) + " − buy " + gold(tg.buy) + ' = <b class="' + tone(tg.net) + '">' + gold(tg.net, true) + "</b>/unit · ROI " + pct(tg.roi_pct)
       : ins((r.n7 || 0) + " days in 7d")));
     const b = BAND[r.conf_band] || BAND.low;
-    d.push(evRow("Confidence band", '<span class="badge ' + b[1] + '">' + b[0] + " " + esc(r.conf_band || "low") + " · " + EVN(r.conf) + "/100</span> " + '<span class="muted">(high ≥70, medium ≥45)</span>'));
+    d.push(evRow("Confidence band", '<span class="badge ' + b[1] + '">' + b[0] + " " + esc(r.conf_band || "low") + " · " + EVN(r.conf) + "/100</span> " + '<span class="muted">(heuristic, high ≥70, medium ≥45; not validated: in the honest backtest it ranked picks backwards, so plan cards use the setup track record instead)</span>'));
     d.push(evRow("Strategy win rate", (P.wr && P.wr[r.strategy || "Other"]) || ins(0)));
     d.push(evRow("Observation span", num(r.span_d) !== null ? EVN(r.span_d) + " days between first and last observation" : ins(0)));
     return d.concat(evidenceRows(r));
@@ -5393,15 +5710,20 @@ SCAN_JS_MIN = minify_js(SCAN_JS)
 CSS_MIN = minify_js(CSS, squeeze=False)  # line rules only: CSS calc() needs the spaces around + / -
 
 
-def build_html(d: dict, a: dict, sc: dict, history: dict | None = None, bt: dict | None = None) -> str:
-    return build_page(d, a, sc, history, bt)[0]
+def build_html(d: dict, a: dict, sc: dict, history: dict | None = None, bt: dict | None = None, track: dict | None = None) -> str:
+    return build_page(d, a, sc, history, bt, track=track)[0]
 
 
 def build_page(d: dict, a: dict, sc: dict, history: dict | None = None, bt: dict | None = None,
-               long_srcs: dict | None = None, tab_data_out: dict | None = None, fb: dict | None = None) -> tuple[str, dict]:
+               long_srcs: dict | None = None, tab_data_out: dict | None = None, fb: dict | None = None,
+               track: dict | None = None, fah: dict | None = None, trends: dict | None = None) -> tuple[str, dict]:
     """(index.html text, drawer history dict for data/drawer_history.json). With tab_data_out the Stats / More tab
     data (TAB_DATA_KEYS) leaves the page: tab_data_out["json"] gets the packed file text for data/tab_data.json and the
-    payload carries its content-hashed URL ("xsrc"); without it the data stays inline."""
+    payload carries its content-hashed URL ("xsrc"); without it the data stays inline.
+    Every page is gated: Tonight's plan and Buy before bed show only picks whose setup class is PROVEN in the backtest
+    track record (track, default data/setup_track_record.json; fah / trends give the gate its decision-time features)."""
+    d["setup_gate"] = setup_gate(d, a, flip_setups.load_track_record() if track is None else track, fah, trends)
+    share_targets(d, a)
     panels = tuple((k, lbl, h) for (k, lbl), h in zip(MAIN_TABS, (
         render_market(d) + render_flip_list(a, d),
         render_trap_shield(d, a) + render_audit_traps(a),
@@ -5484,9 +5806,11 @@ def main() -> int:
         print(f"[build] WARN full-AH history unavailable ({e})", file=sys.stderr)
         history = {}
     trends: dict = {}
+    fah_store = None
     try:
         # Trend stats from the full Forever AH daily history (none until scripts/backfill_fah_history.py ran)
-        trends = fah_trends.compute_trends(fah_history.load(FAH_HISTORY_PATH))
+        fah_store = fah_history.load(FAH_HISTORY_PATH)
+        trends = fah_trends.compute_trends(fah_store)
     except Exception as e:  # noqa: BLE001
         print(f"[build] WARN Forever AH history unavailable ({e})", file=sys.stderr)
     try:
@@ -5533,7 +5857,8 @@ def main() -> int:
     tab: dict = {}
     # Honest flip backtest (scripts/flip_backtest.py, run by hand): rendered only when its file exists
     fb = load(FLIP_BACKTEST_PATH, None) if FLIP_BACKTEST_PATH.exists() else None
-    page, drawer_hist = build_page(d, a, sc, history, bt, long_history_srcs(trends_text), tab, fb)
+    track = flip_setups.load_track_record()
+    page, drawer_hist = build_page(d, a, sc, history, bt, long_history_srcs(trends_text), tab, fb, track, fah_store, trends)
     OUT_PATH.write_text(page, encoding="utf-8")
     (BUILD_MARKER_PATH.parent / DRAWER_HISTORY_NAME).write_text(json.dumps(drawer_hist, separators=(",", ":")) + "\n", encoding="utf-8")
     (BUILD_MARKER_PATH.parent / TAB_DATA_NAME).write_text(tab["json"], encoding="utf-8")

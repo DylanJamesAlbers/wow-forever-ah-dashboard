@@ -16,6 +16,7 @@ fi
 
 cd "$REPO"
 echo "[$(date -Is)] === run start ==="
+export FAHD_BACKTEST_REFRESH=1  # analyze_with_gemini.py refreshes the honest backtest (once per data day) in the background
 
 python3 scripts/fetch_ah_data.py
 python3 scripts/analyze_with_gemini.py

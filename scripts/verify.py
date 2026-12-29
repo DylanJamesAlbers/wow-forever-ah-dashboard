@@ -26,6 +26,7 @@ DATA_DIR = ROOT / "data"
 LATEST = DATA_DIR / "latest.json"
 ANALYSIS = DATA_DIR / "gemini_analysis.json"
 SCORECARD = DATA_DIR / "scorecard.json"
+TRACK_RECORD = DATA_DIR / "setup_track_record.json"
 BACKTEST = DATA_DIR / "backtest.json"
 FULL_AH_HIST = DATA_DIR / "full_ah_history.json.gz"
 HEATMAP = DATA_DIR / "hourly_heatmap.json"
@@ -393,6 +394,36 @@ def verify_bnet_fixture() -> None:
     check(scan.get("enabled") is True and len(scan.get("underpriced_snipes") or []) == 1, "bnet_ah scanner classifies fixture snipe")
 
 
+def track_record_problems(t, page: str | None) -> list[str]:
+    """data/setup_track_record.json (scripts/flip_backtest.py): class stats consistent (wins <= n, Wilson LB <= win rate,
+    the proven flag = honest_grade.is_proven), and the gate held on the page: without a proven class there is no
+    Tonight's-plan card and no Buy-before-bed row, and the page says why."""
+    import honest_grade  # noqa: PLC0415
+    probs: list[str] = []
+    if not isinstance(t, dict) or not isinstance(t.get("classes"), dict):
+        return ["setup_track_record.json has no classes table"]
+    for k, st in t["classes"].items():
+        n, w = st.get("n", 0), st.get("wins", 0)
+        if not (0 <= w <= n):
+            probs.append(f"{k}: wins {w} outside 0..n {n}")
+        if n and st.get("lb") is not None and st.get("wr") is not None and st["lb"] > st["wr"] + 1e-9:
+            probs.append(f"{k}: Wilson LB above the win rate")
+        if bool(st.get("proven")) != honest_grade.is_proven(st):
+            probs.append(f"{k}: proven flag disagrees with the PROVEN rule")
+    if sorted(t.get("proven") or []) != sorted(k for k, st in t["classes"].items() if st.get("proven")):
+        probs.append("proven list disagrees with the class flags")
+    if page is not None and not t.get("proven"):
+        plays = re.search(r'<section id="plays".*?</section>', page, re.S)
+        on = re.search(r'<section id="overnight".*?</section>', page, re.S)
+        if plays and '<article class="action' in plays.group(0):
+            probs.append("plan cards shown although no setup class is proven")
+        if plays and "No confident flips tonight" not in plays.group(0):
+            probs.append("Tonight's plan does not explain that no setup is proven")
+        if on and '<tr class="has-ev"' in on.group(0):
+            probs.append("Buy-before-bed rows shown although no setup class is proven")
+    return probs
+
+
 def main() -> int:
     # 1. data/latest.json (v1/v2 backward-compat + v3 full_ah fields)
     latest = load(LATEST)
@@ -571,6 +602,11 @@ def main() -> int:
             check(not prob, label + (f" ({prob})" if prob else ""))
     else:
         errors.append("index.html missing")
+
+    # 4b. data/setup_track_record.json (scripts/flip_backtest.py) and the proven-setup gate on the page
+    if TRACK_RECORD.exists():
+        probs = track_record_problems(load(TRACK_RECORD), INDEX.read_text(encoding="utf-8") if INDEX.exists() else None)
+        check(not probs, "setup_track_record.json consistent and the page shows only proven setups" + (f" ({'; '.join(probs[:4])})" if probs else ""))
 
     # 5. Data footprint check
     if DATA_DIR.exists():

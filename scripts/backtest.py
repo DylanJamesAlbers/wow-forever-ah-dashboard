@@ -134,7 +134,7 @@ def _call_stats(group: list[dict]) -> dict:
     resolved = len(hits) + len(misses)
     clean, excluded = scorecard._clean_rois(hits + misses)
     buy_side = [c for c in group if c.get("status") in ("hit", "miss", "expired")]
-    filled = sum(1 for c in buy_side if c.get("ever_hit_buy") or c.get("status") in ("hit", "miss"))
+    filled = sum(1 for c in buy_side if c.get("status") in ("hit", "miss"))  # honest fill: bought at the max buy
     return {
         "calls": len(group),
         "resolved": resolved,
@@ -150,7 +150,8 @@ def _call_stats(group: list[dict]) -> dict:
         "p75_net_roi_pct": _r(_quantile(clean, 0.75)),
         "roi_n": len(clean),
         "roi_excluded": excluded,
-        "median_touch_suspect_hits": sum(1 for c in hits if c.get("median_touch_suspect")),
+        "median_touch_suspect_hits": sum(1 for c in group if (c.get("legacy_touch") or {}).get("median_touch_suspect")
+                                         or (c.get("status") == "hit" and c.get("median_touch_suspect"))),
         "low_sample": resolved < LOW_SAMPLE_N,
     }
 
@@ -192,14 +193,18 @@ def scorecard_replay(sc: dict | None) -> dict:
         "by_strategy": by_strategy,
         "by_confidence": by_confidence,
         "by_strategy_confidence": by_both,
+        "strict_wins": sum(1 for c in calls if c.get("status") in ("hit", "miss")
+                           and (((c.get("honest") or {}).get("strict") or {}).get("win"))),
+        "legacy_touch": scorecard._legacy_summary(calls),
         "method": (
-            "Recorded calls as graded by scripts/scorecard.py against later snapshots. hit_rate = hits/(hits+misses); "
-            "expired calls never reached their max buy (no trade) and open calls are pending, both excluded. "
-            "Net ROI = the graded theoretical_net_roi_pct after the 5% AH cut (hit: at the target sell; miss: at the "
-            f"observed price), values outside {scorecard.ROI_CLEAN_RANGE} excluded (roi_excluded). fill_rate = graded "
-            "calls whose max buy was reached. Calls graded since the realistic-price fix need price/p10/min buyout >= "
-            "target; median_touch_suspect_hits = older hits graded on a listing-median touch while the last realistic "
-            "price stayed below target (kept as graded, flagged)."
+            "Recorded calls as graded HONESTLY by scripts/scorecard.py (scripts/honest_grade.py, the flip backtest's FAIR grade, "
+            "1 unit per call): hit = filled at the max buy on the creation day and net > 0 after the 5% AH cut and deposits, "
+            "selling only while the relist was the cheapest listing on 2+ scans/days; miss = filled, net <= 0; expired = never "
+            "fillable at the buy (no trade) or no market data; open = window not yet covered by complete data days. "
+            "hit_rate = hits/(hits+misses). Net ROI = the fair net / buy (theoretical_net_roi_pct), values outside "
+            f"{scorecard.ROI_CLEAN_RANGE} excluded (roi_excluded). strict_wins = hits that also win the STRICT grade. "
+            "legacy_touch = the old touch-based grade of the same calls (a price observation reached the target), for "
+            "comparison only; median_touch_suspect_hits counts legacy hits graded on a listing-median touch."
         ),
     }
 

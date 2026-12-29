@@ -1178,13 +1178,24 @@ class TestHeadlessChromeAskAI(unittest.TestCase):
             for k in ("item", "buy_max", "target_relist", "qty_and_spend", "est_net_profit_after_cut", "sell_window_ct", "why_risk"):
                 self.assertTrue(p.get(k), (k, p))
             self.assertRegex(p["buy_max"], r"^[\d,]+[gsc]( \d\d[sc])?$")  # a g/s/c price (build_dashboard.money)
-        self.assertTrue(any("Total max spend" in x for x in on["allocation"]))
+        if on.get("picks"):
+            self.assertTrue(any("Total max spend" in x for x in on["allocation"]))
+        else:  # the proven-setup gate held every overnight pick back: the context says so and lists them as watch-only
+            self.assertTrue(on.get("no_proven_pick") or not on.get("unproven_watch_only"))
+        for p in on.get("picks", []):
+            self.assertIn("similar setups:", p.get("track_record", ""))
         con = c["overnight"]
         self.assertEqual([p["i"] for p in con.get("picks", [])], [p["item"] for p in on.get("picks", [])])
         for p in con.get("picks", []):
             for k in ("i", "buy", "sell", "qty", "net", "win", "why", "ev"):
                 self.assertTrue(p.get(k), (k, p))
-        self.assertTrue(any("Total max spend" in x for x in con["alloc"]))
+        if con.get("picks"):
+            self.assertTrue(any("Total max spend" in x for x in con["alloc"]))
+        else:
+            self.assertEqual(con.get("unproven_watch_only"), on.get("unproven_watch_only"))
+        if "No confident flips tonight" in page:  # gate state + honest backtest headline reach the model
+            self.assertTrue(hf["no_confident_flips"]["why"])
+            self.assertTrue(c["headline_flips"]["no_confident"]["why"])
         ta = src["trap_audit"]
         n_blocked = len(re.findall(r'<tr data-iid="\d+" data-flags=|<tr data-flags=', page))
         self.assertEqual(len(ta["traps_filtered_out"]), n_blocked)

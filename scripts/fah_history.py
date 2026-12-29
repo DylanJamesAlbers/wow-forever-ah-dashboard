@@ -42,7 +42,7 @@ FIELDS = ("lo", "med", "p10", "q", "n")
 API_FIELDS = {"lo": "min_unit", "med": "median_unit", "p10": "p10_unit", "q": "quantity", "n": "listings"}
 
 BACKFILL_DAYS = 365  # one request returns the whole range (47 points on 2026-12-29 for Thorium Bar)
-TOPUP_MAX_REQUESTS = 6  # per workflow run: ~8-9 s each, overlapped with the Forever AH batch
+TOPUP_MAX_REQUESTS = 4  # per workflow run (was 6): ~8-9 s each, overlapped with the Forever AH batch; the backfill is complete, free merges keep today fresh
 TOPUP_HEAD_START_MAX = 1  # of those, started on the idle 4th main worker during the Battle.net scan
 TOPUP_DEADLINE_S = 62.0  # start-by deadline after the batch anchor (the batch's tiers end at 78-80 s)
 TOPUP_MIN_RANGE_DAYS = 3  # a refresh asks for at least the last 3 days (the newest completed day + today)

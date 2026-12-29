@@ -57,6 +57,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import quant_engine  # noqa: E402
 import trap_filters  # noqa: E402
 import fah_trends  # noqa: E402
+import flip_setups  # noqa: E402
 import pure_flip  # noqa: E402
 import scorecard  # noqa: E402
 
@@ -83,7 +84,7 @@ TRANSIENT_RETRY_DELAYS = (5,)  # one short retry on a 5xx; a timeout fails over 
 # now gets TUNED_GENERATE_TIMEOUT (~3x the one success), which in 230s leaves room for two strong models
 # (60 + 60) and two flash models (60 + ~50) even if every one of them hangs. A legacy-body call (default thinking,
 # ~110s) keeps the GENERATE_TIMEOUT cap and gets it whenever the budget above the reserve allows.
-GEMINI_STEP_BUDGET_S = float(os.environ.get("GEMINI_STEP_BUDGET_S") or 230)
+GEMINI_STEP_BUDGET_S = float(os.environ.get("GEMINI_STEP_BUDGET_S") or 150)  # was 230 (see README: step budget)
 FLASH_RESERVE_S = 85.0  # one full tuned flash slice + a second flash try of >= MIN_FLASH_ATTEMPT_S
 MIN_MODEL_ATTEMPT_S = 60.0  # a non-flash call shorter than this would almost surely time out
 MIN_FLASH_ATTEMPT_S = 25.0
@@ -97,7 +98,7 @@ JOIN_GRACE_S = 2.0
 # (no thinkingConfig, no maxOutputTokens), so a field the model does not accept can never break the brief.
 # GEMINI_THINKING_LEVEL=off disables the tuned body.
 GEMINI_THINKING_LEVEL = os.environ.get("GEMINI_THINKING_LEVEL", "low").strip().lower()
-GEMINI_MAX_OUTPUT_TOKENS = 16384
+GEMINI_MAX_OUTPUT_TOKENS = 12288  # was 16384; live answers use ~5-6K output + ~2.5K thought tokens
 _TUNED_REJECTED: set[str] = set()  # models that rejected the tuned body in this process
 LAST_CALL: dict = {}  # metadata of the last successful generateContent call (logged + stored in the brief)
 CALL_LOG: list[dict] = []  # LAST_CALL of every stage that produced the brief, in order
@@ -154,7 +155,7 @@ EXCLUDED_MODEL_TERMS = (
 )
 
 AGY_MODEL = "Gemini Helium (Medium)"
-SINGLE_PASS_SUMMARY_MAX_BYTES = 21000  # +3 KB for the verified quant signals table (Wave 3)
+SINGLE_PASS_SUMMARY_MAX_BYTES = 18000  # was 21000; -3 KB of the lowest-priority tail (expanded highlights) pays for the honest-backtest block
 PASS1_SUMMARY_MAX_BYTES = 21000
 PASS2_SUMMARY_MAX_BYTES = 14000
 QUANT_DIGEST_ROWS = 22
@@ -841,6 +842,8 @@ only to the strongest survivors. Output ONLY the audited result.
 PAST SCORECARD TRACK RECORD (learn from hits; do not repeat misses)
 {scorecard}
 
+{honest}
+
 MARKET DATA (live Forever AH + Battle.net full-AH, US PvE Alliance us-111)
 {summary}
 
@@ -930,8 +933,36 @@ def single_pass_prompt(data: dict, sc_summary: str) -> str:
     )
     return SINGLE_PASS_PROMPT_TEMPLATE.format(
         rules=FOREVER_RULES, pure=PURE_FLIP_RULES, grounding=GROUNDING_RULES, scorecard=sc_summary, summary=summary,
-        checklist=AUDIT_CHECKLIST,
+        checklist=AUDIT_CHECKLIST, honest=honest_backtest_block(),
     )
+
+
+def honest_backtest_block(table: dict | None = None) -> str:
+    """HONEST BACKTEST section of the prompt (<= ~900 bytes) from data/setup_track_record.json: the fair-grade headline
+    and the PROVEN setup classes. The page shows only picks of proven classes (build_dashboard.setup_gate, Gemini picks
+    included), so the model is told not to sell an unproven setup as a confident buy."""
+    t = flip_setups.load_track_record() if table is None else table
+    if not t:
+        return "HONEST BACKTEST: no track record file yet; no setup is proven, so no pick will show as a confident buy."
+    h = t.get("headline") or {}
+    w = h.get("window") or {}
+    cls = t.get("classes") or {}
+
+    def c(k):
+        st = cls.get(k) or {}
+        return f"{k} (won {st.get('wins')}/{st.get('n')}, avg {st.get('mean_g') or 0:+.2f}g)"
+    proven = [c(k) for k in t.get("proven") or []]
+    return "\n".join([
+        "HONEST BACKTEST (fair grade: filled at the buy, sold only while the relist was the cheapest listing on 2+ scans/days, "
+        "after the 5% cut and deposits)",
+        f"- The current pick logic replayed {w.get('first')}..{w.get('last')}: won {h.get('fair_win_pct')}% of {h.get('filled_fair')} "
+        f"filled flips, avg {h.get('fair_mean_g')}g per flip (the old touch grade claimed {h.get('touch_win_pct')}%). Flips have no "
+        "proven edge unless a setup class below is PROVEN.",
+        f"- PROVEN setup classes (category x dip depth vs the 14-day snapshot-low median): {'; '.join(proven) or 'NONE'}. "
+        f"Best: {'; '.join(c(k) for k in (t.get('best') or [])[:2]) or '-'}. Worst: {'; '.join(c(k) for k in (t.get('worst') or [])[:2]) or '-'}.",
+        f"- Live rules: {t.get('rules_text') or '-'}. Only picks of a proven class reach Tonight's plan / Buy before bed; with none, the page "
+        "says \"No confident flips tonight\". Keep confidence low for unproven setups; never call them safe or high conviction.",
+    ])
 
 
 def pass1_prompt(data: dict, sc_summary: str) -> str:
@@ -1904,6 +1935,44 @@ def write(obj: dict) -> None:
     OUT_PATH.write_text(json.dumps(obj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
+BACKTEST_WAIT_S = 60.0  # the daily refresh (~25-30 s) runs while Gemini thinks; never wait past this from its start
+
+
+def start_backtest_refresh():
+    """Start `flip_backtest.py --daily` in the background (overlaps the Gemini call; it exits at once unless a new data
+    day or new rules make data/flip_backtest.json + data/setup_track_record.json due). Only in the workflow
+    (GITHUB_ACTIONS=true) or with FAHD_BACKTEST_REFRESH=1, and only on the repo's own data files. Returns
+    (process, start time) or None; never raises."""
+    on = os.environ.get("FAHD_BACKTEST_REFRESH", "1" if os.environ.get("GITHUB_ACTIONS") == "true" else "0").strip() == "1"
+    if not on or LATEST_PATH != ROOT / "data" / "latest.json":
+        return None
+    try:
+        proc = subprocess.Popen([sys.executable, str(ROOT / "scripts" / "flip_backtest.py"), "--daily"], cwd=str(ROOT),
+                                stdout=subprocess.DEVNULL, stdin=subprocess.DEVNULL)
+        log("backtest refresh started in the background (flip_backtest.py --daily)")
+        return proc, time.monotonic()
+    except OSError as e:
+        log(f"WARN backtest refresh not started ({sanitize(e)}); the committed track record is used")
+        return None
+
+
+def finish_backtest_refresh(h) -> None:
+    """Wait for the background refresh up to BACKTEST_WAIT_S from its start, else stop it: its files are written
+    atomically, so a stopped refresh leaves the committed ones in place. Never raises."""
+    if not h:
+        return
+    proc, t0 = h
+    try:
+        rc = proc.wait(timeout=max(1.0, BACKTEST_WAIT_S - (time.monotonic() - t0)))
+        log(f"[phase] backtest refresh: exit {rc} after {time.monotonic() - t0:.1f}s (overlapped with the Gemini call)")
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        proc.wait()
+        log(f"WARN backtest refresh stopped after {BACKTEST_WAIT_S:.0f}s; the committed track record is kept")
+    except Exception as e:  # noqa: BLE001
+        log(f"WARN backtest refresh: {sanitize(e)}")
+
+
 def main() -> int:
     budget = StepBudget(GEMINI_STEP_BUDGET_S)  # one wall-clock budget for discovery, all calls and CLI fallbacks
     try:
@@ -1916,6 +1985,7 @@ def main() -> int:
     sc = scorecard.initialize_if_missing(SCORECARD_PATH, LATEST_PATH, OUT_PATH)
     newly_graded = scorecard.grade_open_calls(sc, data)
     scorecard.save_scorecard(sc, SCORECARD_PATH)
+    bt_refresh = start_backtest_refresh()  # after the scorecard is saved: the replay reads it
     sc_summary = scorecard.format_summary_for_prompt(sc)
     log(f"scorecard graded={newly_graded} summary: {sanitize(sc_summary, 180)}")
     try:
@@ -2057,6 +2127,7 @@ def main() -> int:
     if status == "live" and CALL_LOG:
         out["gemini_calls"] = [dict(c) for c in CALL_LOG]
 
+    finish_backtest_refresh(bt_refresh)  # before the scorecard is rewritten: the replay may still be reading it
     # Step 3: Record new recommendations in scorecard & embed compact snapshot
     if status == "live":
         added = scorecard.record_new_calls(sc, out, data, now=now)

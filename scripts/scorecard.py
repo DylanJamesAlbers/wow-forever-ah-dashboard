@@ -2,8 +2,17 @@
 """Self-grading scorecard for WoW: Forever AH strategy recommendations.
 
 Persists rolling recommendation calls in data/scorecard.json (max 60 days or
-200 calls), grades open calls against live prices in data/latest.json, and
-produces summary stats fed back into Gemini Pass 1 & Pass 2 prompts.
+200 calls), grades them HONESTLY (scripts/honest_grade.py, the same grade as the flip
+backtest) and produces summary stats fed back into the Gemini prompt.
+
+Grading (HONEST_GRADING = "honest_v1"): a call = buy up to max_buy, relist at target_sell, 1 unit, made at its
+created time, held hold_days. Once its window is covered by complete data days (data/fah_history.json.gz + the
+Battle.net per-run / daily history), status = the FAIR grade: hit = fair net > 0 after the 5% cut and deposits
+(filled at the buy on the creation day, sold only while the relist was the cheapest listing on 2+ scans/days);
+miss = filled but net <= 0; expired = never fillable at the buy that day (no trade) or no market data to verify it;
+open = window not complete. The STRICT grade and the legacy touch flag are stored alongside (call["honest"]). A call
+with entry >= target can never be a hit (its net after the 5% cut is negative). Results of the older touch-based
+grading are kept, labelled, under call["legacy_touch"] (nothing reads them for win rates).
 
 Pure Python 3.12 standard library.
 """
@@ -29,7 +38,8 @@ MAX_CALLS = 200
 DEFAULT_HOLD_DAYS = 7
 AH_CUT = 0.95
 STOP_LOSS_FACTOR = 0.75  # >25% below max_buy -> miss (stop-loss)
-REALISTIC_GRADING = "realistic_v1"  # hits need price/p10/min >= target (calls graded before carry no "grading")
+REALISTIC_GRADING = "realistic_v1"  # LEGACY touch grade (hits needed price/p10/min >= target once); see legacy_touch
+HONEST_GRADING = "honest_v1"  # scripts/honest_grade.py fair grade (status) + strict alongside
 ROI_CLEAN_RANGE = (-100.0, 500.0)  # graded ROIs outside this (reagent-vs-product ratios) are excluded from averages
 
 # Strategy breakdown: map recorded call categories onto the dashboard's strategies. Categories come from the
@@ -381,132 +391,126 @@ def _flip_to_call(flip: dict, by_id: dict[int, dict], by_name: dict[str, dict], 
 # --------------------------------------------------------------------------- grading
 
 
-def grade_open_calls(sc: dict, latest: dict, now: datetime | None = None) -> int:
-    """Grade all open calls against current prices in latest.json. Returns count newly graded."""
+def track_observations(sc: dict, latest: dict, now: datetime | None = None) -> None:
+    """Update the observed-price fields of open calls from this run's prices (last / min / max observed, legacy
+    "realistic" highs): transparency only, they never decide a grade."""
     now = now or datetime.now(timezone.utc)
     now_iso = _now_iso(now)
     by_id, by_name = build_price_index(latest)
-    newly_graded = 0
-
     for call in sc.get("calls") or []:
         if call.get("status") != "open":
-            # Annotation only (historical grades are never rewritten): hits graded by the old median-touch rule
-            # whose last observed realistic price stayed below the target.
-            if (
-                call.get("status") == "hit"
-                and call.get("grading") is None
-                and "median_touch_suspect" not in call
-                and isinstance(call.get("last_price_copper"), (int, float))
-                and isinstance(call.get("target_sell_copper"), (int, float))
-                and call["last_price_copper"] < call["target_sell_copper"]
-            ):
-                call["median_touch_suspect"] = True
             continue
-
         iid = call.get("item_id")
         rec = by_id.get(int(iid)) if isinstance(iid, int) else None
         if not rec:
             rec = _match_item_in_text(call.get("item_name") or "", by_name)
         if rec and rec.get("item_id") and not call.get("item_id"):
             call["item_id"] = rec["item_id"]
-
-        price = rec["price"] if rec else None
-        min_unit = rec.get("min_unit") if rec else None
-        median_unit = rec.get("median_unit") if rec else None
-        low_obs = min(v for v in (price, min_unit) if isinstance(v, (int, float)) and v > 0) if (price or min_unit) else None
-        high_obs = max(v for v in (price, median_unit) if isinstance(v, (int, float)) and v > 0) if (price or median_unit) else None
-        # Realistic sellable price = the observed clearing level (price / p10 / min buyout), never the raw
-        # listing median: a bimodal book's median can sit far above anything that actually sells.
-        p10_unit = rec.get("p10_unit") if rec else None
-        real_vals = [v for v in (price, p10_unit, min_unit) if isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0]
-        real_obs = int(max(real_vals)) if real_vals else None
-
+        if not rec:
+            continue
+        price, min_unit, median_unit, p10_unit = rec["price"], rec.get("min_unit"), rec.get("median_unit"), rec.get("p10_unit")
+        low_obs = min(v for v in (price, min_unit) if isinstance(v, (int, float)) and v > 0)
+        high_obs = max(v for v in (price, median_unit) if isinstance(v, (int, float)) and v > 0)
+        real_obs = int(max(v for v in (price, p10_unit, min_unit) if isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0))
         max_buy = call.get("max_buy_copper") or 0
-        target_sell = call.get("target_sell_copper") or 0
-        cat = str(call.get("category") or "flip").lower()
+        call["last_price_copper"] = price
+        call["last_checked_utc"] = now_iso
+        if call.get("min_observed_copper") is None or low_obs < call["min_observed_copper"]:
+            call["min_observed_copper"] = low_obs
+        if call.get("max_observed_copper") is None or high_obs > call["max_observed_copper"]:
+            call["max_observed_copper"] = high_obs
+        if max_buy > 0 and call["min_observed_copper"] <= max_buy:
+            call["ever_hit_buy"] = True
+        if call.get("ever_hit_buy") and (call.get("max_after_buy_copper") is None or high_obs > call["max_after_buy_copper"]):
+            call["max_after_buy_copper"] = high_obs
+        if call.get("max_realistic_copper") is None or real_obs > call["max_realistic_copper"]:
+            call["max_realistic_copper"] = real_obs
+        if call.get("ever_hit_buy") and (call.get("max_realistic_after_buy_copper") is None or real_obs > call["max_realistic_after_buy_copper"]):
+            call["max_realistic_after_buy_copper"] = real_obs
 
-        if price is not None:
-            call["last_price_copper"] = price
-            call["last_checked_utc"] = now_iso
-            if call.get("min_observed_copper") is None or (low_obs is not None and low_obs < call["min_observed_copper"]):
-                call["min_observed_copper"] = low_obs if low_obs is not None else price
-            if call.get("max_observed_copper") is None or (high_obs is not None and high_obs > call["max_observed_copper"]):
-                call["max_observed_copper"] = high_obs if high_obs is not None else price
 
-            if max_buy > 0 and (call["min_observed_copper"] or price) <= max_buy:
-                call["ever_hit_buy"] = True
+def load_market():
+    """(honest_grade.Market over data/fah_history.json.gz + data/full_ah_history.json.gz, {item id: vendor copper});
+    (None, {}) when the histories are unavailable."""
+    try:
+        import bnet_ah  # noqa: PLC0415  (lazy: keeps quant_engine -> scorecard imports light)
+        import fah_history  # noqa: PLC0415
+        import honest_grade  # noqa: PLC0415
+        fah = fah_history.load(ROOT / "data" / fah_history.HISTORY_NAME)
+        bnet = bnet_ah.load_full_ah_history()
+        if not fah and not (bnet or {}).get("items"):
+            return None, {}
+        cat = load_json(ROOT / "data" / "item_catalog.json", {})
+        vendor = {int(k): int(v["vendor_sell"]) for k, v in (cat.items() if isinstance(cat, dict) else [])
+                  if str(k).isdigit() and isinstance(v, dict) and isinstance(v.get("vendor_sell"), (int, float)) and v["vendor_sell"] > 0}
+        return honest_grade.Market(fah or {}, bnet or {}), vendor
+    except Exception as e:  # noqa: BLE001  (grading must never break the run)
+        print(f"[scorecard] WARN honest grading unavailable ({e})", file=sys.stderr)
+        return None, {}
 
-            if call.get("ever_hit_buy"):
-                obs_sell = high_obs if high_obs is not None else price
-                prev_after = call.get("max_after_buy_copper")
-                if prev_after is None or obs_sell > prev_after:
-                    call["max_after_buy_copper"] = obs_sell
-            if real_obs is not None:
-                if call.get("max_realistic_copper") is None or real_obs > call["max_realistic_copper"]:
-                    call["max_realistic_copper"] = real_obs
-                if call.get("ever_hit_buy") and (call.get("max_realistic_after_buy_copper") is None or real_obs > call["max_realistic_after_buy_copper"]):
-                    call["max_realistic_after_buy_copper"] = real_obs
 
-        expires = _parse_iso(call.get("expires_at_utc"))
-        expired = bool(expires and now >= expires)
-        call["grading"] = REALISTIC_GRADING
+def _slim_grade(g: dict) -> dict:
+    return {k: g.get(k) for k in ("status", "filled", "sold", "net_c", "dep_c", "win", "held_obs", "q_obs", "q_days") if k in g}
 
-        # For cooldown/craft plays where max_buy is a reagent unit cost << target_sell product price,
-        # avoid false stop-loss comparisons between product and reagent prices.
-        is_spread_play = cat in ("cooldown", "craft") and max_buy > 0 and target_sell > max_buy * 2.5
 
-        if not is_spread_play and call.get("ever_hit_buy") and target_sell > 0 and max_buy > 0:
-            # max_after_buy/max_observed keep the raw (median-including) highs for transparency only
-            sell_check = call.get("max_realistic_after_buy_copper")
-            if sell_check is not None and sell_check >= target_sell:
-                call["status"] = "hit"
-                call["graded_at_utc"] = now_iso
-                call["grade_reason"] = "target_hit"
-                call["theoretical_net_roi_pct"] = round(((target_sell * AH_CUT) - max_buy) / max_buy * 100.0, 1)
-                newly_graded += 1
-                continue
-
-        if is_spread_play and price is not None and target_sell > 0:
-            # Product reached or exceeded target sell price (e.g., crafted Mooncloth / Arcanite Bar)
-            if (call.get("max_realistic_copper") or real_obs or price) >= target_sell:
-                call["status"] = "hit"
-                call["graded_at_utc"] = now_iso
-                call["grade_reason"] = "craft_target_hit"
-                # Use conservative 5% AH cut on sell vs market entry ratio if buy is product-sized; else mark net vs target
-                basis = call.get("entry_price_copper") or target_sell
-                if max_buy >= target_sell * 0.4:
-                    basis = max_buy
-                    call["theoretical_net_roi_pct"] = round(((target_sell * AH_CUT) - basis) / basis * 100.0, 1)
-                else:
-                    call["theoretical_net_roi_pct"] = round(((target_sell * AH_CUT) - max_buy) / max_buy * 100.0, 1) if max_buy else None
-                newly_graded += 1
-                continue
-
-        # Stop-loss check (>25% below max_buy for direct buy/sell flips or similar-scale trades)
-        if not is_spread_play and call.get("last_price_copper") is not None and max_buy > 0:
-            if call["last_price_copper"] < max_buy * STOP_LOSS_FACTOR:
-                call["status"] = "miss"
-                call["graded_at_utc"] = now_iso
-                call["grade_reason"] = "stop_loss_25pct"
-                call["theoretical_net_roi_pct"] = round(((call["last_price_copper"] * AH_CUT) - max_buy) / max_buy * 100.0, 1)
-                newly_graded += 1
-                continue
-
-        if expired:
-            if call.get("ever_hit_buy") or is_spread_play:
-                call["status"] = "miss"
-                call["grade_reason"] = "expired_below_target"
-                basis = max_buy if (not is_spread_play and max_buy > 0) else (call.get("entry_price_copper") or 0)
-                if basis > 0 and call.get("last_price_copper"):
-                    call["theoretical_net_roi_pct"] = round(((call["last_price_copper"] * AH_CUT) - basis) / basis * 100.0, 1)
+def honest_grade_calls(sc: dict, market, vendor: dict | None = None, now: datetime | None = None) -> int:
+    """Grade every call that is open or not yet honestly graded (module docstring). Touch-based results of the older
+    grader move to call["legacy_touch"] first. Returns the number of calls that got a final honest grade now."""
+    import honest_grade  # noqa: PLC0415
+    now = now or datetime.now(timezone.utc)
+    vendor = vendor or {}
+    done = 0
+    for c in sc.get("calls") or []:
+        if not isinstance(c, dict) or (c.get("grading") == HONEST_GRADING and c.get("status") != "open"):
+            continue
+        if c.get("status") in ("hit", "miss", "expired") and "legacy_touch" not in c:
+            suspect = (c.get("status") == "hit" and c.get("grading") is None and isinstance(c.get("last_price_copper"), (int, float))
+                       and isinstance(c.get("target_sell_copper"), (int, float)) and c["last_price_copper"] < c["target_sell_copper"])
+            c["legacy_touch"] = {"status": c["status"], "grade_reason": c.get("grade_reason"), "grading": c.get("grading") or "touch",
+                                 "theoretical_net_roi_pct": c.get("theoretical_net_roi_pct"), "graded_at_utc": c.get("graded_at_utc"),
+                                 "median_touch_suspect": bool(c.get("median_touch_suspect") or suspect)}
+            c.pop("median_touch_suspect", None)
+        iid, buy, sell = c.get("item_id"), c.get("max_buy_copper"), c.get("target_sell_copper")
+        created = c.get("created_at_utc")
+        hold_h = 24 * max(2, min(14, int(c.get("hold_days") or DEFAULT_HOLD_DAYS)))
+        expires = _parse_iso(c.get("expires_at_utc"))
+        prev = c.get("status")
+        c["grading"] = HONEST_GRADING
+        known = market is not None and isinstance(iid, int) and market.known(iid)
+        if not known or not created or not isinstance(buy, (int, float)) or not isinstance(sell, (int, float)) or buy <= 0 or sell <= 0:
+            if expires and now >= expires:
+                c.update(status="expired", grade_reason="no_market_data", theoretical_net_roi_pct=None,
+                         graded_at_utc=c.get("expires_at_utc"))
             else:
-                call["status"] = "expired"
-                call["grade_reason"] = "never_reached_max_buy"
-                call["theoretical_net_roi_pct"] = None
-            call["graded_at_utc"] = now_iso
-            newly_graded += 1
+                c.update(status="open", grade_reason=None, theoretical_net_roi_pct=None, graded_at_utc=None)
+            done += prev != c["status"] and c["status"] != "open"
+            continue
+        g = honest_grade.grade_both(market, iid, created, hold_h, int(buy), int(sell), 1, vendor.get(iid))
+        fair, strict = g["fair"], g["strict"]
+        c["honest"] = {"fair": _slim_grade(fair), "strict": _slim_grade(strict), "touch": strict.get("touch"),
+                       "unit": 1, "hold_h": hold_h}
+        _fill, days = honest_grade.window_days(created, hold_h)
+        closed = (days[-1] + "T23:59:59Z") if days else created
+        if fair["status"] == "graded":
+            c.update(status="hit" if fair["win"] else "miss", grade_reason="honest_fair_win" if fair["win"] else "honest_fair_loss",
+                     theoretical_net_roi_pct=round(fair["net_c"] / buy * 100.0, 1), graded_at_utc=closed)
+        elif fair["status"] == "unfilled":
+            c.update(status="expired", grade_reason="never_fillable_at_buy", theoretical_net_roi_pct=None, graded_at_utc=closed)
+        elif fair["status"] in ("unobserved", "invalid") and g["complete"]:
+            c.update(status="expired", grade_reason="no_market_data", theoretical_net_roi_pct=None, graded_at_utc=closed)
+        else:
+            c.update(status="open", grade_reason=None, theoretical_net_roi_pct=None, graded_at_utc=None)
+        done += c["status"] != "open" and (prev == "open" or prev != c["status"])
+    return int(done)
 
-    return newly_graded
+
+def grade_open_calls(sc: dict, latest: dict, now: datetime | None = None, market=None, vendor: dict | None = None) -> int:
+    """Track this run's prices on open calls, then grade every call honestly (honest_grade_calls) from the stored
+    histories (market: an honest_grade.Market; default: the repo's data files). Returns count newly graded."""
+    track_observations(sc, latest, now)
+    if market is None:
+        market, vendor = load_market()
+    return honest_grade_calls(sc, market, vendor, now)
 
 
 def record_new_calls(sc: dict, analysis: dict, latest: dict, now: datetime | None = None) -> int:
@@ -642,9 +646,22 @@ def compute_summary(calls: list[dict]) -> dict:
         "avg_net_roi_pct": avg_roi,
         "recent_hits": recent_hits,
         "recent_misses": recent_misses,
-        "median_touch_suspect_hits": sum(1 for c in hits if c.get("median_touch_suspect")),
+        "median_touch_suspect_hits": sum(1 for c in calls if (c.get("legacy_touch") or {}).get("median_touch_suspect")
+                                         or (c.get("status") == "hit" and c.get("median_touch_suspect"))),
         "by_strategy": compute_strategy_breakdown(calls),
+        "grading": HONEST_GRADING,
+        "strict_wins": sum(1 for c in hits + misses if (((c.get("honest") or {}).get("strict") or {}).get("win"))),
+        "legacy_touch": _legacy_summary(calls),
     }
+
+
+def _legacy_summary(calls: list[dict]) -> dict:
+    """LEGACY touch grade (the old scorecard rule, before honest_v1), for comparison only."""
+    lt = [c["legacy_touch"] for c in calls if isinstance(c.get("legacy_touch"), dict)]
+    h = sum(1 for x in lt if x.get("status") == "hit")
+    m = sum(1 for x in lt if x.get("status") == "miss")
+    return {"label": "legacy touch grade (old rule: a price observation reached the target)", "hits": h, "misses": m,
+            "win_rate_pct": round(h / (h + m) * 100.0, 1) if h + m else None}
 
 
 def _fmt_g(copper) -> str:
@@ -660,6 +677,7 @@ def format_summary_for_prompt(sc: dict) -> str:
     wr = f"{s['win_rate_pct']:.1f}%" if isinstance(s.get("win_rate_pct"), (int, float)) else "n/a (0 hit/miss graded)"
     roi = f"{s['avg_net_roi_pct']:+.1f}%" if isinstance(s.get("avg_net_roi_pct"), (int, float)) else "n/a"
     lines = [
+        "Graded honestly (fair grade: filled at the buy, sold only while the relist was the cheapest listing, after the 5% cut and deposits).",
         f"Track record: {s['total_calls']} total calls | {s['graded_calls']} graded ({s['hits']} hits, {s['misses']} misses, {s.get('expired', 0)} expired) | {s['open_calls']} open | Win rate: {wr} | Avg net ROI: {roi}"
     ]
     by_strat = s.get("by_strategy") or compute_strategy_breakdown(sc.get("calls") or [])
@@ -675,11 +693,11 @@ def format_summary_for_prompt(sc: dict) -> str:
         lines.append("By strategy: " + " | ".join(strat_bits))
     if s.get("recent_hits"):
         lines.append("Recent hits:")
-        for h in s["recent_hits"][:5]:
+        for h in s["recent_hits"][:3]:  # 3 each keeps the Gemini prompt under its size budget
             lines.append(f"  - HIT [{h.get('category')}] {h.get('item_name')}: buy<={_fmt_g(h.get('max_buy_copper'))} -> sell {_fmt_g(h.get('target_sell_copper'))} ({h.get('theoretical_net_roi_pct')}% net)")
     if s.get("recent_misses"):
         lines.append("Recent misses/expired (AVOID repeating these mistakes):")
-        for m in s["recent_misses"][:5]:
+        for m in s["recent_misses"][:3]:
             lines.append(f"  - {str(m.get('status')).upper()} [{m.get('category')}] {m.get('item_name')}: reason={m.get('grade_reason')} buy<={_fmt_g(m.get('max_buy_copper'))} target={_fmt_g(m.get('target_sell_copper'))} last={_fmt_g(m.get('last_price_copper'))}")
     return "\n".join(lines)
 
