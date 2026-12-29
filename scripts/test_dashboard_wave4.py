@@ -268,8 +268,8 @@ class TestPageStructure(unittest.TestCase):
         self.assertLess(p.index('<section id="plays" class="plan"'), p.index('<section id="overnight"'))
         self.assertLess(p.index('<section id="overnight"'), p.index('role="tablist"'))
         tabs = re.findall(r'<button type="button" role="tab" id="t-(\w+)" aria-controls="(\w+)" aria-selected="(true|false)"', p)
-        self.assertEqual([(t, c) for t, c, _ in tabs], [(k, k) for k in ("flips", "traps", "watch", "stats", "more")])
-        self.assertEqual([sel for _t, _c, sel in tabs], ["true", "false", "false", "false", "false"])
+        self.assertEqual([(t, c) for t, c, _ in tabs], [(k, k) for k in ("flips", "traps", "watch", "stats", "profits", "more")])
+        self.assertEqual([sel for _t, _c, sel in tabs], ["true", "false", "false", "false", "false", "false"])
         for key, secs in (("flips", ("market", "full-ah", "opportunity-radar", "deals", "flip-list")),
                           ("traps", ("trap-shield", "audit")), ("watch", ("my-watchlist", "flip-tracker", "watchlist")),
                           ("stats", ("scorecard", "backtest", "cycles", "consumables", "charts", "movers")),

@@ -1307,6 +1307,13 @@
       named_items: matched.map(function (m) { return itemDetail(m, src, fahd); })
     };
     if (!ctx.named_items.length) ctx.named_items_note = "The question names no item found on this page.";
+    // My profits (AuctionTrends ledger, read locally): only if the user turned on "Include my profits in Ask AI"
+    try {
+      if (root.localStorage && root.localStorage.getItem("fahd_my_profits_ai") === "1") {
+        var mp = JSON.parse(root.localStorage.getItem("fahd_my_profits_ai_summary") || "null");
+        if (mp && typeof mp === "object") ctx.my_profits = mp;
+      }
+    } catch (e) { /* storage blocked: leave it out */ }
     dropEmpty(ctx);
     trimToCap(ctx, cap);
     return {json: JSON.stringify(ctx), obj: ctx, items: matched};

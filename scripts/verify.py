@@ -698,6 +698,40 @@ def main() -> int:
                     hits.append(f"regex:{rx.pattern}")
             check(not hits, f"{path.relative_to(ROOT)} free of private/secret strings" + (f" (found {hits})" if hits else ""))
 
+    # 5b. My profits tab (profits.js reads the user's AuctionTrends ledger in the browser only)
+    profits_js = ROOT / "profits.js"
+    if profits_js.exists() and INDEX.exists():
+        pjs = profits_js.read_text(encoding="utf-8")
+        pcode = re.sub(r"/\*.*?\*/", "", pjs, flags=re.S)
+        idx = INDEX.read_text(encoding="utf-8")
+        check(not re.search(r"\beval\s*\(", pcode) and not re.search(r"\bnew\s+Function\b|\bFunction\s*\(", pcode),
+              "profits.js parses the ledger without eval / Function")
+        check('id="t-profits"' in idx and "profits.js?v=" in idx, "index.html has the My profits tab and loads profits.js")
+        leaks = []
+        for base in (ROOT, ROOT / "docs"):
+            if not base.exists():
+                continue
+            for f in base.rglob("*"):
+                if not f.is_file() or ".git" in f.parts:
+                    continue
+                rel = f.relative_to(ROOT).as_posix()
+                # the fake test fixture lives in scripts/fixtures (not linked from the page); anywhere else a ledger file is a leak
+                if rel.startswith("scripts/fixtures/"):
+                    continue
+                if f.suffix.lower() == ".lua" or "ledger_fixture" in f.name.lower() or f.name.lower().startswith("auctiontrends"):
+                    leaks.append(rel)
+                    continue
+                if f.suffix.lower() in (".html", ".js", ".json", ".css", ".txt"):
+                    try:
+                        body = f.read_text(encoding="utf-8", errors="replace")
+                    except OSError:
+                        continue
+                    if "AuctionTrendsDB = {" in body or "AuctionTrendsCharDB = {" in body:
+                        leaks.append(rel)
+        check(not leaks, "no ledger fixture or SavedVariables file in the site output or docs" + (f" (found {leaks[:5]})" if leaks else ""))
+    else:
+        check(False, "profits.js exists (My profits tab)")
+
     # 6b. Workflow template cron check (11:30 PM CT schedule)
     if WORKFLOW_TEMPLATE.exists():
         wf_text = WORKFLOW_TEMPLATE.read_text(encoding="utf-8")

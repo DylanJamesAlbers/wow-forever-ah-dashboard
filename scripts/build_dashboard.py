@@ -955,7 +955,7 @@ def render_evidence(r: dict | None, stats: dict | None, strategy: str | None = N
 
 BUDGET_PILLS_G = (50, 100, 250, 500, 0)  # 0 = All
 DEFAULT_BUDGET_G = 250  # the player's current gold
-MAIN_TABS = (("flips", "Flips"), ("traps", "Traps"), ("watch", "Watchlist"), ("stats", "Stats"), ("more", "More"))  # (panel id, tab label)
+MAIN_TABS = (("flips", "Flips"), ("traps", "Traps"), ("watch", "Watchlist"), ("stats", "Stats"), ("profits", "My profits"), ("more", "More"))  # (panel id, tab label)
 
 
 BUDGET_HELP = ("Bankroll filter: hides rows whose required buy cost is over budget — per unit (radar, scanner, flips) · "
@@ -2636,6 +2636,25 @@ def render_ask_ai() -> str:
     """Ask AI shell: a floating button and an empty panel; ask_ai.js (loaded on the first click) fills the panel."""
     return (f'<button type="button" class="btn primary ai-fab" id="ask-ai-btn" data-src="{esc(ask_ai_src())}" aria-controls="ask-ai" '
             'aria-expanded="false">✦ Ask AI</button>\n<aside class="ai-panel" id="ask-ai" aria-label="Ask AI" hidden></aside>')
+
+
+PROFITS_JS_PATH = ROOT / "profits.js"  # hand-written "My profits" tab (reads the addon ledger in the browser), lazy-loaded
+
+
+def profits_src() -> str:
+    """Relative URL of the lazy My profits script with a content-hash cache buster."""
+    try:
+        v = hashlib.sha256(PROFITS_JS_PATH.read_bytes()).hexdigest()[:10]
+    except OSError:
+        v = "missing"
+    return f"{PROFITS_JS_PATH.name}?v={v}"
+
+
+def render_my_profits() -> str:
+    """My profits tab shell: profits.js loads on the first visit to the tab (or at once when it is the saved tab)."""
+    src = esc(profits_src())
+    return (f'<div id="profits-root" data-src="{src}"><p class="muted">Loading…</p></div>'
+            '<noscript><p>My profits needs JavaScript to read your AuctionTrends file in this browser.</p></noscript>')
 
 
 def render_footer() -> str:
@@ -5832,6 +5851,7 @@ def minify_js(src: str, squeeze: bool = True) -> str:
     return "\n".join(squeeze_js_lines(out) if squeeze else out)
 
 
+JS = JS + ";(function(){var r=document.getElementById('profits-root'),p=document.getElementById('profits'),done=false;function go(){if(done||!p||p.hidden)return;done=true;var s=document.createElement('script');s.src=r.dataset.src;s.onerror=function(){r.innerHTML='<p>My profits could not load (offline?).</p>';};document.head.appendChild(s);}if(window.MutationObserver)new MutationObserver(go).observe(p,{attributes:true,attributeFilter:['hidden']});setTimeout(go,0);})();"  # My profits: lazy-load profits.js when its tab is shown
 JS_MIN = minify_js(JS.replace("__CHART_JS__", CHART_JS).replace("__SZ_CAP_BP__", str(int(round(trap_filters.PER_ITEM_BUDGET_PCT * 10000)))))
 SCAN_JS_MIN = minify_js(SCAN_JS)
 CSS_MIN = minify_js(CSS, squeeze=False)  # line rules only: CSS calc() needs the spaces around + / -
@@ -5857,6 +5877,7 @@ def build_page(d: dict, a: dict, sc: dict, history: dict | None = None, bt: dict
         render_trap_shield(d, a) + render_audit_traps(a),
         render_my_watchlist() + render_flip_tracker() + render_watchlist(d),
         render_scorecard(sc, a) + render_backtest(bt) + render_flip_backtest(fb, se) + render_edge_research(er) + render_cycle_timing(d, a) + render_consumables(d) + render_charts() + render_movers(),
+        render_my_profits(),
         render_brief(d, a) + render_highlights(d) + render_crafts(d) + render_patterns(a) + render_capital(a) + render_pipeline(d, a))))
     tabs = "".join(
         f'<button type="button" role="tab" id="t-{k}" aria-controls="{k}" aria-selected="{"true" if i == 0 else "false"}"'

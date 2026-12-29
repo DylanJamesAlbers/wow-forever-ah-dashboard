@@ -1,0 +1,40 @@
+== PvE Alliance
+today: profit=5200 craftProfit=0 estProfit=-852137 flipProfit=5200 deposits=0 pnl=5200 sales=2 craftSales=0 estSales=1 crafts=3 made=3 costUnknown=0
+7d: profit=28480 craftProfit=23280 estProfit=-830537 flipProfit=5200 deposits=15000 pnl=13480 sales=5 craftSales=1 estSales=2 crafts=25 made=25 costUnknown=1
+30d: profit=61980 craftProfit=23280 estProfit=-2913379.5 flipProfit=38700 deposits=15000 pnl=46980 sales=7 craftSales=1 estSales=3 crafts=33 made=33 costUnknown=1
+all: profit=61980 craftProfit=23280 estProfit=-2913379.5 flipProfit=38700 deposits=15000 pnl=46980 sales=7 craftSales=1 estSales=3 crafts=33 made=33 costUnknown=1
+item 13465 Mountain Silversage bought=12 sold=0 net=0 profit=0 crafts=0 made=0 madeCost=0 madeEst=0 craftSold=0 craftProfit=0 estSold=0 estProfit=0 open=0 openCost=0
+item 13512 Flask of Supreme Power bought=0 sold=7 net=1710000 profit=0 crafts=11 made=11 madeCost=7222263 madeEst=11 craftSold=0 craftProfit=0 estSold=7 estProfit=-2934979.5 open=4 openCost=2577283.5
+item 13468 Black Lotus bought=2 sold=0 net=0 profit=0 crafts=0 made=0 madeCost=0 madeEst=0 craftSold=0 craftProfit=0 estSold=0 estProfit=0 open=0 openCost=0
+item 13463 Dreamfoil bought=40 sold=0 net=0 profit=0 crafts=0 made=0 madeCost=0 madeEst=0 craftSold=0 craftProfit=0 estSold=0 estProfit=0 open=0 openCost=0
+item 10620 Thorium Ore bought=20 sold=0 net=0 profit=0 crafts=0 made=0 madeCost=0 madeEst=0 craftSold=0 craftProfit=0 estSold=0 estProfit=0 open=0 openCost=0
+item 10050 Mageweave Bag bought=0 sold=1 net=38000 profit=0 crafts=2 made=2 madeCost=32800 madeEst=2 craftSold=0 craftProfit=0 estSold=1 estProfit=21600 open=1 openCost=16400
+item 14047 Runecloth bought=0 sold=20 net=7600 profit=0 crafts=0 made=0 madeCost=0 madeEst=0 craftSold=0 craftProfit=0 estSold=0 estProfit=0 open=0 openCost=0
+item 12359 Thorium Bar bought=0 sold=12 net=59280 profit=23280 crafts=20 made=20 madeCost=60000 madeEst=0 craftSold=12 craftProfit=23280 estSold=0 estProfit=0 open=8 openCost=24000
+item 2504 "Mage-Eye" Blunderbuss \ test bought=1 sold=0 net=0 profit=0 crafts=0 made=0 madeCost=0 madeEst=0 craftSold=0 craftProfit=0 estSold=0 estProfit=0 open=1 openCost=12345
+item 8838 Sungrass bought=20 sold=20 net=15200 profit=5200 crafts=0 made=0 madeCost=0 madeEst=0 craftSold=0 craftProfit=0 estSold=0 estProfit=0 open=0 openCost=0
+item 13446 Major Healing Potion bought=10 sold=10 net=123500 profit=33500 crafts=0 made=0 madeCost=0 madeEst=0 craftSold=0 craftProfit=0 estSold=0 estProfit=0 open=0 openCost=0
+craft 1 cost=5308548 unit=663568.5 est=true fromLots=1274400 vendor=3003240 market=1030908
+craft 2 cost=60000 unit=3000 est=false fromLots=60000 vendor=0 market=0
+craft 3 cost=32800 unit=16400 est=true fromLots=0 vendor=0 market=32800
+craft 4 cost=1913715 unit=637905 est=true fromLots=0 vendor=1411215 market=502500
+sale 6 known=0 unknown=0 cost=0 net=1235000 profit=0 crafted=nil craftCost=nil craftProfit=nil est=5 estCost=3317842.5 estProfit=-2082842.5
+sale 8 known=12 unknown=0 cost=36000 net=59280 profit=23280 crafted=12 craftCost=36000 craftProfit=23280 est=nil estCost=nil estProfit=nil
+sale 10 known=0 unknown=0 cost=0 net=38000 profit=0 crafted=nil craftCost=nil craftProfit=nil est=1 estCost=16400 estProfit=21600
+sale 15 known=20 unknown=0 cost=10000 net=15200 profit=5200 crafted=nil craftCost=nil craftProfit=nil est=nil estCost=nil estProfit=nil
+sale 14 known=0 unknown=0 cost=0 net=475000 profit=0 crafted=nil craftCost=nil craftProfit=nil est=2 estCost=1327137 estProfit=-852137
+sale 5 known=10 unknown=0 cost=90000 net=123500 profit=33500 crafted=nil craftCost=nil craftProfit=nil est=nil estCost=nil estProfit=nil
+sale 11 known=0 unknown=20 cost=0 net=7600 profit=0 crafted=nil craftCost=nil craftProfit=nil est=nil estCost=nil estProfit=nil
+open	14	2630028.5	0
+== PvE Horde
+today: profit=1465 craftProfit=1465 estProfit=0 flipProfit=0 deposits=0 pnl=1465 sales=1 craftSales=1 estSales=0 crafts=0 made=0 costUnknown=0
+7d: profit=1465 craftProfit=1465 estProfit=0 flipProfit=0 deposits=0 pnl=1465 sales=1 craftSales=1 estSales=0 crafts=14 made=14 costUnknown=0
+30d: profit=1465 craftProfit=1465 estProfit=0 flipProfit=0 deposits=0 pnl=1465 sales=1 craftSales=1 estSales=0 crafts=14 made=14 costUnknown=0
+all: profit=1465 craftProfit=1465 estProfit=0 flipProfit=0 deposits=0 pnl=1465 sales=1 craftSales=1 estSales=0 crafts=14 made=14 costUnknown=0
+item 2318 Light Leather bought=10 sold=0 net=0 profit=0 crafts=13 made=13 madeCost=0 madeEst=13 craftSold=0 craftProfit=0 estSold=0 estProfit=0 open=20 openCost=2100
+item 5957 Handstitched Leather Vest bought=0 sold=1 net=2375 profit=1465 crafts=1 made=1 madeCost=910 madeEst=0 craftSold=1 craftProfit=1465 estSold=0 estProfit=0 open=0 openCost=0
+craft 1 cost=nil unit=nil est=false fromLots=0 vendor=0 market=0
+craft 2 cost=910 unit=910 est=false fromLots=900 vendor=10 market=0
+sale 2 known=1 unknown=0 cost=910 net=2375 profit=1465 crafted=1 craftCost=910 craftProfit=1465 est=nil estCost=nil estProfit=nil
+open	20	2100	13
+NOW	1798582012
