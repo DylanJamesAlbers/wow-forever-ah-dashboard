@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import bnet_ah  # noqa: E402
 import trap_filters  # noqa: E402
+import pure_flip  # noqa: E402
 
 DATA_DIR = ROOT / "data"
 LATEST = DATA_DIR / "latest.json"
@@ -200,6 +201,39 @@ def heatmap_problems(hm) -> list[str]:
 def html_gzip_bytes(body: bytes) -> int:
     """Size of the page as served compressed: gzip.compress at level 9 (the page-size budget's measure)."""
     return len(gzip.compress(body, 9))
+
+
+# advice blocks of the built page that must never push a cooldown craft (pure-flip rule); data sections may show them
+COOLDOWN_FREE_BLOCKS = (
+    ("kpi", r'<section class="kpis".*?</section>'),
+    ("pattern action", r'<p class="paction">(.*?)</p>'),
+    ("playbook target", r'<p class="pb-targets">(.*?)</p>'),
+    ("capital bucket", r'<div class="alloc-head">(.*?)</div>'),
+    ("capital play", r'<p class="alloc-play">(.*?)</p>'),
+    ("capital tier", r'<div class="tier">(.*?)</div>'),
+    ("watchout", r'<aside class="card watchouts".*?</aside>'),
+)
+
+
+def cooldown_pick_problems(text: str) -> list[str]:
+    """Pure-flip rule on the built page: the hero play, the Audited High-Conviction Plays and the advice blocks
+    (KPI strip, pattern-call actions, playbook targets, capital plan, watchouts) never name or push a cooldown craft
+    (Mooncloth CD, transmutes, cooldown reagents, ...); [] when clean, else one line per offending item."""
+    import html as _html
+    out = []
+    for label, rx in COOLDOWN_FREE_BLOCKS:
+        for m in re.finditer(rx, text, re.S):
+            t = _html.unescape(re.sub(r"<[^>]+>", " ", m.group(m.lastindex or 0)))
+            if pure_flip.mentions_cooldown(t):
+                out.append(f"{label}: {' '.join(t.split())[:80]}")
+    hero = re.search(r'<p class="hero-top"[^>]*>(.*?)</p>', text, re.S)
+    if hero and pure_flip.mentions_cooldown(_html.unescape(hero.group(1))):
+        out.append(f"hero: {_html.unescape(hero.group(1))[:80]}")
+    plays = re.search(r'<section id="plays".*?</section>', text, re.S)
+    for cat, title in re.findall(r'<article class="action cat-([a-z]+)">.*?<h3>(.*?)</h3>', plays.group(0) if plays else "", re.S):
+        if cat == "cooldown" or pure_flip.mentions_cooldown(_html.unescape(title)):
+            out.append(f"play: {_html.unescape(title)[:80]}")
+    return out
 
 
 def html_budget_problems(body: bytes, limit: int = MAX_HTML_GZ_BYTES) -> list[str]:
@@ -390,6 +424,8 @@ def main() -> int:
         check(not probs, probs[0] if probs else f"index.html {html_gzip_bytes(text.encode('utf-8')):,} bytes gzip -9 < {MAX_HTML_GZ_BYTES:,}")
         for needle in REQUIRED_HTML:
             check(needle in text, f"index.html contains {needle!r}")
+        probs = cooldown_pick_problems(text)
+        check(not probs, "index.html hero, plays and advice blocks are pure flips (no cooldown crafts)" + (f" ({'; '.join(probs[:3])})" if probs else ""))
         fah_enabled = bool(isinstance(latest, dict) and (latest.get("full_ah") or {}).get("enabled"))
         expected_badge = (
             "Battle.net 100% Full-AH + Forever AH"

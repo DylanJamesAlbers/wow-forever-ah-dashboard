@@ -22,6 +22,7 @@ import analyze_with_gemini  # noqa: E402
 import bnet_ah  # noqa: E402
 import build_dashboard  # noqa: E402
 import highlights  # noqa: E402
+import pure_flip  # noqa: E402
 import quant_engine  # noqa: E402
 import scorecard  # noqa: E402
 import trap_filters as tf  # noqa: E402
@@ -560,6 +561,10 @@ class TestGeminiIntegration(unittest.TestCase):
         self.assertEqual((dream["relist_target_g"], dream["paper_relist_target_g"], dream["confidence"]), (0.37, 0.45, "medium"))
         self.assertEqual(out["traps_rejected"], 1)
         self.assertEqual(tf.filter_analysis(out, d)["trap_filtered"], out["trap_filtered"])  # idempotent
+        # The trap layer alone leaves the cooldown play; the pure-flip layer every pipeline runs next removes it
+        pure_flip.apply(out, d)
+        self.assertNotIn("Mooncloth", json.dumps(out["top_actions"]))
+        self.assertEqual(out["pure_flip"]["items"][0], {"s": "top_actions", "i": "Mooncloth", "r": "cooldown"})
 
     def test_apply_trap_shield_refills_empty_top_actions(self):
         d = self.latest()
@@ -570,7 +575,19 @@ class TestGeminiIntegration(unittest.TestCase):
         out = analyze_with_gemini.apply_trap_shield(a, d)
         self.assertNotIn("Earthly", json.dumps(out["top_actions"]))
         self.assertTrue(out["top_actions"])
-        self.assertEqual(out["top_actions"][0]["category"], "cooldown")
+        # Pure-flip rule: the refill is never a cooldown craft. Without data-backed flips it is the "hold gold" action.
+        self.assertNotIn("Mooncloth", json.dumps(out["top_actions"]))
+        self.assertEqual(out["top_actions"][0]["category"], "timing")
+        self.assertEqual(out["top_actions"][0]["title"], pure_flip.HOLD_ACTION["title"])
+        # ... and with a Dreamfoil overnight pick backed by 7 days of data, the refill is that flip.
+        d["overnight_candidates"]["candidates"][0].update(
+            {"buy_max_copper": 3000, "relist_target_copper": 3700, "suggested_qty": 40, "est_net_profit_g": 2.06,
+             "sold_per_day": 400.0, "fits_overnight_budget": True})
+        d["quant"] = {"items": {"13463": {"name": "Dreamfoil", "obs": 20, "days": 7, "med7": 3800, "n7": 7,
+                                          "liq": {"sold_per_day": 400.0}}}}
+        out = analyze_with_gemini.apply_trap_shield({"top_actions": [{"title": "Mooncloth 95h CD", "category": "cooldown"}]}, d)
+        self.assertEqual([(x["category"], x["item_name"]) for x in out["top_actions"]], [("flip", "Dreamfoil")])
+        self.assertEqual(out["pure_flip"]["removed"], {"cooldown": 1})
 
 
 class TestScorecardRealisticGrading(unittest.TestCase):

@@ -9,6 +9,10 @@
                        Trap Shield (rows carrying a "trap" record, see trap_filters.evaluate_craft): hard-blocked
                        crafting mirages are dropped (fewer picks rather than bad ones) and the rest are ranked by
                        the effective net = realistic output value x 0.95 - order-book cost of the needed mats.
+                       Cooldown crafts (Mooncloth, every Transmute, pure_flip.is_cooldown_recipe) are never ranked
+                       here: they are "always profitable" and listed once in the compact cooldown_note instead.
+  cooldown_note        the one-line "Cooldown crafts" side note: tracked cooldown margins (cooldown_margins
+                       current net) + how many other profitable cooldown recipes were left out of the picks.
   raid_consumables     Shadow Priest / caster raid-night consumables (quant_engine.RAID_CONSUMABLES) that
                        exist in the data: observed late night (10 PM-2 AM CT) vs prime time (5-10 PM CT)
                        averages with sample counts from the quant "intraday" block. A buy/sell window is only
@@ -20,6 +24,7 @@ Pure Python 3.12 standard library.
 
 from __future__ import annotations
 
+import pure_flip
 import quant_engine
 
 PLAYER_PROFESSIONS = (("alchemy", "Alchemy", 300), ("tailoring", "Tailoring", 240))
@@ -39,11 +44,13 @@ def _num(v):
 def crafting_arbitrage(latest: dict, q_items: dict, picks: int = CRAFT_PICKS_PER_PROF) -> list[dict]:
     """[{prof, skill, rows: [{recipe, item_id, name, cost, value, profit, roi_pct, spd, qty, has_quant}], n_profitable, n_rows}]"""
     crafting = latest.get("crafting") or {}
+    cd = pure_flip.cooldown_info(latest)
     out = []
     for key, label, skill in PLAYER_PROFESSIONS:
         rows = [r for r in crafting.get(key) or [] if isinstance(r, dict)]
         profitable = [r for r in rows if (_num(r.get("profit")) or 0) > 0 and (_num(r.get("cost")) or 0) > 0]
-        liquid = [r for r in profitable if (_num(r.get("sold_per_day")) or 0) >= MIN_CRAFT_SOLD_PER_DAY]
+        n_cd = sum(1 for r in profitable if is_cd_row(r, cd))
+        liquid = [r for r in profitable if (_num(r.get("sold_per_day")) or 0) >= MIN_CRAFT_SOLD_PER_DAY and not is_cd_row(r, cd)]
         trapped = [r for r in liquid if (r.get("trap") or {}).get("v") == "block"]
         liquid = [r for r in liquid if r not in trapped]
         if any(isinstance(r.get("trap"), dict) for r in liquid + trapped):
@@ -85,8 +92,35 @@ def crafting_arbitrage(latest: dict, q_items: dict, picks: int = CRAFT_PICKS_PER
                 "trap": t,
             })
         out.append({"prof": label, "skill": skill, "rows": sel, "n_profitable": len(profitable), "n_rows": len(rows),
-                    "n_trapped": len(trapped)})
+                    "n_trapped": len(trapped), "n_cooldown": n_cd})
     return out
+
+
+def is_cd_row(r: dict, cd: dict | None = None) -> bool:
+    return pure_flip.is_cooldown_recipe(r.get("recipe_name"), (r.get("item") or {}).get("name"), cd)
+
+
+def cooldown_note(latest: dict) -> dict:
+    """{"margins": [(label, current net copper)], "other": n} for the compact "Cooldown crafts" side note: the tracked
+    cooldown margins and how many other profitable Alchemy/Tailoring cooldown recipes were left out of the picks."""
+    margins = []
+    tracked = set()
+    for cd in ((latest or {}).get("cooldown_margins") or {}).values():
+        if not isinstance(cd, dict):
+            continue
+        net = _num(cd.get("current_net"))
+        if net is None:
+            net = next((_num(x.get("net")) for x in reversed(cd.get("series") or []) if isinstance(x, dict) and _num(x.get("net")) is not None), None)
+        if net is not None:
+            margins.append((str(cd.get("label") or cd.get("product") or "Cooldown"), int(net)))
+            tracked.add(pure_flip._norm(cd.get("product")))
+    other = 0
+    for key, _label, _skill in PLAYER_PROFESSIONS:
+        for r in ((latest or {}).get("crafting") or {}).get(key) or []:
+            if isinstance(r, dict) and (_num(r.get("profit")) or 0) > 0 and is_cd_row(r) \
+                    and pure_flip._norm((r.get("item") or {}).get("name")) not in tracked:
+                other += 1
+    return {"margins": margins, "other": other}
 
 
 def raid_consumables(q_items: dict) -> list[dict]:

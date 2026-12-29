@@ -8,9 +8,12 @@ Pure Python 3 standard library. No `pip install`, no build step.
 
 ## What's on the page
 
-1. **Hero spotlight** – the single highest-ROI play right now + market verdict and sentiment.
-2. **KPI strip** – Mooncloth / Arcanite / Legionite cooldown net profit (with 7-day sparklines) and the top flask.
-3. **Highest-ROI gold plays** – 3–5 action cards: buy target, sell target, expected net profit, batch size, posting window.
+1. **Hero spotlight** – the single highest-conviction **pure flip** right now (with its data evidence) + market
+   verdict and sentiment. Never a cooldown craft (see [Pure flips only](#pure-flips-only-scriptspure_flippy)).
+2. **KPI strip** – pure-flip picks that passed the data gate (plays / flips / overnight, and how many were held back),
+   the top flask and scan & scorecard. Cooldown margins are not headline numbers (side note + charts only).
+3. **Highest-ROI gold plays** – up to 5 pure-flip action cards: buy target, sell target, expected net profit, batch
+   size, posting window and a **Data** line (observations · days · sold/day · the median the target is backed by).
 4. **Capital deployment plan** – how to split ~250g, the reserve to keep, risk per bucket, and the 500g / 1,000g+ scale-up rule, next to the watchouts.
 5. **7-day charts** – cooldown net margins vs. item prices; herbs & flasks indexed to day 1 (or raw price).
 6. **Craft profits** – every complete Alchemy + Tailoring recipe; filter, search, sort.
@@ -282,7 +285,12 @@ Snapshots without the block get it computed in memory by the analyze/build steps
 - **Concentration.** A soft warning appears when 3+ funded overnight or Gemini picks, or 2+ holding over 40% of the
   spend, share one category (or BoE gear), or when the suggested crafts depend on one reagent.
 - **Traps Filtered Out.** The list holds every stored block. Reason chips (`data-tf`) filter the rows by their
-  `data-flags`; **All** shows the top 25 by paper profit.
+  `data-flags`; **All** shows the top 25 by paper profit. Clicking a row with an item id opens its drawer like any
+  other table row (chips only filter, the summary only toggles, selecting text never opens it).
+- **Allocation after sizing.** Sizing can shrink a pick's quantity and max spend, so the overnight allocation
+  (`stats.overnight_allocation_g`, 60% of the bankroll, never above it) is re-fitted in list order afterwards
+  (`allocate_overnight`, also for the Gemini overnight picks): gold freed by a shrunk pick lets the next qualifying
+  picks in, and the funded total never exceeds the allocation.
 
 **Realistic grading.** The scorecard now grades a flip/overnight hit only when the observed clearing price
 (price / p10 / min buyout) reaches the target after the buy — never the raw listing median (still recorded as
@@ -290,6 +298,39 @@ Snapshots without the block get it computed in memory by the analyze/build steps
 realistic price stayed below target get `median_touch_suspect: true` (counted in `summary.median_touch_suspect_hits`
 and the backtest's scorecard replay). The snapshot backtest already graded on later floors (min buyout) with
 entry-time data only (no lookahead found).
+
+### Pure flips only (`scripts/pure_flip.py`)
+
+Owner rule: the headline picks are pure buy-low / sell-high flips with good profit backed by observed data. Two
+deterministic layers run in the fetch, analyze and build steps (idempotent; Gemini output is untrusted, so they
+apply to live, cached and rule-based briefs alike):
+
+- **Cooldown crafts are not flips.** Mooncloth (95h), every Transmute (Arcanite / Legionite share 47h, element and
+  metal transmutes) and other periodic cooldown crafts never appear as the hero, the Highlights craft picks, Gemini
+  top actions / flip candidates / overnight picks, the deterministic overnight picks or a capital-plan priority.
+  Top actions must be flips (category flip / timing); craft, shuffle and farm plays are removed as "not a flip".
+  Buying a cooldown *output* (e.g. Arcanite Bar) cheap and relisting it higher is a normal flip and stays. The
+  cooldown margins and the scorecard history are untouched; they show up once, in a compact **⏱ Cooldown crafts**
+  side note under the Highlights craft card (plus the charts, the Craft profits table and the scorecard). Verdict,
+  capital-plan tiers, pattern-call actions and watchouts lose the clauses that push cooldowns (the observed signal
+  stays; a call left with nothing else is dropped); playbook targets lose cooldown pieces ("Mooncloth reagents")
+  and, in buy phases, cooldown reagents that are not a surviving pick (Felcloth, Arcane Crystal, Thorium Bar);
+  capital-plan buckets only name picks that survived the gate (removed names are dropped, an emptied bucket names
+  the surviving picks of its kind or holds the gold in reserve). The hero is rewritten to the #1 surviving pick
+  when it names a cooldown or a removed play; craft concentration warnings skip cooldown crafts.
+- **Data gate.** Thresholds fit the history actually stored (~7 daily rollups, ~14 per-run scans per item):
+  ≥ 5 observed days **and** ≥ 8 observations in 14 days; a known sold/day ≥ 20; a verifiable buy and sell price;
+  a sell target ≤ the observed 7-day median (else 14-day; ≥ 4 / 7 daily values) + 0.5% display rounding; net after
+  the 5% cut (minus the expected deposit loss when Trap Shield knows it) ≥ 10% of the buy and ≥ 1.00g for the
+  bankroll-safe quantity. A pick that misses is dropped (fewer picks rather than weak ones) and counted by reason:
+  `overnight_candidates.data_gated` / `stats.data_gate` for the screener, `pure_flip.removed` in the brief; the
+  page says how many were held back and why. Survivors carry `ev` (n, days, sold/day, median, window), rendered as
+  `✓ n20 · 7d · 3,052 sold/d · ≤ 7d med 0.54g (n7)`.
+- If no Gemini top action survives, deterministic data-gated flips fill in (fitted overnight picks, then
+  trap-checked quant flips you can buy now); with none, one "hold gold" action (not scored) remains.
+- The Gemini prompt carries the same rules (PURE FLIPS ONLY block, top-action category flip/timing, cooldown
+  margins only as a side note, no cooldown rows in the quant digest), and `verify.py` fails a built page whose hero,
+  plays, KPI strip, pattern actions, playbook targets, capital plan or watchouts name or push a cooldown craft.
 
 ### Scorecard strategy breakdown
 

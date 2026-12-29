@@ -603,10 +603,14 @@ class TestFetchPipelineEndToEnd(unittest.TestCase):
         self.assertLessEqual(len(hourly), fad.HOURLY_HARD_CAP)
 
         oc = out["overnight_candidates"]
-        self.assertEqual([c["item_id"] for c in oc["candidates"]], [7777])
+        # The screener returns the candidate; with no stored price history (load_full_ah_history mocked empty) the
+        # pure-flip data gate then holds it back from the headline picks for "history" (pure_flip.finalize).
+        self.assertEqual([c["item_id"] for c in oc["candidates"]], [])
+        self.assertEqual([(g["item_id"], g["why"]) for g in oc["data_gated"]], [(7777, "history")])
+        self.assertEqual(oc["stats"]["data_gate"], {"history": 1})
         self.assertGreater(oc["stats"]["with_cycle_metrics_count"], 0)
         self.assertEqual(out["cycle_metrics"]["7777"]["resolution"], "hour")
-        self.assertEqual(oc["candidates"][0]["sold_per_day"], 500.0)  # real Forever AH value, not invented
+        self.assertEqual(oc["data_gated"][0]["ev"]["spd"], 500.0)  # real Forever AH value, not invented
 
         # Backward-compatible latest.json keys + new per-phase timing
         for k in ("tracked_items", "expanded_market", "history", "cycle_metrics", "cooldown_margins", "crafting",

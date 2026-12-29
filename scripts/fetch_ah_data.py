@@ -38,6 +38,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bnet_ah  # noqa: E402
 import quant_engine  # noqa: E402
 import trap_filters  # noqa: E402
+import pure_flip  # noqa: E402
 
 BASE_URL = "https://forever-ah.com/v1"
 HOUSE_KEY = 3
@@ -2772,6 +2773,14 @@ def main() -> int:
         )
     except Exception as e:  # noqa: BLE001
         log(f"WARN trap shield failed ({bnet_ah.sanitize_error(e, bnet_secrets)}); dashboard recomputes it offline")
+    try:
+        # Pure flips only: cooldown crafts and overnight picks without enough data (history, sold/day, a
+        # median-backed target, >= 10% ROI / 1g net) leave the overnight list; the allocation is re-fitted
+        log(f"pure-flip data gate (overnight): {pure_flip.finalize(out)}")
+        if isinstance(out.get("trap_shield"), dict):
+            out["trap_shield"]["concentration"] = trap_filters.concentration(out)  # post-gate exposure only
+    except Exception as e:  # noqa: BLE001
+        log(f"WARN pure-flip data gate failed ({bnet_ah.sanitize_error(e, bnet_secrets)}); the build re-applies it")
     timer.record("trap_shield", time.monotonic() - t0)
     market_scan_stats["phase_durations_s"] = dict(timer.durations)
     as_of = out["as_of"]

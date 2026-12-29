@@ -56,6 +56,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import quant_engine  # noqa: E402
 import trap_filters  # noqa: E402
+import pure_flip  # noqa: E402
 import scorecard  # noqa: E402
 
 LATEST_PATH = ROOT / "data" / "latest.json"
@@ -468,7 +469,8 @@ def format_overnight_digest(oc: dict | None, limit: int = 12) -> list[str]:
     return lines
 
 
-QUANT_CTX_SHARE = (("overnight", 0.35), ("flip", 0.30), ("cooldown", 0.12), ("craft", 0.13), ("tracked", 0.10))
+# Row budget per context: flips first; cooldown crafts are not flips (pure-flip rule), so they get no rows of their own
+QUANT_CTX_SHARE = (("overnight", 0.40), ("flip", 0.37), ("craft", 0.13), ("tracked", 0.10))
 
 
 def _nv_n(v, n, money: bool = True) -> str:
@@ -600,10 +602,9 @@ def build_summary(
         for it in d.get("tracked_items", [])
     ]))
 
-    lines.append("\n## Cooldown net margins after 5% AH cut (gold; 7d daily series oldest->newest)")
-    for cd in (d.get("cooldown_margins") or {}).values():
-        series = ",".join(f"{s['net'] / 10000:.1f}" for s in cd.get("series", []) if isinstance(s.get("net"), (int, float)))
-        lines.append(f"- {cd.get('label')} [{cd.get('formula')}]: now {gv(cd.get('current_net'))}; 7d: {series or '-'}")
+    cds = [f"{cd.get('label')} {gv(cd.get('current_net'))}" for cd in (d.get("cooldown_margins") or {}).values() if isinstance(cd, dict)]
+    if cds:  # side note only (pure-flip rule): the 7d series stay on the page, not in the prompt
+        lines.append("\n## Cooldown crafts net after 5% cut (side note only: NOT flips, never a pick): " + "; ".join(cds))
 
     if include_overnight:
         lines.extend(format_overnight_digest(d.get("overnight_candidates"), limit=overnight_limit))
@@ -708,6 +709,17 @@ FOREVER_RULES = """VERIFIED WoW: FOREVER RULES (these differ from Classic Era; o
    buy dips mid-week (Wed-Fri) when raiders are stocked."""
 
 
+PURE_FLIP_RULES = """PURE FLIPS ONLY (Dylan's rule; a deterministic post-filter drops anything else)
+- top_actions (category "flip"/"timing"), flip_candidates and overnight_buy_before_bed = pure buy-low/sell-high flips:
+  buy below the observed median, relist higher. EXCLUDE Mooncloth, every Transmute (Arcanite, Legionite, element
+  transmutes) and any other cooldown/profession craft (buy mats -> craft -> sell). The page shows cooldown margins
+  in its own side note: never recommend them in top_play_now, capital_plan, tiers, playbook targets (no reagents
+  bought for a cooldown), pattern_calls actions or watchouts. Buying a cooldown OUTPUT (e.g. Arcanite Bar) cheap
+  and reselling it higher IS a normal flip.
+- Each flip needs quant evidence: >=5 days and >=8 obs, sold/d >=20, sell <= med7 (else med14), >=10% ROI and
+  >=1g net for the batch after the 5% cut. Cite n, sold/d, median. Fewer picks beat weak ones."""
+
+
 GROUNDING_RULES = """DATA GROUNDING (mandatory)
 - Cite ONLY numbers that appear in MARKET DATA below, or simple arithmetic on them (x0.95 AH cut, qty x price, sums).
 - A '-' cell means the value is unknown: say so or skip the item; NEVER invent prices, sold/day, trends or quantities.
@@ -729,7 +741,7 @@ ANALYSIS_SCHEMA = """{{
   "candidates_screened": int,
   "market_verdict": {{"headline": str, "summary": str, "sentiment": "bullish"|"neutral"|"cautious"|"bearish", "top_play_now": str}},
   "top_actions": [
-    {{"title": str, "item_name": str, "category": "cooldown"|"craft"|"flip"|"shuffle"|"timing"|"farm",
+    {{"title": str, "item_name": str, "category": "flip"|"timing",
       "max_buy": str, "target_sell": str, "expected_profit": str, "batch_size": str, "buy_window": str,
       "sell_window": str, "hold_time": str, "confidence": "high"|"medium"|"low", "roi_note": str}}
   ],
@@ -740,7 +752,7 @@ ANALYSIS_SCHEMA = """{{
   "capital_plan": {{"starting_capital": "250g", "reserve_gold": str,
     "allocations": [{{"bucket": str, "amount_gold": str, "play": str, "expected_return": str, "risk": "low"|"medium"|"high"}}],
     "tier_250g": str, "tier_500g": str, "tier_1000g": str, "scale_up_rule": str}},
-  "cycle_timing_playbook": [{{"window": str, "phase": "buy"|"sell"|"hold"|"cooldown", "targets": str, "rationale": str}}],
+  "cycle_timing_playbook": [{{"window": str, "phase": "buy"|"sell"|"hold", "targets": str, "rationale": str}}],
   "pattern_calls": [{{"item": str, "pattern": "dip_rebound"|"steady_floor"|"falling_knife"|"breakout"|"range_bound", "signal": str, "action": str}}],
   "flip_candidates": [{{"item": str, "buy_below": str, "target_sell": str, "batch_size": str, "est_margin": str,
       "posting_window": str, "risk": "low"|"medium"|"high", "note": str}}],
@@ -758,8 +770,9 @@ AUDIT_CHECKLIST = """ADVERSARIAL AUDIT (apply to every candidate before promotin
 2. Fake walls / outliers: is the discount one odd listing or a stacked wall (w5, wall%)?
 3. Falling knife: 7d/14d/30d trend sharply negative (cycle metrics, movers, daily series)?
 4. Real net after 5% AH cut + deposits, worth the capital?
-5. Skill/cooldown accuracy (Alchemy 300 / Tailoring 240; Mooncloth IS unlocked).
-6. Capital fit within ~250g (<= ~55g per overnight item, keep a reserve, never starve cooldown uptime).
+5. Pure flip? Reject cooldown/profession crafts (Mooncloth, transmutes) from every pick list; data-backed target
+   (<= med7/med14), known sold/day >= 20, >= 5 days of history, >= 10% ROI and >= 1g net.
+6. Capital fit within ~250g (<= ~55g per overnight item, keep a reserve); flips first, never cooldowns.
 7. Overnight: late-night dip (10 PM-2 AM CT) -> morning/prime or Tue reset rebound, liquid, low deposit risk.
 8. TRAP SHIELD: never promote a HARD-BLOCKED item (supply wall, inflated median anchor, bait/penny listing, stale deal,
    falling knife, illiquid BoE, crafting mirage); size down soft-warned ones. Sell targets = realistic clearing price
@@ -767,12 +780,14 @@ AUDIT_CHECKLIST = """ADVERSARIAL AUDIT (apply to every candidate before promotin
 
 
 SINGLE_PASS_PROMPT_TEMPLATE = """You are a World of Warcraft: Forever gold-making strategist acting as BOTH market screener and
-adversarial risk auditor in ONE response. Step 1 (silently): screen the data for 10-15 distinct candidate plays across
-cooldowns, Alchemy/Tailoring crafts, liquid flips, reagent shuffles, cross-market demand and weekly/raid-night timing,
-plus overnight buy-before-bed picks. Step 2: audit every candidate with the checklist, reject traps, and allocate capital
+adversarial risk auditor in ONE response. Step 1 (silently): screen the data for 10-15 distinct candidate pure
+buy-low/sell-high flips (liquid flips, dip rebounds, weekly/raid-night timing flips), plus overnight buy-before-bed
+picks. Step 2: audit every candidate with the checklist, reject traps, and allocate capital
 only to the strongest survivors. Output ONLY the audited result.
 
 {rules}
+
+{pure}
 
 {grounding}
 
@@ -799,6 +814,8 @@ Nominate 10-15 high-potential candidate plays for Pass 2 (the Adversarial Risk A
 
 {rules}
 
+{pure}
+
 {grounding}
 
 PAST SCORECARD TRACK RECORD
@@ -808,8 +825,8 @@ MARKET DATA (live Forever AH + Battle.net full-AH, US PvE Alliance us-111)
 {summary}
 
 INSTRUCTIONS
-- 10-15 DISTINCT candidates spanning cooldowns, Alchemy/Tailoring crafts, liquid flips, reagent shuffles,
-  cross-market demand and weekly/raid-night timing; exact gold numbers (profit AFTER 5% AH cut), batch sizes, CT windows.
+- 10-15 DISTINCT pure flip candidates (liquid flips, dip rebounds, weekly/raid-night timing flips; no cooldown
+  or profession crafts); exact gold numbers (profit AFTER 5% AH cut), batch sizes, CT windows.
 - 5-10 Overnight Buy-Before-Bed candidates (liquid consumables/herbs/mats only). Strings <= 160 chars.
 
 Respond with STRICT JSON only:
@@ -817,7 +834,7 @@ Respond with STRICT JSON only:
   "market_overview": str,
   "cycle_observations": [2-4 str],
   "candidates": [
-    {{"title": str, "item_name": str, "category": "cooldown"|"craft"|"flip"|"shuffle"|"timing"|"farm",
+    {{"title": str, "item_name": str, "category": "flip"|"timing",
       "buy_price": str, "sell_price": str, "batch_size": str, "expected_profit": str, "buy_window": str,
       "sell_window": str, "hold_time": str, "reasoning": str, "risk_notes": str}}
   ],
@@ -832,6 +849,8 @@ PASS2_PROMPT_TEMPLATE = """You are Pass 2 (Adversarial Risk Auditor & Capital Al
 Stress-test EVERY Pass 1 candidate, reject weak/trap plays, and allocate capital only to the highest-conviction plays.
 
 {rules}
+
+{pure}
 
 {grounding}
 
@@ -863,13 +882,15 @@ def single_pass_prompt(data: dict, sc_summary: str) -> str:
         overnight_limit=12,
     )
     return SINGLE_PASS_PROMPT_TEMPLATE.format(
-        rules=FOREVER_RULES, grounding=GROUNDING_RULES, scorecard=sc_summary, summary=summary, checklist=AUDIT_CHECKLIST
+        rules=FOREVER_RULES, pure=PURE_FLIP_RULES, grounding=GROUNDING_RULES, scorecard=sc_summary, summary=summary,
+        checklist=AUDIT_CHECKLIST,
     )
 
 
 def pass1_prompt(data: dict, sc_summary: str) -> str:
     summary = build_summary(data, max_bytes=PASS1_SUMMARY_MAX_BYTES, include_expanded=True)
-    return PASS1_PROMPT_TEMPLATE.format(rules=FOREVER_RULES, grounding=GROUNDING_RULES, scorecard=sc_summary, summary=summary)
+    return PASS1_PROMPT_TEMPLATE.format(rules=FOREVER_RULES, pure=PURE_FLIP_RULES, grounding=GROUNDING_RULES,
+                                        scorecard=sc_summary, summary=summary)
 
 
 def pass2_prompt(data: dict, sc_summary: str, p1_result: dict) -> str:
@@ -884,6 +905,7 @@ def pass2_prompt(data: dict, sc_summary: str, p1_result: dict) -> str:
     )
     return PASS2_PROMPT_TEMPLATE.format(
         rules=FOREVER_RULES,
+        pure=PURE_FLIP_RULES,
         grounding=GROUNDING_RULES,
         scorecard=sc_summary,
         pass1_json=json.dumps(p1_result, ensure_ascii=False, separators=(",", ":")),
@@ -1292,13 +1314,20 @@ def _apply_overnight_fallback(analysis: dict, data: dict, preferred_source: str 
 
 def apply_trap_shield(analysis: dict, data: dict) -> dict:
     """Post-filter: hard-blocked items never survive in top_actions / flip_candidates / overnight_buy_before_bed
-    (moved to rejected_traps / overnight_rejected_traps, listed in trap_filtered). If every top action was a trap,
-    the deterministic fallback actions (cooldowns/crafts, filtered the same way) keep the brief usable."""
+    (moved to rejected_traps / overnight_rejected_traps, listed in trap_filtered); then the pure-flip layer
+    (scripts/pure_flip.py) removes cooldown crafts and non-flips and drops picks without enough data (history,
+    sold/day, a median-backed target, >= 10% ROI and >= 1g net). If no top action survives, deterministic
+    data-gated flips (or a single "hold gold" action) keep the brief usable."""
     try:
         trap_filters.filter_analysis(analysis, data)
     except Exception as e:  # noqa: BLE001
         log(f"WARN trap post-filter failed ({sanitize(e)})")
         return analysis
+    try:
+        pure_flip.apply(analysis, data)
+        log(f"pure-flip filter removed {(analysis.get('pure_flip') or {}).get('removed') or {}}")
+    except Exception as e:  # noqa: BLE001
+        log(f"WARN pure-flip filter failed ({sanitize(e)})")
     if not analysis.get("top_actions"):
         try:
             fb = trap_filters.filter_analysis(build_fallback(data), data)
@@ -1706,67 +1735,12 @@ def classify_pattern(prices: list) -> tuple[str, str]:
 
 
 def build_fallback(d: dict) -> dict:
-    items = {it.get("key"): it for it in d.get("tracked_items", []) if it.get("key")}
-    cds = d.get("cooldown_margins") or {}
-    alch = (d.get("crafting") or {}).get("alchemy") or []
-
-    def price(key):
-        return (items.get(key) or {}).get("price")
-
-    actions = []
-    cd_defs = [
-        ("mooncloth", "Mooncloth Cooldown (Tailoring 240 Unlocked)", "Mooncloth", "2x Felcloth <= " + gold_str((price("felcloth") or 0) * 1.05), "mooncloth", "95h"),
-        ("arcanite", "Transmute: Arcanite (Shared 47h CD)", "Arcanite Bar", "Arcane Crystal <= " + gold_str((price("arcane_crystal") or 0) * 1.03), "arcanite_bar", "47h"),
-        ("legionite", "Transmute: Legionite (Shared 47h CD)", "Legionite Bar", "Fel Crystal <= " + gold_str((price("fel_crystal") or 0) * 1.03), "legionite_bar", "47h"),
-    ]
-    ranked = sorted(cd_defs, key=lambda c: (cds.get(c[0]) or {}).get("current_net") or -1e12, reverse=True)
-    for cd_key, title, item_name, buy, prod, hold in ranked:
-        net = (cds.get(cd_key) or {}).get("current_net")
-        if not isinstance(net, (int, float)) or net <= 0:
-            continue
-        sell = f"{gold_str(price(prod))} or higher"
-        actions.append(
-            _normalize_action(
-                {
-                    "title": title,
-                    "item_name": item_name,
-                    "category": "cooldown",
-                    "max_buy": buy,
-                    "target_sell": sell,
-                    "expected_profit": f"{gold_str(net)} per {hold} cycle after 5% cut",
-                    "batch_size": "1 per cooldown",
-                    "buy_window": "Wed-Fri off-peak dips",
-                    "sell_window": "Mon 7 PM - Tue 1 AM CT",
-                    "hold_time": hold,
-                    "confidence": "high",
-                    "roi_note": "Verified WoW: Forever cooldown margin after 5% cut.",
-                }
-            )
-        )
-
-    flasks = [r for r in alch if (r.get("category") == "Flasks" or "Flask" in (r.get("recipe_name") or "")) and (r.get("profit") or 0) > 0]
-    if flasks:
-        f = flasks[0]
-        cost = f.get("cost") or 0
-        batch = max(1, min(8, int(80_0000 // cost))) if cost else 3
-        actions.append(
-            _normalize_action(
-                {
-                    "title": f"Craft {f.get('recipe_name')}",
-                    "item_name": f.get("recipe_name"),
-                    "category": "craft",
-                    "max_buy": f"mats <= {gold_str(cost)} per flask",
-                    "target_sell": gold_str(f.get("unit_value")),
-                    "expected_profit": f"{gold_str(f.get('profit'))} each after cut",
-                    "batch_size": f"{batch} flasks (~{gold_str(batch * cost)})",
-                    "buy_window": "Wed-Fri mid-week",
-                    "sell_window": "Mon evening - Tue 9 AM CT",
-                    "hold_time": "3-5d",
-                    "confidence": "medium",
-                    "roi_note": f"~{(f.get('sold_per_day') or 0):.0f} sold/day",
-                }
-            )
-        )
+    """Rule-based brief when no Gemini backend answers: pure data-gated flips only (pure_flip.flip_actions:
+    fitted overnight screener picks, then trap-checked quant flips you can buy now); cooldown crafts are a side
+    note on the page, never a top action or a capital-plan priority."""
+    actions = [_normalize_action(x) | {k: x[k] for k in ("item_id", "ev", "sizing", "src") if k in x}
+               for x in pure_flip.flip_actions(d)]
+    actions = [x for x in actions if x] or [_normalize_action(dict(pure_flip.HOLD_ACTION)) | {"src": "rule"}]
 
     # Identify traps automatically (falling knives & low-velocity deals)
     rejected = []
@@ -1827,35 +1801,33 @@ def build_fallback(d: dict) -> dict:
         }[pattern]
         calls.append({"item": h.get("name"), "pattern": pattern, "signal": signal, "action": action})
 
-    best_cd = actions[0] if actions else None
-    return validate(
+    best = actions[0]
+    out = validate(
         {
             "market_verdict": {
-                "headline": "Rule-based brief: harvest every cooldown, avoid falling knives",
-                "summary": "Live Gemini backends were unavailable; this brief is computed directly from Forever AH data.",
+                "headline": "Rule-based brief: pure data-backed flips, avoid falling knives",
+                "summary": "Live Gemini backends were unavailable; this brief is computed directly from the AH data.",
                 "sentiment": "neutral",
-                "top_play_now": f"{best_cd['title']}: {best_cd['expected_profit']}" if best_cd else "Hold gold until spreads widen.",
+                "top_play_now": f"{best['title']}: {best['expected_profit']}" if best.get("item_name") else best["title"],
             },
-            "top_actions": [x for x in actions if x][:5],
+            "top_actions": actions[:5],
             "rejected_traps": rejected[:5],
             "capital_plan": {
                 "starting_capital": "250g",
                 "reserve_gold": "50g (repairs, deposits, surprise dips)",
                 "allocations": [
-                    {"bucket": "Cooldown reagents", "amount_gold": "80g", "play": "Pre-buy 2-3 cycles of Mooncloth/Arcanite mats on dips", "expected_return": "Highest margin/gold", "risk": "low"},
-                    {"bucket": "Alchemy crafting", "amount_gold": "80g", "play": "Best positive-margin flask/elixir batch for Mon-Tue raid prep", "expected_return": "20-35% per week", "risk": "medium"},
-                    {"bucket": "Liquid flips", "amount_gold": "40g", "play": "Only filtered deals with >= 10 sold/day", "expected_return": "10-30% in 1-3d", "risk": "medium"},
+                    {"bucket": "Overnight flips", "amount_gold": "150g", "play": "Data-gated overnight picks that fit the 60% allocation (<= 55g per item)", "expected_return": "see the overnight picks", "risk": "medium"},
+                    {"bucket": "Liquid flips", "amount_gold": "50g", "play": "Data-gated flips with >= 20 sold/day, target <= observed median", "expected_return": ">= 10% net per flip", "risk": "medium"},
                 ],
-                "tier_250g": "Prioritize 100% cooldown uptime + 1 liquid flip at a time; keep 50g reserve.",
-                "tier_500g": "Double flask batch sizes and hold 4 cooldown cycles of reagents.",
-                "tier_1000g": "Keep 20% reserve; diversify across raid consumables, enchanting mats, and Wed-Fri dip buys.",
-                "scale_up_rule": "At 500g: double flask batches & 4 CD cycles. At 1,000g+: keep 20% reserve and add multi-category dip buying.",
+                "tier_250g": "Pure flips only, one batch per item (<= 22% of bankroll); keep 50g reserve.",
+                "tier_500g": "Scale flip batches with liquidity (<= 25% of a day's sales overnight).",
+                "tier_1000g": "Keep 20% reserve; diversify flips across raid consumables, enchanting mats, and Wed-Fri dip buys.",
+                "scale_up_rule": "At 500g: bigger flip batches where sold/day allows. At 1,000g+: keep 20% reserve and add multi-category dip buying.",
             },
             "cycle_timing_playbook": [
                 {"window": "Wed-Fri (off-peak)", "phase": "buy", "targets": "Herbs, Felcloth, Arcane Crystals, raid mats", "rationale": "Post-reset raiders are stocked; sellers undercut for liquidity."},
-                {"window": "Sat-Sun afternoon", "phase": "hold", "targets": "Craft consumables & pre-stage cooldown outputs", "rationale": "Build stock ahead of Monday night raid-prep surge."},
-                {"window": "Mon 7 PM - Tue 1 AM CT", "phase": "sell", "targets": "Flasks, elixirs, Mooncloth, Arcanite Bar", "rationale": "Peak Americas raid prep window before Tuesday 9 AM CT reset."},
-                {"window": "Every 47h / 95h", "phase": "cooldown", "targets": "Arcanite/Legionite (47h) + Mooncloth (95h)", "rationale": "Cooldowns are highest ROI per gold invested; never sit idle."},
+                {"window": "10 PM - 2 AM CT", "phase": "buy", "targets": "Data-gated overnight dips", "rationale": "Late-night undercuts; relist into morning/prime."},
+                {"window": "Mon 7 PM - Tue 1 AM CT", "phase": "sell", "targets": "Flasks, elixirs, raid consumables", "rationale": "Peak Americas raid prep window before Tuesday 9 AM CT reset."},
             ],
             "pattern_calls": calls,
             "flip_candidates": flips,
@@ -1863,10 +1835,13 @@ def build_fallback(d: dict) -> dict:
             "watchouts": [
                 "Herb/flask prices remain volatile after nerfs; never stockpile falling knives.",
                 "Peak undercut wars (7 PM - 1 AM CT): cancel/relist selectively rather than dumping below cost.",
-                "Verify skill requirements before buying mats (Mooncloth IS unlocked at Tailoring 230/240).",
+                "A flip needs history, sold/day and a target at or below the observed median; skip anything without them.",
             ],
         }
     )
+    for a, src in zip(out["top_actions"], actions):  # validate() keeps only the schema fields
+        a.update({k: src[k] for k in ("item_id", "ev", "sizing", "src") if k in src})
+    return out
 
 
 # --------------------------------------------------------------------------- main
@@ -1899,6 +1874,8 @@ def main() -> int:
         # Fetch-step audit block, or computed in memory for older snapshots (deals/overnight filtered in `data`)
         ts = trap_filters.ensure_trap_shield(data)
         log(f"trap shield: blocked={ts.get('blocked_count')} warned={ts.get('warned_count')} ({ts.get('mode')})")
+        # pure flips only: cooldown crafts and overnight picks without enough data leave the screener list
+        log(f"pure-flip data gate (overnight): {pure_flip.finalize(data)}")
     except Exception as e:  # noqa: BLE001
         log(f"WARN trap shield unavailable for the prompt ({sanitize(e)})")
 

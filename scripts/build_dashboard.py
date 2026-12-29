@@ -29,6 +29,7 @@ import highlights  # noqa: E402
 import quant_engine  # noqa: E402
 import scorecard as scorecard_mod  # noqa: E402
 import trap_filters  # noqa: E402
+import pure_flip  # noqa: E402
 
 LATEST_PATH = ROOT / "data" / "latest.json"
 ANALYSIS_PATH = ROOT / "data" / "gemini_analysis.json"
@@ -161,26 +162,6 @@ def parse_gold(s) -> float | None:
         return float(m.group(1).replace(",", "")) if m else None
     except ValueError:
         return None
-
-
-def sparkline(values: list, color: str = "#e2b552") -> str:
-    vals = [v for v in values if isinstance(v, (int, float))]
-    if len(vals) < 2:
-        return ""
-    w, h, pad = 132, 34, 3
-    lo, hi = min(vals), max(vals)
-    span = (hi - lo) or 1
-    pts = [
-        (pad + i * (w - 2 * pad) / (len(vals) - 1), pad + (h - 2 * pad) * (1 - (v - lo) / span))
-        for i, v in enumerate(vals)
-    ]
-    poly = " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
-    lx, ly = pts[-1]
-    return (
-        f'<svg class="spark" viewBox="0 0 {w} {h}" width="{w}" height="{h}" aria-hidden="true">'
-        f'<polyline points="{poly}" fill="none" stroke="{color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'
-        f'<circle cx="{lx:.1f}" cy="{ly:.1f}" r="3" fill="{color}" stroke="#1a1a19" stroke-width="2"/></svg>'
-    )
 
 
 # --------------------------------------------------------------------------- sections
@@ -392,6 +373,7 @@ def render_hero(d: dict, a: dict) -> str:
   <div class="hero-play">
     <p class="eyebrow">★ Highest-conviction play right now</p>
     <p class="hero-top" id="hero-h">{esc(mv.get("top_play_now") or "No play available — check back after the next snapshot.")}</p>
+    {f'<p class="small">{pf_ev(mv.get("ev"))}</p>' if mv.get("ev") else ""}
     <div class="hero-src">{src_line}</div>
   </div>
   <div class="hero-verdict">
@@ -402,30 +384,25 @@ def render_hero(d: dict, a: dict) -> str:
 </section>"""
 
 
-def render_kpis(d: dict, sc: dict) -> str:
-    cds = d.get("cooldown_margins") or {}
-    tiles = []
-    for key, label in CD_MARGIN_KEYS:
-        cd = cds.get(key) or {}
-        series = [s.get("net") for s in cd.get("series", [])]
-        net = cd.get("current_net")
-        if net is None and series:
-            net = series[-1]
-        nums = [s for s in series if isinstance(s, (int, float))]
-        avg = sum(nums) / len(nums) if nums else None
-        delta = ""
-        if isinstance(net, (int, float)) and avg:
-            diff = net - avg
-            arrow = "▲" if diff > 0 else "▼" if diff < 0 else "●"
-            delta = f'<span class="delta {tone(diff)}">{arrow} {fmt_gold(diff, True)} vs 7d avg</span>'
-        tiles.append(
-            f"""<div class="kpi">
-  <p class="kpi-label">{esc(label)} Net Profit</p>
-  <p class="kpi-value {tone(net)}">{fmt_gold(net, True)}</p>
-  {sparkline(series)}
-  <p class="kpi-sub">{delta}<span class="formula">{esc(cd.get("formula") or "")}</span></p>
+def render_kpis(d: dict, sc: dict, a: dict | None = None) -> str:
+    """Pure-flip picks (data-gated, counted from the lists shown below), top flask and scan/scorecard. Cooldown
+    margins are not headline numbers: they live in the Highlights side note and the charts."""
+    a = a if isinstance(a, dict) else {}
+    oc = d.get("overnight_candidates") if isinstance(d.get("overnight_candidates"), dict) else {}
+    acts = [x for x in a.get("top_actions") or [] if isinstance(x, dict) and x.get("ev")]
+    flips = [x for x in a.get("flip_candidates") or [] if isinstance(x, dict)]
+    a_on = [x for x in a.get("overnight_buy_before_bed") or [] if isinstance(x, dict)]
+    on = a_on or [c for c in oc.get("candidates") or [] if isinstance(c, dict) and c.get("fits_overnight_budget") is not False]
+    held = sum(pure_flip.removed_total(d, a).values())
+    n = len(acts) + len(flips) + len(on)
+    tiles = [
+        f"""<div class="kpi">
+  <p class="kpi-label">Pure-Flip Picks</p>
+  <p class="kpi-value {"pos" if n else "muted"}">{n}</p>
+  <p class="kpi-item">{len(acts)} plays · {len(flips)} flips · {len(on)} overnight</p>
+  <p class="kpi-sub"><span>{held} held back by the data gate</span><span>≥{pure_flip.PF_MIN_DAYS}d history · ≥{pure_flip.PF_MIN_SPD:g} sold/d · ≤ median</span></p>
 </div>"""
-        )
+    ]
 
     alch = (d.get("crafting") or {}).get("alchemy") or []
     flasks = [r for r in alch if "flask" in (r.get("recipe_name") or "").lower()]
@@ -562,6 +539,21 @@ def _drawer_btn(item_id, name) -> str:
     if not isinstance(item_id, int) or isinstance(item_id, bool):
         return ""
     return f'<button type="button" class="dr-open" data-iid="{item_id}">⤢</button>'
+
+
+def pf_ev(ev: dict | None) -> str:
+    """Compact pure-flip data-gate evidence of a headline pick (pure_flip.ev_text): history n / days, sold/day and the
+    observed median its sell target is backed by."""
+    t = pure_flip.ev_text(ev)
+    return f'<span class="pf-ev" title="Data gate: observations · days · sold/day · median the target is backed by">✓ {esc(t)}</span>' if t else ""
+
+
+def pf_removed(counts: dict | None, what: str) -> str:
+    """'Pure flips only: 2 cooldown craft · 3 net <1g removed' (pure_flip.DROP_LABEL) or ''."""
+    if not counts:
+        return ""
+    parts = " · ".join(f"{v} {pure_flip.DROP_LABEL.get(k, k)}" for k, v in counts.items())
+    return f'<p class="muted small">Pure flips only — {esc(what)} held back: {esc(parts)}.</p>'
 
 
 def trap_badge(t: dict | None) -> str:
@@ -933,6 +925,12 @@ def render_highlights(d: dict) -> str:
         craft_cards.append(
             f'<div class="hl-sub"><h4>{esc(prof["prof"])} {prof["skill"]} <span class="muted small">· {prof["n_profitable"]} profitable of {prof["n_rows"]}{esc(trap_txt)}</span></h4>{body}</div>'
         )
+    cdn = highlights.cooldown_note(d)
+    cd_bits = [f"{lbl} {fmt_gold(net, signed=True)}" for lbl, net in cdn["margins"]]
+    if cdn["other"]:
+        cd_bits.append(f'{cdn["other"]} more profitable transmute/CD recipes in Craft profits')
+    cd_note = (f'<p class="muted small">⏱ <b>Cooldown crafts</b> (side note — not flips, never ranked as picks): {esc(" · ".join(cd_bits))}.</p>'
+               if cd_bits else "")
     cons = highlights.raid_consumables(q_items)
     c_rows = []
 
@@ -976,6 +974,7 @@ def render_highlights(d: dict) -> str:
       <p class="muted small">Best net profit per craft (realistic output value × 0.95 − mats bought off the live order book when Trap Shield ran, else Forever AH prices) among outputs selling ≥{highlights.MIN_CRAFT_SOLD_PER_DAY:g}/day; illiquid, unaffordable (&gt;40% of bankroll) or no-margin crafts are filtered, so fewer than 3 can show. Verify you know the recipe at your skill.</p>
       <div class="budget-note muted small" data-for="hl-craft"></div>
       <div class="hl-split" data-budget="hl-craft">{"".join(craft_cards)}</div>
+      {cd_note}
     </div>
     <div class="card hl-card">
       <h3 class="card-h">☾ Shadow Priest raid-night consumable cycle</h3>
@@ -1073,7 +1072,8 @@ def render_overnight(d: dict, a: dict) -> str:
                 else 0.0
             )
         bud_f = float(bud)
-        if running_spend + bud_f <= allocation_g + 1e-9:
+        fits = r.get("fits_overnight_budget")  # post-sizing allocation (trap_filters.allocate_overnight)
+        if fits if isinstance(fits, bool) else running_spend + bud_f <= allocation_g + 1e-9:
             picks.append(r)
             running_spend = round(running_spend + bud_f, 2)
         if len(picks) >= 8:
@@ -1112,7 +1112,7 @@ def render_overnight(d: dict, a: dict) -> str:
             cost_attr = _cost_attr(_g_to_copper(r.get("max_budget_g")))
             rows_html.append(
                 f"""<tr class="has-ev"{_drawer_attrs(dr_id, name)}{cost_attr}>
-  <td data-label="Item"><div class="on-val"><b>{esc(name)}</b>{id_tag}{_drawer_btn(dr_id, name)}<div class="reag"><span class="badge {ccls}">{ci} {esc(conf.title())}</span> {trap_badge(tr)}</div>{trap_line(tr)}</div></td>
+  <td data-label="Item"><div class="on-val"><b>{esc(name)}</b>{id_tag}{_drawer_btn(dr_id, name)}<div class="reag"><span class="badge {ccls}">{ci} {esc(conf.title())}</span> {trap_badge(tr)}</div>{trap_line(tr)}{f'<div class="reag">{pf_ev(r.get("ev"))}</div>' if r.get("ev") else ""}</div></td>
   <td data-label="Buy Max (g)" class="num"{_v(r.get("buy_max_g"))}>{esc(buy_txt)}</td>
   <td data-label="Target Relist (g)" class="num"{_v(r.get("relist_target_g"))}>{esc(sell_txt)}</td>
   <td data-label="Qty / Max Spend" class="num"{_v(r.get("max_budget_g"))}><div class="on-val">{sz_html or f'{esc(qty_txt)}<div class="reag">{esc(budget_txt)} max</div>'}</div></td>
@@ -1150,7 +1150,9 @@ def render_overnight(d: dict, a: dict) -> str:
             'Run the next scheduled 11:30 PM CT fetch or Gemini brief to refresh.</p>'
         )
 
-    traps_html = ""
+    # screener picks the pure-flip data gate held back (pure_flip.finalize), with the first few names
+    names = ", ".join(str(x.get("item_name")) for x in (oc.get("data_gated") or [])[:6] if isinstance(x, dict))
+    traps_html = pf_removed(oc_stats.get("data_gate"), "screener picks").replace(".</p>", f" ({esc(names)}).</p>" if names else ".</p>")
     if traps:
         t_items = []
         for t in traps:
@@ -1160,7 +1162,7 @@ def render_overnight(d: dict, a: dict) -> str:
                 f'<li><b>{esc(t.get("item_name") or t.get("name"))}</b>: {esc(t.get("reason") or t.get("flag") or "excluded")}</li>'
             )
         if t_items:
-            traps_html = f'<div class="on-traps"><h4>⚠ Screened-Out Overnight Traps</h4><ul>{"".join(t_items)}</ul></div>'
+            traps_html += f'<div class="on-traps"><h4>⚠ Screened-Out Overnight Traps</h4><ul>{"".join(t_items)}</ul></div>'
 
     return f"""
 <section id="overnight" aria-labelledby="overnight-h">
@@ -1238,6 +1240,8 @@ def render_actions(a: dict, d: dict | None = None) -> str:
         if x.get("trap_capped") and x.get("paper_target_sell"):
             target_sell = f"{target_sell} (capped from {x['paper_target_sell']})"
         tr = trap_filters.lookup(vi, x.get("item_id"), x.get("item_name")) if vi else None
+        if x.get("ev"):
+            hold_extra += f'<div><dt>Data</dt><dd>{pf_ev(x["ev"])}</dd></div>'
         cards.append(
             f"""<article class="action cat-{esc(cat)}">
   <div class="action-top">
@@ -1259,9 +1263,12 @@ def render_actions(a: dict, d: dict | None = None) -> str:
 </article>"""
         )
     body = "".join(cards) or '<p class="empty">No plays in the current brief.</p>'
+    pf = a.get("pure_flip") if isinstance(a.get("pure_flip"), dict) else {}
+    gone = {k: v for k, v in (pf.get("removed") or {}).items()}
     return f"""
 <section id="plays" aria-labelledby="plays-h">
-  <div class="sec-head"><h2 id="plays-h">Audited High-Conviction Plays</h2><p>Gemini screens the full market, then stress-tests liquidity, trends, and 5% AH cut. NA reset: Tue 9:00 AM CT · peak 7 PM – 1 AM CT.</p></div>
+  <div class="sec-head"><h2 id="plays-h">Audited High-Conviction Plays</h2><p>Gemini screens the full market, then stress-tests liquidity, trends, and 5% AH cut. Pure buy-low/sell-high flips only, each backed by ≥{pure_flip.PF_MIN_DAYS}d / {pure_flip.PF_MIN_OBS} obs of history, ≥{pure_flip.PF_MIN_SPD:g} sold/day, a target ≤ the observed median, ≥{pure_flip.PF_MIN_ROI_PCT:g}% ROI and ≥{pure_flip.PF_MIN_NET_G:g}g net. NA reset: Tue 9:00 AM CT · peak 7 PM – 1 AM CT.</p></div>
+  {pf_removed(gone, "brief picks")}
   <div class="actions">{body}</div>
 </section>"""
 
@@ -1860,7 +1867,7 @@ def render_patterns_flips(a: dict, d: dict | None = None) -> str:
             f"""<div class="pattern">
   <div class="pattern-head"><h3>{esc(p.get("item"))}</h3><span class="badge {cls}">{icon} {esc(label)}</span></div>
   <p class="signal">{esc(p.get("signal"))}</p>
-  <p class="paction"><b>Action:</b> {esc(p.get("action"))}</p>
+  {f'<p class="paction"><b>Action:</b> {esc(p.get("action"))}</p>' if p.get("action") else ""}
 </div>"""
         )
     flips = a.get("flip_candidates") or []
@@ -1873,7 +1880,7 @@ def render_patterns_flips(a: dict, d: dict | None = None) -> str:
             # Budget filter: flip candidates are priced per unit (batch sizes are free text) -> cost = buy-below/unit
             tr = trap_filters.lookup(vi, None, f.get("item")) if vi else None
             rows.append(
-                f"""<tr{_cost_attr(_g_to_copper(buy_g))}><td><b>{esc(f.get("item"))}</b> {trap_badge(tr)}<div class="muted small">{esc(f.get("note"))}</div></td>
+                f"""<tr{_cost_attr(_g_to_copper(buy_g))}><td><b>{esc(f.get("item"))}</b> {trap_badge(tr)}<div class="muted small">{esc(f.get("note"))}</div>{f'<div class="reag">{pf_ev(f.get("ev"))}</div>' if f.get("ev") else ""}</td>
 <td class="num"{_v(buy_g)}>{esc(f.get("buy_below"))}</td><td class="num"{_v(parse_gold(f.get("target_sell")))}>{esc(f.get("target_sell"))}{f'<div class="reag">capped from {esc(f["paper_target_sell"])}</div>' if f.get("trap_capped") and f.get("paper_target_sell") else ""}</td><td>{esc(f.get("batch_size"))}{f'<div class="reag">{sizing_html(f.get("sizing"))}</div>' if f.get("sizing") else ""}</td>
 <td class="num pos">{esc(f.get("est_margin"))}</td><td>{esc(f.get("posting_window"))}</td><td><span class="badge {rcls}">{ricon} {esc(risk.title())}</span></td></tr>"""
             )
@@ -2533,7 +2540,7 @@ h1{font-size:21px;letter-spacing:-.01em}
 .cached-note{font-size:12px;color:var(--warning)!important}
 
 /* kpis */
-.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:16px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
 .kpi{background:var(--surface);border:1px solid var(--ring);border-radius:var(--radius);padding:15px 16px;display:flex;flex-direction:column;gap:4px;min-width:0}
 .kpi-accent{border-color:#2e4a6e;background:linear-gradient(180deg,#151e29,#1a1a19)}
 .kpi-label{margin:0;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
@@ -2543,7 +2550,6 @@ h1{font-size:21px;letter-spacing:-.01em}
 .kpi-sub{margin:0;display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted)}
 .delta{font-weight:600}
 .formula{font-size:11px}
-.spark{display:block;margin:2px 0}
 
 /* overnight buy-before-bed */
 .on-card{border-color:#5a4512;background:linear-gradient(180deg,#1e1a11,#1a1a19)}
@@ -2685,7 +2691,7 @@ table.sortable th.sorted.asc::after{content:" ▲";opacity:1;color:var(--gold)}
 .ev-chip{display:inline-block;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:1px 7px;line-height:1.5;white-space:normal}
 .ev-chip b{color:var(--ink)}
 .ev-chip b.pos{color:var(--pos)}.ev-chip b.neg{color:var(--neg)}
-.ev-na{color:var(--muted);font-style:italic}
+.ev-na{color:var(--muted);font-style:italic}.pf-ev{color:#8fd18f;font-size:11px}
 .ev-wr{border-color:#3b4f6b;color:#9cc3f5}
 .ev-tgt{border-color:#4d4320}
 .ev-none{font-style:italic;color:var(--muted)}
@@ -2848,7 +2854,6 @@ dialog.modal::backdrop{background:rgba(0,0,0,.65)}
 .modal-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
 .fallback{padding-top:10px;border-top:1px solid var(--line)}
 @media (max-width:1100px){
-  .kpis{grid-template-columns:repeat(3,1fr)}
   .sc-grid,.fah-grid{grid-template-columns:repeat(4,1fr)}
   .charts,.capital-grid,.hero{grid-template-columns:1fr}
   .hero-play{border-right:0;border-bottom:1px solid rgba(226,181,82,.22)}
@@ -3892,6 +3897,15 @@ JS = r"""
     Array.from(tb.rows).forEach(tr => { tr.hidden = f ? !tr.dataset.flags.split(" ").includes(f) : tr.classList.contains("tx"); });
     if (more) more.hidden = !!f;
   }));
+  /* the item row a click opens in the drawer, or null: controls, summaries and evidence <details> inside a row keep
+     their own behaviour; rows of the Trap Shield audit list (inside details.trap-audit) open like any table row */
+  function drawerRow(t){
+    if (!t || !t.closest || t.closest("a,button,input,select,textarea,label,summary,dialog,.drawer")) return null;
+    const dt = t.closest("details");
+    if (dt && !dt.classList.contains("trap-audit")) return null;
+    const row = t.closest("[data-iid]");
+    return row && row.dataset.iid ? row : null;
+  }
   const drawer = document.getElementById("drawer"), scrim = document.getElementById("drawer-scrim");
   let drawerReturn = null;
   let drawerSeq = 0;
@@ -4012,9 +4026,8 @@ JS = r"""
         openDrawer(btn.dataset.iid, host ? host.dataset.name : (btn.getAttribute("aria-label") || "").replace(/^Item details: /, ""));
         return;
       }
-      if (e.target.closest("a,button,input,select,textarea,label,summary,details,dialog,.drawer")) return;
       if (window.getSelection && String(window.getSelection()).length) return;  // selecting text, not opening
-      const row = e.target.closest("[data-iid]");
+      const row = drawerRow(e.target);
       if (row) openDrawer(row.dataset.iid, row.dataset.name || (row.cells && row.cells[1] ? row.cells[1].textContent : ""));
     });
   }
@@ -4461,7 +4474,7 @@ JS = r"""
     if (e.key === FL_KEY) { const r = loadUserData(FL_KEY, normFlips, "flip log"); fl = r.data; renderFlips(); }
   });
   window.__fahd = {P: P, unpack: unpack, cmpVals: cmpVals, cellKey: cellKey, overBudget: c => overBudget(c), setBudget: setBudget,
-                   debounce: debounce, openDrawer: openDrawer, closeDrawer: closeDrawer, drawerSeries: drawerSeries, quantRec: quantRec, sizeFor: sizeFor,
+                   debounce: debounce, openDrawer: openDrawer, closeDrawer: closeDrawer, drawerRow: drawerRow, drawerSeries: drawerSeries, quantRec: quantRec, sizeFor: sizeFor,
                    w6: {parseCopper: parseCopper, copperInput: copperInput, aucGold: aucGold, aucTerm: aucTerm, aucList: aucList, cut5: cut5,
                         flipCalc: flipCalc, flipStats: flipStats, normFlipsStrict: normFlipsStrict, normWl: normWl, importFlips: importFlips,
                         wl: () => wl, fl: () => fl, wlNote: () => wlNote, flNote: () => flNote, wlToggle: wlToggle, storageOk: LS.ok,
@@ -4982,7 +4995,7 @@ def build_page(d: dict, a: dict, sc: dict, history: dict | None = None, bt: dict
     """(index.html text, drawer history dict for data/drawer_history.json)."""
     main_html = f"""{render_hero(d, a)}
 {render_highlights(d)}
-{render_kpis(d, sc)}
+{render_kpis(d, sc, a)}
 {render_overnight(d, a)}
 {render_trap_shield(d, a)}
 {render_my_watchlist()}
@@ -5073,6 +5086,16 @@ def main() -> int:
         trap_filters.filter_analysis(a, d)
     except Exception as e:  # noqa: BLE001
         print(f"[build] WARN trap shield unavailable ({e})", file=sys.stderr)
+    try:
+        # Pure flips only (scripts/pure_flip.py): cooldown crafts and picks without enough data leave the overnight
+        # list and the brief; the overnight allocation is re-fitted. Idempotent, in memory only.
+        pure_flip.finalize(d)
+        pure_flip.apply(a, d)
+        if isinstance(d.get("trap_shield"), dict):
+            # re-derived after the gate: gated overnight picks and cooldown crafts are not concentration exposure
+            d["trap_shield"]["concentration"] = trap_filters.concentration(d)
+    except Exception as e:  # noqa: BLE001
+        print(f"[build] WARN pure-flip filter unavailable ({e})", file=sys.stderr)
     bt = None
     try:
         # Deterministic replay of the recorded history + scorecard (< 1s); data/backtest.json only changes with its inputs

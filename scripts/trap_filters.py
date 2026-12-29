@@ -1067,11 +1067,15 @@ def concentration(latest: dict, index: "MarketIndex | None" = None, analysis: di
             grows.append((str(p.get("item_name") or "?"), key, label, _num(p.get("max_budget_g")) or 0.0))
         if len(grows) >= 2:
             out += _conc_groups("gemini", grows, "Gemini overnight picks")
-    # crafts: the best few surviving recipes per profession, grouped by each reagent they consume
+    # crafts: the best few surviving recipes per profession, grouped by each reagent they consume; cooldown crafts
+    # (Mooncloth, transmutes) are never suggested (pure-flip rule, as in the Highlights craft picks)
+    import pure_flip  # noqa: PLC0415 -- pure_flip imports this module
+
+    cd = pure_flip.cooldown_info(latest)
     picks_by_prof: dict[str, list[dict]] = {}
     for key, r in craft_candidates(latest):
         t = r.get("trap") if isinstance(r.get("trap"), dict) else None
-        if t is None or t.get("v") == "block":
+        if t is None or t.get("v") == "block" or pure_flip.is_cooldown_recipe(r.get("recipe_name"), (r.get("item") or {}).get("name"), cd):
             continue
         picks_by_prof.setdefault(key, []).append(r)
     craft_rows = []
@@ -1576,15 +1580,47 @@ def _relabel_thin_margin(e: dict) -> None:
     e["reason"] = ("Thin margin: " + r[:1].lower() + r[1:] + " — below the screener minimum (1s/u, 8% ROI, 0.50g total)")[:200]
 
 
-def _reallocate(oc: dict, bankroll_g: float) -> None:
-    """fits_overnight_budget in list order against the overnight allocation (bnet_ah's rule), after the v2 upgrade."""
-    alloc = _num((oc.get("stats") or {}).get("overnight_allocation_g")) or bankroll_g * 0.60
+def overnight_allocation(oc: dict | None, bankroll_g: float = BANKROLL_G) -> float:
+    """The overnight allocation in gold (the screener's stats value, default 60% of the bankroll), never above the
+    bankroll itself."""
+    oc = oc if isinstance(oc, dict) else {}
+    bank = _pos(oc.get("bankroll_g")) or _pos(bankroll_g) or BANKROLL_G
+    alloc = _pos((oc.get("stats") or {}).get("overnight_allocation_g")) or bank * 0.60
+    return min(alloc, bank)
+
+
+def pick_spend_g(c: dict) -> float | None:
+    """Max spend of one overnight pick in gold after sizing (max_budget_g, else buy x qty; never above the
+    bankroll-safe sizing max); None when sizing says skip (0 units) or nothing is known."""
+    sz = c.get("sizing") if isinstance(c.get("sizing"), dict) else None
+    if sz and isinstance(sz.get("qty"), int) and sz["qty"] <= 0:
+        return None
+    bud = _num(c.get("max_budget_g"))
+    if bud is None and _num(c.get("buy_max_g")) is not None and _num(c.get("suggested_qty")) is not None:
+        bud = round(c["buy_max_g"] * c["suggested_qty"], 2)
+    if bud is not None and sz and _num(sz.get("max_g")) is not None:
+        bud = min(bud, sz["max_g"])
+    return bud if bud is not None and bud >= 0 else None
+
+
+def allocate_overnight(picks: list, alloc_g: float) -> float:
+    """fits_overnight_budget in list order against the allocation using the post-sizing budgets: gold freed by a
+    shrunk pick lets the next qualifying picks in. Returns the allocated gold (<= alloc_g)."""
     used = 0.0
-    for c in oc.get("candidates") or []:
-        bud = _num(c.get("max_budget_g")) or 0.0
-        c["fits_overnight_budget"] = used + bud <= alloc + 1e-9
+    for c in picks or []:
+        if not isinstance(c, dict):
+            continue
+        bud = pick_spend_g(c)
+        c["fits_overnight_budget"] = bud is not None and used + bud <= alloc_g + 1e-9
         if c["fits_overnight_budget"]:
             used = round(used + bud, 2)
+    return used
+
+
+def _reallocate(oc: dict, bankroll_g: float) -> None:
+    """fits_overnight_budget in list order against the overnight allocation (bnet_ah's rule), re-run after the v2
+    upgrade, after bankroll-safe sizing (size_picks) and after the pure-flip data gate."""
+    allocate_overnight(oc.get("candidates") or [], overnight_allocation(oc, bankroll_g))
 
 
 def _readmit_candidate(e: dict, f: dict, oc: dict, bankroll_g: float) -> tuple[dict, dict] | None:
@@ -1758,6 +1794,9 @@ def build_trap_shield(latest: dict, history: dict | None = None, agg: dict | Non
             verdicts[b["item_id"]] = {"v": "block", "codes": b.get("flags") or [], "reason": b.get("reason"), "penalty": 0}
     qb, qw = shield_quant(latest, index, verdicts, bankroll_g) if include_quant else ([], [])
     size_picks(latest, index, bankroll_g)
+    if isinstance(latest.get("overnight_candidates"), dict):
+        # sizing can shrink max_budget_g: re-fit the allocation so freed gold goes to the next qualifying picks
+        _reallocate(latest["overnight_candidates"], bankroll_g)
     blocked = ob + db + cb + sorted(qb, key=lambda e: -(e.get("paper_profit_g") or 0))[:25]
     warned = ow + dw + cw + qw
     counts: dict[str, int] = {}
@@ -2095,6 +2134,8 @@ def filter_analysis(analysis: dict, latest: dict) -> dict:
                 p["max_budget_g"] = sz["max_g"]
                 p["est_net_profit_g"] = round(per * sz["qty"], 2)
         picks.append(p)
+    # Gemini overnight picks fit the overnight allocation against their post-sizing budgets, in list order
+    allocate_overnight(picks, overnight_allocation(latest.get("overnight_candidates")))
     analysis["top_actions"] = kept_actions
     analysis["flip_candidates"] = flips
     analysis["overnight_buy_before_bed"] = picks
