@@ -633,8 +633,9 @@ class TestEvidenceRendering(unittest.TestCase):
         d = self._quant()
         d["overnight_candidates"]["candidates"][0].update({"buy_max_g": 0.1, "relist_target_g": 0.2, "suggested_qty": 5, "max_budget_g": 0.5, "est_net_profit_g": 0.3})
         on = build_dashboard.render_overnight(d, {})
-        self.assertIn('class="ev-row"', on)
-        self.assertIn("Overnight win 100% (1/1)", on)
+        # the row opens the drawer on its quant record (full math + the strategy win-rate chip shipped in "wr")
+        self.assertRegex(on, r'<tr class="has-ev" data-iid="502" data-name="Night &lt;Dip&gt; Item"')
+        self.assertIn("Overnight win 100% (1/1)", build_dashboard.build_payload(d)["wr"]["Overnight"])
         wl = build_dashboard.render_watchlist(d)
         self.assertIn('id="watchlist"', wl)
         self.assertIn("Test Herb", wl)
@@ -661,7 +662,7 @@ class TestEvidenceRendering(unittest.TestCase):
         self.assertIn('id="sc-strategy"', page)
         self.assertIn("By strategy", page)
         self.assertIn("function evidenceHTML(r, strat)", page)
-        self.assertIn('href="#watchlist"', page)
+        self.assertIn('aria-controls="watch"', page)  # the Watchlist tab holds the tracked watchlist
         for field in build_dashboard.QUANT_FIELDS:
             top = field.split(".")[0]
             self.assertIn(f"r.{top}", page, field)  # JS mirror reads every shipped field

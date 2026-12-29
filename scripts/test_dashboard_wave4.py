@@ -97,6 +97,29 @@ class TestPackRoundTrip(unittest.TestCase):
         self.assertEqual(bd.encode_signals(None), "")
 
 
+class TestTabData(unittest.TestCase):
+    """Stats / More tab data leaves the page (data/tab_data.json) and round-trips to the same payload values."""
+
+    def test_split_round_trip_and_verify(self):
+        import verify
+        d, a, sc, hist = real_inputs()
+        inline, _ = bd.build_page(d, a, sc, hist)
+        tab: dict = {}
+        lazy, _ = bd.build_page(d, a, sc, hist, tab_data_out=tab)
+        p_in, p_lazy = bd.unpack(page_payload(inline)), bd.unpack(page_payload(lazy))
+        x = bd.unpack(json.loads(tab["json"]))
+        self.assertEqual(set(x), {k for k in bd.TAB_DATA_KEYS if k in p_in})
+        for k in x:
+            self.assertEqual(x[k], p_in[k], k)
+            self.assertNotIn(k, p_lazy)
+        self.assertTrue(p_lazy["xsrc"].startswith("data/tab_data.json?v="))
+        self.assertLess(len(gzip.compress(lazy.encode(), 9)), len(gzip.compress(inline.encode(), 9)) - 10_000)
+        self.assertEqual(verify.tab_data_problems(lazy, tab["json"]), [])
+        self.assertEqual(verify.tab_data_problems(inline, None), [])
+        self.assertTrue(verify.tab_data_problems(lazy, None))
+        self.assertTrue(any("stale" in p for p in verify.tab_data_problems(lazy, tab["json"] + " ")))
+
+
 class TestDrawerHistory(unittest.TestCase):
     def test_series_are_observed_values(self):
         hist = tqe.build_history(5, lambda i: 1000 + 10 * i, iid=501)
@@ -131,7 +154,35 @@ class TestPageStructure(unittest.TestCase):
 
     def test_rows_carry_cost_sort_and_drawer_attrs(self):
         self.assertRegex(self.page, r'<tr class="has-ev" data-iid="\d+" data-name="[^"]*" data-cost="\d+"')
-        self.assertIn('class="data on-table sortable static-sort" data-budget="overnight"', self.page)
+        self.assertIn('class="data bb sortable static-sort" data-budget="overnight"', self.page)
+
+    def test_plan_cards_compact_ordered_and_summarised(self):
+        plays = re.search(r'<section id="plays".*?</section>', self.page, re.S).group(0)
+        cards = re.findall(r'<article class="action.*?</article>', plays, re.S)
+        if not cards:
+            self.skipTest("no plan cards in this snapshot")
+        # display order only: clean picks first, then trap-warned / blocked ones (which keep their visible chip)
+        warned = ['class="badge warning"' in c or 'class="badge critical"' in c for c in cards]
+        self.assertEqual(warned, sorted(warned))
+        for c in cards:
+            self.assertIn('<dt data-k="buy_at_or_under">Buy ≤</dt>', c)
+            self.assertIn('<dt data-k="relist_at">Relist</dt>', c)
+            self.assertIn('class="profit"', c)
+            self.assertEqual(c.count('class="pc-when"'), 1, "size + windows on one muted line")
+        if 'data-nu="' in plays:
+            self.assertRegex(plays, r'<p class="plan-sum" id="plan-sum">Spend ~[\d.,]+g of your \d+g → about [+-]?[\d.,]+g net after the 5% cut</p>')
+        self.assertIn('<nav class="more-hint"', plays)
+        # Buy before bed: rows already in the plan are tagged and listed after the others
+        on = re.search(r'<section id="overnight".*?</section>', self.page, re.S).group(0)
+        tags = ["in-plan" in r for r in re.findall(r'<tr class="has-ev".*?</tr>', on, re.S)]
+        self.assertEqual(tags, sorted(tags))
+
+    def test_short_windows(self):
+        sw = bd.short_win
+        self.assertEqual(sw("Tue 9:00 AM-12:00 PM CT"), "Tue 9 AM–noon")
+        self.assertEqual(sw("10:00 PM-2:00 AM CT"), "10 PM–2 AM")
+        self.assertEqual(sw("Now (late night)"), "now")
+        self.assertEqual(sw("7:30 PM-12:00 AM CT"), "7:30 PM–midnight")
         self.assertIn('id="sc-strategy"', self.page)
         self.assertRegex(self.page, r'<table class="data sortable static-sort" id="sc-strategy">')
         self.assertIn('class="dr-open"', self.page)
@@ -159,8 +210,11 @@ class TestPageStructure(unittest.TestCase):
         self.assertIn("IntersectionObserver", js)
         self.assertIn('rootMargin: "600px 0px"', js)
         self.assertIn("requestIdleCallback", js)  # safe fallback renders the rest when idle
-        for sec in ("full-ah", "cycles", "opportunity-radar", "charts", "crafts", "radar", "movers"):
+        for sec in ("full-ah", "opportunity-radar", "deals"):
             self.assertIn(f'whenVisible("{sec}"', js)
+        for sec in ("cycles", "charts", "crafts", "movers"):  # Stats / More: rendered once data/tab_data.json is in
+            self.assertIn(f'whenData("{sec}"', js)
+        self.assertIn('lazyQueue.findIndex(q => shown(q.el))', js)  # the idle fallback only renders the open tab
         self.assertNotIn(f'<script src="{bd.CHART_JS}"', self.page)  # Chart.js is loaded on demand
         self.assertIn(bd.CHART_JS, self.page)
         self.assertNotRegex(js, r'addEventListener\("input", e => \{ \w+State\.q')  # no undebounced search
@@ -170,12 +224,37 @@ class TestPageStructure(unittest.TestCase):
         self.assertRegex(self.page, r'<details class="ev" data-ev-iid="\d+"><summary>')
         self.assertIn('matches("details.ev[data-ev-iid]")', bd.JS)
 
+    def panel(self, key: str) -> str:
+        return re.search(rf'<div class="panel" id="{key}" role="tabpanel".*?(?=<div class="panel"|</main>)', self.page, re.S).group(0)
+
     def test_highlights_section(self):
-        self.assertIn('id="highlights"', self.page)
-        self.assertIn('href="#highlights"', self.page)
-        self.assertIn("Alchemy 300 / Tailoring 240 crafting arbitrage", self.page)
-        self.assertIn("Shadow Priest raid-night consumable cycle", self.page)
-        self.assertLess(self.page.index('id="highlights"'), self.page.index('id="overnight"'))
+        # crafting is not a flip: it lives in the More tab, after the plan and the overnight picks
+        more = self.panel("more")
+        self.assertIn('id="highlights"', more)
+        self.assertIn("Alchemy 300 / Tailoring 240 crafting arbitrage", more)
+        self.assertIn('id="consumables"', self.panel("stats"))
+        self.assertIn("Shadow Priest raid-night consumable cycle", self.panel("stats"))
+        self.assertLess(self.page.index('id="overnight"'), self.page.index('id="highlights"'))
+
+    def test_hero_then_tabs(self):
+        p = self.page
+        self.assertLess(p.index('<section id="plays" class="plan"'), p.index('<section id="overnight"'))
+        self.assertLess(p.index('<section id="overnight"'), p.index('role="tablist"'))
+        tabs = re.findall(r'<button type="button" role="tab" id="t-(\w+)" aria-controls="(\w+)" aria-selected="(true|false)"', p)
+        self.assertEqual([(t, c) for t, c, _ in tabs], [(k, k) for k in ("flips", "traps", "watch", "stats", "more")])
+        self.assertEqual([sel for _t, _c, sel in tabs], ["true", "false", "false", "false", "false"])
+        for key, secs in (("flips", ("market", "full-ah", "opportunity-radar", "deals", "flip-list")),
+                          ("traps", ("trap-shield", "audit")), ("watch", ("my-watchlist", "flip-tracker", "watchlist")),
+                          ("stats", ("scorecard", "backtest", "cycles", "consumables", "charts", "movers")),
+                          ("more", ("brief", "highlights", "crafts", "patterns", "capital", "pipeline"))):
+            pane = self.panel(key)
+            self.assertIn(f'aria-labelledby="t-{key}"' + ("" if key == "flips" else " hidden"), pane)
+            for sec in secs:
+                self.assertIn(f'id="{sec}"', pane, (key, sec))
+        for needle in ('TAB_KEY = "fahd_tab_v1"', 'addEventListener("hashchange", fromHash)', 'k = e.key, n = k === "ArrowRight" ? i + 1'):
+            self.assertIn(needle, bd.JS)
+        self.assertNotIn('class="quicknav"', p)  # the 17 jump pills are replaced by the tabs
+        self.assertNotIn('class="kpis"', p)
 
     def test_inline_scripts_and_size(self):
         scripts = re.findall(r"<script>(.*?)</script>", self.page, re.S)
@@ -370,6 +449,18 @@ out.pill = await ev('(() => { document.querySelector(\'#budget-bar button[data-b
 await ev('document.getElementById("full-ah").scrollIntoView()'); await sleep(600);
 out.fah = await ev('document.querySelectorAll("#fah-table tbody tr").length');
 out.drawer = await ev('(async () => { document.querySelector("#fah-table .dr-open").click(); await new Promise(r => setTimeout(r, 900)); const d = document.getElementById("drawer"); const o = {open: !d.hidden, svg: !!d.querySelector(".dr-chart svg"), grid: d.querySelectorAll(".dr-grid > div").length}; document.dispatchEvent(new KeyboardEvent("keydown", {key: "Escape", bubbles: true})); o.closed = d.hidden; return o; })()');
+out.tabs = await ev(`(async () => { const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const before = {fetched: performance.getEntriesByType("resource").some(e => /tab_data\\.json/.test(e.name)), cycles: document.querySelectorAll("#cycle-table tbody tr").length};
+  const t = document.getElementById("t-traps"); t.focus(); t.dispatchEvent(new KeyboardEvent("keydown", {key: "ArrowRight", bubbles: true}));
+  t.dispatchEvent(new KeyboardEvent("keydown", {key: "ArrowRight", bubbles: true}));
+  const st = document.getElementById("t-stats"), sel = st.getAttribute("aria-selected"), focus = document.activeElement.id;
+  document.getElementById("cycles").scrollIntoView(); await sleep(1500);
+  return {before: before, sel: sel, focus: focus, hidden: document.getElementById("stats").hidden, flipsHidden: document.getElementById("flips").hidden,
+    cycles: document.querySelectorAll("#cycle-table tbody tr").length, hash: location.hash, saved: localStorage.getItem("fahd_tab_v1")}; })()`);
+await send("Page.reload"); await sleep(1500);
+out.restored = await ev('document.getElementById("t-stats").getAttribute("aria-selected")');
+await send("Page.navigate", {url: process.argv[2] + "#trap-shield"}); await sleep(1500);
+out.deep = await ev('({traps: document.getElementById("traps").hidden, sel: document.getElementById("t-traps").getAttribute("aria-selected")})');
 out.errors = errors;
 console.log(JSON.stringify(out));
 ws.close(); chrome.kill(); process.exit(0);
@@ -381,12 +472,14 @@ ws.close(); chrome.kill(); process.exit(0);
 class TestHeadlessChrome(unittest.TestCase):
     def test_page_loads_without_js_errors_and_drawer_works(self):
         d, a, sc, hist = real_inputs()
-        page, drawer = bd.build_page(d, a, sc, hist)
+        tab: dict = {}
+        page, drawer = bd.build_page(d, a, sc, hist, tab_data_out=tab)  # as main() builds it: Stats / More data in a side file
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
             (tmp / "index.html").write_text(page, encoding="utf-8")
             (tmp / "data").mkdir()
             (tmp / "data" / bd.DRAWER_HISTORY_NAME).write_text(json.dumps(drawer), encoding="utf-8")
+            (tmp / "data" / bd.TAB_DATA_NAME).write_text(tab["json"], encoding="utf-8")
             (tmp / "cdp.js").write_text(CDP, encoding="utf-8")
             handler = functools.partial(QuietHandler, directory=str(tmp))
             srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
@@ -402,12 +495,19 @@ class TestHeadlessChrome(unittest.TestCase):
         o = json.loads(r.stdout.strip().splitlines()[-1])
         self.assertEqual(o["errors"], [])
         self.assertEqual(o["early"], {"fah": 1, "chart": "undefined"})  # lazy: placeholder row, no Chart.js yet
-        self.assertEqual(o["pill"], ["≤ 50g", "50"])
+        self.assertEqual(o["pill"], ["50g", "50"])  # the Bankroll pills
         self.assertGreater(o["fah"], 1)
         self.assertEqual(o["drawer"]["open"], True)
         self.assertTrue(o["drawer"]["svg"])
         self.assertGreater(o["drawer"]["grid"], 10)
         self.assertTrue(o["drawer"]["closed"])
+        tb = o["tabs"]
+        self.assertEqual(tb["before"], {"fetched": False, "cycles": 1}, "Stats data is not fetched until the tab is used")
+        self.assertEqual((tb["sel"], tb["focus"], tb["hidden"], tb["flipsHidden"]), ("true", "t-stats", False, True))  # arrow keys
+        self.assertGreater(tb["cycles"], 1)  # rendered from data/tab_data.json
+        self.assertEqual((tb["hash"], tb["saved"]), ("#stats", "stats"))
+        self.assertEqual(o["restored"], "true", "the open tab is remembered")
+        self.assertEqual(o["deep"], {"traps": False, "sel": "true"}, "#section deep links open their tab")
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):

@@ -126,30 +126,34 @@
             run: inRange(bs.run || [], from), last: last, from: from, full: f};
   }
 
-  function stat(label, value) { return "<div><dt>" + esc(label) + "</dt><dd>" + value + "</dd></div>"; }
+  function stat(label, main, detail, tip) {
+    // short key, the main value first (big), secondary detail muted
+    return "<div><dt>" + esc(label) + '</dt><dd' + (tip ? ' title="' + esc(tip) + '"' : "") + '><span class="st-v">' + main + "</span>" +
+      (detail ? '<span class="st-d">' + detail + "</span>" : "") + "</dd></div>";
+  }
 
   function statsHTML(t) {
     if (!t) return '<p class="muted small">Long-run trend stats: not computed for this item yet.</p>';
     var rows = [], thin = t.thin ? ' <span class="badge warning">thin: ' + esc(t.days) + " days (&lt; 14)</span>" : "";
-    rows.push(stat("Since launch", esc(t.days) + " days of Forever AH data (" + esc(t.first) + " → " + esc(t.last) + ")" + thin));
-    rows.push(stat("Change", "7d " + pct(t.c7) + " · 14d " + pct(t.c14) + " · 30d " + pct(t.c30) + " · all " + pct(t.call) +
-      (isNum(t.s30) ? ' <span class="muted">· 30d slope ' + pct(t.s30) + "/day (R² " + t.r2.toFixed(2) + ")</span>" : "")));
-    rows.push(stat("Now vs range", "<b>" + gold(t.now) + "</b> at p" + (isNum(t.pctl) ? t.pctl.toFixed(0) : "—") + " of its daily prices · min " +
-      gold(t.min) + " (" + pct(t.vs_min) + ") · median " + gold(t.med) + " (" + pct(t.vs_med) + ") · max " + gold(t.max) + " (" + pct(t.vs_max) + ")"));
-    rows.push(stat("Volatility / band", (isNum(t.vol) ? t.vol.toFixed(1) + "%/day (robust)" : "—") +
-      (t.band ? " · 30d normal band " + gold(t.band[0]) + " – " + gold(t.band[1]) : "")));
-    rows.push(stat("Weekday (UTC)", t.wd ? "cheapest <b>" + esc(t.wd.cheap) + "</b>, dearest <b>" + esc(t.wd.dear) + "</b> (spread " + pct(t.wd.spread).replace("+", "") +
-      ", " + esc(t.wd.weeks) + " weeks)" : '<span class="muted">' + esc(t.wd_note || "no reliable pattern") + "</span>"));
-    rows.push(stat("Supply (7d vs prior 21d)", "quantity " + pct(t.q7) + " · listings " + pct(t.n7)));
+    rows.push(stat("Since launch", esc(t.days) + " days" + thin, "Forever AH data " + esc(t.first) + " → " + esc(t.last)));
+    rows.push(stat("Change 30d", pct(t.c30), "7d " + pct(t.c7) + " · 14d " + pct(t.c14) + " · all " + pct(t.call) +
+      (isNum(t.s30) ? " · slope " + pct(t.s30) + "/day (R² " + t.r2.toFixed(2) + ")" : "")));
+    rows.push(stat("Now", gold(t.now), "p" + (isNum(t.pctl) ? t.pctl.toFixed(0) : "—") + " of its daily prices · min " + gold(t.min) + " · median " +
+      gold(t.med) + " · max " + gold(t.max), "Now vs min " + pct(t.vs_min) + " · vs median " + pct(t.vs_med) + " · vs max " + pct(t.vs_max)));
+    rows.push(stat("Volatility", isNum(t.vol) ? t.vol.toFixed(1) + "%/day" : "—",
+      "robust" + (t.band ? " · 30d normal band " + gold(t.band[0]) + " – " + gold(t.band[1]) : "")));
+    rows.push(stat("Weekday (UTC)", t.wd ? "cheapest <b>" + esc(t.wd.cheap) + "</b>, dearest <b>" + esc(t.wd.dear) + "</b>" : '<span class="muted">' + esc(t.wd_note || "no reliable pattern") + "</span>",
+      t.wd ? "spread " + pct(t.wd.spread).replace("+", "") + " · " + esc(t.wd.weeks) + " weeks" : ""));
+    rows.push(stat("Supply 7d", "qty " + pct(t.q7), "listings " + pct(t.n7) + " · vs prior 21d"));
     var ev = [];
     if (t.crash) ev.push("crash " + pct(t.crash.pct) + " on " + esc(t.crash.d) + (t.crash.rec ? " (recovered)" : " (not recovered)"));
     if (t.shift) ev.push("regime shift " + pct(t.shift.pct) + " on " + esc(t.shift.d) + " (" + gold(t.shift.before) + " → " + gold(t.shift.after) + ")");
-    rows.push(stat("Crash / regime shift", ev.length ? ev.join(" · ") : '<span class="muted">none detected</span>'));
+    rows.push(stat("Shocks", ev.length ? ev.length + (ev.length > 1 ? " events" : " event") : '<span class="muted">none detected</span>', ev.length ? ev.join(" · ") : "crash / regime shift"));
     var v = t.flag === "structural_downtrend" ? '<span class="badge critical">✕ Structural downtrend — not a dip</span>'
       : t.flag === "downtrend" ? '<span class="badge warning">⚠ Long-run downtrend</span>'
       : t.cheap ? '<span class="badge good">✓ Cheap vs since-launch range</span>' : '<span class="muted">' + esc(t.trend || "") + "</span>";
     rows.push(stat("Long-run verdict", v));
-    return '<dl class="ev-grid dr-grid">' + rows.join("") + "</dl>";
+    return '<dl class="ev-grid dr-grid st-grid">' + rows.join("") + "</dl>";
   }
 
   function chart(id, s, r, width, extraRefs, range) {

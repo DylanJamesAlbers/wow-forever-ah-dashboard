@@ -132,6 +132,8 @@ const ev = async x => (await send("Runtime.evaluate", {expression: x, awaitPromi
 await send("Runtime.enable"); await send("Page.enable");
 await send("Page.navigate", {url: process.argv[2]});
 await sleep(1500);
+await ev('document.getElementById("t-traps").click()');  // the audit lives in the Traps tab
+await sleep(200);
 const out = {};
 const open = 'document.getElementById("drawer").hidden === false';
 const close = 'document.dispatchEvent(new KeyboardEvent("keydown", {key: "Escape", bubbles: true}))';
@@ -448,6 +450,14 @@ class TestCooldownCraftsAreNotFlips(unittest.TestCase):
         self.assertEqual(d["cooldown_margins"], raw_d["cooldown_margins"])
         self.assertTrue(any(c.get("category") == "cooldown" for c in sc["calls"]))
 
+    def test_verify_flags_cooldown_plan_cards_and_overnight_picks(self):
+        page = ('<section id="plays" class="plan"><article class="action cat-flip" data-iid="1" data-name="x"><div></div>'
+                '<h3 class="q1">Transmute: Arcanite</h3></article></section>'
+                '<section id="overnight"><tr class="has-ev" data-iid="12360" data-name="Transmute: Undeath to Water" data-cost="5"></tr></section>')
+        probs = verify.cooldown_pick_problems(page)
+        self.assertEqual([p.split(":")[0] for p in probs], ["overnight pick", "play"])
+        self.assertEqual(verify.cooldown_pick_problems(page.replace("Transmute: Arcanite", "Fused Wiring").replace("Transmute: Undeath to Water", "Runecloth")), [])
+
     def test_verify_flags_a_cooldown_hero(self):
         page = '<p class="hero-top" id="hero-h">Mooncloth 95h CD (32.30g)</p><section id="plays"><article class="action cat-cooldown"><div></div><h3>Transmute: Arcanite</h3></article></section>'
         self.assertEqual(len(verify.cooldown_pick_problems(page)), 2)
@@ -538,11 +548,12 @@ class TestDataGate(unittest.TestCase):
     def test_headline_picks_render_their_evidence(self):
         d, a, sc, hist = real_pipeline()
         page, _ = bd.build_page(d, a, sc, hist)
-        hero = re.search(r'<section class="hero".*?</section>', page, re.S).group(0)
+        brief = re.search(r'<section id="brief".*?</section>', page, re.S).group(0)
         plays = re.search(r'<section id="plays".*?</section>', page, re.S).group(0)
         on = re.search(r'<section id="overnight".*?</section>', page, re.S).group(0)
-        self.assertIn('class="pf-ev"', hero)
-        self.assertEqual(plays.count("<dt>Data</dt>"), sum(1 for x in a["top_actions"] if x.get("ev")))
+        self.assertIn('class="pf-ev"', brief)
+        # every Tonight's-plan card carries its data-gate evidence
+        self.assertEqual(plays.count('class="pf-ev"'), sum(1 for x in a["top_actions"] if x.get("ev")))
         self.assertEqual(on.count('class="pf-ev"'), on.count('<tr class="has-ev"'))
         self.assertRegex(on, r"Pure flips only — screener picks held back: \d+ ")
         for x in a["top_actions"] + a["flip_candidates"] + a["overnight_buy_before_bed"]:
@@ -583,25 +594,23 @@ def brief() -> dict:
 
 
 class TestReviewFollowups(unittest.TestCase):
-    def test_kpi_strip_has_no_cooldown_tiles(self):
+    def test_plan_gate_line_has_no_cooldown_numbers(self):
+        # the old KPI strip (cooldown margin tiles, flask profit) is gone: the plan shows only the pure-flip pick count
         d = {"cooldown_margins": {k: dict(v, series=[{"net": 300000}, {"net": 323013}], formula="round(x) - y") for k, v in CDS.items()},
              "crafting": {"alchemy": [{"recipe_name": "Flask of the Titans", "profit": 20000, "unit_value": 40000, "cost": 20000, "sold_per_day": 12}]},
              "overnight_candidates": {"stats": {"data_gate": {"volume": 3}}, "candidates": [{"item_name": "Fused Wiring"}, {"item_name": "x", "fits_overnight_budget": False}]}}
         a = {"top_actions": [{"title": "Flip A", "ev": {"n": 9}}, dict(pf.HOLD_ACTION)], "flip_candidates": [{"item": "B"}],
              "pure_flip": {"removed": {"cooldown": 2}}}
-        html = bd.render_kpis(d, {"summary": {"win_rate_pct": 70.0}}, a)
+        html = bd.render_plan_gate(d, a)
         text = re.sub(r"<[^>]+>", " ", html)
         self.assertFalse(pf.mentions_cooldown(text), text)
         self.assertNotIn("CD Net Profit", html)
         self.assertNotIn("Mooncloth", html)
-        self.assertIn("Pure-Flip Picks", html)
-        self.assertIn('<p class="kpi-value pos">3</p>', html)  # 1 gated play + 1 flip + 1 fitted overnight pick (hold excluded)
+        self.assertNotIn("Flask", html)
+        self.assertIn('<b class="pos">3</b> pure-flip picks', html)  # 1 gated play + 1 flip + 1 fitted overnight pick (hold excluded)
         self.assertIn("1 plays · 1 flips · 1 overnight", html)
         self.assertIn("5 held back by the data gate", html)  # 3 screener + 2 brief
-        self.assertIn("Top Flask Net Profit", html)
-        self.assertIn("Scan &amp; Scorecard", html)
-        self.assertEqual(html.count('<div class="kpi'), 3)
-        self.assertIn('<p class="kpi-value muted">0</p>', bd.render_kpis({}, {}, {}))
+        self.assertIn('<b class="muted">0</b> pure-flip picks', bd.render_plan_gate({}, {}))
 
     def test_pattern_calls_lose_cooldown_advice_but_keep_observed_signal(self):
         a = brief()
@@ -622,7 +631,7 @@ class TestReviewFollowups(unittest.TestCase):
         self.assertEqual(calls["Essence of Air"]["action"], "Buy <=0.39g, relist 0.46g AM.")
         for c in out["pattern_calls"]:
             self.assertFalse(pf.mentions_cooldown(c["signal"]) or pf.mentions_cooldown(c["action"]), c)
-        html = bd.render_patterns_flips(out, brief_latest())
+        html = bd.render_patterns(out) + bd.render_flip_list(out, brief_latest())
         self.assertNotIn("Mooncloth", html)
         self.assertEqual(html.count("<b>Action:</b>"), 2)  # an emptied action renders no "Action:" line
         self.assertEqual(json.dumps(pf.apply(copy.deepcopy(out), brief_latest()), sort_keys=True), json.dumps(out, sort_keys=True))
@@ -732,9 +741,10 @@ class TestReviewFollowups(unittest.TestCase):
         d, a, sc, hist = real_pipeline()
         page, _ = bd.build_page(d, a, sc, hist)
         self.assertEqual(verify.cooldown_pick_problems(page), [])
-        kpis = re.search(r'<section class="kpis".*?</section>', page, re.S).group(0)
-        self.assertIn("Pure-Flip Picks", kpis)
-        self.assertNotIn("CD Net Profit", kpis)
+        plan = re.search(r'<section id="plays".*?</section>', page, re.S).group(0)
+        self.assertIn("pure-flip picks", plan)
+        self.assertNotIn("CD Net Profit", plan)
+        self.assertFalse(pf.mentions_cooldown(re.sub(r"<[^>]+>", " ", plan)))
         # cooldown data stays: the compact side note and the margin chart
         self.assertIn("Cooldown crafts</b> (side note", page)
         self.assertIn("Net CD Margin", page)

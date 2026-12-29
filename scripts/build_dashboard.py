@@ -50,6 +50,10 @@ BUILD_MARKER_PATH = ROOT / "data" / "build.json"
 BACKTEST_PATH = ROOT / "data" / "backtest.json"
 # Drawer price series live next to build.json and are fetched on the first drawer open (keeps index.html lean)
 DRAWER_HISTORY_NAME = "drawer_history.json"
+# Stats / More tab data (charts, crafts, cycle metrics, movers): written next to build.json and fetched on the first
+# Stats / More render or Ask AI question, so the first paint ships only the plan, the flips and the traps
+TAB_DATA_NAME = "tab_data.json"
+TAB_DATA_KEYS = ("cpd", "cd", "trend", "crafts", "rn", "movers", "cycles")
 # Wave 6: CT weekday x hour aggregates written by fetch_ah_data (lazily loaded on the first drawer open)
 HEATMAP_PATH = ROOT / "data" / "hourly_heatmap.json"
 ASK_AI_PATH = ROOT / "ask_ai.js"  # hand-written Ask AI panel, lazy-loaded by the page; read (hashed) here, never written
@@ -72,14 +76,6 @@ TREND_CHART = [
     "flask_natural_precision",
 ]
 
-CATEGORY_ICON = {
-    "cooldown": "⏱",
-    "craft": "⚗",
-    "flip": "⇄",
-    "shuffle": "♻",
-    "timing": "◷",
-    "farm": "⛏",
-}
 MARKET_CAT_LABEL = {
     "consumables": "Consumables",
     "enchanting": "Enchanting",
@@ -206,7 +202,9 @@ def render_source_badge(d: dict) -> str:
     )
 
 
-def render_header(d: dict, a: dict) -> str:
+def render_pipeline(d: dict, a: dict) -> str:
+    """Data & pipeline block (More tab): snapshot times, data source mode, Gemini pipeline, fetch/run durations and the
+    Full-AH scan coverage that used to fill the header and the scanner's stat tiles."""
     status = (a.get("status") or "fallback").lower()
     label = {"live": "Live", "cached": "Cached", "fallback": "Fallback"}.get(status, status.title())
     cls = {"live": "good", "cached": "warning", "fallback": "serious"}.get(status, "neutral")
@@ -224,17 +222,14 @@ def render_header(d: dict, a: dict) -> str:
     hourly_n = scan.get("hourly_history_items_count") or 0
     dur = scan.get("fetch_duration_s")
     extra = f"{hourly_n} hourly" if hourly_n else "daily"
-    dur_txt = f" · {dur:.0f}s" if isinstance(dur, (int, float)) else ""
     scan_badge = render_source_badge(d)
     if hist_n:
-        scan_badge += f'<div class="engine small">{hist_n} cycle histories ({extra}){dur_txt}</div>'
-    elif isinstance(fah, dict) and fah.get("enabled"):
-        scan_badge += f'<div class="engine small">{dur_txt.lstrip(" · ")}</div>' if dur_txt else ""
+        scan_badge += f'<div class="engine">{hist_n} cycle histories ({extra})</div>'
 
     if a.get("analysis_mode") == "single_pass_audit" and status == "live":
         model_html = (
             f'<span class="badge good" title="Brief generated {esc(brief_time)}">● {esc(label)} · Screen + Audit</span> '
-            f'<div class="engine small">Model: {esc(engine)}'
+            f'<div class="engine">Model: {esc(engine)}'
             f'{f" · {screened} screened, {rejected} rejected" if screened else ""}</div>'
         )
     elif p1 or p2:
@@ -242,12 +237,42 @@ def render_header(d: dict, a: dict) -> str:
         tp_lbl = "2-Pass Audit" if two_pass else "Single-Pass"
         model_html = (
             f'<span class="badge {tp_cls}" title="Brief generated {esc(brief_time)}">● {esc(label)} · {tp_lbl}</span> '
-            f'<div class="engine small">P1: {esc(p1 or "—")} → P2: {esc(p2 or "—")}'
+            f'<div class="engine">P1: {esc(p1 or "—")} → P2: {esc(p2 or "—")}'
             f'{f" · {screened} screened, {rejected} rejected" if screened else ""}</div>'
         )
     else:
         model_html = f'<span class="badge {cls}" title="Brief generated {esc(brief_time)}">● {esc(label)}</span> <span class="engine">{esc(engine)}</span>'
+    dur_txt = f"{dur:.0f}s" if isinstance(dur, (int, float)) else "—"
+    rows = [
+        ("Last Updated", esc(d.get("generated_at_ct") or "—")),
+        ("AH Snapshot", esc(d.get("as_of_ct") or d.get("as_of") or "—")),
+        ("Data Source Mode", scan_badge),
+        ("Gemini Pipeline", model_html + f'<div class="engine">Brief {esc(brief_time)}</div>'),
+        ("Scan timing", f'<span title="Data fetch duration for the last scan">Fetch <b>{esc(dur_txt)}</b></span> '
+                        '<span id="scan-lastrun" hidden title="Total GitHub Actions run duration of the last completed scan">· Last run <b id="scan-lastrun-dur">—</b></span>'),
+    ]
+    if isinstance(fah, dict) and fah.get("enabled"):
+        counts = fah.get("opportunity_counts") or {}
+        rows.append(("Full-AH coverage", (
+            f"{int(fah.get('total_unique_items') or 0):,} unique items · {int(fah.get('total_live_auctions') or 0):,} live auctions · "
+            f"{int(fah.get('total_units_listed') or 0):,} units · {int(fah.get('regular_auctions') or 0):,} regular / "
+            f"{int(fah.get('commodity_auctions') or 0):,} commodity · {int(fah.get('history_days_count') or 0)}d / 30d history")))
+        rows.append(("Full-AH signals", (
+            f"{counts.get('underpriced_snipes', 0)} snipes · {counts.get('thin_supply_resets', 0)} resets · "
+            f"{counts.get('high_velocity_flips', 0)} liquid flips · {counts.get('buyout_wall_traps', 0)} wall traps")))
+        rows.append(("Battle.net source", esc(
+            f"Ruleset {fah.get('ruleset_id')} ({fah.get('ruleset_name')}) · House {fah.get('house_id')} ({fah.get('house_name')}) · "
+            f"Last-Modified: {fah.get('last_modified') or 'n/a'} · Catalog: {int(fah.get('catalog_items_count') or 0):,} items")))
+    dl = "".join(f"<div><dt>{esc(k)}</dt><dd>{v}</dd></div>" for k, v in rows)
+    return f"""
+<section id="pipeline" aria-labelledby="pipeline-h">
+  <div class="sec-head"><h2 id="pipeline-h">Data &amp; pipeline</h2><p>Hybrid Battle.net 100% Full-AH + Forever AH scan · Gemini screen + adversarial audit · self-grading scorecard.</p></div>
+  <div class="card"><dl class="kv">{dl}</dl></div>
+</section>"""
 
+
+def render_header(d: dict, a: dict | None = None) -> str:
+    """Slim sticky top bar: brand, data freshness + next scheduled scan, Run Scan Now and the settings gear."""
     stale = d.get("stale_sections") or []
     stale_html = (
         f'<p class="stale">⚠ Some endpoints were unavailable this run; reused previous data for: {esc(", ".join(stale))}</p>'
@@ -256,21 +281,14 @@ def render_header(d: dict, a: dict) -> str:
     )
     return f"""
 <header class="top">
+ <div class="top-in">
   <div class="brand">
     <div class="coin" aria-hidden="true">g</div>
-    <div>
-      <h1>WoW: Forever Gold Dashboard <span class="vpill">v3</span> <span class="realm">· US PvE Alliance (us-111)</span></h1>
-      <p class="tag">Hybrid Battle.net 100% Full-AH + Forever AH · screen + adversarial-audit AI strategy · 14–30d cycle timing · self-grading scorecard</p>
-    </div>
+    <h1><span class="sr">WoW: </span>Forever AH <span class="realm">US PvE Alliance · us-111</span></h1>
   </div>
-  <dl class="meta">
-    <div><dt>Last Updated</dt><dd>{esc(d.get("generated_at_ct") or "—")}</dd></div>
-    <div><dt>AH Snapshot</dt><dd>{esc(d.get("as_of_ct") or d.get("as_of") or "—")}</dd></div>
-    <div><dt>Data Source Mode</dt><dd>{scan_badge}</dd></div>
-    <div><dt>Gemini Pipeline</dt><dd>{model_html}</dd></div>
-  </dl>
   {render_scan_bar(d)}
   {stale_html}
+ </div>
 </header>"""
 
 
@@ -284,18 +302,32 @@ def ct_label(s) -> str:
     return re.sub(r"\s+C[SD]T$", " CT", str(s or "").strip()) or "—"
 
 
+def scan_schedule() -> str:
+    """UTC "h:m" times of the scheduled update-ah.yml runs (read-only parse of the workflow's simple cron lines), for the
+    top bar's next-scan time; "" when the file or a parsable schedule is missing."""
+    try:
+        text = (ROOT / ".github" / "workflows" / GH_WORKFLOW).read_text(encoding="utf-8")
+    except OSError:
+        return ""
+    out = set()
+    for cron in re.findall(r'cron:\s*["\']([^"\']+)["\']', text):
+        f = cron.split()
+        if len(f) == 5 and f[2:] == ["*", "*", "*"] and re.fullmatch(r"\d+(,\d+)*", f[0]) and re.fullmatch(r"\d+(,\d+)*", f[1]):
+            out |= {(int(h), int(m)) for h in f[1].split(",") for m in f[0].split(",") if int(h) < 24 and int(m) < 60}
+    return ",".join(f"{h}:{m}" for h, m in sorted(out))
+
+
 def render_scan_bar(d: dict) -> str:
-    scan = d.get("market_scan_stats") or {}
-    dur = scan.get("fetch_duration_s")
-    dur_txt = f"{dur:.0f}s" if isinstance(dur, (int, float)) else "—"
     gen = build_marker(d)
+    cron = scan_schedule()
+    nxt = (f'<span id="scan-next-w" hidden title="Next scheduled scan (GitHub may start it a few minutes late)">Next <b id="scan-next" data-cron="{esc(cron)}">—</b></span>'
+           if cron else "")
     return f"""
   <div class="scanbar" id="scanbar">
     <div class="fresh" aria-label="Data freshness">
-      <span>Last scan <b><time id="scan-last" datetime="{esc(gen)}">{esc(ct_label(d.get("generated_at_ct")))}</time></b></span>
       <span id="fresh-pill" class="badge neutral" title="Fresh &lt; 8h · Aging &lt; 16h · Stale older">◷ Freshness —</span>
-      <span title="Data fetch duration for the last scan">Fetch <b>{esc(dur_txt)}</b></span>
-      <span id="scan-lastrun" hidden title="Total GitHub Actions run duration of the last completed scan">Last run <b id="scan-lastrun-dur">—</b></span>
+      <span>Last scan <b><time id="scan-last" datetime="{esc(gen)}">{esc(ct_label(d.get("generated_at_ct")))}</time></b></span>
+      {nxt}
     </div>
     <div class="scan-actions">
       <button type="button" class="btn scan-btn" id="scan-run" aria-describedby="scan-status-text">▶ Run Scan Now</button>
@@ -349,53 +381,37 @@ def render_scan_settings() -> str:
 </dialog>"""
 
 
-def render_nav() -> str:
-    return """<nav class="quicknav" aria-label="Jump to section">
-  <a href="#highlights">Highlights</a>
-  <a href="#overnight">Overnight</a>
-  <a href="#my-watchlist">My Watchlist</a>
-  <a href="#flip-tracker">Flip Tracker</a>
-  <a href="#plays">Top Plays</a>
-  <a href="#audit">Audit Traps</a>
-  <a href="#trap-shield">Trap Shield</a>
-  <a href="#full-ah">Full-AH Scanner</a>
-  <a href="#capital">Capital Plan</a>
-  <a href="#cycles">Cycle Timing</a>
-  <a href="#scorecard">Scorecard</a>
-  <a href="#backtest">Backtest</a>
-  <a href="#watchlist">Tracked Watchlist</a>
-  <a href="#opportunity-radar">Opportunity Radar</a>
-  <a href="#charts">Charts</a>
-  <a href="#crafts">Crafts</a>
-  <a href="#movers">Movers</a>
-</nav>"""
-
-
-def render_hero(d: dict, a: dict) -> str:
+def render_verdict(a: dict) -> str:
+    """One calm line under the plan title: Gemini's market sentiment + headline."""
     mv = a.get("market_verdict") or {}
+    if not mv.get("headline"):
+        return ""
     sentiment = (mv.get("sentiment") or "neutral").lower()
     icon, cls = SENTIMENT_META.get(sentiment, SENTIMENT_META["neutral"])
-    cached = f'<p class="cached-note">{esc(a.get("cached_note"))} (brief from {esc(a.get("generated_at_ct"))})</p>' if a.get("cached_note") else ""
-    src_line = render_source_badge(d)
+    return f'<p class="verdict-head"><span class="badge {cls}">{icon} {esc(sentiment.title())}</span><span>{esc(mv.get("headline"))}</span></p>'
+
+
+def render_brief(d: dict, a: dict) -> str:
+    """Gemini brief (More tab): its highest-conviction play line with the data-gate evidence, the market summary and
+    any cached-brief note."""
+    mv = a.get("market_verdict") or {}
+    cached = f'<p class="cached-note small">{esc(a.get("cached_note"))} (brief from {esc(a.get("generated_at_ct"))})</p>' if a.get("cached_note") else ""
     return f"""
-<section class="hero" aria-labelledby="hero-h">
-  <div class="hero-play">
-    <p class="eyebrow">★ Highest-conviction play right now</p>
-    <p class="hero-top" id="hero-h">{esc(mv.get("top_play_now") or "No play available — check back after the next snapshot.")}</p>
+<section id="brief" aria-labelledby="brief-h">
+  <div class="sec-head"><h2 id="brief-h">Gemini brief</h2><p>Screen + adversarial audit of the full market, post-filtered by Trap Shield and the pure-flip data gate.</p></div>
+  <div class="card">
+    <p class="muted small">Highest-conviction play</p>
+    <p class="hero-top">{esc(mv.get("top_play_now") or "No play available — check back after the next snapshot.")}</p>
     {f'<p class="small">{pf_ev(mv.get("ev"))}</p>' if mv.get("ev") else ""}
-    <div class="hero-src">{src_line}</div>
-  </div>
-  <div class="hero-verdict">
-    <div class="verdict-head"><span class="badge {cls}">{icon} {esc(sentiment.title())}</span><h2>{esc(mv.get("headline") or "Market verdict")}</h2></div>
-    <p>{esc(mv.get("summary") or "")}</p>
+    <p class="brief-sum">{esc(mv.get("summary") or "")}</p>
     {cached}
   </div>
 </section>"""
 
 
-def render_kpis(d: dict, sc: dict, a: dict | None = None) -> str:
-    """Pure-flip picks (data-gated, counted from the lists shown below), top flask and scan/scorecard. Cooldown
-    margins are not headline numbers: they live in the Highlights side note and the charts."""
+def render_plan_gate(d: dict, a: dict | None = None) -> str:
+    """Pure-flip pick count under the plan (data-gated, counted from the plan, flip list and overnight picks) and how many
+    the data gate held back. Cooldown margins are never headline numbers: they live in the crafting side note and charts."""
     a = a if isinstance(a, dict) else {}
     oc = d.get("overnight_candidates") if isinstance(d.get("overnight_candidates"), dict) else {}
     acts = [x for x in a.get("top_actions") or [] if isinstance(x, dict) and x.get("ev")]
@@ -404,53 +420,9 @@ def render_kpis(d: dict, sc: dict, a: dict | None = None) -> str:
     on = a_on or [c for c in oc.get("candidates") or [] if isinstance(c, dict) and c.get("fits_overnight_budget") is not False]
     held = sum(pure_flip.removed_total(d, a).values())
     n = len(acts) + len(flips) + len(on)
-    tiles = [
-        f"""<div class="kpi">
-  <p class="kpi-label">Pure-Flip Picks</p>
-  <p class="kpi-value {"pos" if n else "muted"}">{n}</p>
-  <p class="kpi-item">{len(acts)} plays · {len(flips)} flips · {len(on)} overnight</p>
-  <p class="kpi-sub"><span>{held} held back by the data gate</span><span>≥{pure_flip.PF_MIN_DAYS}d history · ≥{pure_flip.PF_MIN_SPD:g} sold/d · ≤ median</span></p>
-</div>"""
-    ]
-
-    alch = (d.get("crafting") or {}).get("alchemy") or []
-    flasks = [r for r in alch if "flask" in (r.get("recipe_name") or "").lower()]
-    best = max(flasks, key=lambda r: r.get("profit") or float("-inf"), default=None)
-    if best:
-        tiles.append(
-            f"""<div class="kpi">
-  <p class="kpi-label">Top Flask Net Profit</p>
-  <p class="kpi-value {tone(best.get("profit"))}">{fmt_gold(best.get("profit"), True)}</p>
-  <p class="kpi-item">{esc(best.get("recipe_name"))}</p>
-  <p class="kpi-sub"><span>Sells {fmt_gold(best.get("unit_value"))} · mats {fmt_gold(best.get("cost"))} · ~{(best.get("sold_per_day") or 0):.0f}/day</span></p>
-</div>"""
-        )
-    else:
-        tiles.append('<div class="kpi"><p class="kpi-label">Top Flask Net Profit</p><p class="kpi-value">—</p></div>')
-
-    # Compact v2 Scorecard / Scan Coverage KPI tile
-    s = (sc.get("summary") or {}) if isinstance(sc, dict) else {}
-    wr = s.get("win_rate_pct")
-    wr_txt = f"{wr:.1f}%" if isinstance(wr, (int, float)) else "Grading…"
-    fah = d.get("full_ah") or {}
-    fah_on = bool(isinstance(fah, dict) and fah.get("enabled"))
-    scan = d.get("market_scan_stats") or {}
-    scanned_n = (
-        int(fah.get("total_unique_items") or 0)
-        if fah_on
-        else (scan.get("total_unique_items_scanned") or len(d.get("expanded_market") or d.get("tracked_items") or []))
-    )
-    scope_lbl = "100% Full-AH" if fah_on else "Forever AH scan"
-    tiles.append(
-        f"""<div class="kpi kpi-accent">
-  <p class="kpi-label">Scan &amp; Scorecard</p>
-  <p class="kpi-value info-txt">{scanned_n:,} <span class="unit">items</span></p>
-  <p class="kpi-item">{esc(scope_lbl)} · Win rate: {esc(wr_txt)}</p>
-  <p class="kpi-sub"><span>{s.get("hits", 0)} hits · {s.get("misses", 0)} misses · {s.get("open_calls", 0)} open</span>
-  <span>{len(d.get("cycle_metrics") or {})} items with cycle metrics</span></p>
-</div>"""
-    )
-    return f'<section class="kpis" aria-label="Key profit numbers">{"".join(tiles)}</section>'
+    return (f'<p class="muted small plan-gate"><b class="{"pos" if n else "muted"}">{n}</b> pure-flip picks '
+            f'({len(acts)} plays · {len(flips)} flips · {len(on)} overnight) · {held} held back by the data gate '
+            f'(≥{pure_flip.PF_MIN_DAYS}d history · ≥{pure_flip.PF_MIN_SPD:g} sold/d · target ≤ median)</p>')
 
 
 def _fmt_g_num(v, signed: bool = False) -> str:
@@ -550,11 +522,47 @@ def _drawer_btn(item_id, name) -> str:
     return f'<button type="button" class="dr-open" data-iid="{item_id}">⤢</button>'
 
 
+ITEM_CATALOG_PATH = ROOT / "data" / "item_catalog.json"
+QUALITY_CLS = {"POOR": "q0", "COMMON": "q1", "UNCOMMON": "q2", "RARE": "q3", "EPIC": "q4", "LEGENDARY": "q5"}
+_CATALOG: dict | None = None
+
+
+def quality_cls(item_id) -> str:
+    """WoW item-quality colour class (q0 poor … q5 legendary) from data/item_catalog.json, "" when unknown."""
+    global _CATALOG
+    if _CATALOG is None:
+        c = load(ITEM_CATALOG_PATH, {}) if ITEM_CATALOG_PATH.exists() else {}
+        _CATALOG = c if isinstance(c, dict) else {}
+    e = _CATALOG.get(str(item_id)) if isinstance(item_id, int) and not isinstance(item_id, bool) else None
+    return QUALITY_CLS.get(str((e or {}).get("quality") or "").upper(), "") if isinstance(e, dict) else ""
+
+
+def money(copper, signed: bool = False) -> str:
+    """fmt_gold with coin-coloured g / s / c units (HTML)."""
+    t = esc(fmt_gold(copper, signed))
+    return re.sub(r"(\d)([gsc])\b", lambda m: f'{m.group(1)}<i class="c{m.group(2)}">{m.group(2)}</i>', t)
+
+
 def pf_ev(ev: dict | None) -> str:
-    """Compact pure-flip data-gate evidence of a headline pick (pure_flip.ev_text): history n / days, sold/day and the
-    observed median its sell target is backed by."""
+    """Pure-flip data-gate evidence of a pick in plain words ('24 scans · 8 days · 645 sold/day · 7d median 2.42g'); the
+    title keeps the compact gate text (pure_flip.ev_text: observations n, days, sold/day, the median the target is backed by)."""
     t = pure_flip.ev_text(ev)
-    return f'<span class="pf-ev" title="Data gate: observations · days · sold/day · median the target is backed by">✓ {esc(t)}</span>' if t else ""
+    if not t:
+        return ""
+    spd = ev.get("spd")
+    words = [f"{ev.get('n', 0)} scans", f"{ev.get('d', 0)} days",
+             ((f"{spd:,.0f}" if spd >= 10 else f"{spd:g}") if isinstance(spd, (int, float)) else "?") + " sold/day"]
+    if ev.get("med"):
+        words.append(f"{ev.get('mw')}d median {trap_filters.g(ev['med'])}")
+    return f'<span class="pf-ev" title="Data gate: {esc(t)}">{esc(" · ".join(words))}</span>'
+
+
+def short_win(s) -> str:
+    """'Tue 9:00 AM-12:00 PM CT' -> 'Tue 9 AM–noon'; 'Now (late night)' -> 'now' (compact plan/overnight time windows)."""
+    t = re.sub(r"\s*\bCT\b", "", str(s or "")).strip()
+    t = re.sub(r"\b12:00 PM\b", "noon", re.sub(r"\b12:00 AM\b", "midnight", t))
+    t = re.sub(r":00(?= [AP]M)", "", t).replace("-", "–")
+    return "now" if t.lower().startswith("now") else t
 
 
 def pf_removed(counts: dict | None, what: str) -> str:
@@ -653,7 +661,7 @@ def _evidence_chips(r: dict) -> list[str]:
     if tg.get("sell") is not None:
         net = tg.get("net")
         chips.append(_chip(
-            f"Buy ≤ <b>{_g(tg.get('buy'))}</b> → Sell <b>{_g(tg.get('sell'))}</b> = <b class=\"{tone(net)}\">{esc(fmt_gold(net, signed=True))}</b>/u net after 5% cut",
+            f"Buy ≤ <b>{_g(tg.get('buy'))}</b> → Sell <b>{_g(tg.get('sell'))}</b><span class=\"ev-tn\"> = <b class=\"{tone(net)}\">{esc(fmt_gold(net, signed=True))}</b>/u net after 5% cut</span>",
             "ev-tgt",
             f"sell = min(7d med, 14d med, now median); buy cap = sell × 0.95 / 1.10 = {fmt_gold(tg.get('buy_cap'))}; ROI {fmt_pct(tg.get('roi_pct'))}",
         ))
@@ -906,19 +914,24 @@ def render_evidence(r: dict | None, stats: dict | None, strategy: str | None = N
 
 BUDGET_PILLS_G = (50, 100, 250, 500, 0)  # 0 = All
 DEFAULT_BUDGET_G = 250  # the player's current gold
+MAIN_TABS = (("flips", "Flips"), ("traps", "Traps"), ("watch", "Watchlist"), ("stats", "Stats"), ("more", "More"))  # (panel id, tab label)
+
+
+BUDGET_HELP = ("Bankroll filter: hides rows whose required buy cost is over budget — per unit (radar, scanner, flips) · "
+               "per suggested qty/lot (overnight max spend, craft mat cost, deal buyout); rows with no known cost always show. "
+               "Plan and overnight quantities are re-sized to the bankroll (≤22% of it per item).")
 
 
 def render_budget_bar() -> str:
     pills = "".join(
         f'<button type="button" role="radio" data-budget="{g}" aria-checked="{"true" if g == DEFAULT_BUDGET_G else "false"}"'
-        f'{" class=\"active\"" if g == DEFAULT_BUDGET_G else ""}>{f"≤ {g}g" if g else "All"}</button>'
+        f'{" class=\"active\"" if g == DEFAULT_BUDGET_G else ""}>{f"{g}g" if g else "All"}</button>'
         for g in BUDGET_PILLS_G
     )
     return f"""<div class="budget-bar" id="budget-bar">
-  <span class="budget-lbl" id="budget-lbl">Budget</span>
-  <div class="seg-toggle" role="radiogroup" aria-labelledby="budget-lbl">{pills}</div>
-  <span class="muted small" title="Rows whose required buy cost exceeds the budget are hidden. Per unit: Opportunity Radar (price), Full-AH Scanner (min buyout), Flip Candidates (buy-below). Per suggested quantity / lot: Overnight (qty × buy max = max spend), Crafting (mat cost of one craft), Live Deals (whole-lot buyout). Rows with no known cost always show.">Hides rows whose required buy cost is over budget · per unit (radar, scanner, flips) · per suggested qty/lot (overnight max spend, craft mat cost, deal buyout) ⓘ</span>
-</div>"""
+      <span class="budget-lbl" id="budget-lbl">Bankroll</span>
+      <div class="seg-toggle" role="radiogroup" aria-labelledby="budget-lbl">{pills}</div>
+    </div>"""
 
 
 def render_drawer() -> str:
@@ -988,6 +1001,21 @@ def render_highlights(d: dict) -> str:
         cd_bits.append(f'{cdn["other"]} more profitable transmute/CD recipes in Craft profits')
     cd_note = (f'<p class="muted small">⏱ <b>Cooldown crafts</b> (side note — not flips, never ranked as picks): {esc(" · ".join(cd_bits))}.</p>'
                if cd_bits else "")
+    return f"""
+<section id="highlights" aria-labelledby="highlights-h">
+  <div class="sec-head"><h2 id="highlights-h">Crafting arbitrage — not flips</h2><p>Alchemy 300 / Tailoring 240 crafting arbitrage from observed data only · net after the 5% AH cut · never ranked as plan picks.</p></div>
+  <div class="card">
+    <p class="muted small">Best net profit per craft (realistic output value × 0.95 − mats bought off the live order book when Trap Shield ran, else Forever AH prices) among outputs selling ≥{highlights.MIN_CRAFT_SOLD_PER_DAY:g}/day; illiquid, unaffordable (&gt;40% of bankroll) or no-margin crafts are filtered, so fewer than 3 can show. Verify you know the recipe at your skill.</p>
+    <div class="budget-note muted small" data-for="hl-craft"></div>
+    <div class="hl-grid" data-budget="hl-craft">{"".join(craft_cards)}</div>
+    {cd_note}
+  </div>
+</section>"""
+
+
+def render_consumables(d: dict) -> str:
+    """Stats tab: Shadow Priest raid-night consumable cycle (observed late-night vs prime-time CT prices)."""
+    q_items = _quant(d).get("items") or {}
     cons = highlights.raid_consumables(q_items)
     c_rows = []
 
@@ -998,7 +1026,7 @@ def render_highlights(d: dict) -> str:
     cycles = d.get("cycle_metrics") or {}
     for c in cons:
         if c["verdict"]:
-            win = (f'<span class="pos">Buy</span> {esc(c["buy_window"])} → <span class="info-txt">sell/use</span> {esc(c["sell_window"])}'
+            win = (f'Buy {esc(c["buy_window"])} → sell/use {esc(c["sell_window"])}'
                    f'<div class="reag">spread {c["spread_pct"]:+.1f}% vs {highlights.CUT_BREAKEVEN_PCT:g}% cut breakeven: {esc(c["verdict"])}</div>')
         else:
             win = f'<span class="ev-na">not enough samples ({c["late_n"]}/{c["prime_n"]})</span>'
@@ -1023,23 +1051,12 @@ def render_highlights(d: dict) -> str:
         if c_rows else '<p class="empty">insufficient data (n=0): none of the caster consumables has observations yet.</p>'
     )
     return f"""
-<section id="highlights" aria-labelledby="highlights-h">
-  <div class="sec-head"><h2 id="highlights-h">Highlights</h2><p>From observed data only · net after the 5% AH cut · ⤢ opens price history &amp; the full math.</p></div>
-  <div class="hl-grid">
-    <div class="card hl-card">
-      <h3 class="card-h">⚗ Alchemy 300 / Tailoring 240 crafting arbitrage</h3>
-      <p class="muted small">Best net profit per craft (realistic output value × 0.95 − mats bought off the live order book when Trap Shield ran, else Forever AH prices) among outputs selling ≥{highlights.MIN_CRAFT_SOLD_PER_DAY:g}/day; illiquid, unaffordable (&gt;40% of bankroll) or no-margin crafts are filtered, so fewer than 3 can show. Verify you know the recipe at your skill.</p>
-      <div class="budget-note muted small" data-for="hl-craft"></div>
-      <div class="hl-split" data-budget="hl-craft">{"".join(craft_cards)}</div>
-      {cd_note}
-    </div>
-    <div class="card hl-card">
-      <h3 class="card-h">☾ Shadow Priest raid-night consumable cycle</h3>
-      <p class="muted small">Caster flasks, elixirs, potions, runes, oils and food: observed late-night vs prime-time CT minimum buyouts with sample counts. Windows are suggested only when both sides have enough samples; a night→prime flip must beat the 5% cut.</p>
-      <div class="budget-note muted small" data-for="hl-cons"></div>
-      <div data-budget="hl-cons">{cons_body}</div>
-      {miss_txt}
-    </div>
+<section id="consumables" aria-labelledby="consumables-h">
+  <div class="sec-head"><h2 id="consumables-h">Shadow Priest raid-night consumable cycle</h2><p>Caster flasks, elixirs, potions, runes, oils and food: observed late-night vs prime-time CT minimum buyouts with sample counts. Windows are suggested only when both sides have enough samples; a night→prime flip must beat the 5% cut.</p></div>
+  <div class="card">
+    <div class="budget-note muted small" data-for="hl-cons"></div>
+    <div data-budget="hl-cons">{cons_body}</div>
+    {miss_txt}
   </div>
 </section>"""
 
@@ -1136,6 +1153,11 @@ def render_overnight(d: dict, a: dict) -> str:
         if len(picks) >= 8:
             break
 
+    # picks already shown as Tonight's-plan cards go last with an "in plan" tag (display order only)
+    in_plan = {str(x.get(k)).lower() for x in a.get("top_actions") or [] if isinstance(x, dict) for k in ("item_id", "item_name") if x.get(k)}
+    def planned(r):
+        return any(str(r.get(k)).lower() in in_plan for k in ("item_id", "item_name", "name") if r.get(k))
+    picks.sort(key=planned)
     if picks:
         total_spend = sum(float(r.get("max_budget_g") or 0) for r in picks if isinstance(r, dict))
         total_net = sum(float(r.get("est_net_profit_g") or 0) for r in picks if isinstance(r, dict))
@@ -1145,61 +1167,56 @@ def render_overnight(d: dict, a: dict) -> str:
                 continue
             name = r.get("item_name") or r.get("name") or "Unknown"
             iid = r.get("item_id")
-            id_tag = f' <span class="muted small">#{esc(iid)}</span>' if isinstance(iid, int) else ""
             conf = str(r.get("confidence") or "medium").lower()
             ci, ccls = CONF_META.get(conf, CONF_META["medium"])
             qty = r.get("suggested_qty")
             qty_txt = f"×{int(qty):,}" if isinstance(qty, (int, float)) else "—"
             budget_txt = _fmt_g_num(r.get("max_budget_g"))
-            sz_html = sizing_html(pick_sizing(r))
-            buy_txt = _fmt_g_num(r.get("buy_max_g"))
-            sell_txt = _fmt_g_num(r.get("relist_target_g"))
+            sz_html = sizing_html(pick_sizing(r), short=True)
             net_val = r.get("est_net_profit_g")
-            net_txt = _fmt_g_num(net_val, signed=True)
             roi_val = r.get("est_net_roi_pct")
-            roi_sub = f'<div class="reag">{fmt_pct(roi_val)} ROI</div>' if isinstance(roi_val, (int, float)) else ""
+            roi_sub = f'<span class="sr"> · {fmt_pct(roi_val)} ROI</span>' if isinstance(roi_val, (int, float)) else ""
             dur = str(r.get("relist_duration") or "12h")
             swin = r.get("best_sell_window_ct") or sell_win
             reason = r.get("reason") or "—"
-            rec_on = quant_lookup(q_on, iid, name)
             dr_id = quant_key(q_on, iid, name) or (iid if isinstance(iid, int) else None)
-            ev_html = render_evidence(rec_on, q_on.get("strategies"), "Overnight", lazy_id=quant_key(q_on, iid, name))
             tr = r.get("trap") if isinstance(r.get("trap"), dict) else (trap_filters.lookup(vi, iid, name) if vi else None)
+            tb = trap_badge(tr) if isinstance(tr, dict) and tr.get("v") in ("warn", "block") else ""
+            tag = '<span class="in-plan">in plan</span>' if planned(r) else ""
+            # long detail (Trap Shield line, data-gate evidence) stays in the row for screen readers / Ask AI; the drawer shows it all
+            detail = f'<div class="sr">{trap_line(tr)}{pf_ev(r.get("ev"))}</div>'
             # Budget filter: an overnight pick needs its whole suggested quantity -> cost = max spend (copper)
             cost_attr = _cost_attr(_g_to_copper(r.get("max_budget_g")))
             rows_html.append(
                 f"""<tr class="has-ev"{_drawer_attrs(dr_id, name)}{cost_attr}>
-  <td data-label="Item"><div class="on-val"><b>{esc(name)}</b>{id_tag}{_drawer_btn(dr_id, name)}<div class="reag"><span class="badge {ccls}">{ci} {esc(conf.title())}</span> {trap_badge(tr)}</div>{trap_line(tr)}{f'<div class="reag">{pf_ev(r.get("ev"))}</div>' if r.get("ev") else ""}</div></td>
-  <td data-label="Buy Max (g)" class="num"{_v(r.get("buy_max_g"))}>{esc(buy_txt)}</td>
-  <td data-label="Target Relist (g)" class="num"{_v(r.get("relist_target_g"))}>{esc(sell_txt)}</td>
-  <td data-label="Qty / Max Spend" class="num"{_v(r.get("max_budget_g"))}><div class="on-val">{sz_html or f'{esc(qty_txt)}<div class="reag">{esc(budget_txt)} max</div>'}</div></td>
-  <td data-label="Est. Net Profit" class="num {tone(net_val)}"{_v(net_val)}><div class="on-val"><b>{esc(net_txt)}</b>{roi_sub}</div></td>
-  <td data-label="Relist Timer" class="num"><span class="prof-tag">{esc(dur)}</span></td>
-  <td data-label="Best Sell Window (CT)" class="small">{esc(swin)}</td>
-  <td data-label="Why / Risk" class="small on-why">{esc(reason)}</td>
-</tr>
-<tr class="ev-row"><td colspan="8" data-label="Evidence">{ev_html}</td></tr>"""
+  <td data-label="Item" class="bb-item"><b class="{quality_cls(iid)}">{esc(name)}</b> <span class="badge {ccls}">{ci} {esc(conf.title())}</span>{tb}{tag}{_drawer_btn(dr_id, name)}{detail}</td>
+  <td data-label="Buy at or under" class="num bb-buy"{_v(r.get("buy_max_g"))}>{money(_g_to_copper(r.get("buy_max_g")))}</td>
+  <td data-label="Relist at" class="num bb-rel"{_v(r.get("relist_target_g"))}>{money(_g_to_copper(r.get("relist_target_g")))}</td>
+  <td data-label="Qty / spend" class="num bb-qty"{_v(r.get("max_budget_g"))}>{sz_html or f'{esc(qty_txt)} ({esc(budget_txt)})'}</td>
+  <td data-label="Net after 5% cut" class="num bb-net {tone(net_val)}"{_v(net_val)}><b>{money(_g_to_copper(net_val), True)}</b>{roi_sub}</td>
+  <td data-label="Sell window" class="bb-win"><span class="on-win">{esc(short_win(swin))}</span><span class="sr"> · relist <span class="on-timer">{esc(dur)}</span></span></td>
+  <td data-label="Why" class="on-why" title="{esc(reason)}">{esc(reason)}</td>
+</tr>"""
             )
         body_html = f"""
+    <div class="tbl-wrap">
+      <table class="data bb sortable static-sort" data-budget="overnight">
+        <thead><tr>
+          <th>Item</th>
+          <th class="num">Buy ≤</th>
+          <th class="num">Relist</th>
+          <th class="num">Qty (spend)</th>
+          <th class="num">Net after cut</th>
+          <th>Sell (CT)</th>
+          <th>Why / risk</th>
+        </tr></thead>
+        <tbody>{"".join(rows_html)}</tbody>
+      </table>
+    </div>
     <div class="on-totals">
       <span>Total max spend: <b>{esc(_fmt_g_num(total_spend))}</b> <span class="muted small">(overnight allocation {esc(_fmt_cap_g(allocation_g))} of {esc(_fmt_cap_g(bankroll))} bankroll)</span></span>
       <span>Total est. net profit (after 5% cut): <b class="{tone(total_net)}">{esc(_fmt_g_num(total_net, signed=True))}</b></span>
       <span class="budget-note muted small" data-for="overnight"></span>
-    </div>
-    <div class="tbl-wrap">
-      <table class="data on-table sortable static-sort" data-budget="overnight">
-        <thead><tr>
-          <th>Item</th>
-          <th class="num">Buy Max (g)</th>
-          <th class="num">Target Relist (g)</th>
-          <th class="num">Qty / Max Spend</th>
-          <th class="num">Est. Net Profit (after 5% cut)</th>
-          <th class="num">Relist Timer</th>
-          <th>Best Sell Window (CT)</th>
-          <th>Why / Risk</th>
-        </tr></thead>
-        <tbody>{"".join(rows_html)}</tbody>
-      </table>
     </div>"""
     else:
         body_html = (
@@ -1209,7 +1226,8 @@ def render_overnight(d: dict, a: dict) -> str:
 
     # screener picks the pure-flip data gate held back (pure_flip.finalize), with the first few names
     names = ", ".join(str(x.get("item_name")) for x in (oc.get("data_gated") or [])[:6] if isinstance(x, dict))
-    traps_html = pf_removed(oc_stats.get("data_gate"), "screener picks").replace(".</p>", f" ({esc(names)}).</p>" if names else ".</p>")
+    more_html = pf_removed(oc_stats.get("data_gate"), "screener picks").replace('class="muted small"', 'class="muted small on-held"').replace(
+        ".</p>", f" ({esc(names)}).</p>" if names else ".</p>")
     if traps:
         t_items = []
         for t in traps:
@@ -1219,24 +1237,21 @@ def render_overnight(d: dict, a: dict) -> str:
                 f'<li><b>{esc(t.get("item_name") or t.get("name"))}</b>: {esc(t.get("reason") or t.get("flag") or "excluded")}</li>'
             )
         if t_items:
-            traps_html += f'<div class="on-traps"><h4>⚠ Screened-Out Overnight Traps</h4><ul>{"".join(t_items)}</ul></div>'
+            more_html += f'<div class="on-traps"><h4>⚠ Screened-out overnight traps</h4><ul>{"".join(t_items)}</ul></div>'
+    if more_html:
+        more_html = f'<details class="on-more"><summary>Held back by the data gate &amp; screened-out traps</summary>{more_html}</details>'
 
     return f"""
-<section id="overnight" aria-labelledby="overnight-h">
-  <div class="sec-head">
-    <h2 id="overnight-h">Overnight Buy-Before-Bed (Central Time)</h2>
-    <p>Late-night dips sized for a ~{esc(_fmt_cap_g(bankroll))} bankroll · relist into morning/prime or Tue 9:00 AM CT reset after 5% AH cut.</p>
+<section id="overnight" class="on-card" aria-labelledby="overnight-h">
+  <div class="sec-head"><h2 id="overnight-h">Buy before bed</h2><span class="on-src"><span class="badge {badge_cls}">● {esc(badge_txt)}</span></span></div>
+  <div class="on-meta">
+    <div title="{esc(buy_win)}"><span class="on-lbl">Buy window</span><b>{esc(short_win(buy_win))}</b></div>
+    <div title="{esc(sell_win)}"><span class="on-lbl">Next sell window</span><b>{esc(short_win(sell_win))}</b></div>
+    <div><span class="on-lbl">Sized for</span><b>~{esc(_fmt_cap_g(bankroll))} bankroll</b></div>
+    <div class="sr"><span class="on-lbl">Snapshot (CT)</span><b>{esc(as_of)}</b></div>
   </div>
-  <div class="card on-card">
-    <div class="on-meta">
-      <div><span class="on-lbl">Snapshot (CT)</span><b>{esc(as_of)}</b></div>
-      <div><span class="on-lbl">Buy Window</span><b>{esc(buy_win)}</b></div>
-      <div><span class="on-lbl">Next Sell Window</span><b>{esc(sell_win)}</b></div>
-      <div class="on-src"><span class="badge {badge_cls}">● {esc(badge_txt)}</span></div>
-    </div>
-    {body_html}
-    {traps_html}
-  </div>
+  {body_html}
+  {more_html}
 </section>"""
 
 
@@ -1244,7 +1259,7 @@ def render_my_watchlist() -> str:
     """Personal watchlist shell: the page JS fills it from this browser's localStorage (never sent anywhere)."""
     return """
 <section id="my-watchlist" aria-labelledby="mywl-h">
-  <div class="sec-head"><h2 id="mywl-h">☆ My Watchlist</h2><p>Your own starred items, saved only in this browser. Star (☆) any item row, card or the item drawer. Prices and targets come from this snapshot; net is after the 5% AH cut.</p></div>
+  <div class="sec-head"><h2 id="mywl-h">My Watchlist</h2><p>Your own starred items, saved only in this browser. Star (☆) any item row, card or the item drawer. Prices and targets come from this snapshot; net is after the 5% AH cut.</p></div>
   <div class="card">
     <p class="notice" id="mywl-note" role="status" hidden></p>
     <div id="mywl-body"><p class="empty">Enable JavaScript to use My Watchlist.</p></div>
@@ -1274,134 +1289,182 @@ def render_flip_tracker() -> str:
 </section>"""
 
 
-def render_actions(a: dict, d: dict | None = None) -> str:
-    vi = trap_filters.verdict_index(d) if isinstance((d or {}).get("trap_shield"), dict) else None
-    cards = []
-    for i, x in enumerate(a.get("top_actions") or [], 1):
-        cat = (x.get("category") or "craft").lower()
-        conf = (x.get("confidence") or "").lower()
-        conf_badge = ""
-        if conf in CONF_META:
-            ci, ccls = CONF_META[conf]
-            conf_badge = f'<span class="badge {ccls}">{ci} {esc(conf.title())}</span>'
-        max_buy = x.get("max_buy") or x.get("buy_target") or "—"
-        target_sell = x.get("target_sell") or x.get("sell_target") or "—"
-        buy_win = x.get("buy_window") or ""
-        sell_win = x.get("sell_window") or x.get("posting_window") or "—"
-        hold = x.get("hold_time") or ""
-        win_extra = f'<div><dt>Buy window</dt><dd>{esc(buy_win)}</dd></div>' if buy_win else ""
-        hold_extra = f'<div><dt>Hold time</dt><dd>{esc(hold)}</dd></div>' if hold else ""
-        sz = sizing_html(x.get("sizing"))
-        if sz:
-            hold_extra += f'<div><dt>Size</dt><dd>{sz}</dd></div>'
-        if x.get("trap_capped") and x.get("paper_target_sell"):
-            target_sell = f"{target_sell} (capped from {x['paper_target_sell']})"
-        tr = trap_filters.lookup(vi, x.get("item_id"), x.get("item_name")) if vi else None
-        if x.get("ev"):
-            hold_extra += f'<div><dt>Data</dt><dd>{pf_ev(x["ev"])}</dd></div>'
-        cards.append(
-            f"""<article class="action cat-{esc(cat)}">
-  <div class="action-top">
-    <span class="rank">#{i}</span>
-    <span class="action-badges">{trap_badge(tr)}{conf_badge}<span class="cat">{CATEGORY_ICON.get(cat, "•")} {esc(cat.title())}</span></span>
-  </div>
-  <h3>{esc(x.get("title"))}</h3>
-  <p class="profit-label">Expected net profit (after 5% cut)</p>
-  <p class="profit">{esc(x.get("expected_profit"))}</p>
-  <dl class="facts">
-    <div><dt>Max buy</dt><dd>{esc(max_buy)}</dd></div>
-    <div><dt>Target sell</dt><dd>{esc(target_sell)}</dd></div>
-    <div><dt>Batch size</dt><dd>{esc(x.get("batch_size"))}</dd></div>
-    {hold_extra}
-    {win_extra}
-    <div><dt>Sell window</dt><dd>{esc(sell_win)}</dd></div>
-  </dl>
-  <p class="roi">💡 {esc(x.get("roi_note"))}</p>
-</article>"""
-        )
-    body = "".join(cards) or '<p class="empty">No plays in the current brief.</p>'
+def _plan_card(i: int, x: dict, q: dict, vi) -> tuple[str, int, int]:
+    """One Tonight's-plan card -> (html, spend copper, net copper) at the default bankroll: name in quality colour, the three
+    numbers that matter (Buy ≤ / Relist / net after the 5% cut, re-derived by the page JS for the active bankroll), one muted
+    size + time-window line, a tinted sparkline and the plain-words data-gate evidence. The drawer has the full math."""
+    name = x.get("item_name") or x.get("title") or ""
+    iid = quant_key(q, x.get("item_id"), name) or (x.get("item_id") if isinstance(x.get("item_id"), int) else None)
+    conf = (x.get("confidence") or "").lower()
+    badges = ""
+    if conf in CONF_META:
+        ci, ccls = CONF_META[conf]
+        badges += f'<span class="badge {ccls}">{ci} {esc(conf.title())}</span>'
+    tr = trap_filters.lookup(vi, x.get("item_id"), name) if vi else None
+    if isinstance(tr, dict) and tr.get("v") in ("warn", "block"):
+        badges += trap_badge(tr)
+    cat = (x.get("category") or "flip").lower()
+    buy_c = _g_to_copper(parse_gold(x.get("max_buy") or x.get("buy_target")))
+    sell_c = _g_to_copper(parse_gold(x.get("target_sell") or x.get("sell_target")))
+    net_u = _js_round(sell_c * 0.95) - buy_c if buy_c is not None and sell_c is not None else None
+    sz = x.get("sizing") if isinstance(x.get("sizing"), dict) else None
+    za = sizing_attr(sz)
+    qty = sz.get("qty") if sz and isinstance(sz.get("qty"), int) else None
+    nu = f' data-nu="{net_u}"' if net_u is not None and za else ""
+    size_html = (f'<span class="sz" data-k="size" data-short="1" data-sz="{",".join("" if v is None else str(v) for v in za)}"{nu}>'
+                 f'{esc(sizing_short(sz))}</span>' if za else
+                 f'<span data-k="batch_size">{esc(x.get("batch_size") or "—")}</span>')
+    spend = net = 0
+    if net_u is not None and qty:
+        tot = net_u * qty
+        spend, net = (za[0] * qty if za and za[0] else 0), tot
+        profit = (f'<b class="{tone(tot)} sz-net">{money(tot, True)}</b>'
+                  f'<span class="sr"> · {money(net_u, True)}/unit after the 5% cut</span>')
+    else:
+        profit = f'<b>{esc(x.get("expected_profit") or "—")}</b><span class="sr"> after the 5% cut</span>'
+    target = money(sell_c) if sell_c is not None else esc(x.get("target_sell") or "—")
+    if x.get("trap_capped") and x.get("paper_target_sell"):
+        target += f'<span class="sr"> (capped from {esc(x["paper_target_sell"])})</span>'
+    full = {"buy_window": "Buy window", "sell_window": "Sell window", "hold_time": "Hold time"}
+    when = "".join(f' · <span data-k="{k}" data-v="{esc(x.get(k))}">{w} {esc(short_win(x.get(k)))}</span>'
+                   for k, w in (("buy_window", "buy"), ("sell_window", "sell")) if x.get(k))
+    tip = " · ".join(f"{full[k]}: {x.get(k)}" for k in full if x.get(k))
+    hold = f'<span class="sr" data-k="hold_time" data-v="{esc(x.get("hold_time"))}"> · hold {esc(x.get("hold_time"))}</span>' if x.get("hold_time") else ""
+    spark = (f'<span class="spark" data-iid="{iid}"{f" data-ref={sell_c}" if sell_c else ""} aria-hidden="true"></span>'
+             if isinstance(iid, int) else "")
+    return f"""<article class="action cat-{esc(cat)}"{_drawer_attrs(iid, name)}>
+  <div class="action-top"><span class="rank">#{i}</span><span class="action-badges">{badges}</span><span class="pc-act">{_drawer_btn(iid, name)}</span></div>
+  <h3 class="{quality_cls(iid)}">{esc(name)}</h3>
+  <dl class="facts"><div><dt data-k="buy_at_or_under">Buy ≤</dt><dd>{money(buy_c) if buy_c is not None else esc(x.get("max_buy") or "—")}</dd></div><div><dt data-k="relist_at">Relist</dt><dd>{target}</dd></div><div class="pc-net"><dt>Net after cut</dt><dd class="profit">{profit}</dd></div></dl>
+  <p class="pc-when" title="{esc(tip)}">{size_html}{when}{hold}</p>
+  <div class="pc-ev">{spark}{pf_ev(x.get("ev")) or '<span class="pf-ev">no data-gate record</span>'}</div>
+</article>""", spend, net
+
+
+def plan_sum_text(spend_c: int, net_c: int, bank_g: int) -> str:
+    """'Spend ~45g of your 250g → about +24g net after the 5% cut' (the page JS planSum() renders the same text)."""
+    def gg(c):
+        g = c / 10000
+        return f"{g:,.0f}" if abs(g) >= 10 else f"{g:.1f}"
+    return (f"Spend ~{gg(spend_c)}g " + (f"of your {bank_g}g" if bank_g > 0 else "(no bankroll cap)") +
+            f" → about {'+' if net_c > 0 else ''}{gg(net_c)}g net after the 5% cut")
+
+
+def render_plan(a: dict, d: dict | None = None) -> str:
+    """Hero: Tonight's plan = the pure-flip gated headline plays (pure_flip.apply; never cooldown crafts), clean picks before
+    trap-warned ones (display order only), a one-line spend/net summary that follows the bankroll pills, the market verdict
+    line and the data-gate count. Ships as #plays (Ask AI reads these cards)."""
+    d = d or {}
+    q = _quant(d)
+    vi = trap_filters.verdict_index(d) if isinstance(d.get("trap_shield"), dict) else None
+    acts = [x for x in a.get("top_actions") or [] if isinstance(x, dict)]
+    named = [x for x in acts if x.get("item_name")]
+
+    def warned(x):
+        t = trap_filters.lookup(vi, x.get("item_id"), x.get("item_name")) if vi else None
+        return isinstance(t, dict) and t.get("v") in ("warn", "block")
+    named.sort(key=warned)  # stable: the brief's order within clean / warned
+    built = [_plan_card(i, x, q, vi) for i, x in enumerate(named, 1)]
+    cards = [h for h, _s, _n in built]
+    spend, net = sum(b[1] for b in built), sum(b[2] for b in built)
+    hold = next((x for x in acts if not x.get("item_name")), None)
+    body = (f'<div class="actions">{"".join(cards)}</div>' if cards else
+            f'<p class="empty">{esc((hold or {}).get("title") or "No pure flip passes the data gate in this snapshot — hold gold.")}'
+            f'{" " + esc(hold.get("roi_note")) if hold and hold.get("roi_note") else ""}</p>')
+    summ = (f'<p class="plan-sum" id="plan-sum">{esc(plan_sum_text(spend, net, DEFAULT_BUDGET_G))}</p>' if spend else "")
     pf = a.get("pure_flip") if isinstance(a.get("pure_flip"), dict) else {}
     gone = {k: v for k, v in (pf.get("removed") or {}).items()}
+    hint = "".join(f'<a href="#{k}">{l}</a>' for k, l in MAIN_TABS)
     return f"""
-<section id="plays" aria-labelledby="plays-h">
-  <div class="sec-head"><h2 id="plays-h">Audited High-Conviction Plays</h2><p>Gemini screens the full market, then stress-tests liquidity, trends, and 5% AH cut. Pure buy-low/sell-high flips only, each backed by ≥{pure_flip.PF_MIN_DAYS}d / {pure_flip.PF_MIN_OBS} obs of history, ≥{pure_flip.PF_MIN_SPD:g} sold/day, a target ≤ the observed median, ≥{pure_flip.PF_MIN_ROI_PCT:g}% ROI and ≥{pure_flip.PF_MIN_NET_G:g}g net. NA reset: Tue 9:00 AM CT · peak 7 PM – 1 AM CT.</p></div>
+<section id="plays" class="plan" aria-labelledby="plays-h">
+  <div class="plan-head">
+    <div><h2 id="plays-h">Tonight&#39;s plan</h2>{summ}{render_verdict(a) or '<p class="verdict-head">Pure buy-low / sell-high flips · net after the 5% AH cut</p>'}</div>
+    {render_budget_bar()}
+  </div>
+  {body}
+  {render_plan_gate(d, a)}
   {pf_removed(gone, "brief picks")}
-  <div class="actions">{body}</div>
+  <nav class="more-hint" aria-label="More below">More below: {hint}</nav>
 </section>"""
 
 
 def render_full_ah_scanner(d: dict) -> str:
+    """Full-AH signals sub-panel of the market scanner (coverage numbers live in Data & pipeline)."""
     fah = d.get("full_ah") or {}
     if not isinstance(fah, dict) or not fah.get("enabled"):
         reason = fah.get("fallback_reason") if isinstance(fah, dict) else None
-        fb_note = (
-            f'<p class="muted small" style="margin-top:8px">Last Battle.net attempt fell back cleanly to Forever AH v2 ({esc(reason)}).</p>'
-            if reason
-            else ""
-        )
-        return f"""
-<section id="full-ah" aria-labelledby="full-ah-h">
-  <div class="sec-head"><h2 id="full-ah-h">Full-AH Opportunity Scanner</h2><p>Blizzard Battle.net ruleset-based bulk scan (regular auctions + commodities) for US PvE Alliance (us-111).</p></div>
-  <div class="card full-ah-ready">
-    <div class="ready-row">
-      <span class="badge warning">◆ Standby · Battle.net Full-AH Ready</span>
-      <p>Adding <code>BNET_CLIENT_ID</code> and <code>BNET_CLIENT_SECRET</code> repository secrets activates <b>100% full-AH coverage</b> across all ~5,000–10,000+ listed items — unlocking underpriced snipes, thin-supply resets, high-velocity commodity flips, buyout-wall trap detection, and rolling 30-day gzipped history alongside Forever AH's 7-profession crafts and 14-day hourly cycles.</p>
-    </div>
+        fb_note = f'<p class="muted small">Last Battle.net attempt fell back cleanly to Forever AH v2 ({esc(reason)}).</p>' if reason else ""
+        return f"""<div class="sub" id="full-ah" role="tabpanel" aria-labelledby="st-full-ah">
+    <p><span class="badge warning">◆ Standby · Battle.net Full-AH Ready</span></p>
+    <p class="small">Adding <code>BNET_CLIENT_ID</code> and <code>BNET_CLIENT_SECRET</code> repository secrets activates <b>100% full-AH coverage</b>: underpriced snipes, thin-supply resets, high-velocity commodity flips, buyout-wall trap detection and rolling 30-day history alongside Forever AH's crafts and 14-day hourly cycles.</p>
     {fb_note}
-  </div>
-</section>"""
-
+  </div>"""
     counts = fah.get("opportunity_counts") or {}
-    stats = [
-        ("Unique Items", f"{int(fah.get('total_unique_items') or 0):,}", "info-txt"),
-        ("Live Auctions", f"{int(fah.get('total_live_auctions') or 0):,}", ""),
-        ("Units Listed", f"{int(fah.get('total_units_listed') or 0):,}", ""),
-        ("Reg / Comm", f"{int(fah.get('regular_auctions') or 0):,} / {int(fah.get('commodity_auctions') or 0):,}", ""),
-        ("Snipes", str(counts.get("underpriced_snipes", 0)), "pos"),
-        ("Resets / Flips", f"{counts.get('thin_supply_resets', 0)} / {counts.get('high_velocity_flips', 0)}", ""),
-        ("Wall Traps", str(counts.get("buyout_wall_traps", 0)), "neg" if counts.get("buyout_wall_traps", 0) else ""),
-        ("History Days", f"{int(fah.get('history_days_count') or 0)}d / 30d", ""),
-    ]
-    stat_html = "".join(
-        f'<div class="sc-stat"><span class="sc-lbl">{esc(lbl)}</span><b class="sc-val sc-val-sm {cls}">{esc(val)}</b></div>'
-        for lbl, val, cls in stats
-    )
-    meta_line = (
-        f"Ruleset {fah.get('ruleset_id')} ({fah.get('ruleset_name')}) · "
-        f"House {fah.get('house_id')} ({fah.get('house_name')}) · "
-        f"Last-Modified: {fah.get('last_modified') or 'n/a'} · "
-        f"Catalog: {int(fah.get('catalog_items_count') or 0):,} items"
-    )
-    return f"""
-<section id="full-ah" aria-labelledby="full-ah-h">
-  <div class="sec-head"><h2 id="full-ah-h">Full-AH Opportunity Scanner</h2><p>100% live Blizzard Battle.net AH scan (regular + commodities) · {esc(meta_line)}</p></div>
-  <div class="card">
-    <div class="fah-grid">{stat_html}</div>
+    return f"""<div class="sub" id="full-ah" role="tabpanel" aria-labelledby="st-full-ah">
     <div class="toolbar">
-      <div class="seg-toggle" role="tablist" id="fah-tabs">
-        <button type="button" class="active" data-sig="all">All Signals</button>
-        <button type="button" data-sig="underpriced_snipe">Underpriced Snipes</button>
-        <button type="button" data-sig="thin_supply_reset">Thin-Supply Resets</button>
-        <button type="button" data-sig="high_velocity_flip">High-Velocity Flips</button>
-        <button type="button" data-sig="buyout_wall_trap">Buyout-Wall Traps</button>
+      <div class="seg-toggle" role="group" aria-label="Signal type" id="fah-tabs">
+        <button type="button" class="active" data-sig="all">All</button>
+        <button type="button" data-sig="underpriced_snipe">Snipes</button>
+        <button type="button" data-sig="thin_supply_reset">Thin resets</button>
+        <button type="button" data-sig="high_velocity_flip">Liquid flips</button>
+        <button type="button" data-sig="buyout_wall_trap">Wall traps</button>
       </div>
-      <input type="search" id="fah-search" placeholder="Search full-AH signals or #item_id…" aria-label="Search full-AH scanner">
-      <span id="fah-count" class="muted"></span>
+      <input type="search" id="fah-search" placeholder="Search signals or #item_id…" aria-label="Search full-AH signals">
+      <span id="fah-count" class="muted small"></span>
     </div>
     <div class="tbl-wrap tall">
       <table class="data sortable" id="fah-table">
         <thead><tr>
           <th data-key="name">Item</th>
           <th data-key="signal">Signal</th>
-          <th data-key="min_buyout" class="num">Min Buyout</th>
-          <th data-key="ref_price" class="num">Median / 14d Base</th>
-          <th data-key="spread_pct" class="num sorted desc">Spread / Disc %</th>
-          <th data-key="wall_ratio_5pct" class="num">Wall Depth (5% / 15%)</th>
-          <th data-key="total_qty" class="num">Total Qty</th>
-          <th data-key="net_unit_profit" class="num">Est. Net / Unit</th>
+          <th data-key="min_buyout" class="num">Min buyout</th>
+          <th data-key="ref_price" class="num">Median / 14d base</th>
+          <th data-key="spread_pct" class="num sorted desc">Discount</th>
+          <th data-key="wall_ratio_5pct" class="num">Wall depth (5% / 15%)</th>
+          <th data-key="total_qty" class="num">Total qty</th>
+          <th data-key="net_unit_profit" class="num">Est. net / unit</th>
         </tr></thead>
         <tbody><tr><td colspan="8" class="empty">Enable JavaScript to browse Full-AH scanner rows ({counts.get("underpriced_snipes", 0)} snipes, {counts.get("thin_supply_resets", 0)} resets, {counts.get("buyout_wall_traps", 0)} traps).</td></tr></tbody>
       </table>
+    </div>
+  </div>"""
+
+
+def render_market(d: dict) -> str:
+    """Flips tab: one market scanner card with three views (Full-AH signals, the 240-item market radar, live deals)
+    instead of three stacked sections."""
+    removed = d.get("deals_removed") if isinstance(d.get("deals_removed"), list) else []
+    deal_trap = (f' · <a href="#trap-shield">{len(removed)} removed by Trap Shield</a> (stale/phantom, thin, illiquid BoE)'
+                 if d.get("deals_trap_checked") else "")
+    views = (("full-ah", "Full-AH signals"), ("opportunity-radar", "Market radar"), ("deals", "Live deals"))
+    tabs = "".join(
+        f'<button type="button" role="tab" id="st-{k}" aria-controls="{k}" aria-selected="{"true" if i == 0 else "false"}"'
+        f'{"" if i == 0 else " tabindex=\"-1\""}>{lbl}</button>' for i, (k, lbl) in enumerate(views))
+    return f"""
+<section id="market" aria-labelledby="market-h">
+  <div class="sec-head"><h2 id="market-h">Market scanner</h2><p>Full-AH Opportunity Scanner (100% Battle.net scan) · Expanded Market Opportunity Radar (Forever AH, 240 items) · live discounted listings. ⤢ opens price history &amp; the full math.</p></div>
+  <div class="card">
+    <div class="seg-toggle sub-tabs" role="tablist" aria-label="Scanner view" data-tabs="sub">{tabs}</div>
+    {render_full_ah_scanner(d)}
+    {render_opportunity_radar(d)}
+    <div class="sub" id="deals" role="tabpanel" aria-labelledby="st-deals" hidden>
+      <p class="muted small">≥10 sold/day · 10–80% below market value · sorted by sellable profit{deal_trap} · <span id="deal-count"></span></p>
+      <div class="tbl-wrap">
+        <table class="data sortable" id="deal-table">
+          <thead><tr>
+            <th data-key="name">Item</th>
+            <th data-key="quantity" class="num">Qty</th>
+            <th data-key="buyout" class="num">Buyout</th>
+            <th data-key="unit" class="num">Unit buyout</th>
+            <th data-key="mv" class="num">Market value</th>
+            <th data-key="disc" class="num">Discount</th>
+            <th data-key="profit" class="num sorted desc">Est. profit</th>
+            <th data-key="spd" class="num">Sold/day</th>
+            <th data-key="dts" class="num">Days to sell</th>
+          </tr></thead>
+          <tbody><tr><td colspan="9" class="empty">Enable JavaScript to view live deals.</td></tr></tbody>
+        </table>
+      </div>
     </div>
   </div>
 </section>"""
@@ -1435,8 +1498,8 @@ def render_audit_traps(a: dict) -> str:
     )
     return f"""
 <section id="audit" aria-labelledby="audit-h">
-  <div class="sec-head"><h2 id="audit-h">Two-Pass Adversarial Audit — Rejected Traps</h2><p>{esc(sub)}</p></div>
-  <div class="card audit-card">{body}</div>
+  <div class="sec-head"><h2 id="audit-h">Gemini audit — Rejected Traps</h2><p>{esc(sub)}</p></div>
+  <div class="card">{body}</div>
 </section>"""
 
 
@@ -1499,7 +1562,8 @@ def render_trap_shield(d: dict, a: dict | None = None) -> str:
     conc_card = f'<div class="card"><h3 class="card-h">Correlated exposure (soft warning)</h3>{conc}</div>' if conc else ""
     return f"""
 <section id="trap-shield" aria-labelledby="trap-shield-h">
-  <div class="sec-head"><h2 id="trap-shield-h">Trap Shield</h2><p>Overnight picks, live deals, crafts, flip targets and the Gemini brief are checked against the live Battle.net order book: supply walls below the sell target, inflated listing-median anchors (vs market value / p10; for BoE gear without one, the cheap cluster of a bimodal book), bait &amp; penny listings, thin or illiquid BoE markets, falling knives, deposit bleed, crafting mirages and thin margins (realistic net below the 1s / 8% ROI / 0.50g screener floor; deep liquid commodities above 4% ROI stay as warned picks). Flip and Gemini targets are capped at the realistic price; picks are sized to ≤22% of the bankroll, the book depth and liquidity. Hard blocks are removed; soft warnings lower confidence. Checked {esc(ts.get("checked_count", 0))} · blocked {esc(n)} · warned {esc(ts.get("warned_count", 0))} · {esc(ts.get("generated_at_ct") or "")} ({esc(ts.get("mode") or "")}).</p></div>
+  <div class="sec-head"><h2 id="trap-shield-h">Trap Shield</h2><p>Every pick is checked against the live Battle.net order book; hard blocks are removed and soft warnings lower confidence. Checked {esc(ts.get("checked_count", 0))} · blocked {esc(n)} · warned {esc(ts.get("warned_count", 0))} · {esc(ts.get("generated_at_ct") or "")} ({esc(ts.get("mode") or "")}).</p></div>
+  <details class="how"><summary>How Trap Shield works</summary><p>Overnight picks, live deals, crafts, flip targets and the Gemini brief are checked for supply walls below the sell target, inflated listing-median anchors (vs market value / p10; for BoE gear without one, the cheap cluster of a bimodal book), bait &amp; penny listings, thin or illiquid BoE markets, falling knives, deposit bleed, crafting mirages and thin margins (realistic net below the 1s / 8% ROI / 0.50g screener floor; deep liquid commodities above 4% ROI stay as warned picks). Flip and Gemini targets are capped at the realistic price; picks are sized to ≤22% of the bankroll, the book depth and liquidity.</p></details>
   {conc_card}
   <div class="card"><details class="trap-audit"><summary><b>Traps Filtered Out ({esc(n)})</b> <span class="muted small">{esc(counts)}</span></summary>{table}</details></div>
 </section>"""
@@ -1545,18 +1609,18 @@ def render_capital(a: dict) -> str:
 <section id="capital" aria-labelledby="cap-h">
   <div class="sec-head"><h2 id="cap-h">Capital Deployment Plan</h2><p>~{esc(start_s)} starting capital → scaling through 500g and 1,000g+ tiers.</p></div>
   <div class="capital-grid">
-    <div class="card capital">
+    <div class="card">
       <div class="cap-summary">
-        <div><p class="kpi-label">Starting capital</p><p class="big">{esc(start_s)}</p></div>
-        <div><p class="kpi-label">Reserve (do not touch)</p><p class="big reserve-txt">{esc(cp.get("reserve_gold") or "—")}</p></div>
+        <div><p class="muted small">Starting capital</p><p class="big">{esc(start_s)}</p></div>
+        <div><p class="muted small">Reserve (do not touch)</p><p class="big">{esc(cp.get("reserve_gold") or "—")}</p></div>
       </div>
       {stack}
       <div class="allocs">{"".join(cards) or '<p class="empty">No allocations in the current brief.</p>'}</div>
       {tiers_html}
-      <div class="scale"><p class="kpi-label">Scale-up rule (500g / 1,000g+)</p><p>{esc(cp.get("scale_up_rule") or "—")}</p></div>
+      <div class="scale"><p class="muted small">Scale-up rule (500g / 1,000g+)</p><p>{esc(cp.get("scale_up_rule") or "—")}</p></div>
     </div>
     <aside class="card watchouts" aria-label="Watchouts">
-      <h3>⚠ Watchouts</h3>
+      <h3 class="card-h">Watchouts</h3>
       <ul>{watch}</ul>
     </aside>
   </div>
@@ -1804,13 +1868,13 @@ def render_backtest(bt: dict | None) -> str:
 
 
 def render_opportunity_radar(d: dict) -> str:
-    has_exp = bool(d.get("expanded_market"))
-    if not has_exp:
+    """Market radar sub-panel of the market scanner (Forever AH expanded scan)."""
+    if not d.get("expanded_market"):
         body = '<p class="empty">Expanded market scan table (150–240 items) will populate after the next v2 fetch run.</p>'
     else:
         body = """
     <div class="toolbar">
-      <div class="seg-toggle" role="tablist" id="opp-tabs">
+      <div class="seg-toggle" role="group" aria-label="Category" id="opp-tabs">
         <button type="button" class="active" data-cat="all">All</button>
         <button type="button" data-cat="consumables">Consumables</button>
         <button type="button" data-cat="enchanting">Enchanting</button>
@@ -1823,7 +1887,7 @@ def render_opportunity_radar(d: dict) -> str:
       </div>
       <label class="toggle-chk"><input type="checkbox" id="opp-flags"> Deals/Movers only</label>
       <input type="search" id="opp-search" placeholder="Search 200+ scanned items…" aria-label="Search expanded market">
-      <span id="opp-count" class="muted"></span>
+      <span id="opp-count" class="muted small"></span>
     </div>
     <div class="tbl-wrap tall">
       <table class="data sortable" id="opp-table">
@@ -1831,21 +1895,17 @@ def render_opportunity_radar(d: dict) -> str:
           <th data-key="name">Item</th>
           <th data-key="cat">Category</th>
           <th data-key="price" class="num">Price (p10)</th>
-          <th data-key="mv" class="num">Market Value</th>
+          <th data-key="mv" class="num">Market value</th>
           <th data-key="disc" class="num">Discount</th>
           <th data-key="c24" class="num">24h</th>
           <th data-key="c7" class="num">7d</th>
-          <th data-key="spd" class="num sorted desc">Sold/Day</th>
-          <th data-key="qty" class="num">Listed Qty</th>
+          <th data-key="spd" class="num sorted desc">Sold/day</th>
+          <th data-key="qty" class="num">Listed qty</th>
         </tr></thead>
         <tbody><tr><td colspan="9" class="empty">Enable JavaScript to view the opportunity radar.</td></tr></tbody>
       </table>
     </div>"""
-    return f"""
-<section id="opportunity-radar" aria-labelledby="opp-h">
-  <div class="sec-head"><h2 id="opp-h">Expanded Market Opportunity Radar</h2><p>Full-market scan across consumables, enchanting mats, elementals, metals, cloth/leather, herbs, event mats, and recipes.</p></div>
-  <div class="card">{body}</div>
-</section>"""
+    return f'<div class="sub" id="opportunity-radar" role="tabpanel" aria-labelledby="st-opportunity-radar" hidden>{body}</div>'
 
 
 def render_charts() -> str:
@@ -1914,8 +1974,41 @@ def render_crafts(d: dict) -> str:
 </section>"""
 
 
-def render_patterns_flips(a: dict, d: dict | None = None) -> str:
+def render_flip_list(a: dict, d: dict | None = None) -> str:
+    """Flips tab: the brief's full pure-flip candidate list (the plan above shows the top plays)."""
     vi = trap_filters.verdict_index(d) if isinstance((d or {}).get("trap_shield"), dict) else None
+    in_plan = {_norm(x.get("item_name")) for x in a.get("top_actions") or [] if isinstance(x, dict) and x.get("item_name")}
+    every = [f for f in a.get("flip_candidates") or [] if isinstance(f, dict)]
+    flips = [f for f in every if _norm(f.get("item")) not in in_plan]  # the plan cards already show the others
+    dup = f'<p class="muted small">{len(every) - len(flips)} more candidate(s) are in Tonight&#39;s plan above.</p>' if len(flips) < len(every) else ""
+    if flips:
+        rows = []
+        for f in flips:
+            risk = (f.get("risk") or "medium").lower()
+            ricon, rcls = RISK_META.get(risk, RISK_META["medium"])
+            buy_g = parse_gold(f.get("buy_below"))
+            # Budget filter: flip candidates are priced per unit (batch sizes are free text) -> cost = buy-below/unit
+            tr = trap_filters.lookup(vi, None, f.get("item")) if vi else None
+            iid = quant_key(_quant(d or {}), None, f.get("item"))
+            rows.append(
+                f"""<tr{_drawer_attrs(iid, f.get("item"))}{_cost_attr(_g_to_copper(buy_g))}><td><b class="{quality_cls(iid)}">{esc(f.get("item"))}</b>{_drawer_btn(iid, f.get("item"))} {trap_badge(tr) if (tr or {}).get("v") in ("warn", "block") else ""}<div class="reag">{esc(f.get("note"))}</div>{f'<div class="reag">{pf_ev(f.get("ev"))}</div>' if f.get("ev") else ""}</td>
+<td class="num"{_v(buy_g)}>{esc(f.get("buy_below"))}</td><td class="num"{_v(parse_gold(f.get("target_sell")))}>{esc(f.get("target_sell"))}{f'<div class="reag">capped from {esc(f["paper_target_sell"])}</div>' if f.get("trap_capped") and f.get("paper_target_sell") else ""}</td><td>{esc(f.get("batch_size"))}{f'<div class="reag">{sizing_html(f.get("sizing"))}</div>' if f.get("sizing") else ""}</td>
+<td class="num pos">{esc(f.get("est_margin"))}</td><td class="small">{esc(f.get("posting_window"))}</td><td><span class="badge {rcls}">{ricon} {esc(risk.title())}</span></td></tr>"""
+            )
+        flip_html = f"""<p class="budget-note muted small" data-for="flipcands"></p><div class="tbl-wrap"><table class="data sortable static-sort" data-budget="flipcands"><thead><tr><th>Item</th><th class="num">Buy below</th><th class="num">Target sell</th><th>Batch size</th><th class="num">Est. margin</th><th>Posting window</th><th>Risk</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>"""
+    else:
+        flip_html = ('<p class="empty">Every flip candidate is already in Tonight&#39;s plan.</p>' if every else
+                     '<p class="empty">No flip candidates cleared the bar this snapshot — don\'t force flips.</p>')
+    flip_html += dup if flips else ""
+    note = f'<p class="flip-note">{esc(a.get("flip_market_note"))}</p>' if a.get("flip_market_note") else ""
+    return f"""
+<section id="flip-list" aria-labelledby="flip-list-h">
+  <div class="sec-head"><h2 id="flip-list-h">More pure-flip candidates</h2><p>Each backed by ≥{pure_flip.PF_MIN_DAYS}d / {pure_flip.PF_MIN_OBS} obs of history, ≥{pure_flip.PF_MIN_SPD:g} sold/day, a target ≤ the observed median, ≥{pure_flip.PF_MIN_ROI_PCT:g}% ROI and ≥{pure_flip.PF_MIN_NET_G:g}g net after the 5% cut.</p></div>
+  <div class="card">{note}{flip_html}<p class="muted small">{esc(BUDGET_HELP)}</p></div>
+</section>"""
+
+
+def render_patterns(a: dict) -> str:
     pcards = []
     for p in a.get("pattern_calls") or []:
         pat = (p.get("pattern") or "range_bound").lower()
@@ -1927,55 +2020,10 @@ def render_patterns_flips(a: dict, d: dict | None = None) -> str:
   {f'<p class="paction"><b>Action:</b> {esc(p.get("action"))}</p>' if p.get("action") else ""}
 </div>"""
         )
-    flips = a.get("flip_candidates") or []
-    if flips:
-        rows = []
-        for f in flips:
-            risk = (f.get("risk") or "medium").lower()
-            ricon, rcls = RISK_META.get(risk, RISK_META["medium"])
-            buy_g = parse_gold(f.get("buy_below"))
-            # Budget filter: flip candidates are priced per unit (batch sizes are free text) -> cost = buy-below/unit
-            tr = trap_filters.lookup(vi, None, f.get("item")) if vi else None
-            rows.append(
-                f"""<tr{_cost_attr(_g_to_copper(buy_g))}><td><b>{esc(f.get("item"))}</b> {trap_badge(tr)}<div class="muted small">{esc(f.get("note"))}</div>{f'<div class="reag">{pf_ev(f.get("ev"))}</div>' if f.get("ev") else ""}</td>
-<td class="num"{_v(buy_g)}>{esc(f.get("buy_below"))}</td><td class="num"{_v(parse_gold(f.get("target_sell")))}>{esc(f.get("target_sell"))}{f'<div class="reag">capped from {esc(f["paper_target_sell"])}</div>' if f.get("trap_capped") and f.get("paper_target_sell") else ""}</td><td>{esc(f.get("batch_size"))}{f'<div class="reag">{sizing_html(f.get("sizing"))}</div>' if f.get("sizing") else ""}</td>
-<td class="num pos">{esc(f.get("est_margin"))}</td><td>{esc(f.get("posting_window"))}</td><td><span class="badge {rcls}">{ricon} {esc(risk.title())}</span></td></tr>"""
-            )
-        flip_html = f"""<p class="budget-note muted small" data-for="flipcands"></p><div class="tbl-wrap"><table class="data sortable static-sort" data-budget="flipcands"><thead><tr><th>Item</th><th class="num">Buy Below</th><th class="num">Target Sell</th><th>Batch Size</th><th class="num">Est. Margin</th><th>Posting Window</th><th>Risk</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>"""
-    else:
-        flip_html = '<p class="empty">No flip candidates cleared the bar this snapshot — don\'t force flips.</p>'
-    note = f'<p class="flip-note">{esc(a.get("flip_market_note"))}</p>' if a.get("flip_market_note") else ""
-    removed = (d or {}).get("deals_removed") if isinstance((d or {}).get("deals_removed"), list) else []
-    deal_trap = (f' · <a href="#trap-shield">{len(removed)} removed by Trap Shield</a> (stale/phantom, thin, illiquid BoE)'
-                 if (d or {}).get("deals_trap_checked") else "")
     return f"""
-<section id="radar" aria-labelledby="radar-h">
-  <div class="sec-head"><h2 id="radar-h">Pattern Calls &amp; Flip Radar</h2><p>Chart patterns to act on, exact flip entries/exits, and live discounted listings.</p></div>
+<section id="patterns" aria-labelledby="patterns-h">
+  <div class="sec-head"><h2 id="patterns-h">Pattern calls</h2><p>Chart patterns from the Gemini brief, with the observed signal behind each.</p></div>
   <div class="patterns">{"".join(pcards) or '<p class="empty">No pattern calls in the current brief.</p>'}</div>
-  <div class="card">
-    <h3 class="card-h">Flip Candidates</h3>
-    {note}
-    {flip_html}
-  </div>
-  <div class="card">
-    <h3 class="card-h">Live Filtered Market Deals <span class="muted small">≥10 sold/day · 10–80% below market value · sorted by sellable profit{deal_trap} · <span id="deal-count"></span></span></h3>
-    <div class="tbl-wrap">
-      <table class="data sortable" id="deal-table">
-        <thead><tr>
-          <th data-key="name">Item</th>
-          <th data-key="quantity" class="num">Qty</th>
-          <th data-key="buyout" class="num">Buyout</th>
-          <th data-key="unit" class="num">Unit Buyout</th>
-          <th data-key="mv" class="num">Market Value</th>
-          <th data-key="disc" class="num">Discount</th>
-          <th data-key="profit" class="num sorted desc">Est. Profit</th>
-          <th data-key="spd" class="num">Sold/Day</th>
-          <th data-key="dts" class="num">Days to Sell</th>
-        </tr></thead>
-        <tbody><tr><td colspan="9" class="empty">Enable JavaScript to view live deals.</td></tr></tbody>
-      </table>
-    </div>
-  </div>
 </section>"""
 
 
@@ -2358,12 +2406,23 @@ def sizing_attr(sz: dict | None) -> list | None:
     return [sz.get(k) if isinstance(sz.get(k), int) else None for k in ("unit_c", "depth", "liq", "cap", "lot")]
 
 
-def sizing_html(sz: dict | None) -> str:
-    """'Buy N · up to Xg (Y% of bankroll)' at the default bankroll; rescaled client-side from data-sz."""
+def sizing_html(sz: dict | None, short: bool = False) -> str:
+    """'Buy N · up to Xg (Y% of bankroll)' (short: 'Buy N (Xg)') at the default bankroll; rescaled client-side from data-sz."""
     a = sizing_attr(sz)
     if not a:
         return ""
-    return f'<span class="sz" data-sz="{",".join("" if v is None else str(v) for v in a)}">{esc(trap_filters.sizing_text(sz))}</span>'
+    return (f'<span class="sz"{" data-short=\"1\"" if short else ""} data-sz="{",".join("" if v is None else str(v) for v in a)}">'
+            f'{esc(sizing_short(sz) if short else trap_filters.sizing_text(sz))}</span>')
+
+
+def sizing_short(sz: dict | None) -> str:
+    """'Buy 4 (4.56g)' (compact trap_filters.sizing_text; the page JS sizeFor(a, b, true) renders the same for other budgets)."""
+    if not isinstance(sz, dict) or not isinstance(sz.get("qty"), int):
+        return ""
+    if sz["qty"] <= 0:
+        return "Skip (over the per-item cap)"
+    s = (sz["qty"] * int(sz.get("unit_c") or 0) + 50) // 100 if isinstance(sz.get("unit_c"), int) else int(round(sz["max_g"] * 100))
+    return f"Buy {sz['qty']:,} ({s // 100:,}.{s % 100:02d}g)"
 
 
 def pick_sizing(r: dict, section: str = "overnight") -> dict | None:
@@ -2569,424 +2628,384 @@ def embed_json(obj) -> str:
 CSS = r"""
 :root{
   color-scheme:dark;
-  --page:#0d0d0d;--surface:#1a1a19;--surface-2:#222220;--line:#2c2c2a;--axis:#383835;
-  --ink:#f0efec;--ink-2:#c3c2b7;--muted:#898781;--ring:rgba(255,255,255,.10);
-  --gold:#e2b552;--gold-2:#f3d27a;
-  --good:#0ca30c;--warning:#fab219;--serious:#ec835a;--critical:#d03b3b;--info:#3987e5;
-  --pos:#2fc22f;--neg:#e66767;
-  --radius:14px;
+  --page:#0b0c0e;--surface:#131418;--surface-2:#1a1c21;--line:#25282e;--axis:#363940;
+  --ink:#ededf0;--ink-2:#b9bcc4;--muted:#9196a0;--ring:rgba(255,255,255,.08);
+  --gold:#e3b55a;--gold-2:#f2cf7f;
+  --good:#45d07a;--warning:#f0b445;--serious:#f08d61;--critical:#f27272;--info:#78aef2;
+  --pos:#45d07a;--neg:#f27272;
+  --q0:#a3a3a3;--q1:#ededf0;--q2:#3fe23f;--q3:#58a9ff;--q4:#bf85ff;--q5:#ff9d42;
+  --radius:12px;
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
-body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
 a{color:var(--gold-2)}
-.wrap{max-width:1320px;margin:0 auto;padding:20px 18px 40px}
-h1,h2,h3,h4{margin:0;line-height:1.25}
-section{margin-top:30px}
-.muted{color:var(--muted)}.small{font-size:12px}
-.pos{color:var(--pos)}.neg{color:var(--neg)}.info-txt{color:#6aa8f0}
-.card{background:var(--surface);border:1px solid var(--ring);border-radius:var(--radius);padding:18px;margin-top:14px}
-.card-h{font-size:15px;margin-bottom:10px}
-.sec-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px}
-.sec-head h2{font-size:21px}
-.sec-head p{margin:0;color:var(--muted);font-size:13px}
-.empty{color:var(--muted);font-style:italic;padding:8px 0;margin:0}
-.notice{background:#2a2414;border:1px solid #5a4a1c;color:var(--gold-2);padding:10px 14px;border-radius:10px}
-.stale{grid-column:1/-1;margin:4px 0 0;color:var(--warning);font-size:13px}
-
-/* header */
-.top{display:grid;grid-template-columns:1fr auto;gap:14px 24px;align-items:center;padding-bottom:16px;border-bottom:1px solid var(--line)}
-.brand{display:flex;gap:14px;align-items:center}
-.coin{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:22px;color:#3a2a05;background:radial-gradient(circle at 35% 30%,#fff1b8,#e2b552 45%,#a77a1c);box-shadow:0 0 0 2px #5a4512,0 4px 18px rgba(226,181,82,.25)}
-h1{font-size:21px;letter-spacing:-.01em}
-.vpill{font-size:11px;vertical-align:middle;padding:2px 7px;border-radius:6px;background:#3987e522;border:1px solid #3987e588;color:#7bb5f7;font-weight:700}
-.realm{color:var(--gold)}
-.tag{margin:2px 0 0;color:var(--muted);font-size:13px}
-.meta{display:flex;flex-wrap:wrap;gap:10px 22px;margin:0;justify-content:flex-end}
-.meta div{min-width:0}
-.meta dt{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
-.meta dd{margin:0;font-size:13px;font-variant-numeric:tabular-nums}
-.engine{color:var(--ink-2);font-size:12px}
-
-.quicknav{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.quicknav a{text-decoration:none;font-size:12px;font-weight:600;color:var(--ink-2);background:var(--surface);border:1px solid var(--line);padding:5px 11px;border-radius:999px}
-.quicknav a:hover{border-color:var(--gold);color:var(--gold-2)}
-
-/* badges */
-.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid currentColor;white-space:nowrap;background:rgba(255,255,255,.03)}
-.badge.good{color:var(--good)}.badge.warning{color:var(--warning)}.badge.serious{color:var(--serious)}
-.badge.critical{color:#ef6262}.badge.info{color:#6aa8f0}.badge.neutral{color:var(--ink-2)}
-.flag-mini{display:inline-block;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:4px;font-weight:700;vertical-align:middle}
-.flag-mini.deal{background:#199e7033;color:#4cd9a6;border:1px solid #199e7066}
-.flag-mini.mover{background:#c9850033;color:#f5bf4f;border:1px solid #c9850066}
-.flag-mini.trk{background:#3987e533;color:#7bb5f7;border:1px solid #3987e566}
-
-/* hero */
-.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:0;margin-top:18px;border-radius:18px;overflow:hidden;border:1px solid #5a4512;background:linear-gradient(135deg,#2b2209 0%,#1a1a19 55%)}
-.hero-play{padding:22px 26px;border-right:1px solid rgba(226,181,82,.22)}
-.eyebrow{margin:0 0 8px;color:var(--gold);font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
-.hero-top{margin:0;font-size:21px;font-weight:700;line-height:1.35;color:#fff7dd}
-.hero-verdict{padding:22px 26px}
-.verdict-head{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
-.verdict-head h2{font-size:17px}
-.hero-verdict p{margin:10px 0 0;color:var(--ink-2)}
-.cached-note{font-size:12px;color:var(--warning)!important}
-
-/* kpis */
-.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
-.kpi{background:var(--surface);border:1px solid var(--ring);border-radius:var(--radius);padding:15px 16px;display:flex;flex-direction:column;gap:4px;min-width:0}
-.kpi-accent{border-color:#2e4a6e;background:linear-gradient(180deg,#151e29,#1a1a19)}
-.kpi-label{margin:0;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
-.kpi-value{margin:0;font-size:25px;font-weight:700;letter-spacing:-.01em}
-.kpi-value .unit{font-size:14px;font-weight:500;color:var(--muted)}
-.kpi-item{margin:0;color:var(--gold-2);font-weight:600;font-size:14px}
-.kpi-sub{margin:0;display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted)}
-.delta{font-weight:600}
-.formula{font-size:11px}
-
-/* overnight buy-before-bed */
-.on-card{border-color:#5a4512;background:linear-gradient(180deg,#1e1a11,#1a1a19)}
-.on-meta{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--line)}
-.on-lbl{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
-.on-meta b{font-size:13px;font-variant-numeric:tabular-nums}
-.on-src{margin-left:auto}
-.on-totals{display:flex;flex-wrap:wrap;gap:8px 24px;margin:12px 0;font-size:13px;color:var(--ink-2)}
-.on-totals b{color:var(--gold-2)}
-.on-totals b.pos{color:var(--pos)}
-.on-totals b.neg{color:var(--neg)}
-.on-why{min-width:170px;color:var(--ink-2)}
-.on-traps{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
-.on-traps h4{font-size:12px;color:var(--serious);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
-.on-traps ul{margin:0;padding-left:18px;display:flex;flex-wrap:wrap;gap:4px 20px;font-size:12px;color:var(--ink-2)}
-
-/* actions */
-.actions{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;margin-top:14px}
-.action{background:var(--surface);border:1px solid var(--ring);border-radius:var(--radius);padding:16px 18px;display:flex;flex-direction:column;gap:6px;border-top:3px solid var(--c,#3987e5)}
-.cat-cooldown{--c:#3987e5}.cat-craft{--c:#d95926}.cat-flip{--c:#199e70}.cat-shuffle{--c:#9b5de5}.cat-timing{--c:#c98500}.cat-farm{--c:#d55181}
-.action-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.action-badges{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.rank{font-weight:800;color:var(--muted)}
-.cat{font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--c);color:#fff}
-.cat-timing .cat{color:#0b0b0b}
-.action h3{font-size:16px}
-.profit-label{margin:4px 0 0;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
-.profit{margin:0;font-size:19px;font-weight:800;color:var(--pos)}
-.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin:6px 0 0}
-.facts dt{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
-.facts dd{margin:0;font-size:13px;color:var(--ink)}
-.roi{margin:6px 0 0;padding-top:8px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-2)}
-
-.hero-src{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
-.src-badge{font-size:11px}
-
-/* full-AH opportunity scanner */
-.fah-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;margin-bottom:14px}
-.sc-val-sm{font-size:16px}
-.full-ah-ready{border-color:#5a4a1c;background:linear-gradient(135deg,#211c10,#1a1a19)}
-.ready-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
-.ready-row p{margin:0;flex:1;min-width:260px;font-size:13px;color:var(--ink-2)}
-.ready-row code{background:rgba(255,255,255,.08);padding:1px 5px;border-radius:4px;font-size:12px;color:var(--gold-2)}
-
-/* adversarial audit traps */
-.audit-card{border-color:#5a2626;background:linear-gradient(180deg,#211414,#1a1a19)}
-.traps{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
-.trap{background:rgba(0,0,0,.25);border:1px solid #4a2626;border-left:3px solid #d03b3b;border-radius:10px;padding:13px 15px}
-.trap-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-.trap-head h3{font-size:15px;color:#ffd3d3}
-.trap-play,.trap-reason{margin:7px 0 0;font-size:13px;color:var(--ink-2)}
-.trap-audit td:nth-child(2){font-weight:600}.trap-audit td:nth-child(4){font-size:12px}
-.trap-chips{margin:10px 0}
-.conc{margin:6px 0 0;padding-left:18px;font-size:13px}.conc li{margin:4px 0}
-
-/* capital */
-.capital-grid{display:grid;grid-template-columns:2.2fr 1fr;gap:14px}
-.capital{margin-top:14px}
-.cap-summary{display:flex;gap:40px;flex-wrap:wrap}
-.big{margin:0;font-size:26px;font-weight:800;color:var(--gold-2)}
-.reserve-txt{font-size:18px;color:var(--ink)}
-.stack{display:flex;gap:2px;height:14px;margin:16px 0 4px;border-radius:7px;overflow:hidden}
-.seg{display:block;min-width:4px}
-.seg.reserve{background:repeating-linear-gradient(45deg,#4a4a46 0 4px,#33332f 4px 8px)}
-.allocs{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:14px}
-.alloc{background:var(--surface-2);border-radius:12px;padding:12px 14px}
-.alloc-head{display:flex;align-items:center;gap:8px}
-.alloc-head h3{font-size:14px;flex:1}
-.alloc-amt{font-weight:800;color:var(--gold-2);font-size:16px}
-.swatch{width:10px;height:10px;border-radius:3px;flex:none}
-.bar{height:6px;background:var(--line);border-radius:3px;margin:8px 0;overflow:hidden}
-.bar span{display:block;height:100%;border-radius:3px}
-.alloc-play{margin:0;font-size:13px;color:var(--ink-2)}
-.alloc-foot{margin:8px 0 0;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
-.alloc-foot b{color:var(--pos)}
-.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
-.tier{background:#181816;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-.tier h4{font-size:12px;color:var(--gold-2);text-transform:uppercase;letter-spacing:.05em}
-.tier p{margin:4px 0 0;font-size:13px;color:var(--ink-2)}
-.scale{margin-top:14px;padding:12px 14px;border:1px dashed #5a4512;border-radius:12px;background:#1f1b10}
-.scale p:last-child{margin:4px 0 0}
-.watchouts{align-self:start;border-color:#5a3a1c;background:linear-gradient(180deg,#2a1d12,#1a1a19)}
-.watchouts h3{color:var(--serious);font-size:16px}
-.watchouts ul{margin:10px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:10px;color:var(--ink-2);font-size:14px}
-
-/* cycle playbook */
-.pb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:14px}
-.pb-card{background:var(--surface);border:1px solid var(--ring);border-radius:var(--radius);padding:14px 16px}
-.pb-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-.pb-head h3{font-size:15px}
-.pb-targets{margin:8px 0 0;font-size:13px}
-.pb-why{margin:5px 0 0;font-size:12px;color:var(--muted)}
-
-/* scorecard */
-.bt-rule{margin-top:14px}.bt-rule h4{margin:0 0 4px;font-size:14px}
-.sc-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-bottom:14px}
-.sc-stat{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-align:center}
-.sc-lbl{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
-.sc-val{display:block;font-size:20px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}
-
-/* charts */
-.charts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.chart-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
-.chart-head h3{font-size:16px}
-.chart-box{position:relative;height:320px;margin-top:12px}
-.table-view{margin-top:10px;font-size:13px}
-.table-view summary{cursor:pointer;color:var(--muted)}
-
-/* controls */
-.seg-toggle{display:inline-flex;background:var(--page);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}
-.seg-toggle button{font:inherit;font-size:12px;background:transparent;color:var(--ink-2);border:0;border-radius:7px;padding:5px 10px;cursor:pointer}
-.seg-toggle button:hover{background:rgba(255,255,255,.05)}
-.seg-toggle button.active{background:var(--surface-2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ring);font-weight:600}
-.seg-toggle button:focus-visible,input:focus-visible,th:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.toolbar{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;margin-bottom:12px}
-.toggle-chk{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-2);cursor:pointer;white-space:nowrap}
-input[type=search]{font:inherit;font-size:13px;background:var(--page);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px 12px;min-width:190px;flex:1;max-width:320px}
-
-/* tables */
-.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-.tbl-wrap.tall{max-height:540px;overflow-y:auto}
-table.data{width:100%;border-collapse:collapse;font-size:13px}
-table.data th{position:sticky;top:0;background:var(--surface);text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--axis);white-space:nowrap;z-index:1}
-table.data td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-table.data td:first-child{min-width:150px}
-table.data tr:hover td{background:rgba(255,255,255,.025)}
-.num{text-align:right!important;font-variant-numeric:tabular-nums;white-space:nowrap}
-table.sortable th{cursor:pointer;user-select:none}
-table.sortable th::after{content:" ⇅";opacity:.35}
-table.sortable th.sorted.desc::after{content:" ▼";opacity:1;color:var(--gold)}
-table.sortable th.sorted.asc::after{content:" ▲";opacity:1;color:var(--gold)}
-.reag{color:var(--muted);font-size:11px;margin-top:2px}
-/* factual evidence (Wave 3) */
-.ev{margin-top:6px;font-size:12px;color:var(--ink-2)}
-.ev>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center}
-.ev>summary::-webkit-details-marker{display:none}
-.ev>summary::before{content:"▸";color:var(--gold);font-size:11px}
-.ev[open]>summary::before{content:"▾"}
-.ev-chip{display:inline-block;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:1px 7px;line-height:1.5;white-space:normal}
-.ev-chip b{color:var(--ink)}
-.ev-chip b.pos{color:var(--pos)}.ev-chip b.neg{color:var(--neg)}
-.ev-na{color:var(--muted);font-style:italic}.pf-ev{color:#8fd18f;font-size:11px}
-.ev-wr{border-color:#3b4f6b;color:#9cc3f5}
-.ev-tgt{border-color:#4d4320}
-.ev-none{font-style:italic;color:var(--muted)}
-.ev-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px 16px;margin:8px 0 2px;padding:8px 10px;background:#151514;border:1px solid var(--line);border-radius:10px}
-.ev-grid dt{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
-.ev-grid dd{margin:0}
-.on-table tr.has-ev td{border-bottom:0}
-.on-table tr.ev-row td{padding-top:0}
-.on-table tr.ev-row:hover td{background:none}
-#fah-table td:first-child,#craft-table td:first-child{min-width:300px}
-.wl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:10px}
-.wl-item{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
-.wl-head{display:flex;justify-content:space-between;gap:8px;align-items:center}
-.prof-tag{font-size:11px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--ink-2);white-space:nowrap}
-
-/* patterns & flips */
-.patterns{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:14px}
-.pattern{background:var(--surface);border:1px solid var(--ring);border-radius:var(--radius);padding:14px 16px}
-.pattern-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-.pattern-head h3{font-size:15px}
-.signal{margin:8px 0 0;font-size:13px;color:var(--ink-2)}
-.paction{margin:6px 0 0;font-size:13px}
-.flip-note{margin:0 0 10px;color:var(--ink-2);font-size:13px}
-
-/* movers */
-.movers{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.chg{font-weight:700}
-
-/* Wave 4: budget pills, highlights, drawer, lazy sections */
-.budget-bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:10px;padding:8px 10px;background:rgba(13,13,13,.92);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:12px}
-.budget-lbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--gold)}
-.budget-bar .muted{flex:1;min-width:220px}
-.budget-note:empty{display:none}
-[data-cost][hidden],tr.ev-row[hidden]{display:none!important}
-main>section:not(.hero):not(#highlights):not(#overnight){content-visibility:auto;contain-intrinsic-size:auto 900px}
-.hl-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:14px}
-.hl-card{margin-top:14px}
-.hl-grid>*,.hl-split>*{min-width:0}
-.hl-split{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.hl-sub h4{font-size:13px;color:var(--gold-2);margin-bottom:6px}
-.hl-list{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:13px}
-.hl-list li[data-iid]{cursor:pointer}
-.hl-table td:first-child{min-width:170px}
-.hl-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
-.hl-net{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}
-.wl-tags{display:inline-flex;gap:6px;align-items:center}
-tr[data-iid],.wl-item[data-iid]{cursor:pointer}
-.dr-open{font:inherit;font-size:12px;line-height:1;margin-left:6px;padding:3px 6px;min-width:26px;min-height:24px;border-radius:7px;border:1px solid var(--line);background:var(--surface-2);color:var(--gold-2);cursor:pointer;vertical-align:middle}
-.dr-open:hover{border-color:var(--gold)}
-.dr-open:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.drawer-scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40}
-.drawer{position:fixed;top:0;right:0;bottom:0;width:min(760px,100%);overflow-y:auto;z-index:41;background:var(--surface);border-left:1px solid var(--ring);box-shadow:-20px 0 60px rgba(0,0,0,.5);padding:16px 20px 28px;overscroll-behavior:contain}
-.drawer[hidden],.drawer-scrim[hidden]{display:none}
-.drawer:focus{outline:none}
-body.drawer-open{overflow:hidden}
-.drawer-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;position:sticky;top:-16px;background:var(--surface);padding:6px 0 10px;z-index:2;border-bottom:1px solid var(--line)}
-.drawer-head h2{font-size:18px}
-.drawer-head p{margin:2px 0 0}
-.dr-h{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:16px 0 8px}
-.dr-chart{position:relative}
-.dr-chart svg{width:100%;height:auto;display:block;touch-action:pan-y}
-.dr-grid-l{stroke:var(--line);stroke-width:1}
-.dr-ax{fill:var(--muted);font-size:10px;font-variant-numeric:tabular-nums}
-.dr-lbl{fill:var(--ink-2);font-size:10px}
-.dr-ref{stroke:var(--ink-2);stroke-width:1;stroke-dasharray:2 3;opacity:.7}
-.dr-band{fill:rgba(255,255,255,.05)}
-.dr-cross{stroke:var(--axis);stroke-width:1}
-.dr-tip{position:absolute;top:6px;min-width:150px;background:#0d0d0d;border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:6px 9px;font-size:12px;pointer-events:none}
-.dr-legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--ink-2);margin-top:6px}
-.sw{display:inline-block;width:14px;height:0;border-top:2px solid var(--c);margin-right:5px;vertical-align:middle}
-.sw.dash{border-top-style:dashed}
-.sw.dot{width:8px;height:8px;border:0;border-radius:50%;background:var(--c)}
-.dr-grid{grid-template-columns:1fr}
-@media (max-width:1100px){.hl-grid{grid-template-columns:1fr}}
-@media (max-width:700px){.hl-split{grid-template-columns:1fr}.drawer{padding:12px 14px 24px}.budget-bar{position:static}}
-
-/* Wave 6: my watchlist, flip tracker, drawer tools + CT heatmap */
+h1,h2,h3,h4{margin:0;line-height:1.3;font-weight:600}
+h2{font-size:20px;letter-spacing:-.01em}h3,h4{font-size:16px}
+p{margin:8px 0}
+.wrap{max-width:1200px;margin:0 auto;padding:24px 16px 104px}
+section{margin-top:32px}
+.panel>section:first-child,.sub>section:first-child{margin-top:0}
+.muted{color:var(--muted)}.small,.reag,.badge,.ev,.prof-tag{font-size:12px}
+.pos{color:var(--pos)}.neg{color:var(--neg)}.info-txt{color:var(--info)}
+.q0{color:var(--q0)}.q1{color:var(--q1)}.q2{color:var(--q2)}.q3{color:var(--q3)}.q4{color:var(--q4)}.q5{color:var(--q5)}
+.cg{color:var(--gold-2)}.cs{color:#c9ced6}.cc{color:#d99a6c}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-top:12px}
+.card-h{font-size:14px;margin-bottom:8px}
+.sec-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
+.sec-head h2{font-size:16px}
+.sec-head p{margin:0;color:var(--muted);font-size:13px;max-width:880px}
+.empty{color:var(--muted);padding:8px 0;margin:0}
+.notice{background:#2a2414;border:1px solid #5a4a1c;color:var(--gold-2);padding:8px 12px;border-radius:8px}
+.stale{grid-column:1/-1;margin:0;color:var(--warning);font-size:12px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.wl-star{font:inherit;font-size:13px;line-height:1;margin-left:4px;padding:3px 6px;min-width:26px;min-height:24px;border-radius:7px;border:1px solid var(--line);background:var(--surface-2);color:var(--muted);cursor:pointer;vertical-align:middle}
-.wl-star[aria-pressed="true"]{color:var(--gold);border-color:#5a4512}
-.wl-star:hover{border-color:var(--gold)}
-.wl-star:focus-visible,.dr-chart:focus-visible,.hm td:focus-visible,.fl-form :focus-visible,.wl-max:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.wl-star.wide{margin-left:0;color:var(--ink);min-height:34px}
-.wl-star.wide[aria-pressed="true"]{color:var(--gold-2)}
-.dr-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px}
-.wl-max,.fl-form input,.fl-form select,.wl-ta{font:inherit;font-size:13px;color:var(--ink);background:var(--page);border:1px solid var(--line);border-radius:8px;padding:6px 9px;min-height:34px}
-.wl-max{width:110px}
-.wl-max[aria-invalid="true"],.fl-form [aria-invalid="true"]{border-color:var(--critical)}
-.wl-ta{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;resize:vertical}
-.wl-export{margin:12px 0 0}
-.fl-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 12px;align-items:end;margin:14px 0}
-.fl-form label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:4px}
-.fl-form input,.fl-form select{width:100%;min-width:0}
-.fl-act{display:flex;gap:8px;flex-wrap:wrap}
-.fl-err{grid-column:1/-1;margin:0;color:#ef6262;font-size:13px}
-.fl-err:empty{display:none}
-.fl-grid{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
-.fl-grid .reag{display:block}
-.fl-prog{margin:4px 0 8px}
-.fl-prog-lbl{display:flex;justify-content:space-between;gap:8px;color:var(--ink-2);margin-bottom:4px}
-.fl-btns{display:inline-flex;gap:6px}
-.fl-file:focus-within{outline:2px solid var(--gold);outline-offset:2px}
-.fl-more{margin-top:14px}.fl-more>summary{cursor:pointer;color:var(--ink-2);font-size:13px}
-.hm-wrap{max-width:560px}
-table.hm{border-collapse:separate;border-spacing:2px;width:100%;table-layout:fixed;font-size:11px;font-variant-numeric:tabular-nums}
-table.hm th{font-weight:600;color:var(--muted);font-size:10px;padding:2px 0;text-align:center}
-table.hm tbody th{text-align:right;padding-right:4px;width:30px}
-table.hm thead th:first-child{width:30px}
-table.hm td{height:20px;text-align:center;border-radius:3px;padding:0;cursor:default;font-weight:600}
-table.hm td:hover{box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
-table.hm .hm-all{border-left:2px solid var(--surface)}
-.hm-na{background:repeating-linear-gradient(45deg,#222220 0 3px,#1a1a19 3px 6px);color:var(--muted)}
-.hm-legend{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;color:var(--ink-2);margin:6px 0}
-.hm-ramp{display:inline-block;width:110px;height:10px;border-radius:3px;background:linear-gradient(90deg,#3987e5,#383835 50%,#e66767)}
-.hm-key{display:inline-block;width:14px;height:12px;border-radius:3px;text-align:center;line-height:12px;margin-left:8px}
-.hm-read{min-height:1.5em;color:var(--ink-2);margin:6px 0 2px}
-@media (max-width:700px){.mywl-table td[data-label=""]::before{content:none}.wl-max{width:100%}.fl-form{grid-template-columns:1fr 1fr}.dr-tools .btn{flex:1}}
-@media (max-width:380px){.fl-form{grid-template-columns:1fr}table.hm{font-size:10px}table.hm tbody th,table.hm thead th:first-child{width:24px}}
-@media (forced-colors:active){table.hm td{border:1px solid CanvasText}}
+details>summary{cursor:pointer}
 
-footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-2)}
-footer p{margin:6px 0}
-
-/* run scan now + freshness */
-.scanbar{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:10px 14px;background:var(--surface);border:1px solid var(--ring);border-radius:12px}
-.fresh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;font-size:13px;color:var(--ink-2);font-variant-numeric:tabular-nums}
-.fresh b{color:var(--ink);font-weight:600}
-.scan-actions{display:flex;gap:8px;align-items:center}
-.btn{font:inherit;font-size:13px;font-weight:600;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-height:40px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
-.btn:hover{border-color:var(--gold)}
-.btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.btn[disabled]{opacity:.65;cursor:progress}
-.btn.primary,.scan-btn{background:linear-gradient(180deg,#f3d27a,#e2b552);color:#2b1f04;border-color:#a77a1c}
-.scan-btn{font-size:14px;padding:9px 18px;box-shadow:0 2px 14px rgba(226,181,82,.25)}
-.btn.danger{color:#ef6262}
-.icon-btn{width:40px;padding:0;font-size:17px}
-.small-btn{min-height:30px;padding:4px 10px;font-size:12px}
-.scan-status{flex-basis:100%;display:flex;flex-direction:column;gap:8px;padding-top:8px;border-top:1px solid var(--line)}
+/* top bar: brand, freshness, next scan, Run Scan Now */
+.top{position:sticky;top:0;z-index:20;background:rgba(11,12,14,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1200px;margin:0 auto;padding:8px 16px;display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"brand fresh act";align-items:center;gap:8px 16px}
+.brand{grid-area:brand;display:flex;align-items:center;gap:8px;min-width:0}
+.coin{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:#2b1f04;background:radial-gradient(circle at 35% 30%,#fff1b8,#e3b55a 50%,#a77a1c)}
+h1{font-size:16px;white-space:nowrap}
+.realm{color:var(--muted);font-weight:400;font-size:13px}
+.scanbar{display:contents}
+.fresh{grid-area:fresh;display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;font-size:13px;color:var(--muted);min-width:0}
+.fresh b{color:var(--ink-2);font-weight:500}
+.scan-actions{grid-area:act;display:flex;gap:8px;align-items:center}
+.scan-status{grid-column:1/-1;display:flex;flex-direction:column;gap:8px;padding:8px 0 4px;border-top:1px solid var(--line)}
 .scanbar [hidden],.modal [hidden]{display:none!important}
-#my-watchlist [hidden],#flip-tracker [hidden],.drawer [hidden]{display:none!important}
-.scan-status-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:13px}
+#my-watchlist [hidden],#flip-tracker [hidden],.drawer [hidden],.plan [hidden]{display:none!important}
+.scan-status-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:13px}
 .scan-status-links{display:flex;gap:8px;align-items:center;margin-left:auto}
 .scan-progress{height:6px;background:var(--surface-2);border-radius:999px;overflow:hidden}
 .scan-progress>div{height:100%;width:0;background:var(--gold);border-radius:999px;transition:width .4s}
 .scan-progress.indet>div{width:30%;animation:scan-indet 1.4s ease-in-out infinite}
 .scan-progress.ok>div{background:var(--good)}.scan-progress.bad>div{background:var(--critical)}
 @keyframes scan-indet{from{transform:translateX(-100%)}to{transform:translateX(340%)}}
-@media (prefers-reduced-motion:reduce){.scan-progress.indet>div{animation:none;width:100%;opacity:.5}}
-dialog.modal{width:min(580px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;padding:0;background:var(--surface);color:var(--ink);border:1px solid var(--ring);border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+
+/* buttons, badges, toggles, inputs */
+.btn{font:inherit;font-size:13px;font-weight:600;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px 16px;min-height:40px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:hover{border-color:var(--axis);background:#202228}
+.btn[disabled]{opacity:.65;cursor:progress}
+.btn.primary,.scan-btn{background:var(--gold);color:#241a03;border-color:var(--gold)}
+.btn.primary:hover,.scan-btn:hover{background:var(--gold-2)}
+.btn.danger{color:var(--critical)}
+.icon-btn{width:40px;padding:0;font-size:16px}
+.small-btn{min-height:32px;padding:4px 12px;font-size:12px}
+.badge{display:inline-flex;align-items:center;gap:4px;font-weight:600;padding:1px 8px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink-2);white-space:nowrap;line-height:1.6}
+.badge.good{color:var(--ink)}.badge.warning{color:var(--warning)}.badge.serious{color:var(--serious)}.badge.critical{color:var(--critical)}.badge.info{color:var(--info)}
+.flag-mini{display:inline-block;font-size:11px;padding:0 4px;border-radius:4px;margin-left:4px;font-weight:700;vertical-align:middle;border:1px solid var(--line);color:var(--ink-2)}
+.prof-tag{padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--ink-2);white-space:nowrap}
+.seg-toggle{display:inline-flex;flex-wrap:wrap;gap:2px;padding:2px;background:var(--page);border:1px solid var(--line);border-radius:8px}
+.seg-toggle button{font:inherit;font-size:13px;background:transparent;color:var(--muted);border:0;border-radius:6px;padding:4px 12px;min-height:32px;cursor:pointer}
+.seg-toggle button:hover{color:var(--ink)}
+.seg-toggle button.active,.seg-toggle [aria-selected=true]{background:var(--surface-2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--axis);font-weight:600}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:12px}
+.toggle-chk{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2);cursor:pointer}
+input[type=search],.wl-max,.fl-form input,.fl-form select,.wl-ta,.token-row input{font:inherit;font-size:13px;color:var(--ink);background:var(--page);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-height:40px}
+input[type=search]{min-width:180px;flex:1;max-width:320px}
+
+/* tabs */
+.tabs{display:flex;gap:4px;margin:40px 0 24px;border-bottom:1px solid var(--axis);overflow-x:auto;scrollbar-width:none;background:var(--page);scroll-margin-top:calc(var(--toph,57px) + 8px)}
+.tabs::-webkit-scrollbar{display:none}
+.tabs [role=tab]{font:inherit;font-size:15px;font-weight:600;color:var(--muted);background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;padding:8px 16px;min-height:44px;cursor:pointer;white-space:nowrap}
+.tabs [role=tab]:hover{color:var(--ink)}
+.tabs [aria-selected=true]{color:var(--gold-2);border-bottom-color:var(--gold)}
+@media (min-width:701px){.tabs{position:sticky;top:var(--toph,57px);z-index:15}}
+[role=tabpanel][hidden]{display:none}
+.panel>section{content-visibility:auto;contain-intrinsic-size:auto 700px}
+.sub-tabs{margin-bottom:12px}
+
+/* hero: tonight's plan */
+.plan{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0}
+.plan-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px 24px;margin-bottom:16px}
+.verdict-head{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:4px 0 0;color:var(--ink-2);font-size:13px}
+.budget-bar{display:flex;align-items:center;gap:8px}
+.budget-lbl{font-size:12px;color:var(--muted)}
+.budget-note:empty{display:none}
+[data-cost][hidden],tr.ev-row[hidden]{display:none!important}
+.plan-sum{margin:4px 0 0;font-size:15px;font-weight:500;color:var(--ink)}
+.actions{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.action{position:relative;display:flex;flex-direction:column;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius);padding:12px 16px;min-width:0;cursor:pointer;transition:border-color .15s}
+.action:hover{border-color:var(--axis)}
+.action-top{display:flex;align-items:center;gap:8px;min-height:24px}
+.rank{font-size:12px;font-weight:700;color:var(--muted)}
+.action-badges{display:flex;flex-wrap:wrap;gap:4px}
+.pc-act{margin-left:auto;display:flex;flex:none}
+.action h3{font-size:16px;overflow-wrap:anywhere}
+.facts{display:grid;grid-template-rows:auto auto;grid-auto-flow:column;grid-auto-columns:auto;justify-content:space-between;gap:0 12px;margin:0}
+.facts>div{display:contents}
+.facts dt{font-size:12px;color:var(--muted);align-self:end;white-space:nowrap}
+.facts dd{margin:0;font-size:18px;font-weight:600;line-height:1.3;white-space:nowrap}
+.pc-net dt,.facts .profit{text-align:right}
+.facts .profit{font-size:22px;line-height:1.2}
+.pc-when{margin:0;font-size:12px;color:var(--muted)}
+.pc-ev{margin-top:auto;padding-top:6px;border-top:1px solid var(--line)}
+.pf-ev{color:var(--muted);font-size:12px}
+.spark{display:block;height:24px;margin-bottom:2px;color:var(--muted)}.spark svg{display:block;width:100%;height:24px}
+.spark.up{color:#4f9a6c}.spark.dn{color:#b8696b}.sp-ref{stroke:var(--ink-2);stroke-width:1;stroke-dasharray:3 3;opacity:.45;vector-effect:non-scaling-stroke}
+.more-hint{margin-top:12px;font-size:13px;color:var(--muted)}.more-hint a{margin-left:12px;color:var(--ink-2);text-decoration:none;border-bottom:1px solid var(--axis)}
+i.cg,i.cs,i.cc{font-style:normal}
+.plan>p.muted{margin:12px 0 0}
+#overnight{margin-top:16px}
+.on-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0}
+.on-meta{display:flex;flex-wrap:wrap;gap:4px 16px;margin:4px 0 12px;font-size:13px;color:var(--muted)}
+.on-lbl{margin-right:4px}.on-meta b{color:var(--ink-2);font-weight:500}
+.on-src{margin-left:auto}
+.on-totals{display:flex;flex-wrap:wrap;gap:4px 24px;margin:12px 0 0;font-size:13px;color:var(--ink-2)}
+.on-totals b{color:var(--ink)}
+.bb td{vertical-align:middle;white-space:nowrap}
+table.bb td.bb-item{min-width:0}
+.bb-item .badge{margin-left:6px}
+.bb-net b{font-size:14px}
+.bb .on-why{max-width:0;width:100%;min-width:160px;overflow:hidden;text-overflow:ellipsis;font-size:12px;color:var(--muted)}
+.in-plan{margin-left:6px;font-size:11px;color:var(--muted);border:1px dashed var(--axis);border-radius:999px;padding:0 6px;white-space:nowrap}
+.on-more{margin-top:12px;font-size:13px;color:var(--ink-2)}
+.on-more>summary{color:var(--muted)}
+.on-traps ul{margin:4px 0 0;padding-left:16px;display:flex;flex-wrap:wrap;gap:4px 24px}
+.on-traps h4{font-size:13px;color:var(--serious);margin-top:8px}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tbl-wrap.tall{max-height:560px;overflow-y:auto}
+table.data{width:100%;border-collapse:collapse;font-size:13px}
+table.data th{position:sticky;top:0;z-index:1;background:var(--surface);text-align:left;font-size:12px;font-weight:500;color:var(--muted);padding:8px 12px;border-bottom:1px solid var(--axis);white-space:nowrap}
+table.data td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+table.data td:first-child{min-width:150px}
+table.data tbody tr:hover td{background:rgba(255,255,255,.02)}
+.num{text-align:right!important;white-space:nowrap}
+table.sortable th{cursor:pointer;user-select:none}
+table.sortable th::after{content:" ⇅";opacity:.3}
+table.sortable th.sorted.desc::after{content:" ▼";opacity:1;color:var(--gold)}
+table.sortable th.sorted.asc::after{content:" ▲";opacity:1;color:var(--gold)}
+.reag{color:var(--muted);margin-top:2px}
+tr[data-iid],.wl-item[data-iid],.hl-list li[data-iid]{cursor:pointer}
+#fah-table td:first-child,#craft-table td:first-child{min-width:280px}
+.dr-open,.wl-star{font:inherit;font-size:13px;line-height:1;margin-left:4px;padding:4px 6px;min-width:28px;min-height:28px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer;vertical-align:middle}
+.dr-open:hover,.wl-star:hover{border-color:var(--axis);color:var(--ink)}
+.wl-star[aria-pressed="true"]{color:var(--gold)}
+.wl-star.wide{margin-left:0;color:var(--ink);min-height:36px}
+.wl-star.wide[aria-pressed="true"]{color:var(--gold-2)}
+
+/* factual evidence */
+.ev{margin-top:4px;color:var(--ink-2)}
+.ev>summary{list-style:none;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.ev>summary::-webkit-details-marker{display:none}
+.ev>summary::before{content:"▸";color:var(--muted)}
+.ev[open]>summary::before{content:"▾"}
+.ev:not([open])>summary .ev-chip:not(.ev-tgt),.ev:not([open]) .ev-tn{display:none}
+.ev:not([open])>summary .ev-tgt{background:none;border:0;padding:0}
+.ev>summary{font-size:12px}
+.ev-chip{display:inline-block;background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:0 8px;line-height:1.6}
+.ev-chip b{color:var(--ink)}.ev-chip b.pos{color:var(--pos)}.ev-chip b.neg{color:var(--neg)}
+.ev-na,.ev-none{color:var(--muted);font-style:italic}
+.ev-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px 16px;margin:8px 0 0;padding:12px;background:var(--page);border:1px solid var(--line);border-radius:8px}
+.ev-grid dt{font-size:12px;color:var(--muted)}
+.ev-grid dd{margin:0}
+
+/* sections in tabs */
+.wl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:8px}
+.wl-item{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-width:0}
+.wl-head,.trap-head,.pattern-head,.pb-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.wl-tags{display:inline-flex;gap:4px;align-items:center}
+.traps,.patterns,.pb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.patterns,.pb-grid{margin-top:12px}
+.trap,.pattern,.pb-card{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:12px 16px}
+.trap h3,.pattern h3,.pb-head h3{font-size:14px}
+.trap-play,.trap-reason,.signal,.paction,.pb-targets{margin:8px 0 0;font-size:13px;color:var(--ink-2)}
+.pb-why{margin:4px 0 0;font-size:12px;color:var(--muted)}
+.trap-audit>summary{padding:4px 0}
+.trap-audit td:nth-child(2){font-weight:600}
+.trap-chips{margin:12px 0}
+.conc{margin:4px 0 0;padding-left:16px;font-size:13px}.conc li{margin:4px 0}
+.how{margin-top:8px;font-size:13px;color:var(--muted)}
+.how>summary{color:var(--ink-2)}
+.hl-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hl-grid>*,.hl-split>*{min-width:0}
+.hl-sub h4{font-size:14px;margin:8px 0 4px}
+.hl-list{margin:0;padding-left:16px;display:flex;flex-direction:column;gap:8px;font-size:13px}
+.hl-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.hl-net{margin-left:auto;font-weight:600}
+.hl-table td:first-child{min-width:170px}
+.sc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:16px}
+.sc-stat{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.sc-lbl{display:block;font-size:12px;color:var(--muted)}
+.sc-val{display:block;font-size:20px;font-weight:600}
+.sc-val-sm{font-size:16px}
+.bt-rule{margin-top:16px}.bt-rule h4{font-size:14px;margin-bottom:4px}
+.charts,.movers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.charts>*,.movers>*,.capital-grid>*{min-width:0}
+.movers{gap:16px}
+.chart-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.chart-head h3{font-size:14px}
+.chart-box{position:relative;height:300px;margin-top:12px}
+.table-view{margin-top:8px;font-size:13px}.table-view>summary{color:var(--muted)}
+.chg{font-weight:600}
+.capital-grid{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+.cap-summary{display:flex;gap:40px;flex-wrap:wrap}
+.cap-summary p{margin:0}
+.big{font-size:20px;font-weight:600;color:var(--gold-2)}
+.stack{display:flex;gap:2px;height:12px;margin:16px 0 4px;border-radius:6px;overflow:hidden}
+.seg{display:block;min-width:4px}
+.seg.reserve{background:repeating-linear-gradient(45deg,#3a3d44 0 4px,#2a2c31 4px 8px)}
+.allocs{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:12px}
+.alloc{background:var(--surface-2);border-radius:8px;padding:12px}
+.alloc-head{display:flex;align-items:center;gap:8px}
+.alloc-head h3{font-size:14px;flex:1}
+.alloc-amt{font-weight:600;color:var(--gold-2)}
+.swatch{width:10px;height:10px;border-radius:3px;flex:none}
+.bar{height:6px;background:var(--line);border-radius:3px;margin:8px 0;overflow:hidden}
+.bar span{display:block;height:100%}
+.alloc-play,.tier p{margin:0;font-size:13px;color:var(--ink-2)}
+.alloc-foot{margin:8px 0 0;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.tier,.scale{border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.tier h4{font-size:12px;color:var(--gold-2)}
+.scale{margin-top:12px}.scale p{margin:4px 0 0}
+.watchouts{align-self:start}
+.watchouts ul{margin:8px 0 0;padding-left:16px;display:flex;flex-direction:column;gap:8px;color:var(--ink-2)}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px 24px;margin:0}
+.kv dt{font-size:12px;color:var(--muted)}.kv dd{margin:0}
+.engine{color:var(--ink-2);font-size:12px}
+.flip-note{margin:0 0 8px;color:var(--ink-2);font-size:13px}
+footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+
+/* drawer */
+.drawer-scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(720px,100%);overflow-y:auto;z-index:41;background:var(--surface);border-left:1px solid var(--line);box-shadow:-24px 0 64px rgba(0,0,0,.5);padding:0 24px 32px;overscroll-behavior:contain}
+.drawer[hidden],.drawer-scrim[hidden]{display:none}
+.drawer:focus{outline:none}
+body.drawer-open{overflow:hidden}
+.drawer-head{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px 0 12px;background:var(--surface);border-bottom:1px solid var(--line)}
+.drawer-head h2{font-size:20px}
+.drawer-head p{margin:4px 0 0}
+.dr-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px}
+.dr-h{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:24px 0 8px}
+.dr-chart{position:relative;margin-top:8px}
+.dr-chart svg{width:100%;height:auto;display:block;touch-action:pan-y}
+.dr-chart circle{stroke:var(--surface)}
+.dr-grid-l{stroke:var(--line);stroke-width:1}
+.dr-ax{fill:var(--muted);font-size:10px}
+.dr-lbl{fill:var(--ink-2);font-size:10px}
+.dr-ref{stroke:var(--ink-2);stroke-width:1;stroke-dasharray:2 3;opacity:.7}
+.dr-band{fill:rgba(255,255,255,.04)}
+.dr-cross{stroke:var(--axis);stroke-width:1}
+.dr-tip{position:absolute;top:8px;min-width:150px;background:var(--page);border:1px solid var(--axis);border-radius:8px;padding:4px 8px;font-size:12px;pointer-events:none}
+.dr-legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--ink-2);margin-top:8px}
+.sw{display:inline-block;width:14px;height:0;border-top:2px solid var(--c);margin-right:4px;vertical-align:middle}
+.sw.dash{border-top-style:dashed}
+.sw.dot{width:8px;height:8px;border:0;border-radius:50%;background:var(--c)}
+.dr-grid{grid-template-columns:1fr 1fr}
+.hm-wrap{max-width:560px}
+table.hm{border-collapse:separate;border-spacing:2px;width:100%;table-layout:fixed;font-size:11px}
+table.hm th{font-weight:600;color:var(--muted);font-size:10px;padding:2px 0;text-align:center}
+table.hm tbody th{text-align:right;padding-right:4px;width:30px}
+table.hm thead th:first-child{width:30px}
+table.hm td{height:20px;text-align:center;border-radius:3px;padding:0;cursor:default;font-weight:600}
+table.hm td:hover{box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
+table.hm .hm-all{border-left:2px solid var(--surface)}
+.hm-na{background:repeating-linear-gradient(45deg,#1d1f24 0 3px,#15161a 3px 6px);color:var(--muted)}
+.hm-legend{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;color:var(--ink-2);margin:8px 0}
+.hm-ramp{display:inline-block;width:110px;height:10px;border-radius:3px;background:linear-gradient(90deg,#3987e5,#383835 50%,#e66767)}
+.hm-key{display:inline-block;width:14px;height:12px;border-radius:3px;text-align:center;line-height:12px;margin-left:8px}
+.hm-read{min-height:1.5em;color:var(--ink-2);margin:8px 0 2px}
+
+/* my watchlist, flip tracker */
+.wl-max{width:110px;min-height:36px}
+.wl-max[aria-invalid="true"],.fl-form [aria-invalid="true"]{border-color:var(--critical)}
+.wl-ta{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;resize:vertical}
+.wl-export{margin:12px 0 0}
+.fl-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;align-items:end;margin:16px 0}
+.fl-form label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+.fl-form input,.fl-form select{width:100%;min-width:0}
+.fl-act,.fl-btns{display:flex;gap:8px;flex-wrap:wrap}
+.fl-err{grid-column:1/-1;margin:0;color:var(--critical);font-size:13px}
+.fl-err:empty{display:none}
+.fl-grid .reag{display:block}
+.fl-prog{margin:4px 0 8px}
+.fl-prog-lbl{display:flex;justify-content:space-between;gap:8px;color:var(--ink-2);margin-bottom:4px}
+.fl-file:focus-within{outline:2px solid var(--gold);outline-offset:2px}
+.fl-more{margin-top:16px}.fl-more>summary{color:var(--ink-2);font-size:13px}
+
+/* settings modal */
+dialog.modal{width:min(580px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;padding:0;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 24px 64px rgba(0,0,0,.6)}
 dialog.modal::backdrop{background:rgba(0,0,0,.65)}
-.modal-inner{padding:18px 20px;font-size:14px}
-.modal-inner p{margin:10px 0}
+.modal-inner{padding:16px 24px}
 .modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.modal-head h2{font-size:18px}
-.steps{margin:8px 0 14px;padding-left:22px;color:var(--ink-2)}.steps li{margin:6px 0}
-.modal-inner code{font-size:12px;background:var(--surface-2);padding:1px 5px;border-radius:5px;word-break:break-all}
-.field-label{display:block;font-weight:600;font-size:13px;margin-bottom:6px}
+.steps{margin:8px 0 16px;padding-left:24px;color:var(--ink-2)}.steps li{margin:4px 0}
+.modal-inner code{font-size:12px;background:var(--surface-2);padding:1px 4px;border-radius:4px;word-break:break-all}
+.field-label{display:block;font-weight:600;font-size:13px;margin-bottom:8px}
 .token-row{display:flex;gap:8px}
-.token-row input{flex:1;min-width:0;font:inherit;font-size:14px;color:var(--ink);background:var(--page);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:40px}
+.token-row input{flex:1;min-width:0}
 .modal-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
-.fallback{padding-top:10px;border-top:1px solid var(--line)}
-@media (max-width:1100px){
-  .sc-grid,.fah-grid{grid-template-columns:repeat(4,1fr)}
-  .charts,.capital-grid,.hero{grid-template-columns:1fr}
-  .hero-play{border-right:0;border-bottom:1px solid rgba(226,181,82,.22)}
-  .tiers{grid-template-columns:1fr}
+.fallback{padding-top:12px;border-top:1px solid var(--line)}
+.ai-fab{position:fixed;right:16px;bottom:16px;z-index:30;box-shadow:0 8px 24px rgba(0,0,0,.5)}.ai-fab[hidden],body.drawer-open .ai-fab{display:none}
+.st-v{display:block;font-size:16px;font-weight:600}.st-d{display:block;font-size:12px;color:var(--muted)}
+
+@media (max-width:1000px){.hl-grid,.charts,.capital-grid{grid-template-columns:1fr}.tiers{grid-template-columns:1fr}
+  .bb,.bb tbody{display:block}.bb thead{display:none}
+  .bb tr{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;padding:8px 12px;margin-bottom:8px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px}
+  .bb tr::after{content:"";flex-basis:100%;order:2}
+  table.bb td{display:block;padding:0;border:0;white-space:normal}
+  .bb .wl-star{display:none}
+  table.bb td.bb-item{flex:1 1 0;min-width:0}
+  .bb-net{order:1}
+  .bb-buy,.bb-rel,.bb-qty,.bb-win{order:3;font-size:12px;color:var(--ink-2)}
+  .bb-buy::before{content:"Buy ≤ ";color:var(--muted)}.bb-rel::before{content:"relist ";color:var(--muted)}
+  .bb-qty::before,.bb-win::before{content:"· ";color:var(--muted)}
+  .bb .on-why{display:none}
 }
 @media (max-width:700px){
-  .wrap{padding:14px 12px 30px}
-  .top{grid-template-columns:1fr}
-  .scan-actions{width:100%}
-  .scan-btn{flex:1}
+  .wrap{padding:16px 12px 104px}
+  .top-in{padding:8px 12px;grid-template-columns:1fr auto;grid-template-areas:"brand act" "fresh fresh"}
+  .realm{display:none}
+  .fresh{font-size:12px;gap:4px 12px}
+  .scan-btn{padding:8px 12px}
   .scan-status-links{margin-left:0}
-  .meta{justify-content:flex-start}
-  h1{font-size:18px}
-  .hero-top{font-size:17px}
-  .kpis{grid-template-columns:1fr 1fr;gap:10px}
-  .kpi-value{font-size:21px}
-  .sc-grid,.fah-grid{grid-template-columns:repeat(2,1fr)}
+  .plan,.on-card{padding:12px;border-radius:12px}
+  .plan-head{align-items:flex-start}
+  .budget-bar{width:100%}
+  .budget-bar .seg-toggle{flex:1;flex-wrap:nowrap}
+  .budget-bar .seg-toggle button{flex:1;min-height:40px;padding:4px 6px}
+  .actions{grid-template-columns:1fr}
+  .tabs{margin-top:32px}
+  .tabs [role=tab]{padding:8px 12px}
+  .seg-toggle button,.trap-chips button{min-height:40px}
+  .dr-open,.wl-star{min-width:40px;min-height:40px}
+  .small-btn,.wl-max{min-height:40px}
   .movers{grid-template-columns:1fr}
-  .facts{grid-template-columns:1fr}
-  .on-src{margin-left:0}
+  .wl-grid{grid-template-columns:1fr}
+  .chart-box{height:260px}
+  input[type=search]{max-width:none}
   .on-table thead{display:none}
   .on-table,.on-table tbody,.on-table tr,.on-table td{display:block;width:100%}
-  .on-table tr{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px}
-  .on-table td{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.04);text-align:right}
+  .on-table tr{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-bottom:8px}
+  .on-table td{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:4px 0;border-bottom:1px solid var(--line);text-align:right}
   .on-table td:last-child{border-bottom:0}
-  .on-table td:first-child{min-width:0;padding-bottom:6px;margin-bottom:2px;border-bottom:1px solid var(--line)}
-  .on-table td::before{content:attr(data-label);font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);text-align:left;flex:none}
+  .on-table td:first-child{min-width:0}
+  .on-table td::before{content:attr(data-label);font-size:12px;color:var(--muted);text-align:left;flex:none}
+  .on-table td[data-label="Item"]::before,.mywl-table td[data-label=""]::before{content:none}
+  .on-table td[data-label="Item"]{text-align:left}
   .on-val{text-align:right;min-width:0}
-  .on-table td[data-label="Why / Risk"]{flex-direction:column;align-items:flex-start;text-align:left;min-width:0}
-  .on-table tr.has-ev{border-radius:10px 10px 0 0;margin-bottom:0;border-bottom:0}
-  .on-table tr.ev-row{border-radius:0 0 10px 10px;border-top:0;margin-top:-1px;padding-top:0}
-  .on-table tr.ev-row td{display:block;text-align:left}
-  .on-table tr.ev-row td::before{content:none}
-  .wl-grid{grid-template-columns:1fr}
-  .chart-box{height:280px}
-  input[type=search]{max-width:none}
+  .on-table td[data-label="Item"] .on-val{text-align:left}
+  .on-table td[data-label="Why"]{flex-direction:column;text-align:left}
+  .wl-max{width:100%}
+  .fl-form{grid-template-columns:1fr 1fr}
+  .dr-tools{display:grid;grid-template-columns:repeat(3,1fr)}
+  .dr-tools>span{grid-column:1/-1}
+  .dr-tools .btn{min-height:44px;font-size:0;padding:4px}
+  .dr-tools .btn::before{font-size:13px}
+  .dr-tools .wl-star::before{content:"☆ Watch"}.dr-tools .wl-star[aria-pressed=true]::before{content:"★ Watching"}
+  #dr-logflip::before{content:"✎ Log flip"}#dr-ask::before{content:"✦ Ask AI"}
+  .drawer{padding:0 16px 24px}
+  .dr-grid{grid-template-columns:1fr}
+  .kv{grid-template-columns:1fr}
 }
-@media (max-width:400px){.kpis{grid-template-columns:1fr}}
-.ai-fab{position:fixed;right:16px;bottom:16px;z-index:30;box-shadow:0 6px 24px rgba(0,0,0,.5)}.ai-fab[hidden]{display:none}
-@media print{.scan-actions,.scan-status,.ai-fab{display:none}body{background:#fff;color:#000}.card,.kpi,.action,.trap{break-inside:avoid}}
+@media (max-width:380px){.fl-form{grid-template-columns:1fr}table.hm{font-size:10px}table.hm tbody th,table.hm thead th:first-child{width:24px}h1{font-size:14px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.scan-progress.indet>div{width:100%;opacity:.5}}
+@media (forced-colors:active){table.hm td{border:1px solid CanvasText}}
+@media print{.top,.tabs,.ai-fab{display:none}[role=tabpanel][hidden]{display:block}body{background:#fff;color:#000}.card,.action,.trap{break-inside:avoid}}
 """
 
 JS = r"""
@@ -3037,13 +3056,33 @@ JS = r"""
     return o;
   }
   const P = unpack(JSON.parse(document.getElementById("payload").textContent));
-  if (P.cpd) (P.crafts || []).forEach(r => { r.profit = Math.floor(r.value * 0.95 - r.cost); });
-  (P.crafts || []).forEach(r => {
-    const a = r.reagents, s = [];
-    if (!Array.isArray(a)) return;
-    for (let i = 0; i < a.length; i += 2) s.push(a[i] + "× " + P.rn[a[i + 1]]);
-    r.reagents = s.join("; ");
-  });
+  function prepCrafts(){
+    if (P.cpd) (P.crafts || []).forEach(r => { r.profit = Math.floor(r.value * 0.95 - r.cost); });
+    (P.crafts || []).forEach(r => {
+      const a = r.reagents, s = [];
+      if (!Array.isArray(a)) return;
+      for (let i = 0; i < a.length; i += 2) s.push(a[i] + "× " + P.rn[a[i + 1]]);
+      r.reagents = s.join("; ");
+    });
+  }
+  prepCrafts();
+  let xPromise = null;
+  function loadExtra(){
+    // Stats / More tab data (data/tab_data.json: chart series, crafts, cycle metrics, movers), fetched once on first use
+    if (!P.xsrc || P.crafts) return Promise.resolve(P);
+    if (!xPromise) xPromise = fetch(P.xsrc, {cache: "force-cache"})
+      .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(x => { Object.assign(P, unpack(x)); prepCrafts(); return P; })
+      .catch(e => { xPromise = null; throw e; });
+    return xPromise;
+  }
+  function whenData(id, fn){
+    // a lazy section that needs the tab data: render once it is in, or say why it is not
+    whenVisible(id, () => loadExtra().then(fn, () => {
+      const el = document.getElementById(id), tb = el && el.querySelector("tbody,.charts");
+      if (tb) tb.insertAdjacentHTML("beforebegin", '<p class="notice">This tab&#39;s data could not be loaded (' + esc(P.xsrc.split("?")[0]) + " — offline?). Reload to retry.</p>");
+    }));
+  }
   const C = P.colors;
   P.q = P.q || {}; P.qx = P.qx || {};
   let histPromise = null;
@@ -3057,6 +3096,28 @@ JS = r"""
     return histPromise;
   }
 
+  /* plan-card sparklines: the last 14 observed daily medians from the drawer history file, fetched once when idle;
+     tinted muted green / red when the last point is >5% above / below the first, dashed line = relist price (when near) */
+  function sparks(){
+    const els = Array.from(document.querySelectorAll(".spark[data-iid]"));
+    if (!els.length || !P.hsrc) return;
+    loadHist().then(() => els.forEach(el => {
+      const s = drawerSeries(el.dataset.iid), pts = (s.med.length > 1 ? s.med : s.fd).slice(-14);
+      if (pts.length < 2) return;
+      const v = pts.map(p => p.v), ref = +el.dataset.ref || 0, W = 200, H = 28;
+      let lo = Math.min.apply(null, v), hi = Math.max.apply(null, v);
+      const showRef = ref > 0 && ref >= lo * 0.7 && ref <= hi * 1.3;
+      if (showRef) { lo = Math.min(lo, ref); hi = Math.max(hi, ref); }
+      const y = x => (H - 3 - (hi > lo ? (x - lo) / (hi - lo) : 0.5) * (H - 6)).toFixed(1);
+      const d = pts.map((p, i) => (i ? "L" : "M") + (i * W / (pts.length - 1)).toFixed(1) + " " + y(p.v)).join(""), ch = v[v.length - 1] / v[0] - 1;
+      el.classList.add(ch > 0.05 ? "up" : ch < -0.05 ? "dn" : "flat");
+      el.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none">' + (showRef ? '<path class="sp-ref" d="M0 ' + y(ref) + "H" + W + '"/>' : "") +
+        '<path d="' + d + '" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
+      el.title = pts.length + " daily medians: " + gold(v[0]) + " → " + gold(v[v.length - 1]) + (showRef ? " · dashed: relist " + gold(ref) : "");
+    }), () => {});
+  }
+  window.addEventListener("load", () => (window.requestIdleCallback || setTimeout)(sparks, {timeout: 3000}));
+
   /* ---------------- perf helpers: debounce + lazy (render near viewport, idle fallback) ---------------- */
   function debounce(fn, ms){
     let t = null;
@@ -3068,12 +3129,14 @@ JS = r"""
     if (el) el.addEventListener("input", debounce(e => fn(e.target.value.trim()), SEARCH_DEBOUNCE_MS));
   }
   const lazyQueue = [];
+  const shown = el => !el.closest("[role=tabpanel][hidden]");
   function whenVisible(id, fn){
+    // renders when the section nears the viewport; one in a hidden tab panel waits until its tab is opened
     const el = document.getElementById(id);
     if (!el) return;
     let done = false;
     const run = () => { if (done) return; done = true; try { fn(); } catch (e) { console.error(e); } };
-    lazyQueue.push(run);
+    lazyQueue.push({el: el, run: run});
     if (!("IntersectionObserver" in window)) { run(); return; }
     const io = new IntersectionObserver(entries => {
       if (entries.some(en => en.isIntersecting)) { io.disconnect(); run(); }
@@ -3081,13 +3144,68 @@ JS = r"""
     io.observe(el);
   }
   function drainLazy(){
-    // safe fallback: render whatever is still pending, one section per idle slot
+    // safe fallback: render whatever is still pending in the open tab, one section per idle slot
     const idle = window.requestIdleCallback || (cb => setTimeout(cb, 200));
-    const next = () => { const f = lazyQueue.shift(); if (!f) return; f(); idle(next, {timeout: 2000}); };
+    const next = () => { const i = lazyQueue.findIndex(q => shown(q.el)); if (i < 0) return; lazyQueue.splice(i, 1)[0].run(); idle(next, {timeout: 2000}); };
     idle(next, {timeout: 2000});
   }
   if (document.readyState === "complete") setTimeout(drainLazy, 1500);
   else window.addEventListener("load", () => setTimeout(drainLazy, 1500));
+
+  /* ---------------- tabs (WAI-ARIA tabs: arrow keys, Home/End; main tabs remembered + #hash deep links) ---------------- */
+  const TAB_KEY = "fahd_tab_v1";
+  function selectTab(btn, save){
+    const bar = btn.closest("[role=tablist]"), tabs = Array.from(bar.querySelectorAll("[role=tab]"));
+    tabs.forEach(t => {
+      const on = t === btn, pane = document.getElementById(t.getAttribute("aria-controls"));
+      t.setAttribute("aria-selected", on ? "true" : "false");
+      t.tabIndex = on ? 0 : -1;
+      if (pane) pane.hidden = !on;
+    });
+    if (bar.dataset.tabs === "main") {
+      if (save) { try { localStorage.setItem(TAB_KEY, btn.getAttribute("aria-controls")); } catch (e) { /* storage off */ } }
+      if (save && history.replaceState) history.replaceState(null, "", "#" + btn.getAttribute("aria-controls"));
+      setTimeout(drainLazy, 300);
+    }
+  }
+  function showTab(el){
+    // open every tab panel that contains el (the section a link, hash or drawer action points at)
+    for (let p = el && el.closest("[role=tabpanel][hidden]"); p; p = p.closest("[role=tabpanel][hidden]")) {
+      const t = document.querySelector('[role=tab][aria-controls="' + p.id + '"]');
+      if (!t) break;
+      selectTab(t, true);
+    }
+  }
+  document.querySelectorAll("[role=tablist][data-tabs]").forEach(bar => {
+    bar.addEventListener("click", e => { const t = e.target.closest("[role=tab]"); if (t) selectTab(t, true); });
+    bar.addEventListener("keydown", e => {
+      const tabs = Array.from(bar.querySelectorAll("[role=tab]")), i = tabs.indexOf(document.activeElement);
+      if (i < 0) return;
+      const k = e.key, n = k === "ArrowRight" ? i + 1 : k === "ArrowLeft" ? i - 1 : k === "Home" ? 0 : k === "End" ? tabs.length - 1 : null;
+      if (n === null) return;
+      e.preventDefault();
+      const t = tabs[(n + tabs.length) % tabs.length];
+      selectTab(t, true); t.focus();
+    });
+  });
+  function fromHash(e){
+    // e: a hashchange (a "More below" link) also scrolls the tab bar into view
+    const h = typeof location === "undefined" ? "" : decodeURIComponent(location.hash.slice(1)), el = h && document.getElementById(h);
+    if (!el || !el.closest("main")) return false;
+    const t = document.querySelector('[role=tab][aria-controls="' + h + '"]');
+    if (t) { selectTab(t, false); if (e) t.closest("[role=tablist]").scrollIntoView(); } else { showTab(el); el.scrollIntoView(); }
+    return true;
+  }
+  // sticky tab bar sits right under the (sticky, wrapping) top bar
+  const topBar = document.querySelector(".top");
+  if (topBar && window.ResizeObserver) new ResizeObserver(() => document.documentElement.style.setProperty("--toph", topBar.offsetHeight + "px")).observe(topBar);
+  window.addEventListener("hashchange", fromHash);
+  if (!fromHash()) {
+    let saved = null;
+    try { saved = localStorage.getItem(TAB_KEY); } catch (e) { /* storage off */ }
+    const t = saved && document.querySelector('[data-tabs=main] [role=tab][aria-controls="' + saved.replace(/[^a-z]/g, "") + '"]');
+    if (t) selectTab(t, false);
+  }
 
   /* ---------------- budget pills (copper; 0 = All) ---------------- */
   const BUDGET_KEY = "fahd_budget_g";
@@ -3099,24 +3217,38 @@ JS = r"""
   /* bankroll-safe sizing, mirror of trap_filters.position_size + sizing_text (same IEEE ops, whole copper):
      a = [unit, depth, liq, cap, lot]; "All" = no bankroll cap; per-item cap = SZ_CAP_BP copper per gold of bankroll */
   const SZ_CAP_BP = __SZ_CAP_BP__;
-  function sizeFor(a, bank){
+  function sizeQty(a, b){
+    const u = a[0], lim = b > 0 ? b * SZ_CAP_BP : null, lot = a[4];
+    if (lot > 0) return (lim === null || u * lot <= lim + 1e-6) ? lot : 0;
+    const caps = [a[1], a[2], a[3]].filter(v => typeof v === "number" && isFinite(v));
+    if (lim !== null) caps.push(Math.floor(lim / u));
+    return caps.length ? Math.max(0, Math.min.apply(null, caps)) : 1;
+  }
+  function sizeFor(a, bank, short){
+    // short: "Buy 4 (4.56g)" (build_dashboard.sizing_short), else trap_filters.sizing_text
     const u = a && a[0];
     if (!(u > 0)) return "";
-    const b = bank === undefined ? budgetG : bank, lim = b > 0 ? b * SZ_CAP_BP : null, lot = a[4];
-    let q;
-    if (lot > 0) q = (lim === null || u * lot <= lim + 1e-6) ? lot : 0;
-    else {
-      const caps = [a[1], a[2], a[3]].filter(v => typeof v === "number" && isFinite(v));
-      if (lim !== null) caps.push(Math.floor(lim / u));
-      q = caps.length ? Math.max(0, Math.min.apply(null, caps)) : 1;
-    }
-    if (q <= 0) return "Skip · " + (lot > 0 ? "lot" : "1 unit") + " over the " + SZ_CAP_BP / 100 + "% per-item cap";
-    const sp = q * u, s = Math.floor((sp + 50) / 100);
-    return "Buy " + q.toLocaleString("en-US") + " · up to " + Math.floor(s / 100).toLocaleString("en-US") + "." + String(s % 100).padStart(2, "0") + "g" +
+    const b = bank === undefined ? budgetG : bank, lot = a[4], q = sizeQty(a, b);
+    if (q <= 0) return short ? "Skip (over the per-item cap)" : "Skip · " + (lot > 0 ? "lot" : "1 unit") + " over the " + SZ_CAP_BP / 100 + "% per-item cap";
+    const sp = q * u, s = Math.floor((sp + 50) / 100), g = Math.floor(s / 100).toLocaleString("en-US") + "." + String(s % 100).padStart(2, "0") + "g";
+    return short ? "Buy " + q.toLocaleString("en-US") + " (" + g + ")" : "Buy " + q.toLocaleString("en-US") + " · up to " + g +
       (b > 0 ? " (" + Math.round(sp / (b * 10000) * 1000) / 10 + "% of bankroll)" : "");
   }
+  function planSum(sp, net, b){
+    // build_dashboard.plan_sum_text: the plan's spend vs the bankroll and its net after the 5% cut
+    const gg = c => { const g = c / 10000; return Math.abs(g) >= 10 ? Math.round(g).toLocaleString("en-US") : g.toFixed(1); };
+    return "Spend ~" + gg(sp) + "g " + (b > 0 ? "of your " + b + "g" : "(no bankroll cap)") + " → about " + (net > 0 ? "+" : "") + gg(net) + "g net after the 5% cut";
+  }
   function applySizing(){
-    document.querySelectorAll(".sz[data-sz]").forEach(el => { el.textContent = sizeFor(el.dataset.sz.split(",").map(v => v === "" ? null : +v)); });
+    let sp = 0, net = 0;
+    document.querySelectorAll(".sz[data-sz]").forEach(el => {
+      const a = el.dataset.sz.split(",").map(v => v === "" ? null : +v);
+      el.textContent = sizeFor(a, undefined, !!el.dataset.short);
+      const out = el.dataset.nu && el.closest(".action"), nb = out && out.querySelector(".sz-net");
+      if (nb && a[0] > 0) { const q = sizeQty(a, budgetG), t = q * +el.dataset.nu; nb.innerHTML = goldH(t, true); nb.className = tone(t) + " sz-net"; sp += q * a[0]; net += t; }
+    });
+    const ps = document.getElementById("plan-sum");
+    if (ps) ps.textContent = planSum(sp, net, budgetG);
   }
 
   function gold(c, signed){
@@ -3131,6 +3263,7 @@ JS = r"""
     else body = cp + "c";
     return sign + body;
   }
+  function goldH(c, signed){ return esc(gold(c, signed)).replace(/(\d)([gsc])\b/g, '$1<i class="c$2">$2</i>'); }  // coin-coloured (build_dashboard.money)
   function goldTick(v){
     const a = Math.abs(v);
     if (a >= 10000) return (v / 10000).toFixed(a >= 100000 ? 0 : 1) + "g";
@@ -3394,7 +3527,7 @@ JS = r"""
     if (num(lq.score) !== null) c.push(chip("Liquidity <b>" + lq.score + "</b>/100 (" + EVN(lq.auctions) + " auc · " + EVN(lq.qty) + " qty" + (num(lq.sold_per_day) !== null ? " · " + Math.round(lq.sold_per_day).toLocaleString("en-US") + " sold/d" : " · sold/d n/a") + ")"));
     else c.push(na("Liquidity", "no live listing"));
     const tg = r.targets || {};
-    if (num(tg.sell) !== null) c.push(chip("Buy ≤ <b>" + gold(tg.buy) + "</b> → Sell <b>" + gold(tg.sell) + '</b> = <b class="' + tone(tg.net) + '">' + gold(tg.net, true) + "</b>/u net after 5% cut", "ev-tgt",
+    if (num(tg.sell) !== null) c.push(chip("Buy ≤ <b>" + gold(tg.buy) + "</b> → Sell <b>" + gold(tg.sell) + '</b><span class="ev-tn"> = <b class="' + tone(tg.net) + '">' + gold(tg.net, true) + "</b>/u net after 5% cut</span>", "ev-tgt",
       "sell = min(7d med, 14d med, now median); buy cap = sell × 0.95 / 1.10 = " + gold(tg.buy_cap) + "; ROI " + pct(tg.roi_pct)));
     else c.push(na("Buy/sell targets", "n=" + (r.n7 || 0) + " days in 7d"));
     const b = BAND[r.conf_band] || BAND.low, ag = r.agree || [0, 0];
@@ -3461,8 +3594,6 @@ JS = r"""
     const base = data.find(v => num(v) !== null && v > 0);
     return data.map(v => (num(v) === null || !base) ? null : +(((v - base) / base) * 100).toFixed(2));
   }
-  dataTable(document.getElementById("table-cd"), P.cd.labels, P.cd.margin.map(s => ({name: s.name + " net margin", data: s.data})).concat(P.cd.price.map(s => ({name: s.name + " price", data: s.data}))), v => gold(v));
-  dataTable(document.getElementById("table-trend"), P.trend.labels, P.trend.series, v => gold(v));
 
   /* ---------------- charts ---------------- */
   function chartsOffline(){
@@ -3472,22 +3603,22 @@ JS = r"""
   }
   function initCharts(){
     if (typeof window.Chart === "undefined") { chartsOffline(); return; }
-    Chart.defaults.color = "#c3c2b7";
+    Chart.defaults.color = "#b9bcc4";
     Chart.defaults.font.family = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
-    Chart.defaults.borderColor = "#2c2c2a";
+    Chart.defaults.borderColor = "#25282e";
 
     const baseOpts = (yTick, tip) => ({
       responsive: true, maintainAspectRatio: false, animation: {duration: 300},
       interaction: {mode: "index", intersect: false},
       plugins: {
-        legend: {position: "top", align: "start", labels: {usePointStyle: true, pointStyle: "circle", boxWidth: 8, boxHeight: 8, padding: 14, color: "#c3c2b7"}},
-        tooltip: {backgroundColor: "#0d0d0d", borderColor: "rgba(255,255,255,.12)", borderWidth: 1, titleColor: "#f0efec", bodyColor: "#f0efec", padding: 10, usePointStyle: true, boxPadding: 4, callbacks: {label: tip}}
+        legend: {position: "top", align: "start", labels: {usePointStyle: true, pointStyle: "circle", boxWidth: 8, boxHeight: 8, padding: 14, color: "#b9bcc4"}},
+        tooltip: {backgroundColor: "#0b0c0e", borderColor: "#363940", borderWidth: 1, titleColor: "#ededf0", bodyColor: "#ededf0", padding: 10, usePointStyle: true, boxPadding: 4, callbacks: {label: tip}}
       },
       scales: {
-        x: {grid: {display: false}, border: {color: "#383835"}, ticks: {color: "#898781", maxRotation: 0, autoSkipPadding: 12}},
-        y: {grid: {color: "#2c2c2a"}, border: {display: false}, ticks: {color: "#898781", callback: yTick}}
+        x: {grid: {display: false}, border: {color: "#363940"}, ticks: {color: "#9196a0", maxRotation: 0, autoSkipPadding: 12}},
+        y: {grid: {color: "#25282e"}, border: {display: false}, ticks: {color: "#9196a0", callback: yTick}}
       },
-      elements: {line: {borderWidth: 2, tension: 0.25}, point: {radius: 3, hoverRadius: 6, borderWidth: 2, borderColor: "#1a1a19", hoverBorderColor: "#1a1a19"}}
+      elements: {line: {borderWidth: 2, tension: 0.25}, point: {radius: 3, hoverRadius: 6, borderWidth: 2, borderColor: "#131418", hoverBorderColor: "#131418"}}
     });
     const ds = (s, i, data) => ({label: s.name, data: data || s.data, borderColor: C[i], backgroundColor: C[i], pointBackgroundColor: C[i], spanGaps: true});
 
@@ -3529,7 +3660,9 @@ JS = r"""
     });
   }
 
-  whenVisible("charts", () => {
+  whenData("charts", () => {
+    dataTable(document.getElementById("table-cd"), P.cd.labels, P.cd.margin.map(s => ({name: s.name + " net margin", data: s.data})).concat(P.cd.price.map(s => ({name: s.name + " price", data: s.data}))), v => gold(v));
+    dataTable(document.getElementById("table-trend"), P.trend.labels, P.trend.series, v => gold(v));
     if (typeof window.Chart !== "undefined") { initCharts(); return; }
     const sc = document.createElement("script");
     sc.src = "__CHART_JS__";
@@ -3617,7 +3750,8 @@ JS = r"""
 
   /* ---------------- cycle timing table ---------------- */
   const cycleTable = document.getElementById("cycle-table");
-  if (cycleTable && P.cycles && P.cycles.length) whenVisible("cycles", () => {
+  if (cycleTable) whenData("cycles", () => {
+    if (!(P.cycles || []).length) return;
     const cycleState = {key: "peak_prem", dir: "desc", q: ""};
     const cycleBody = cycleTable.querySelector("tbody");
     function renderCycles(){
@@ -3637,7 +3771,7 @@ JS = r"""
           '<td class="num ' + tone(r.t30) + '">' + pct(r.t30) + "</td>" +
           '<td class="num">' + (num(r.iqr) !== null ? r.iqr.toFixed(1) + "%" : "—") + "</td>" +
           '<td class="num">' + (num(r.spd) !== null ? r.spd.toFixed(0) : "—") + "</td>" +
-          '<td class="small"><div><span class="pos">Buy:</span> ' + esc(r.buy_win || "—") + '</div><div><span class="info-txt">Sell:</span> ' + esc(r.sell_win || "—") + "</div></td></tr>";
+          '<td class="small"><div>Buy: ' + esc(r.buy_win || "—") + '</div><div>Sell: ' + esc(r.sell_win || "—") + "</div></td></tr>";
       }).join("") : '<tr><td colspan="10" class="empty">No cycle items match.</td></tr>';
     }
     sortable(cycleTable, cycleState, renderCycles);
@@ -3690,7 +3824,7 @@ JS = r"""
   });
 
   /* ---------------- crafts ---------------- */
-  if (document.getElementById("craft-table")) whenVisible("crafts", () => {
+  if (document.getElementById("craft-table")) whenData("crafts", () => {
   const craftState = {key: "profit", dir: "desc", prof: "core", q: ""};
   const craftBody = document.querySelector("#craft-table tbody");
   function renderCrafts(){
@@ -3723,7 +3857,7 @@ JS = r"""
   });
 
   /* ---------------- deals ---------------- */
-  if (document.getElementById("deal-table")) whenVisible("radar", () => {
+  if (document.getElementById("deal-table")) whenVisible("deals", () => {
   const dealState = {key: "profit", dir: "desc"};
   const dealBody = document.querySelector("#deal-table tbody");
   function renderDeals(){
@@ -3764,7 +3898,7 @@ JS = r"""
       ? "Source: Battle.net 100% AH scan median now vs " + (m.base || "baseline snapshot") + "; sold/day from Forever AH."
       : "Source: Forever AH movers endpoint.";
   }
-  if (document.getElementById("mover-tabs")) whenVisible("movers", () => {
+  if (document.getElementById("mover-tabs")) whenData("movers", () => {
     document.getElementById("mover-tabs").addEventListener("click", e => {
       const btn = e.target.closest("button"); if (!btn) return;
       document.querySelectorAll("#mover-tabs button").forEach(b => b.classList.toggle("active", b === btn));
@@ -3911,14 +4045,14 @@ JS = r"""
       if (!pts.length) return "";
       let out = pts.length > 1 ? '<path d="' + line(pts) + '" fill="none" stroke="' + SER[key] + '" stroke-width="2"' + (dash ? ' stroke-dasharray="5 4"' : "") + ' stroke-linejoin="round" stroke-linecap="round"/>' : "";
       const last = pts[pts.length - 1];
-      out += '<circle cx="' + x(last.t).toFixed(1) + '" cy="' + y(last.v).toFixed(1) + '" r="4" fill="' + SER[key] + '" stroke="#1a1a19" stroke-width="2"/>';
+      out += '<circle cx="' + x(last.t).toFixed(1) + '" cy="' + y(last.v).toFixed(1) + '" r="4" fill="' + SER[key] + '" stroke-width="2"/>';
       ends.push({y: y(last.v), l: label});
       return out;
     };
     g += ser(s.med, "med", false, "median");
     g += ser(s.min, "min", true, "min");
     g += ser(s.fd, "fd", false, "FAH p10");
-    s.run.forEach(p => { g += '<circle cx="' + x(p.t).toFixed(1) + '" cy="' + y(p.v).toFixed(1) + '" r="4" fill="' + SER.run + '" stroke="#1a1a19" stroke-width="2"/>'; });
+    s.run.forEach(p => { g += '<circle cx="' + x(p.t).toFixed(1) + '" cy="' + y(p.v).toFixed(1) + '" r="4" fill="' + SER.run + '" stroke-width="2"/>'; });
     ends.sort((a, b) => a.y - b.y);  // direct end labels, nudged apart
     for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 12) ends[i].y = ends[i - 1].y + 12;
     if (!refs.length) ends.forEach(e => { g += '<text x="' + (W - R + 8) + '" y="' + e.y.toFixed(1) + '" dy="3" class="dr-lbl">' + esc(e.l) + "</text>"; });
@@ -4006,10 +4140,12 @@ JS = r"""
   }
   const drawer = document.getElementById("drawer"), scrim = document.getElementById("drawer-scrim");
   let drawerReturn = null;
-  let drawerSeq = 0;
-  function openDrawer(id, name){
+  let drawerSeq = 0, drawerQ = "";
+  function qOf(host){ const n = host && host.querySelector(".q0,.q1,.q2,.q3,.q4,.q5"); return n ? (n.className.match(/\bq\d\b/) || [""])[0] : ""; }
+  function openDrawer(id, name, q){
     if (!drawer || id === null || id === undefined || id === "") return;
     const seq = ++drawerSeq;
+    drawerQ = q || "";
     if (P.lt) loadLong().then(() => { if (seq === drawerSeq && !drawer.hidden && P.h) renderDrawer(id, name); }, () => {});
     if (P.hm === undefined && P.hmsrc) loadHeat().then(() => { if (seq === drawerSeq && !drawer.hidden) fillHeat(id, ""); }, () => { if (seq === drawerSeq && !drawer.hidden) fillHeat(id, "failed"); });
     if (!P.h) {
@@ -4029,7 +4165,9 @@ JS = r"""
   function renderDrawer(id, name, histState){
     const r = quantRec(id), s = drawerSeries(id), mine = wlGet(id), LG = window.__fahdLong, lg = !histState && LG && LG.has(id);  // lg: full history (hist_chart.js)
     drawerCur = {id: id, name: name, hs: histState};
-    document.getElementById("dr-title").textContent = name || (P.names && P.names[id]) || ("Item #" + id);
+    const dt = document.getElementById("dr-title");
+    dt.textContent = name || (P.names && P.names[id]) || ("Item #" + id);
+    dt.className = drawerQ;
     document.getElementById("dr-sub").textContent = "#" + id + (r ? " · strategy " + (r.strategy || "Other") + " · " + EVN(r.days) + " days · " + EVN(r.runs) + " scans" : " · no quant record yet");
     const ch = histState === "loading" ? '<p class="muted">Loading observed price history…</p>'
       : histState === "failed" ? '<p class="ev-na">Price history could not be loaded (' + esc(P.hsrc.split("?")[0]) + " — offline?). The math below is from the embedded quant data.</p>"
@@ -4039,13 +4177,13 @@ JS = r"""
     const rowStar = document.querySelector('.wl-star[data-iid="' + String(id).replace(/\D/g, "") + '"]:not(.wide)');
     const title = (mine && mine.name) || (rowStar && rowStar.dataset.name) || document.getElementById("dr-title").textContent;
     document.getElementById("dr-body").innerHTML =
-      '<div class="dr-tools">' + starBtn(id, title, true) + '<button type="button" class="btn small-btn" id="dr-logflip">✎ Log this flip</button>' +
-      '<button type="button" class="btn small-btn" id="dr-ask">✦ Ask about this item</button>' +
+      '<div class="dr-tools">' + starBtn(id, title, true) + '<button type="button" class="btn small-btn" id="dr-logflip" aria-label="Log this flip">✎ Log this flip</button>' +
+      '<button type="button" class="btn small-btn" id="dr-ask" aria-label="Ask about this item">✦ Ask about this item</button>' +
       (mine && mine.max ? '<span class="small muted">your max buy ' + gold(mine.max) + "</span>" : "") + "</div>" +
       '<h3 class="dr-h">Price history (observed)</h3>' + chartHTML +
       (nObs || lg ? '<details class="table-view"><summary>View data table</summary><div class="tbl-wrap">' + (lg ? ch.table : dataTableHTML(s)) + "</div></details>" : "") +
-      '<h3 class="dr-h">Intraday CT heatmap (weekday × hour)</h3><div id="dr-heat"></div>' +
       trapHTML(id) +
+      '<h3 class="dr-h">Intraday CT heatmap (weekday × hour)</h3><div id="dr-heat"></div>' +
       '<h3 class="dr-h">Full math</h3>' +
       (r ? '<dl class="ev-grid dr-grid">' + drawerRows(r).join("") + "</dl>" : '<p class="ev-none">Quant: insufficient data (no quant record for this item yet)</p>');
     if (typeof ch !== "string" && ch.pts.length) {
@@ -4125,12 +4263,12 @@ JS = r"""
       if (btn) {
         e.preventDefault();
         const host = btn.closest("[data-iid]:not(.dr-open)");
-        openDrawer(btn.dataset.iid, host ? host.dataset.name : (btn.getAttribute("aria-label") || "").replace(/^Item details: /, ""));
+        openDrawer(btn.dataset.iid, host ? host.dataset.name : (btn.getAttribute("aria-label") || "").replace(/^Item details: /, ""), qOf(host));
         return;
       }
       if (window.getSelection && String(window.getSelection()).length) return;  // selecting text, not opening
       const row = drawerRow(e.target);
-      if (row) openDrawer(row.dataset.iid, row.dataset.name || (row.cells && row.cells[1] ? row.cells[1].textContent : ""));
+      if (row) openDrawer(row.dataset.iid, row.dataset.name || (row.cells && row.cells[1] ? row.cells[1].textContent : ""), qOf(row));
     });
   }
   /* ---------------- Wave 6: intraday CT heatmap (weekday x hour) for the drawer ---------------- */
@@ -4178,7 +4316,7 @@ JS = r"""
     const t = Math.min(1, Math.abs(rel) / cap), pole = rel < 0 ? HM_LO : HM_HI;
     const c = HM_NEU.map((v, i) => Math.round(v + (pole[i] - v) * t)), L = relLum(c);
     // text: whichever of the page ink / page black contrasts more with the cell
-    return "background:rgb(" + c.join(",") + ");color:" + ((0.86 + 0.05) / (L + 0.05) >= (L + 0.05) / (0.004 + 0.05) ? "#f0efec" : "#0d0d0d");
+    return "background:rgb(" + c.join(",") + ");color:" + ((0.86 + 0.05) / (L + 0.05) >= (L + 0.05) / (0.004 + 0.05) ? "#ededf0" : "#0b0c0e");
   }
   const hourLbl = h => (h % 12 || 12) + (h < 12 ? "a" : "p"), hourLong = h => (h % 12 || 12) + (h < 12 ? " AM" : " PM");
   function heatTable(g){
@@ -4289,8 +4427,7 @@ JS = r"""
       mktIdx = {};
       const put = (k, o) => { if (k !== null && k !== undefined) mktIdx[String(k)] = Object.assign(mktIdx[String(k)] || {}, o); };
       (P.opp || []).forEach(r => put(r.id, {p10: r.price, mv: r.mv}));
-      (P.full_ah || []).forEach(r => put(r.item_id, {minb: r.min_buyout}));
-      (P.crafts || []).forEach(r => put(r.item_id, {}));
+      (P.full_ah || []).forEach(r => put(r.item_id, {minb: r.min_buyout}));  // craft outputs with a record are in P.q
     }
     const r = quantRec(id), m = mktIdx[String(id)] || null;
     return {inScan: !!(r || m), r: r, m: m || {}};
@@ -4564,6 +4701,7 @@ JS = r"""
     closeDrawer();
     flipForm({item: cleanName(name), qty: 1, buy: b === null ? undefined : b, date: today(), status: "open"});
     const sec = document.getElementById("flip-tracker");
+    if (sec) showTab(sec);
     if (sec && sec.scrollIntoView) sec.scrollIntoView({block: "start"});
     const io = document.getElementById("fl-io");
     if (io) io.textContent = b === null ? "Prefilled " + cleanName(name) + " (no buy target in this snapshot: enter what you paid)." : "Prefilled " + cleanName(name) + " at the buy target " + gold(b) + "; change it to what you actually paid.";
@@ -4591,8 +4729,8 @@ JS = r"""
     aiLoad.then(() => window.__askAI.open(o), () => { aiLoad = null; aiBtn.textContent = "✦ Ask AI (load failed, retry)"; });
   }
   if (aiBtn) aiBtn.addEventListener("click", () => askAI());
-  window.__fahd = {P: P, unpack: unpack, bank: () => budgetG, cur: () => drawerCur, loadHist: loadHist, loadLong: loadLong, rd: renderDrawer, askAI: askAI, cmpVals: cmpVals, cellKey: cellKey, overBudget: c => overBudget(c), setBudget: setBudget,
-                   debounce: debounce, openDrawer: openDrawer, closeDrawer: closeDrawer, drawerRow: drawerRow, drawerSeries: drawerSeries, quantRec: quantRec, sizeFor: sizeFor,
+  window.__fahd = {P: P, unpack: unpack, bank: () => budgetG, cur: () => drawerCur, loadHist: loadHist, loadLong: loadLong, loadExtra: loadExtra, tab: k => { const t = document.getElementById("t-" + k); if (t) selectTab(t, true); }, rd: renderDrawer, askAI: askAI, cmpVals: cmpVals, cellKey: cellKey, overBudget: c => overBudget(c), setBudget: setBudget,
+                   debounce: debounce, openDrawer: openDrawer, closeDrawer: closeDrawer, drawerRow: drawerRow, drawerSeries: drawerSeries, quantRec: quantRec, sizeFor: sizeFor, planSum: planSum,
                    w6: {parseCopper: parseCopper, copperInput: copperInput, aucGold: aucGold, aucTerm: aucTerm, aucList: aucList, cut5: cut5,
                         flipCalc: flipCalc, flipStats: flipStats, normFlipsStrict: normFlipsStrict, normWl: normWl, importFlips: importFlips,
                         wl: () => wl, fl: () => fl, wlNote: () => wlNote, flNote: () => flNote, wlToggle: wlToggle, storageOk: LS.ok,
@@ -4655,6 +4793,20 @@ SCAN_JS = r"""
     pill.title = "Data age " + fmtDur(age) + " · Fresh < " + FRESH_H + "h · Aging < " + AGING_H + "h · Stale older";
     const last = $("scan-last");
     if (last) last.textContent = fmtCT(new Date(t));
+  }
+  function renderNext(){
+    // next scheduled run from the workflow's UTC cron times (data-cron "h:m,h:m", parsed by build_dashboard.scan_schedule)
+    const el = $("scan-next"), wrap = $("scan-next-w");
+    if (!el || !wrap || !el.dataset.cron) return;
+    const now = new Date();
+    let best = null;
+    for (let d = 0; d < 2; d++) el.dataset.cron.split(",").forEach(hm => {
+      const p = hm.split(":"), t = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + d, +p[0], +p[1]);
+      if (t > now.getTime() && (best === null || t < best)) best = t;
+    });
+    if (best === null) return;
+    el.textContent = fmtCT(new Date(best)) + " · in " + fmtDur(best - now.getTime()).replace(/ \d+s$/, "");
+    wrap.hidden = false;
   }
 
   /* ---------------- GitHub API ---------------- */
@@ -4921,8 +5073,22 @@ SCAN_JS = r"""
   }
 
   async function loadLastRun(){
+    // page-load status only: cached 60s per tab so reloads don't burn GitHub's 60/hour unauthenticated limit;
+    // errors (403 rate limit, offline) are cached too and stay quiet. A scan you start always asks GitHub live.
+    const CK = "fahd_scan_runs", now = Date.now();
+    let c = null;
+    try { c = JSON.parse(sessionStorage.getItem(CK) || "null"); } catch (e) {}
+    if (c && now - c.t < 60000 && !getToken()) { if (c.runs) showRuns(c.runs); return; }
+    let runs = null;
     try {
-      const runs = await listRuns();
+      runs = (await listRuns()).map(r => ({id: r.id, status: r.status, conclusion: r.conclusion, event: r.event, html_url: r.html_url,
+        created_at: r.created_at, run_started_at: r.run_started_at, updated_at: r.updated_at}));
+    } catch (e) {}
+    try { sessionStorage.setItem(CK, JSON.stringify({t: now, runs: runs})); } catch (e) {}
+    if (runs) showRuns(runs);
+  }
+  function showRuns(runs){
+    try {
       const done = runs.find(r => r.status === "completed");
       if (done) showLastRun(done);
       const live = runs.find(r => r.status === "in_progress" || r.status === "queued");
@@ -4992,8 +5158,8 @@ SCAN_JS = r"""
   gear.addEventListener("click", () => openSettings());
   reloadBtn.addEventListener("click", hardReload);
   dismissBtn.addEventListener("click", () => { clearInterval(reloadTimer); statusBox.hidden = true; btn.focus(); });
-  renderFreshness();
-  setInterval(renderFreshness, 60000);
+  renderFreshness(); renderNext();
+  setInterval(() => { renderFreshness(); renderNext(); }, 60000);
   if (!resume()) loadLastRun();
 })();
 """.replace("__GH_REPO__", GH_REPO).replace("__GH_WORKFLOW__", GH_WORKFLOW)
@@ -5110,28 +5276,25 @@ def build_html(d: dict, a: dict, sc: dict, history: dict | None = None, bt: dict
 
 
 def build_page(d: dict, a: dict, sc: dict, history: dict | None = None, bt: dict | None = None,
-               long_srcs: dict | None = None) -> tuple[str, dict]:
-    """(index.html text, drawer history dict for data/drawer_history.json)."""
-    main_html = f"""{render_hero(d, a)}
-{render_highlights(d)}
-{render_kpis(d, sc, a)}
-{render_overnight(d, a)}
-{render_trap_shield(d, a)}
-{render_my_watchlist()}
-{render_flip_tracker()}
-{render_actions(a, d)}
-{render_audit_traps(a)}
-{render_full_ah_scanner(d)}
-{render_capital(a)}
-{render_cycle_timing(d, a)}
-{render_scorecard(sc, a)}
-{render_backtest(bt)}
-{render_watchlist(d)}
-{render_opportunity_radar(d)}
-{render_charts()}
-{render_crafts(d)}
-{render_patterns_flips(a, d)}
-{render_movers()}"""
+               long_srcs: dict | None = None, tab_data_out: dict | None = None) -> tuple[str, dict]:
+    """(index.html text, drawer history dict for data/drawer_history.json). With tab_data_out the Stats / More tab
+    data (TAB_DATA_KEYS) leaves the page: tab_data_out["json"] gets the packed file text for data/tab_data.json and the
+    payload carries its content-hashed URL ("xsrc"); without it the data stays inline."""
+    panels = tuple((k, lbl, h) for (k, lbl), h in zip(MAIN_TABS, (
+        render_market(d) + render_flip_list(a, d),
+        render_trap_shield(d, a) + render_audit_traps(a),
+        render_my_watchlist() + render_flip_tracker() + render_watchlist(d),
+        render_scorecard(sc, a) + render_backtest(bt) + render_cycle_timing(d, a) + render_consumables(d) + render_charts() + render_movers(),
+        render_brief(d, a) + render_highlights(d) + render_crafts(d) + render_patterns(a) + render_capital(a) + render_pipeline(d, a))))
+    tabs = "".join(
+        f'<button type="button" role="tab" id="t-{k}" aria-controls="{k}" aria-selected="{"true" if i == 0 else "false"}"'
+        f'{"" if i == 0 else " tabindex=\"-1\""}>{lbl}</button>' for i, (k, lbl, _h) in enumerate(panels))
+    main_html = f"""<div class="hero">{render_plan(a, d)}
+{render_overnight(d, a)}</div>
+<nav class="tabs" role="tablist" aria-label="Dashboard sections" data-tabs="main">{tabs}</nav>
+""" + "\n".join(
+        f'<div class="panel" id="{k}" role="tabpanel" aria-labelledby="t-{k}"{"" if i == 0 else " hidden"}>{h}\n</div>'
+        for i, (k, _l, h) in enumerate(panels))
     drawer_ids = set(re.findall(r'data-(?:ev-)?iid="(\d+)"', main_html))
     payload_obj = build_payload(d, history, drawer_ids)
     drawer_hist = payload_obj.pop("h")
@@ -5140,20 +5303,24 @@ def build_page(d: dict, a: dict, sc: dict, history: dict | None = None, bt: dict
     payload_obj["hn"] = len(drawer_hist["items"])
     if long_srcs:
         payload_obj["lt"] = long_srcs
+    if tab_data_out is not None:
+        tab = embed_json(pack({k: payload_obj.pop(k) for k in TAB_DATA_KEYS if k in payload_obj}))
+        tab_data_out["json"] = tab
+        payload_obj["xsrc"] = f"data/{TAB_DATA_NAME}?v={_sha10(tab.encode('utf-8'))}"
     hm = load(HEATMAP_PATH, None) if HEATMAP_PATH.exists() else None
     if isinstance(hm, dict) and isinstance(hm.get("items"), dict) and hm["items"]:
         payload_obj["hmsrc"] = f"data/{HEATMAP_PATH.name}?v={re.sub(r'[^0-9A-Za-z]', '', build_marker(d))}"
     payload = embed_json(pack(payload_obj))
     # The payload sits right after </main> (the scripts stay in scan -> page order at the end): its item names and
     # numbers then fall within gzip's 32 KB window of the server-rendered tables they repeat.
-    desc = "WoW: Forever v3 hybrid gold dashboard for US PvE Alliance (us-111): Battle.net 100% Full-AH + Forever AH, Gemini screen + adversarial audit, 14-30d cycle timing, and self-grading scorecard."
+    desc = "WoW: Forever gold dashboard for US PvE Alliance (us-111): tonight's pure buy-low/sell-high flips from Battle.net 100% Full-AH + Forever AH data, Trap Shield, cycle timing and a self-grading scorecard."
     return f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0d0d0d">
+<meta name="theme-color" content="#0b0c0e">
 <meta name="description" content="{esc(desc)}">
 <meta name="fahd-generated-at" content="{esc(build_marker(d))}">
 <title>{esc(TITLE)}</title>
@@ -5161,10 +5328,9 @@ def build_page(d: dict, a: dict, sc: dict, history: dict | None = None, bt: dict
 <style>{CSS_MIN}</style>
 </head>
 <body>
-<div class="wrap">
 {render_header(d, a)}
-{render_nav()}
-{render_budget_bar()}
+<div class="wrap">
+<noscript><style>[role=tabpanel][hidden]{{display:block}}</style></noscript>
 <main>
 {main_html}
 </main>
@@ -5242,9 +5408,11 @@ def main() -> int:
         FAH_TRENDS_PATH.write_text(trends_text, encoding="utf-8")
     else:
         FAH_TRENDS_PATH.unlink(missing_ok=True)  # never leave stats that no longer match a history file
-    page, drawer_hist = build_page(d, a, sc, history, bt, long_history_srcs(trends_text))
+    tab: dict = {}
+    page, drawer_hist = build_page(d, a, sc, history, bt, long_history_srcs(trends_text), tab)
     OUT_PATH.write_text(page, encoding="utf-8")
     (BUILD_MARKER_PATH.parent / DRAWER_HISTORY_NAME).write_text(json.dumps(drawer_hist, separators=(",", ":")) + "\n", encoding="utf-8")
+    (BUILD_MARKER_PATH.parent / TAB_DATA_NAME).write_text(tab["json"], encoding="utf-8")
     marker = {"generated_at_utc": build_marker(d), "generated_at_ct": d.get("generated_at_ct")}
     BUILD_MARKER_PATH.write_text(json.dumps(marker, indent=2) + "\n", encoding="utf-8")
     print(f"[build] wrote index.html ({OUT_PATH.stat().st_size // 1024} KB)", file=sys.stderr)

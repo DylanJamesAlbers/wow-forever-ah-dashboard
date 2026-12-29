@@ -666,7 +666,8 @@ class TestOvernightScreener(unittest.TestCase):
         }
         html_empty = build_dashboard.build_html(base_latest, validated, {})
         self.assertIn('id="overnight"', html_empty)
-        self.assertIn("Overnight Buy-Before-Bed (Central Time)", html_empty)
+        self.assertIn("Buy before bed", html_empty)
+        self.assertIn("Buy window", html_empty)
         self.assertIn("No overnight picks passed", html_empty)
 
         xss_analysis = {

@@ -665,7 +665,7 @@ OUT.none = M.chart("6", {med: [], min: [], run: []}, null, 640, [], "all").html;
         self.assertIn('data-fhr="all" aria-checked="true" class="active"', h)
         for needle in ("Forever AH daily median (n=46)", "Forever AH daily lowest (n=46)", "Battle.net daily median (n=1)",
                        "Per-scan min buyout (our scans) (n=1)", "Prices per unit in gold", "buy ≤ 12s", "sell 14s 50c", "max 13s",
-                       "Since launch", "46 days of Forever AH data", "no reliable weekday pattern", 'role="radiogroup"', "stroke-dasharray"):
+                       "Since launch", "46 days", "Forever AH data 2026-11-13", "no reliable weekday pattern", 'role="radiogroup"', "stroke-dasharray"):
             self.assertIn(needle, h)
         paths = re.findall(r'<path d="([^"]+)"', h)
         self.assertEqual(len(paths), 2)

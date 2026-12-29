@@ -52,7 +52,11 @@ REQUIRED_HTML = [
     'id="overnight"',
     'id="watchlist"',
     "Tracked Watchlist — Factual Evidence",
-    "Overnight Buy-Before-Bed (Central Time)",
+    "Buy before bed",
+    'id="plays"',
+    "Tonight&#39;s plan",
+    'role="tablist"',
+    'id="pipeline"',
     'id="backtest"',
     "Backtest / signal reliability",
     'id="my-watchlist"',
@@ -221,12 +225,14 @@ COOLDOWN_FREE_BLOCKS = (
     ("capital play", r'<p class="alloc-play">(.*?)</p>'),
     ("capital tier", r'<div class="tier">(.*?)</div>'),
     ("watchout", r'<aside class="card watchouts".*?</aside>'),
+    ("plan gate", r'<p class="muted small plan-gate">(.*?)</p>'),
+    ("overnight pick", r'<tr class="has-ev"[^>]*? data-name="([^"]*)"'),
 )
 
 
 def cooldown_pick_problems(text: str) -> list[str]:
-    """Pure-flip rule on the built page: the hero play, the Audited High-Conviction Plays and the advice blocks
-    (KPI strip, pattern-call actions, playbook targets, capital plan, watchouts) never name or push a cooldown craft
+    """Pure-flip rule on the built page: the brief's top play, the Tonight's-plan cards (#plays), the overnight picks and the
+    advice blocks (plan gate line, pattern-call actions, playbook targets, capital plan, watchouts) never name or push a cooldown craft
     (Mooncloth CD, transmutes, cooldown reagents, ...); [] when clean, else one line per offending item."""
     import html as _html
     out = []
@@ -239,7 +245,7 @@ def cooldown_pick_problems(text: str) -> list[str]:
     if hero and pure_flip.mentions_cooldown(_html.unescape(hero.group(1))):
         out.append(f"hero: {_html.unescape(hero.group(1))[:80]}")
     plays = re.search(r'<section id="plays".*?</section>', text, re.S)
-    for cat, title in re.findall(r'<article class="action cat-([a-z]+)">.*?<h3>(.*?)</h3>', plays.group(0) if plays else "", re.S):
+    for cat, title in re.findall(r'<article class="action cat-([a-z]+)"[^>]*>.*?<h3[^>]*>(.*?)</h3>', plays.group(0) if plays else "", re.S):
         if cat == "cooldown" or pure_flip.mentions_cooldown(_html.unescape(title)):
             out.append(f"play: {_html.unescape(title)[:80]}")
     return out
@@ -271,6 +277,29 @@ def ask_ai_problems(page: str, js: str | None) -> list[tuple[str, str]]:
     bad = sorted({u for u in re.findall(r"https?://[^\s\"'<>)]+", js) if not u.startswith(ASK_AI_HOSTS)})
     out.append(("ask_ai.js talks only to Google's Gemini API", f"other URLs: {bad[:3]}" if bad else ""))
     return out
+
+
+TAB_DATA = DATA_DIR / "tab_data.json"
+
+
+def tab_data_problems(page: str, text: str | None) -> list[str]:
+    """Stats / More tab data: when the page points at data/tab_data.json ("xsrc") the file exists, parses, carries the
+    crafts / cycles / movers tables and matches the page's content-hash version; [] when fine (or kept inline)."""
+    import hashlib
+    m = re.search(r'"xsrc":"data/tab_data\.json\?v=([0-9a-f]{10})"', page)
+    if not m:
+        return [] if '"crafts":' in page else ["page has neither inline crafts data nor a data/tab_data.json pointer"]
+    if text is None:
+        return ["data/tab_data.json missing"]
+    probs = []
+    if hashlib.sha256(text.encode("utf-8")).hexdigest()[:10] != m.group(1):
+        probs.append("stale data/tab_data.json reference (rebuild index.html)")
+    try:
+        obj = json.loads(text)
+    except json.JSONDecodeError as e:
+        return probs + [f"tab_data.json does not parse ({e})"]
+    missing = [k for k in ("crafts", "cycles", "movers", "cd", "trend") if k not in (obj if isinstance(obj, dict) else {})]
+    return probs + ([f"tab_data.json lacks {missing}"] if missing else [])
 
 
 def fah_history_problems(raw: dict) -> list[str]:
@@ -531,6 +560,8 @@ def main() -> int:
             else "Forever AH 240-item scan (Battle.net Full-AH ready)"
         )
         check(expected_badge in text, f"index.html displays mode badge {expected_badge!r}")
+        probs = tab_data_problems(text, TAB_DATA.read_text(encoding="utf-8") if TAB_DATA.exists() else None)
+        check(not probs, "Stats / More tab data (data/tab_data.json) present and referenced by its current version" + (f" ({'; '.join(probs)})" if probs else ""))
         for label, prob in ask_ai_problems(text, ASK_AI.read_text(encoding="utf-8") if ASK_AI.exists() else None):
             check(not prob, label + (f" ({prob})" if prob else ""))
         for label, prob in long_history_problems(
@@ -555,7 +586,7 @@ def main() -> int:
         check(all(isinstance(r.get("ct_hour"), int) and isinstance(r.get("ct_wd"), int) for r in runs), f"full_ah_history per-run snapshots carry CT hour/weekday ({len(runs)} runs)")
 
     # 6. Privacy & secret check
-    for path in (LATEST, ANALYSIS, SCORECARD, INDEX, HEATMAP, ASK_AI, HIST_JS, FAH_TRENDS):
+    for path in (LATEST, ANALYSIS, SCORECARD, INDEX, HEATMAP, ASK_AI, HIST_JS, FAH_TRENDS, TAB_DATA):
         if path.exists():
             body = path.read_text(encoding="utf-8", errors="replace")
             hits = [f for f in FORBIDDEN if f in body]

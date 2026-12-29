@@ -673,12 +673,13 @@
   }
 
   function readHeadline(doc) {
-    var hero = one(doc, ".hero");
+    var hero = one(doc, "#brief");
     var plays = all(doc, "#plays article.action").map(function (a) {
+      // facts carry their key in data-k (a <dt> labels the next <dd>; data-v holds the full text of a shortened one)
       var facts = {};
-      all(a, "dl.facts > div").forEach(function (d) {
-        var k = factKey(txt(one(d, "dt")));
-        if (k && k !== "data") facts[k] = txt(one(d, "dd"));
+      all(a, "[data-k]").forEach(function (e) {
+        var k = factKey(attr(e, "data-k"));
+        if (k && !facts[k]) facts[k] = attr(e, "data-v") || txt(e.tagName === "DT" ? e.nextElementSibling : e);
       });
       var trap = all(a, ".action-badges .badge.warning, .action-badges .badge.critical").map(function (b) { return txt(b) + ": " + (attr(b, "title") || ""); });
       return dropEmpty({
@@ -690,8 +691,8 @@
     });
     return dropEmpty({
       highest_conviction_play: dropEmpty({
-        play: txt(one(hero, ".hero-top")), evidence: txt(one(hero, ".hero-play .pf-ev")),
-        market_verdict: txt(one(hero, ".hero-verdict .verdict-head")), summary: txt(one(hero, ".hero-verdict > p:not(.cached-note)")),
+        play: txt(one(hero, ".hero-top")), evidence: txt(one(hero, ".pf-ev")),
+        market_verdict: txt(one(doc, "#plays .verdict-head")), summary: txt(one(hero, ".brief-sum")),
         cached_note: txt(one(hero, ".cached-note"))
       }),
       audited_high_conviction_plays: plays,
@@ -711,10 +712,10 @@
       return dropEmpty({
         item: txt(one(item, "b")), item_id: attr(tr, "data-iid"),
         badges: all(item, ".badge").map(txt),
-        buy_max: txt(cell("Buy Max (g)")), target_relist: txt(cell("Target Relist (g)")),
-        qty_and_spend: txt(cell("Qty / Max Spend")), est_net_profit_after_cut: txt(cell("Est. Net Profit")),
-        relist_timer: txt(cell("Relist Timer")), sell_window_ct: txt(cell("Best Sell Window (CT)")),
-        why_risk: txt(cell("Why / Risk")), evidence: txt(one(item, ".pf-ev")),
+        buy_max: txt(cell("Buy at or under")), target_relist: txt(cell("Relist at")),
+        qty_and_spend: txt(cell("Qty / spend")), est_net_profit_after_cut: txt(cell("Net after 5% cut")),
+        relist_timer: txt(one(tr, ".on-timer")), sell_window_ct: txt(one(tr, ".on-win")),
+        why_risk: txt(cell("Why")), evidence: txt(one(item, ".pf-ev")),
         trap_shield: shield.replace(/^🛡\s*/, ""), hidden_by_budget_filter: tr.hidden ? true : null
       });
     });
@@ -722,7 +723,7 @@
       source: txt(one(sec, ".on-src .badge")), meta: meta,
       allocation: all(sec, ".on-totals > span").map(txt).filter(Boolean),
       picks: picks,
-      held_back: all(sec, ".on-card > p.muted").map(txt),
+      held_back: all(sec, "p.on-held").map(txt),
       screened_out_traps: all(sec, ".on-traps li").map(txt)
     });
   }
@@ -1123,7 +1124,7 @@
   function compactHeadline(hf) {
     hf = hf || {};
     var top = hf.highest_conviction_play || {};
-    var mapped = {max_buy: "buy", target_sell: "sell", size: "qty", hold_time: "hold", buy_window: "buy_win", sell_window: "win"};
+    var mapped = {buy_at_or_under: "buy", relist_at: "sell", max_buy: "buy", target_sell: "sell", size: "qty", hold_time: "hold", buy_window: "buy_win", sell_window: "win"};
     return dropEmpty({
       top: orNull(dropEmpty({play: top.play, ev: top.evidence, verdict: top.market_verdict, summary: top.summary, note: top.cached_note})),
       plays: (hf.audited_high_conviction_plays || []).map(function (p) {
@@ -1548,6 +1549,12 @@
 
   function pageContext(question) {
     var f = root.__fahd || {};
+    // the Stats / More tab data (crafts, cycles, movers) is fetched on first use: read the page once it is in
+    var extra = typeof f.loadExtra === "function" ? Promise.resolve().then(f.loadExtra).then(null, function () { return null; }) : Promise.resolve();
+    return extra.then(function () { return readContext(f, question); });
+  }
+
+  function readContext(f, question) {
     var src = collectPage(root.document, f, ui ? ui.ls : safeStore(function () { return root.localStorage; }));
     var focus = drawerItem();
     var items = matchItems(question, src.index, MAX_ITEMS, focus);

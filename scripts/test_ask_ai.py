@@ -899,7 +899,10 @@ ws.onmessage = e => { const m = JSON.parse(e.data);
   if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); }
   if (m.method === "Runtime.exceptionThrown") errors.push(m.params.exceptionDetails.exception ? m.params.exceptionDetails.exception.description : m.params.exceptionDetails.text);
   if (m.method === "Runtime.consoleAPICalled") { const t = m.params.args.map(a => a.value || a.description).join(" "); consoleText.push(t); if (m.params.type === "error" || m.params.type === "warning") errors.push(m.params.type + ": " + t); }
-  if (m.method === "Log.entryAdded" && m.params.entry.level === "error" && !/favicon/.test(m.params.entry.url || "") && !/cdn\.jsdelivr/.test(m.params.entry.url || "")) errors.push("log: " + m.params.entry.text + " " + (m.params.entry.url || ""));
+  // api.github.com (Run Scan Now status, unauthenticated: 60 requests/hour) is external and rate-limited: ignore ONLY its
+  // "Failed to load resource" network lines (e.g. 403); every other console/log error still fails the test.
+  if (m.method === "Log.entryAdded" && m.params.entry.level === "error" && !/favicon/.test(m.params.entry.url || "") && !/cdn\.jsdelivr/.test(m.params.entry.url || "")
+      && !(/^Failed to load resource/.test(m.params.entry.text || "") && /^https:\/\/api\.github\.com\//.test(m.params.entry.url || ""))) errors.push("log: " + m.params.entry.text + " " + (m.params.entry.url || ""));
 };
 const send = (method, params) => new Promise(r => { const i = ++id; pend.set(i, r); ws.send(JSON.stringify({id: i, method, params: params || {}})); });
 const ev = async x => { const r = await send("Runtime.evaluate", {expression: x, awaitPromise: true, returnByValue: true}); if (r.result.exceptionDetails) throw new Error(x.slice(0, 80) + " -> " + JSON.stringify(r.result.exceptionDetails.exception && r.result.exceptionDetails.exception.description)); return r.result.result.value; };
@@ -1056,14 +1059,16 @@ def built_page():
     pure_flip.apply(a, d)
     if isinstance(d.get("trap_shield"), dict):
         d["trap_shield"]["concentration"] = tf.concentration(d)
-    return bd.build_page(d, a, sc, hist)
+    tab: dict = {}
+    page, drawer = bd.build_page(d, a, sc, hist, tab_data_out=tab)  # Stats / More data in data/tab_data.json, as main() writes it
+    return page, drawer, tab["json"]
 
 
 @unittest.skipUnless(NODE and CHROME, "node + headless chrome not available")
 class TestHeadlessChromeAskAI(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        page, drawer = built_page()
+        page, drawer, tab_json = built_page()
         cls.page = page
         # a tracked-watchlist item with observed history whose longest name word is distinctive on the page
         # (the "partial name" probe), e.g. "Arcane Crystal" -> "crystal"
@@ -1083,6 +1088,7 @@ class TestHeadlessChromeAskAI(unittest.TestCase):
             (tmp / "data").mkdir()
             (tmp / "index.html").write_text(page, encoding="utf-8")
             (tmp / "data" / bd.DRAWER_HISTORY_NAME).write_text(json.dumps(drawer), encoding="utf-8")
+            (tmp / "data" / bd.TAB_DATA_NAME).write_text(tab_json, encoding="utf-8")
             shutil.copy(ASK_JS, tmp / "ask_ai.js")
             if bd.HEATMAP_PATH.exists():
                 shutil.copy(bd.HEATMAP_PATH, tmp / "data" / bd.HEATMAP_PATH.name)
@@ -1149,13 +1155,14 @@ class TestHeadlessChromeAskAI(unittest.TestCase):
         page = self.page
         self.assertTrue(hero["play"])
         if '<p class="small"><span class="pf-ev"' in page:
-            self.assertRegex(hero["evidence"], r"n\d+ · \d+d · [\d,]+ sold/d")
+            self.assertRegex(hero["evidence"], r"\d+ scans · \d+ days · [\d,.]+ sold/day")
         n_plays = page.count('<article class="action cat-')
         self.assertEqual(len(hf.get("audited_high_conviction_plays", [])), n_plays)
         for p in hf.get("audited_high_conviction_plays", []):
             self.assertTrue(p["title"] and p["expected_net_profit_after_cut"])
-            self.assertRegex(p["evidence"], r"n\d+ · \d+d · [\d,]+ sold/d · ≤ \S+ med ")
-            self.assertIn("max_buy", p["facts"])
+            self.assertRegex(p["evidence"], r"\d+ scans · \d+ days · [\d,.]+ sold/day · \d+d median ")
+            self.assertIn("buy_at_or_under", p["facts"])
+            self.assertIn("relist_at", p["facts"])
         if "Pure flips only — brief picks held back" in page:
             self.assertTrue(any("held back" in x for x in hf["held_back"]))
             self.assertTrue(any("held back" in x for x in c["headline_flips"]["held_back"]))
@@ -1163,14 +1170,14 @@ class TestHeadlessChromeAskAI(unittest.TestCase):
         self.assertEqual(len(c["headline_flips"].get("plays", [])), n_plays)
         for p in c["headline_flips"].get("plays", []):
             self.assertTrue(p["t"] and p["net"] and p["buy"])
-            self.assertRegex(p["ev"], r"n\d+ · \d+d · [\d,]+ sold/d · ≤ \S+ med ")
+            self.assertRegex(p["ev"], r"\d+ scans · \d+ days · [\d,.]+ sold/day · \d+d median ")
         self.assertEqual(c["headline_flips"]["top"]["play"], hero["play"])
         on = src["overnight"]
         self.assertEqual(len(on.get("picks", [])), len(re.findall(r'<tr class="has-ev"', re.search(r'<section id="overnight".*?</section>', page, re.S).group(0))))
         for p in on.get("picks", []):
             for k in ("item", "buy_max", "target_relist", "qty_and_spend", "est_net_profit_after_cut", "sell_window_ct", "why_risk"):
                 self.assertTrue(p.get(k), (k, p))
-            self.assertRegex(p["buy_max"], r"g$")
+            self.assertRegex(p["buy_max"], r"^[\d,]+[gsc]( \d\d[sc])?$")  # a g/s/c price (build_dashboard.money)
         self.assertTrue(any("Total max spend" in x for x in on["allocation"]))
         con = c["overnight"]
         self.assertEqual([p["i"] for p in con.get("picks", [])], [p["item"] for p in on.get("picks", [])])
@@ -1206,7 +1213,7 @@ class TestHeadlessChromeAskAI(unittest.TestCase):
         self.assertEqual((c["watchlists"]["mine"][0]["id"], c["watchlists"]["mine"][0]["max"]), (self.item["id"], 12.5))
         self.assertEqual(len(c["watchlists"]["tracked"]), page.count('<article class="wl-item"'))
         mv = src.get("market_movers", {})
-        self.assertIn("last_24h", mv)
+        self.assertIn("last_24h", mv)  # movers come from data/tab_data.json: Ask AI waits for it
         for side in ("risers", "fallers"):
             for r in mv["last_24h"].get(side, []):
                 self.assertTrue(r["item"] and isinstance(r.get("median_g"), (int, float)))

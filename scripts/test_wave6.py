@@ -187,8 +187,11 @@ class TestBuildAndVerify(unittest.TestCase):
 
     def test_sections_nav_and_names(self):
         page = self.build(None)
-        for needle in ('id="my-watchlist"', 'id="flip-tracker"', 'href="#my-watchlist"', 'href="#flip-tracker"',
-                       ">Tracked Watchlist</a>", "My Watchlist", "Flip P&amp;L Tracker", "manual records",
+        watch = re.search(r'<div class="panel" id="watch" role="tabpanel".*?(?=<div class="panel"|</main>)', page, re.S).group(0)  # the Watchlist tab
+        self.assertIn('<button type="button" role="tab" id="t-watch" aria-controls="watch"', page)
+        for needle in ('id="my-watchlist"', 'id="flip-tracker"', 'id="watchlist"', 'href="#my-watchlist"'):
+            self.assertIn(needle, watch)
+        for needle in ("Tracked Watchlist", "My Watchlist", "Flip P&amp;L Tracker", "manual records",
                        "Copy Auctionator shopping list", "nothing here buys, posts or bids"):
             self.assertIn(needle, page)
         self.assertNotIn('"hmsrc":', page, "no heatmap pointer until the fetch step has written the file")
@@ -415,8 +418,8 @@ class TestPageJsWave6(unittest.TestCase):
         self.assertEqual(h["na"], 144)
         self.assertTrue(h["grid"] and h["mon0"] and h["cheapest"])
         self.assertEqual(h["tab0"], 1, "one roving tab stop")
-        self.assertIn("rgb(57,135,229);color:#0d0d0d", o["styles"][0])
-        self.assertIn("rgb(56,56,53);color:#f0efec", o["styles"][1])
+        self.assertIn("rgb(57,135,229);color:#0b0c0e", o["styles"][0])
+        self.assertIn("rgb(56,56,53);color:#ededf0", o["styles"][1])
         self.assertIn("rgb(230,103,103)", o["styles"][2])
         self.assertEqual(o["ct"], [[0, 22], [1, 23]])  # Mon 10 PM CST; Tue 11 PM CDT (summer: UTC-5)
         self.assertEqual(o["runs"], {"med": 200, "cell": {"a": 200, "n": 2}, "pts": 3})
@@ -477,7 +480,10 @@ ws.onmessage = e => { const m = JSON.parse(e.data);
   if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); }
   if (m.method === "Runtime.exceptionThrown") errors.push(m.params.exceptionDetails.exception ? m.params.exceptionDetails.exception.description : m.params.exceptionDetails.text);
   if (m.method === "Runtime.consoleAPICalled" && (m.params.type === "error" || m.params.type === "warning")) errors.push(m.params.type + ": " + m.params.args.map(a => a.value || a.description).join(" "));
-  if (m.method === "Log.entryAdded" && m.params.entry.level === "error" && !/favicon/.test(m.params.entry.url || "") && !/cdn\.jsdelivr/.test(m.params.entry.url || "")) errors.push("log: " + m.params.entry.text + " " + (m.params.entry.url || ""));
+  // api.github.com (Run Scan Now status, unauthenticated: 60 requests/hour) is external and rate-limited: ignore ONLY its
+  // "Failed to load resource" network lines (e.g. 403); every other console/log error still fails the test.
+  if (m.method === "Log.entryAdded" && m.params.entry.level === "error" && !/favicon/.test(m.params.entry.url || "") && !/cdn\.jsdelivr/.test(m.params.entry.url || "")
+      && !(/^Failed to load resource/.test(m.params.entry.text || "") && /^https:\/\/api\.github\.com\//.test(m.params.entry.url || ""))) errors.push("log: " + m.params.entry.text + " " + (m.params.entry.url || ""));
 };
 const send = (method, params) => new Promise(r => { const i = ++id; pend.set(i, r); ws.send(JSON.stringify({id: i, method, params: params || {}})); });
 const ev = async x => { const r = await send("Runtime.evaluate", {expression: x, awaitPromise: true, returnByValue: true}); if (r.result.exceptionDetails) throw new Error(x.slice(0, 80) + " -> " + JSON.stringify(r.result.exceptionDetails.exception && r.result.exceptionDetails.exception.description)); return r.result.result.value; };
@@ -494,7 +500,7 @@ for (const [w, h, mobile] of [[1280, 900, false], [884, 1000, true], [390, 844, 
   await send("Page.reload"); await sleep(1500);
   const o = {};
   o.overflow = await ev('document.documentElement.scrollWidth - window.innerWidth');
-  o.star = await ev('(async () => { const b = document.querySelector("#watchlist .wl-star[data-iid=\'' + heatId + '\']"); const id = b.dataset.iid; b.click(); await new Promise(r => setTimeout(r, 50)); document.getElementById("my-watchlist").scrollIntoView(); await new Promise(r => setTimeout(r, 500)); const saved = JSON.parse(localStorage.getItem("fahd_my_watchlist_v1")); return {pressed: b.getAttribute("aria-pressed"), saved: saved.items.map(x => x.id), id: id, rows: document.querySelectorAll("#mywl-body tbody tr").length, sameStars: [...document.querySelectorAll(".wl-star[data-iid=\'" + id + "\']")].every(s => s.getAttribute("aria-pressed") === "true")}; })()');
+  o.star = await ev('(async () => { const b = document.querySelector("#watchlist .wl-star[data-iid=\'' + heatId + '\']"); const id = b.dataset.iid; b.click(); await new Promise(r => setTimeout(r, 50)); document.getElementById("t-watch").click(); document.getElementById("my-watchlist").scrollIntoView(); await new Promise(r => setTimeout(r, 500)); const saved = JSON.parse(localStorage.getItem("fahd_my_watchlist_v1")); return {pressed: b.getAttribute("aria-pressed"), saved: saved.items.map(x => x.id), id: id, rows: document.querySelectorAll("#mywl-body tbody tr").length, sameStars: [...document.querySelectorAll(".wl-star[data-iid=\'" + id + "\']")].every(s => s.getAttribute("aria-pressed") === "true")}; })()');
   o.max = await ev('(() => { const inp = document.querySelector("#mywl-body .wl-max"); inp.value = "12g 50s"; inp.dispatchEvent(new Event("change", {bubbles: true})); return JSON.parse(localStorage.getItem("fahd_my_watchlist_v1")).items[0].max; })()');
   o.exp = await ev('(async () => { document.getElementById("mywl-export").click(); await new Promise(r => setTimeout(r, 200)); return {text: document.getElementById("mywl-export-text").value, msg: document.getElementById("mywl-export-msg").textContent, shown: !document.getElementById("mywl-export-box").hidden}; })()');
   o.drawer = await ev(`(async () => { window.__fahd.openDrawer("${heatId}", "Heat Item"); await new Promise(r => setTimeout(r, 1500)); const d = document.getElementById("drawer"); const t = d.querySelector("table.hm"); const r = {open: !d.hidden, hmCells: t ? t.querySelectorAll("td").length : 0, chart: !!d.querySelector(".dr-chart[tabindex=\'0\'] svg"), overflow: d.scrollWidth - d.clientWidth, heatWidth: t ? Math.round(t.getBoundingClientRect().width) : 0, drawerWidth: d.clientWidth};
@@ -515,7 +521,7 @@ for (const [w, h, mobile] of [[1280, 900, false], [884, 1000, true], [390, 844, 
     document.querySelector("#fl-table .fl-del").click(); return {before: before, armed: armed, afterOne: afterOne, afterTwo: n()}; })()`);
   await ev('localStorage.setItem("fahd_my_watchlist_v1", "{corrupt"); localStorage.setItem("fahd_flips_v1", "[]")');
   await send("Page.reload"); await sleep(1200);
-  o.corrupt = await ev('(async () => { document.getElementById("my-watchlist").scrollIntoView(); document.getElementById("flip-tracker").scrollIntoView(); await new Promise(r => setTimeout(r, 600)); return {wl: document.getElementById("mywl-note").textContent, fl: document.getElementById("flip-note").textContent, backup: localStorage.getItem("fahd_my_watchlist_v1_unreadable_backup"), empty: document.querySelector("#mywl-body .empty") !== null}; })()');
+  o.corrupt = await ev('(async () => { document.getElementById("t-watch").click(); document.getElementById("my-watchlist").scrollIntoView(); document.getElementById("flip-tracker").scrollIntoView(); await new Promise(r => setTimeout(r, 600)); return {wl: document.getElementById("mywl-note").textContent, fl: document.getElementById("flip-note").textContent, backup: localStorage.getItem("fahd_my_watchlist_v1_unreadable_backup"), empty: document.querySelector("#mywl-body .empty") !== null}; })()');
   o.errors = errors.slice();
   out[w] = o;
 }

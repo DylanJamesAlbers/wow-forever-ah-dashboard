@@ -1218,6 +1218,27 @@ class TestV2SizingJsMirror(unittest.TestCase):
         self.assertIn("Buy 127 · up to 54.84g (21.9% of bankroll)", want[0])
         self.assertIn("Skip · lot over the 22% per-item cap", want[5])
 
+    def test_js_short_sizing_and_plan_summary_match_python(self):
+        # plan cards / Buy before bed show "Buy N (Xg)"; the plan header "Spend ~Xg of your Bg → about +Yg net ..."
+        cases = [(4318, 478, 3052.15, "overnight", None, None), (24000, 13, 80.2, "overnight", 13, None),
+                 (5000, None, 10.0, "deals", None, 120), (999999, 3, 5.0, "overnight", None, None), (366, 10, 180.0, "overnight", 10, None)]
+        pills = [g for g in build_dashboard.BUDGET_PILLS_G]
+        want, attrs = [], []
+        for unit, depth, spd, sec, cap, lot in cases:
+            attrs.append(build_dashboard.sizing_attr(tf.position_size(unit, depth, spd, sec, tf.BANKROLL_G, qty_cap=cap, lot=lot)))
+            want.append([build_dashboard.sizing_short(tf.position_size(unit, depth, spd, sec, float(g), qty_cap=cap, lot=lot)) for g in pills])
+        sums = [(441234, 231500, 250), (88000, -12000, 50), (1234567, 98765, 0)]
+        out = run_page_js("", f"OUT.got = {json.dumps(attrs)}.map(a => {json.dumps(pills)}.map(g => window.__fahd.sizeFor(a, g, true)));"
+                              f"OUT.sums = {json.dumps(sums)}.map(x => window.__fahd.planSum(x[0], x[1], x[2]));")
+        for case, w, g in zip(cases, want, out["got"]):
+            self.assertEqual(g, w, case)
+        self.assertIn("Buy 127 (54.84g)", want[0])
+        self.assertIn("Skip (over the per-item cap)", want[2])
+        self.assertEqual(out["sums"], [build_dashboard.plan_sum_text(*x) for x in sums])
+        self.assertEqual(out["sums"][0], "Spend ~44g of your 250g → about +23g net after the 5% cut")
+        self.assertEqual(out["sums"][1], "Spend ~8.8g of your 50g → about -1.2g net after the 5% cut")
+        self.assertIn("(no bankroll cap)", out["sums"][2])
+
     def test_server_rendered_sizing_span_carries_the_mirror_inputs(self):
         sz = tf.position_size(4318, 478, 3052.15, "overnight")
         html = build_dashboard.sizing_html(sz)
