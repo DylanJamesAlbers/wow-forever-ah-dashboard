@@ -4381,6 +4381,13 @@
   "vendor_sell": 1554,
   "source": "bnet_classic1x"
  },
+ "7440": {
+  "name": "Sentinel Trousers",
+  "category": "cloth_leather",
+  "quality": "UNCOMMON",
+  "vendor_sell": 5042,
+  "source": "forever_ah"
+ },
  "7441": {
   "name": "Sentinel Cap",
   "category": "cloth_leather",
@@ -5351,7 +5358,7 @@
   "name": "Potion of Demon Slaying",
   "category": "consumables",
   "quality": "COMMON",
-  "vendor_sell": null,
+  "vendor_sell": 700,
   "source": "forever_ah_craft"
  },
  "9254": {
@@ -6435,9 +6442,9 @@
  "10593": {
   "name": "Imperfect Draenethyst Fragment",
   "category": "other",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 0,
-  "source": "bnet_forever"
+  "source": "forever_ah"
  },
  "10605": {
   "name": "Schematic: Spellpower Goggles Xtreme",
@@ -6730,6 +6737,13 @@
   "name": "Formula: Enchant Bracer - Greater Stamina",
   "category": "recipes",
   "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "11242": {
+  "name": "Evoroot",
+  "category": "other",
+  "quality": "COMMON",
   "vendor_sell": null,
   "source": "forever_ah"
  },
@@ -7058,9 +7072,9 @@
  "11998": {
   "name": "Jet Loop",
   "category": "other",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 2896,
-  "source": "bnet_classic1x"
+  "source": "forever_ah"
  },
  "12004": {
   "name": "Obsidian Band",
@@ -7479,7 +7493,7 @@
   "name": "Chillwind E'ko",
   "category": "other",
   "quality": "COMMON",
-  "vendor_sell": null,
+  "vendor_sell": 0,
   "source": "forever_ah"
  },
  "12435": {
@@ -8070,6 +8084,13 @@
   "vendor_sell": null,
   "source": "forever_ah"
  },
+ "13115": {
+  "name": "Sheepshear Mantle",
+  "category": "other",
+  "quality": "RARE",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "13118": {
   "name": "Serpentine Sash",
   "category": "other",
@@ -8368,7 +8389,7 @@
   "name": "Recipe: Greater Stoneshield Potion",
   "category": "recipes",
   "quality": "UNCOMMON",
-  "vendor_sell": null,
+  "vendor_sell": 4000,
   "source": "forever_ah"
  },
  "13491": {
@@ -8380,6 +8401,13 @@
  },
  "13494": {
   "name": "Recipe: Greater Fire Protection Potion",
+  "category": "recipes",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "13496": {
+  "name": "Recipe: Greater Nature Protection Potion",
   "category": "recipes",
   "quality": "UNCOMMON",
   "vendor_sell": null,
@@ -9999,7 +10027,7 @@
   "name": "Illusion Dust",
   "category": "enchanting",
   "quality": "COMMON",
-  "vendor_sell": null,
+  "vendor_sell": 1,
   "source": "forever_ah"
  },
  "16206": {
@@ -11614,7 +11642,7 @@
  },
  "248712": {
   "name": "Waylaid Crate: Artisan Ingots",
-  "category": "other",
+  "category": "consumables",
   "quality": "UNCOMMON",
   "vendor_sell": 0,
   "source": "forever_ah"
