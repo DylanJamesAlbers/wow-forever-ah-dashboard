@@ -1737,7 +1737,10 @@ def classify_pattern(prices: list) -> tuple[str, str]:
 def build_fallback(d: dict) -> dict:
     """Rule-based brief when no Gemini backend answers: pure data-gated flips only (pure_flip.flip_actions:
     fitted overnight screener picks, then trap-checked quant flips you can buy now); cooldown crafts are a side
-    note on the page, never a top action or a capital-plan priority."""
+    note on the page, never a top action or a capital-plan priority. Every pick (top actions, deal flips) passes
+    the same gate as the post-filter (pure_flip.pick_reason) and the capital-plan buckets name those picks, so the
+    brief survives its own post-filter unchanged."""
+    look = pure_flip.Lookup(d)
     actions = [_normalize_action(x) | {k: x[k] for k in ("item_id", "ev", "sizing", "src") if k in x}
                for x in pure_flip.flip_actions(d)]
     actions = [x for x in actions if x] or [_normalize_action(dict(pure_flip.HOLD_ACTION)) | {"src": "rule"}]
@@ -1784,6 +1787,12 @@ def build_fallback(d: dict) -> dict:
         }
         for r in flip_rows
     ]
+    flips = [x for x in flips if not pure_flip.pick_reason("flip_candidates", dict(x), look)]
+    # buckets name the picks themselves (pure_flip fills an empty play with the surviving picks of its kind)
+    allocs = pure_flip._clean_allocations(
+        [{"bucket": "Overnight flips", "amount_gold": "150g", "play": "", "expected_return": "see the picks", "risk": "medium"},
+         {"bucket": "Liquid flips", "amount_gold": "50g", "play": "", "expected_return": "see the picks", "risk": "medium"}],
+        [a for a in actions if a.get("item_name")], flips, [], look)
 
     calls = []
     for key in ("black_lotus", "flask_supreme_power", "arcane_crystal", "felcloth", "fel_crystal"):
@@ -1815,17 +1824,14 @@ def build_fallback(d: dict) -> dict:
             "capital_plan": {
                 "starting_capital": "250g",
                 "reserve_gold": "50g (repairs, deposits, surprise dips)",
-                "allocations": [
-                    {"bucket": "Overnight flips", "amount_gold": "150g", "play": "Data-gated overnight picks that fit the 60% allocation (<= 55g per item)", "expected_return": "see the overnight picks", "risk": "medium"},
-                    {"bucket": "Liquid flips", "amount_gold": "50g", "play": "Data-gated flips with >= 20 sold/day, target <= observed median", "expected_return": ">= 10% net per flip", "risk": "medium"},
-                ],
+                "allocations": allocs,
                 "tier_250g": "Pure flips only, one batch per item (<= 22% of bankroll); keep 50g reserve.",
                 "tier_500g": "Scale flip batches with liquidity (<= 25% of a day's sales overnight).",
                 "tier_1000g": "Keep 20% reserve; diversify flips across raid consumables, enchanting mats, and Wed-Fri dip buys.",
                 "scale_up_rule": "At 500g: bigger flip batches where sold/day allows. At 1,000g+: keep 20% reserve and add multi-category dip buying.",
             },
             "cycle_timing_playbook": [
-                {"window": "Wed-Fri (off-peak)", "phase": "buy", "targets": "Herbs, Felcloth, Arcane Crystals, raid mats", "rationale": "Post-reset raiders are stocked; sellers undercut for liquidity."},
+                {"window": "Wed-Fri (off-peak)", "phase": "buy", "targets": "Herbs, enchanting mats, raid mats", "rationale": "Post-reset raiders are stocked; sellers undercut for liquidity."},
                 {"window": "10 PM - 2 AM CT", "phase": "buy", "targets": "Data-gated overnight dips", "rationale": "Late-night undercuts; relist into morning/prime."},
                 {"window": "Mon 7 PM - Tue 1 AM CT", "phase": "sell", "targets": "Flasks, elixirs, raid consumables", "rationale": "Peak Americas raid prep window before Tuesday 9 AM CT reset."},
             ],

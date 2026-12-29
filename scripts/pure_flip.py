@@ -78,8 +78,18 @@ CD_REAGENT_RE = re.compile(r"\b(?:mooncloth|arcanite|legionite)(?:\s+bars?)?\s+(
                            r"(?<!watch )(?<!wait )(?<!look )\bfor\s+(?:the\s+|your\s+)?(?:mooncloth|arcanite|legionite|transmut\w*)\b"
                            r"(?!\s+(?:bars?\s+)?(?:dips?|prices?|listings?|sales?|flips?|buyers?|gloves|boots|bag|robe|vest|"
                            r"shoulders|circlet|leggings)\b)", re.I)
+# free text: cooldown crafts weighed against each other or by their craft margin ("Arcanite wins on net margin (8.08g vs
+# 7.45g)", "Mooncloth beats Arcanite", "Mooncloth margin 32g") -- a flip warning ("Arcanite Bar (97%) and Mooncloth
+# (88%) are buyout walls", "Arcanite Bar 6.1g vs 7g median", "Arcanite Bar flip margin") is not
+_CD_PROD_RE = re.compile(r"\b(mooncloth|arcanite|legionite)\b(?![ -](?:gloves|boots|bag|robe|vest|shoulders|circlet|leggings))", re.I)
+_CD_WIN_RE = re.compile(r"\b(?:margins?|wins?|beats?|outearns?|outperforms?|more profitable|per (?:cycle|craft|proc))\b", re.I)
+_CD_VS_RE = re.compile(r"\b(?:vs\.?|versus|over|better|edge)(?!\w)", re.I)
+_FLIP_WORD_RE = re.compile(r"\b(?:flip\w*|relist\w*|resell\w*|undercut\w*)\b", re.I)
+# tiers / scale-up rule stay about flips: a clause adding crafts or farming goes ("add Flask of ... crafts")
+NOT_FLIP_RE = re.compile(r"\b(?:craft(?:s|ing)?|farm(?:s|ing)?)\b", re.I)
 _CLAUSE_RE = re.compile(r"((?<=[.;!?])\s+|,\s*(?:and then\s+|then\s+|but\s+)?)")
 _DEPENDENT_RE = re.compile(r"\s*(?:not|never|nor|only|just|so|to|which|as|per|for|with|plus|e\.g\.|i\.e\.|\()(?:\b|\s)", re.I)
+_PLUS_RE = re.compile(r"\s\+\s")
 _LIST_RE = re.compile(r"\s*(?:,|;|\s\+\s|/|\band\b)\s*", re.I)
 # a quantity needs a unit marker ("12u", "20 units", "3x"); a gold amount ("6.58g", "1.5x") never counts
 _QTY_RE = re.compile(r"(?<![\d.,])(\d[\d,]*)\s*(?:u\b|units?\b|x\b|×)", re.I)
@@ -125,9 +135,21 @@ def is_cooldown_play(x: dict, info: dict | None = None) -> bool:
     return any(r and re.search(r"\b" + re.escape(r) + r"\b", buy) for r in reagents)
 
 
+def compares_cooldowns(text) -> bool:
+    """A clause that weighs cooldown crafts by margin or against each other (checked per clause, so a flip warning
+    next to it in the same block does not count)."""
+    for piece in _CLAUSE_RE.split(str(text or ""))[::2]:
+        prods = {m.lower() for m in _CD_PROD_RE.findall(piece)}
+        if not prods or _FLIP_WORD_RE.search(piece):
+            continue
+        if _CD_WIN_RE.search(piece) or (len(prods) >= 2 and _CD_VS_RE.search(piece)):
+            return True
+    return False
+
+
 def mentions_cooldown(text) -> bool:
     t = str(text or "")
-    return bool(CD_RE.search(t) or CD_CRAFT_RE.search(t) or CD_REAGENT_RE.search(t))
+    return bool(CD_RE.search(t) or CD_CRAFT_RE.search(t) or CD_REAGENT_RE.search(t) or compares_cooldowns(t))
 
 
 def strip_cooldown(text, drop=mentions_cooldown) -> str:
@@ -139,6 +161,10 @@ def strip_cooldown(text, drop=mentions_cooldown) -> str:
         piece, sep = tok[i], (tok[i - 1] if i else "")
         if (not sep.strip() and not tok[max(0, i - 2)].rstrip().endswith(";")) or not _DEPENDENT_RE.match(piece):
             tail = False  # a new sentence or an independent clause ("add high-velocity ...")
+        plus = _PLUS_RE.split(piece)
+        if len(plus) > 1 and not tail and drop(piece):  # "Prioritize CDs + <=75g overnight + <=40g flips": the CD item goes
+            rest = [x for x in plus if x.strip() and not drop(x)]
+            piece = " + ".join(x.strip() for x in rest) if rest and len(rest) < len(plus) else piece
         if piece.strip() and not tail and not drop(piece):
             out += ((pend if pend is not None else sep) if out else "") + piece
             pend = None
@@ -174,6 +200,14 @@ class Lookup:
 
     def item_id(self, iid=None, name=None) -> int | None:
         return iid if isinstance(iid, int) and not isinstance(iid, bool) else self.ids.get(_norm(name))
+
+    def live_cands(self) -> list[dict]:
+        """Fitted screener candidates that would also pass as a brief pick at their shown 0.01g prices
+        (pick_reason "overnight"): the deterministic picks the capital plan and the playbook may name."""
+        if not hasattr(self, "_live"):
+            self._live = [c for c in self.cands if c.get("fits_overnight_budget") is not False
+                          and not pick_reason("overnight", dict(c), self)]
+        return self._live
 
     def cand(self, iid=None, name=None) -> dict | None:
         for c in self.cands:
@@ -245,6 +279,39 @@ def _qty_of(x: dict, *keys) -> int:
     return 1
 
 
+def _g2c(v) -> float | None:
+    p = tf._parse_g(v)
+    return p * 10000.0 if p is not None and p > 0 else None
+
+
+def _check(x: dict, look: "Lookup", name, buy_c, sell_c, qty, iid=None) -> str | None:
+    """Data gate of a pick at the prices it SHOWS (net after the cut and the screener's deposit loss); "ev" on pass."""
+    c = look.cand(iid, name)
+    ev = evidence(look.rec(iid if isinstance(iid, int) else (c or {}).get("item_id"), name), (c or {}).get("sold_per_day"))
+    why = gate(ev, buy_c, sell_c, qty, (sell_c * AH_KEEP - buy_c - _dep_unit(c)) if buy_c and sell_c else None)
+    if not why:
+        x["ev"] = ev
+    return why
+
+
+def pick_reason(section: str, x: dict, look: "Lookup") -> str | None:
+    """Why a brief pick (section top_actions / flip_candidates / overnight) is not a data-backed pure flip, or None.
+    The one gate apply() and the deterministic picks (flip_actions, the rule-based brief) share, so a rule-based pick
+    always survives the post-filter."""
+    if is_cooldown_play(x, look.cd):
+        return "cooldown"
+    if section == "top_actions":
+        if str(x.get("category") or "").lower() not in FLIP_CATEGORIES:
+            return "not_flip"
+        return _check(x, look, x.get("item_name"), _g2c(x.get("max_buy") if x.get("max_buy") is not None else x.get("buy_target")),
+                      _g2c(x.get("target_sell") if x.get("target_sell") is not None else x.get("sell_target")),
+                      _qty_of(x, "batch_size", "expected_profit"), x.get("item_id"))
+    if section == "flip_candidates":
+        return _check(x, look, x.get("item"), _g2c(x.get("buy_below")), _g2c(x.get("target_sell")), _qty_of(x, "batch_size"), x.get("item_id"))
+    return _check(x, look, x.get("item_name"), (_num(x.get("buy_max_g")) or 0) * 10000, (_num(x.get("relist_target_g")) or 0) * 10000,
+                  int(_num(x.get("suggested_qty")) or 1), x.get("item_id"))
+
+
 # --------------------------------------------------------------------------- deterministic overnight picks
 
 
@@ -293,7 +360,8 @@ def finalize(latest: dict, bankroll_g: float | None = None) -> dict:
 
 def flip_actions(latest: dict, limit: int = MAX_ACTIONS) -> list[dict]:
     """Deterministic pure-flip top actions that pass the data gate: fitted overnight candidates (screener order),
-    then trap-checked quant flips you can buy now (quant buy <= live min) by total net."""
+    then trap-checked quant flips you can buy now (quant buy <= live min) by total net. Each action is also gated
+    as shown (pick_reason at its 0.01g prices, the way apply() judges it), so it survives the post-filter."""
     look = Lookup(latest)
     out, seen = [], set()
     sell_win = look.oc.get("sell_window_ct") or "Morning/Prime 10 AM–7 PM CT"
@@ -329,7 +397,7 @@ def flip_actions(latest: dict, limit: int = MAX_ACTIONS) -> list[dict]:
         quant.append((net_u * sz["qty"], _action(rec.get("name"), iid, tg["buy"], tg["sell"], sz["qty"], net_u, ev,
                                                   "Now (live min ≤ buy)", "Peak 7 PM–1 AM CT", "1–3d", conf, sz)))
     out += [a for _n, a in sorted(quant, key=lambda x: -x[0])]
-    return out[:limit]
+    return [a for a in out if not pick_reason("top_actions", a, look)][:limit]
 
 
 def _action(name, iid, buy, sell, qty, net_u, ev, buy_win, sell_win, hold, conf, sz) -> dict:
@@ -371,49 +439,22 @@ def apply(analysis: dict, latest: dict) -> dict:
             seen.add(key)
             items.append({"s": section, "i": str(name or "")[:60], "r": why})
 
-    def check(x: dict, name, buy_c, sell_c, qty, iid=None, dep=0.0) -> str | None:
-        c = look.cand(iid, name)
-        rec = look.rec(iid if isinstance(iid, int) else (c or {}).get("item_id"), name)
-        ev = evidence(rec, (c or {}).get("sold_per_day"))
-        net_u = (sell_c * AH_KEEP - buy_c - (dep or _dep_unit(c))) if buy_c and sell_c else None
-        why = gate(ev, buy_c, sell_c, qty, net_u)
-        if not why:
-            x["ev"] = ev
-        return why
-
-    def g2c(v) -> float | None:
-        p = tf._parse_g(v)
-        return p * 10000.0 if p is not None and p > 0 else None
-
     kept = []
     for a in analysis.get("top_actions") or []:
         if not isinstance(a, dict):
             continue
-        name = a.get("item_name") or a.get("title") or ""
         if a.get("src") == "rule" and not a.get("item_name"):
             continue  # an old hold placeholder: re-decided below
-        cat = str(a.get("category") or "").lower()
-        if is_cooldown_play(a, look.cd):
-            drop("top_actions", name, "cooldown")
-            continue
-        if cat not in FLIP_CATEGORIES:
-            drop("top_actions", name, "not_flip")
-            continue
-        qty = _qty_of(a, "batch_size", "expected_profit")
-        why = check(a, a.get("item_name"), g2c(a.get("max_buy") if a.get("max_buy") is not None else a.get("buy_target")),
-                    g2c(a.get("target_sell") if a.get("target_sell") is not None else a.get("sell_target")), qty, a.get("item_id"))
+        why = pick_reason("top_actions", a, look)
         if why:
-            drop("top_actions", name, why)
+            drop("top_actions", a.get("item_name") or a.get("title") or "", why)
             continue
         kept.append(a)
     flips = []
     for x in analysis.get("flip_candidates") or []:
         if not isinstance(x, dict):
             continue
-        if is_cooldown_play(x, look.cd):
-            drop("flip_candidates", x.get("item"), "cooldown")
-            continue
-        why = check(x, x.get("item"), g2c(x.get("buy_below")), g2c(x.get("target_sell")), _qty_of(x, "batch_size"), x.get("item_id"))
+        why = pick_reason("flip_candidates", x, look)
         if why:
             drop("flip_candidates", x.get("item"), why)
             continue
@@ -422,15 +463,12 @@ def apply(analysis: dict, latest: dict) -> dict:
     for p in analysis.get("overnight_buy_before_bed") or []:
         if not isinstance(p, dict):
             continue
-        if is_cooldown_play(p, look.cd):
-            drop("overnight", p.get("item_name"), "cooldown")
-            continue
-        buy, sell = (_num(p.get("buy_max_g")) or 0) * 10000, (_num(p.get("relist_target_g")) or 0) * 10000
-        qty = int(_num(p.get("suggested_qty")) or 1)
-        why = check(p, p.get("item_name"), buy, sell, qty, p.get("item_id"))
+        why = pick_reason("overnight", p, look)
         if why:
             drop("overnight", p.get("item_name"), why)
             continue
+        buy, sell = (_num(p.get("buy_max_g")) or 0) * 10000, (_num(p.get("relist_target_g")) or 0) * 10000
+        qty = int(_num(p.get("suggested_qty")) or 1)
         c = look.cand(p.get("item_id"), p.get("item_name"))
         if c and _num(c.get("est_net_profit_g")) is not None and _num(c.get("suggested_qty")) \
                 and abs((_num(c.get("buy_max_g")) or 0) * 10000 - buy) <= 50 and abs((_num(c.get("relist_target_g")) or 0) * 10000 - sell) <= 50:
@@ -447,7 +485,7 @@ def apply(analysis: dict, latest: dict) -> dict:
     analysis["top_actions"] = kept
     analysis["flip_candidates"] = flips
     analysis["overnight_buy_before_bed"] = picks
-    _clean_text(analysis, kept, flips, picks, look, [x.get("i") for x in items])
+    _clean_text(analysis, kept, flips, picks, look, items)
     counts: dict[str, int] = {}
     for x in items:
         counts[x["r"]] = counts.get(x["r"], 0) + 1
@@ -455,9 +493,18 @@ def apply(analysis: dict, latest: dict) -> dict:
     return analysis
 
 
-def _clean_text(analysis: dict, kept: list, flips: list, picks: list, look: Lookup, removed: list | None = None) -> None:
-    """Hero / verdict / capital plan / playbook / pattern calls / watchouts without cooldown promotion; the hero names
-    a kept pick and capital-plan buckets only name surviving picks."""
+def _clean_text(analysis: dict, kept: list, flips: list, picks: list, look: Lookup, items: list | None = None) -> None:
+    """Hero / verdict / capital plan / playbook / pattern calls / watchouts without cooldown promotion (or cooldown
+    margin comparisons); the hero names a kept pick, capital-plan buckets only name surviving picks, tiers stay about
+    flips, and the playbook / pattern calls never tell you to buy an item the data gate removed (items: the removed
+    {"s", "i", "r"} entries)."""
+    removed = [x.get("i") for x in items or []]
+    alive = {_norm(x.get("item_name") or x.get("item")) for x in kept + flips + picks + look.live_cands() if isinstance(x, dict)}
+    gated = {}  # removed or screener-gated item -> first reason, unless it survived elsewhere
+    for x in list(items or []) + [{"i": c.get("item_name"), "r": c.get("why")} for c in look.oc.get("data_gated") or [] if isinstance(c, dict)]:
+        n = _norm(x.get("i"))
+        if n and n not in alive and x.get("r") in GATE_ORDER:  # a cooldown removal never blocks flipping its output
+            gated.setdefault(n, x["r"])
     mv = analysis.get("market_verdict") if isinstance(analysis.get("market_verdict"), dict) else {}
     analysis["market_verdict"] = mv
     names = [(_norm(x.get("item_name") or x.get("item")), x) for x in kept + flips + picks
@@ -487,13 +534,12 @@ def _clean_text(analysis: dict, kept: list, flips: list, picks: list, look: Look
         for k, default in (("tier_250g", "Pure flips first: ≤22% of the bankroll per item, ≤60% overnight."),
                            ("tier_500g", ""), ("tier_1000g", ""),
                            ("scale_up_rule", "Scale flip size with the bankroll; never more than 22% per item.")):
-            if mentions_cooldown(cp.get(k)):
-                cp[k] = strip_cooldown(cp.get(k)) or default
+            if _tier_drop(cp.get(k)):  # tiers stay about flips: no cooldown and no "add ... crafts" clause
+                cp[k] = strip_cooldown(cp.get(k), _tier_drop) or default
     if isinstance(analysis.get("cycle_timing_playbook"), list):
-        alive = {_norm(x.get("item_name") or x.get("item")) for x in kept + flips + picks + look.cands if isinstance(x, dict)}
-        analysis["cycle_timing_playbook"] = [t for t in (_clean_phase(t, look, alive) for t in analysis["cycle_timing_playbook"]) if t]
+        analysis["cycle_timing_playbook"] = [t for t in (_clean_phase(t, look, alive, gated) for t in analysis["cycle_timing_playbook"]) if t]
     if isinstance(analysis.get("pattern_calls"), list):
-        analysis["pattern_calls"] = [p for p in (_clean_call(p) for p in analysis["pattern_calls"]) if p]
+        analysis["pattern_calls"] = [p for p in (_clean_call(p, gated) for p in analysis["pattern_calls"]) if p]
     if isinstance(analysis.get("watchouts"), list):
         # observed facts stay ("Felcloth surged +65% in 7d"); the cooldown advice attached to them goes
         ws = [strip_cooldown(w) if mentions_cooldown(w) else w for w in analysis["watchouts"] if isinstance(w, str)]
@@ -502,22 +548,37 @@ def _clean_text(analysis: dict, kept: list, flips: list, picks: list, look: Look
         analysis["flip_market_note"] = strip_cooldown(analysis.get("flip_market_note"))
 
 
-def _clean_call(p) -> dict | None:
+def _tier_drop(text) -> bool:
+    return mentions_cooldown(text) or bool(NOT_FLIP_RE.search(str(text or "")))
+
+
+_BUY_ADVICE_RE = re.compile(r"\b(?:buy|flip|stock\s?up|stockpile|accumulate)\b", re.I)
+_NO_BUY_RE = re.compile(r"\b(?:avoid|not|never|don't|skip|no)\b", re.I)
+
+
+def _clean_call(p, gated: dict | None = None) -> dict | None:
     """A pattern call without cooldown-craft advice: the observed signal stays, a cooldown action clause goes; the
-    call is dropped when it is about a cooldown craft itself or nothing but cooldown advice is left."""
+    call is dropped when it is about a cooldown craft itself or nothing but cooldown advice is left. A buy / flip
+    action on an item the data gate removed (gated: norm name -> reason) says it is held back instead."""
     if not isinstance(p, dict) or CD_RE.search(str(p.get("item") or "")):
         return None
     for k in ("signal", "action"):
         if mentions_cooldown(p.get(k)):
             p[k] = strip_cooldown(p.get(k))
+    why = (gated or {}).get(_norm(p.get("item")))
+    act = str(p.get("action") or "")
+    if why and _BUY_ADVICE_RE.search(act) and not _NO_BUY_RE.search(act):
+        p.setdefault("paper_action", act)
+        p["action"] = f"Not a pick: held back by the data gate ({DROP_LABEL[why]})."
     return p if str(p.get("signal") or "").strip() else None
 
 
-def _clean_phase(t, look: "Lookup", alive: set | frozenset = frozenset()) -> dict | None:
+def _clean_phase(t, look: "Lookup", alive: set | frozenset = frozenset(), gated: dict | None = None) -> dict | None:
     """A cycle-timing playbook entry without cooldown phases / windows / reagent targets: the targets list loses its
     cooldown pieces ("Mooncloth reagents") and, in a buy phase, the tracked cooldown reagents (Felcloth, Arcane
-    Crystal, Thorium Bar, ...) that are not a surviving flip pick (alive); the rationale loses the clauses about
-    them (unless the clause also names a kept target). None when no target is left."""
+    Crystal, Thorium Bar, ...) that are not a surviving flip pick (alive) and the items the data gate removed
+    (gated); the rationale loses the clauses about cooldowns (unless the clause also names a kept target). None
+    when no target is left."""
     if not isinstance(t, dict) or str(t.get("phase") or "").lower() == "cooldown" or mentions_cooldown(t.get("window")):
         return None
     cds = list(look.cd.items()) + [("mooncloth", {"felcloth"})]
@@ -525,7 +586,11 @@ def _clean_phase(t, look: "Lookup", alive: set | frozenset = frozenset()) -> dic
     buy = str(t.get("phase") or "").lower() == "buy"
     targets = str(t.get("targets") or "")
     pieces = [x for x in _LIST_RE.split(targets) if x and x.strip()]
-    kept = [x for x in pieces if not mentions_cooldown(x) and not (buy and _norm(x) in reagents)]
+    def reagent(x) -> bool:  # "Arcane Crystals" is the Arcane Crystal reagent
+        n = _norm(x)
+        return any(m in reagents or m in (gated or {}) for m in (n, n[:-1] if n.endswith("s") else n))
+
+    kept = [x for x in pieces if not mentions_cooldown(x) and not (buy and reagent(x))]
     if not kept:
         return None
     gone = set()
@@ -550,6 +615,7 @@ def _clean_phase(t, look: "Lookup", alive: set | frozenset = frozenset()) -> dic
 
 
 _ALLOC_HOLD = "No pick in this bucket passed the data gate: keep the gold in reserve"
+_RESERVE_RE = re.compile(r"\b(?:reserve|buffer|cash|savings|repairs?|deposits?)\b", re.I)
 
 
 def _name_re(n: str) -> re.Pattern:
@@ -557,11 +623,14 @@ def _name_re(n: str) -> re.Pattern:
 
 
 def _clean_allocations(allocs: list, kept: list, flips: list, picks: list, look: "Lookup", removed: list | None = None) -> list:
-    """Capital-plan buckets that only name picks which survived the pure-flip gate. A play is split into its list
-    pieces; a piece naming a known item (quant record, screener candidate, removed or gated pick; a 'Waylaid Crate:
-    ...' family by its prefix) that is not a surviving pick is dropped. A bucket left without picks names the
-    surviving picks of its kind not named by another bucket (overnight -> overnight picks, else flips), or holds
-    the gold in reserve. Deterministic and idempotent."""
+    """Capital-plan buckets whose play names ONLY picks that survived the pure-flip gate. A play is split into its
+    list pieces; a piece is kept only when it names a surviving pick (overnight pick, fitted screener candidate that
+    passes at its shown prices, top action or flip candidate; a 'Waylaid Crate: ...' family by its prefix, unless
+    that family has a removed or gated pick). Pieces naming a removed item or nothing at all ("Clean Trap-Shield crates", "dynamite") go; a
+    bucket left without picks names the surviving picks of its kind not named by another bucket (overnight ->
+    overnight picks, else flips), or holds the gold in reserve. A rewritten bucket shows "see the picks" instead of
+    the brief's (now stale) expected return. A reserve / buffer bucket that names no item is not a pick list and
+    stays. Deterministic and idempotent."""
     def names_of(xs) -> list[str]:
         out = []
         for x in xs:
@@ -572,11 +641,12 @@ def _clean_allocations(allocs: list, kept: list, flips: list, picks: list, look:
                 out.append(n)
         return out
 
-    over = names_of(picks + [c for c in look.cands if c.get("fits_overnight_budget") is not False])
+    over = names_of(picks + look.live_cands())
     flip = names_of([a for a in kept if a.get("item_name")] + flips)
     def keys(n) -> set[str]:  # the name and its family prefix ("Waylaid Crate: Apprentice Parts" -> "waylaid crate")
         return {_norm(n), _norm(str(n or "").split(":")[0])}
 
+    alive_full = {_norm(n) for n in over + flip}
     alive: set[str] = set()
     for n in over + flip:
         alive |= keys(n)
@@ -584,31 +654,34 @@ def _clean_allocations(allocs: list, kept: list, flips: list, picks: list, look:
     for n in [r.get("name") for r in look.by_id.values()] + [c.get("item_name") for c in look.cands] \
             + [x.get("item_name") for x in look.oc.get("data_gated") or [] if isinstance(x, dict)] + list(removed or []):
         known |= keys(n)
-    known = sorted((k for k in known if len(k) >= 4 and k not in alive), key=len, reverse=True)
-    alive_l = sorted((k for k in alive if len(k) >= 4), key=len, reverse=True)
+    # a family prefix alone ("Waylaid Crates") is a survivor only when no member of it was removed or gated
+    alive_l = sorted((k for k in alive if len(k) >= 4 and (k in alive_full or k not in known)), key=len, reverse=True)
 
-    def survives(piece: str) -> bool | None:
+    def survives(piece: str) -> bool:
         n = _norm(piece)
-        if any(k in n and _name_re(k).search(n) for k in alive_l):
-            return True
-        if any(k in n and _name_re(k).search(n) for k in known):
-            return False
-        return None  # names no item (sizing words, "small batches"): kept with the picks it belongs to
+        return any(k in n and _name_re(k).search(n) for k in alive_l)
+
+    def names_item(piece: str) -> bool:
+        n = _norm(piece)
+        return any(k in n and _name_re(k).search(n) for k in known if len(k) >= 4)
 
     out, named = [], set()
     for x in allocs:
         play = str(x.get("play") or "")
-        if play == _ALLOC_HOLD:
-            out.append(x)
+        if play == _ALLOC_HOLD or (play and play.split(", ") == [n for n in play.split(", ") if _norm(n) in alive_full]):
+            named |= {_norm(p) for p in play.split(", ")}
+            out.append(x)  # already a plain list of surviving picks (or the hold line): idempotent
             continue
         pieces = [p.strip() for p in _LIST_RE.split(play) if p and p.strip()]
-        verdict = [survives(p) for p in pieces]
-        if False not in verdict:
+        if _RESERVE_RE.search(str(x.get("bucket") or "")) and not any(names_item(p) or survives(p) for p in pieces):
+            out.append(x)  # a reserve bucket ("Keep for Tue reset dips"), not a pick list
+            continue
+        left = [p for p in pieces if survives(p)]
+        if left == pieces and pieces:
             named |= {_norm(p) for p in pieces}
             out.append(x)
             continue
         x["paper_play"] = x.get("paper_play") or play
-        left = [p for p, v in zip(pieces, verdict) if v or (v is None and True in verdict)]
         x["play"] = ", ".join(left)
         x["expected_return"] = "see the picks"
         named |= {_norm(p) for p in left}
@@ -620,8 +693,7 @@ def _clean_allocations(allocs: list, kept: list, flips: list, picks: list, look:
         fill = [n for n in pool if not any(_name_re(_norm(n)).search(m) for m in named)][:4]
         named |= {_norm(n) for n in fill}
         x["play"] = ", ".join(fill) if fill else _ALLOC_HOLD
-        if not fill:
-            x["expected_return"] = "0g"
+        x["expected_return"] = "see the picks" if fill else "0g"
     return out
 
 

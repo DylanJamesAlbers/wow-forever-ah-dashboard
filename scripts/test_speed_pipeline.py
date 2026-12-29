@@ -504,11 +504,15 @@ class TestCycleMetricsReachOvernight(unittest.TestCase):
 
 
 class FakeForeverAH:
-    """Routes Forever AH URLs to deterministic fixture payloads; records every URL."""
+    """Routes Forever AH URLs to deterministic fixture payloads; records every URL. `now` pins the fixture clock
+    (market-row / as_of timestamp 20 min before it, daily points up to its UTC day) so a test can keep both
+    consistent with the run's own clock; default: the fixed 2026-12-27T17:00Z snapshot and the real clock."""
 
-    def __init__(self, names: dict[int, str], spd: float = 500.0):
+    def __init__(self, names: dict[int, str], spd: float = 500.0, now: datetime | None = None):
         self.names = names
         self.spd = spd
+        self.now = now
+        self.as_of = (now - timedelta(minutes=20)).strftime("%Y-%m-%dT%H:%M:%SZ") if now else "2026-12-27T17:00:00Z"
         self.urls: list[str] = []
         self.lock = threading.Lock()
 
@@ -516,7 +520,7 @@ class FakeForeverAH:
         return {
             "item": {"item_id": iid, "name": self.names.get(iid, f"Fixture Item {iid}"), "quality": "COMMON",
                      "item_class": "Trade Goods", "item_subclass": "Herb"},
-            "current": {"ts": "2026-12-27T17:00:00Z", "min_unit": price - 10, "p10_unit": price, "median_unit": price + 20,
+            "current": {"ts": self.as_of, "min_unit": price - 10, "p10_unit": price, "median_unit": price + 20,
                         "quantity": 500, "listings": 40},
             "stats": {"market_value": price + 30, "sold_per_day": self.spd, "trend_pct": 1.0},
         }
@@ -531,7 +535,7 @@ class FakeForeverAH:
         if path.endswith("/market"):
             if "ids" in q:
                 ids = [int(x) for x in q["ids"].split(",")]
-                return FakeResponse({"house": {"house_key": 3}, "as_of": "2026-12-27T17:00:00Z",
+                return FakeResponse({"house": {"house_key": 3}, "as_of": self.as_of,
                                      "rows": [self.market_row(i) for i in ids]})
             return FakeResponse({"total": 3, "rows": [self.market_row(8000 + n) for n in range(3)]})
         if path.endswith("/crafting"):
@@ -547,7 +551,7 @@ class FakeForeverAH:
         if "/history" in path:
             if q.get("resolution") == "hour":
                 return FakeResponse({"points": _hourly_points(1500, 1350)})
-            now = datetime.now(timezone.utc)
+            now = self.now or datetime.now(timezone.utc)
             return FakeResponse({"points": [
                 {"ts": (now - timedelta(days=d)).strftime("%Y-%m-%dT00:00:00Z"), "p10_unit": 1500, "min_unit": 1490,
                  "median_unit": 1520, "quantity": 500, "listings": 40}

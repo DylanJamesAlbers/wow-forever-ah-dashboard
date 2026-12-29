@@ -206,7 +206,9 @@ class TestBatchPlan(unittest.TestCase):
 
 class TestTwoRunsShareCache(unittest.TestCase):
     def _run(self, tmp: Path, hist: dict, now: datetime):
-        router = tsp.FakeForeverAH({7777: "Test Herb"})
+        # the fixture's market row (today's live point) and daily points follow this run's clock, not a fixed date:
+        # with a fixed 2026-12-27 row, a real clock from 2026-12-29 UTC on put a cached completed day after it
+        router = tsp.FakeForeverAH({7777: "Test Herb"}, now=now)
         bnet_payload = {
             "region": "us", "namespace": "dynamic-forever-us", "ruleset_id": 2, "ruleset_name": "Normal",
             "ruleset_mode": "discovered", "house_id": 111, "house_name": "US 111", "house_index_mode": "discovered",
@@ -238,7 +240,16 @@ class TestTwoRunsShareCache(unittest.TestCase):
         return json.loads((tmp / "latest.json").read_text(encoding="utf-8")), router, saved[-1]
 
     def test_second_run_uses_cache_and_bnet_movers(self):
-        (now1, now2) = (datetime.now(timezone.utc).replace(hour=1, minute=0, second=0, microsecond=0),) * 2
+        self._two_runs(datetime.now(timezone.utc).replace(hour=1, minute=0, second=0, microsecond=0))
+
+    def test_two_runs_do_not_depend_on_the_calendar_date(self):
+        # pinned run clocks before, on and well after the fixture's old fixed 2026-12-27 snapshot
+        for now1 in (datetime(2026, 12, 27, 1, tzinfo=timezone.utc), datetime(2026, 12, 29, 1, tzinfo=timezone.utc),
+                     datetime(2027, 3, 1, 1, tzinfo=timezone.utc)):
+            with self.subTest(now1=now1.date()):
+                self._two_runs(now1)
+
+    def _two_runs(self, now1: datetime):
         now2 = now1 + timedelta(minutes=40)
         days = {(now1 - timedelta(days=d)).strftime("%Y-%m-%d"): {7777: 1200} for d in range(7, 0, -1)}
         hist = history_with(days)
