@@ -757,9 +757,12 @@ OUT.short = A.downsampleLong(longFix(5).series("5000"), 14, 3);
         self.assertIn("3-day medians before 2026-12-16", lh["forever_ah_daily"]["resolution"])
         self.assertEqual(o["short"]["resolution"], "daily")
         self.assertEqual(len(o["short"]["rows"]), 5)
-        self.assertEqual(o["picks"][0]["item_id"], "248710")
+        self.assertEqual(o["picks"][0]["id"], "248710")
         self.assertIn(o["picks"][0]["pick"], ("headline", "overnight"))
         self.assertIn("structural_downtrend", o["picks"][0]["long_run"]["flag"])
+        self.assertEqual(o["picks"][0]["long_run"]["chg"], {"7": -4.1, "14": -8, "30": -26, "all": -40})
+        self.assertEqual(o["picks"][0]["long_run"]["rng"], [1.54, 1.77, 2.0])
+        self.assertIn("2026-12-05", o["picks"][0]["long_run"]["shift"])
         self.assertIn("since launch", o["note"])
         self.assertLessEqual(o["len"], 60000)
 

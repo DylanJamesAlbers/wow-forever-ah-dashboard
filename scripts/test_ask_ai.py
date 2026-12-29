@@ -47,6 +47,7 @@ def run_node(checks: str) -> dict:
     prog = ("const A = require(process.argv[2]);\nconst OUT = {};\n"
             "function mem(){ const m = new Map(); return {m: m, s: {getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k)}}; }\n"
             "function res(status, body){ return {ok: status >= 200 && status < 300, status: status, text: () => Promise.resolve(typeof body === 'string' ? body : JSON.stringify(body))}; }\n"
+            + STREAM_HELPERS +
             "(async () => {\n" + checks + "\n})().then(() => console.log(JSON.stringify(OUT)), e => { console.error(e && e.stack || e); process.exit(1); });\n")
     with tempfile.TemporaryDirectory() as tmp:
         f = Path(tmp) / "t.js"
@@ -55,6 +56,37 @@ def run_node(checks: str) -> dict:
     if r.returncode:
         raise AssertionError(r.stderr[-3000:])
     return json.loads(r.stdout.strip().splitlines()[-1])
+
+
+# Fake streamed responses for node: sse() builds an alt=sse body, stream() a real ReadableStream that sends `chunks`
+# (strings) after `delays` ms each (a negative delay: the stream errors there, like a dropped connection); hang() never
+# answers; a fetch that honours nothing (the code must time out on its own).
+STREAM_HELPERS = r"""
+let K = "";  // the key ask() sends: set K = "..." in a test
+const enc = new TextEncoder();
+const sleepMs = ms => new Promise(r => setTimeout(r, ms));
+function ev(text, finish){ const c = {content: {parts: [{text: text}]}}; if (finish) c.finishReason = finish; return "data: " + JSON.stringify({candidates: [c]}) + "\r\n\r\n"; }
+function sse(texts){ return texts.map((t, i) => ev(t, i === texts.length - 1 ? "STOP" : "")).join(""); }
+function stream(chunks, delays, headers){
+  return {ok: true, status: 200, headers: new Headers(headers || {}), body: new ReadableStream({async start(c){
+    for (let i = 0; i < chunks.length; i++) { const d = (delays || [])[i] || 0; if (d < 0) { await sleepMs(-d); c.error(new TypeError("network error")); return; }
+      if (d) await sleepMs(d); try { c.enqueue(enc.encode(chunks[i])); } catch (e) { return; } }
+    try { c.close(); } catch (e) {} }})};
+}
+function hres(status, body, headers){ return {ok: false, status: status, headers: new Headers(headers || {}), text: () => Promise.resolve(typeof body === "string" ? body : JSON.stringify(body))}; }
+const hang = () => new Promise(() => {});
+// a fake fetch: answers generate calls from `queue` (values or functions of init), GET /models from `list` (or 404)
+function fake(queue, list){
+  const f = (url, init) => { const u = String(url);
+    if (/\/models\?/.test(u)) { f.lists.push({url: u, key: init.headers["x-goog-api-key"]}); return Promise.resolve(list ? res(200, list) : hres(404, "")); }
+    f.calls.push({url: u, model: u.split("/models/")[1].split(":")[0], key: init.headers["x-goog-api-key"], body: JSON.parse(init.body)});
+    const n = queue.shift(); if (n === undefined) return Promise.reject(new TypeError("Failed to fetch (queue empty)"));
+    return typeof n === "function" ? n(init) : Promise.resolve(n); };
+  f.calls = []; f.lists = []; return f;
+}
+function ask(f, extra){ return A.askGemini(Object.assign({fetch: f, key: K, model: "gemini-4-helium", system: "s", context: "{}", history: [], question: "q",
+  session: A.newSession(), timing: {first: 2000, attempt: 4000, overall: 8000, min: 50}}, extra || {})).then(r => Object.assign({ok: true}, r), e => ({ok: false, kind: e.kind, msg: e.message, status: e.status})); }
+"""
 
 
 def answer(text: str) -> dict:
@@ -256,14 +288,26 @@ const r = A.buildRequest({{model: "gemini-4-helium", key: "{FAKE_KEY}", system: 
   history: [{{r: "m", t: "hello"}}, {{r: "u", t: "q1"}}, {{r: "m", t: "a1"}}, {{r: "e", t: "oops"}}, {{r: "u", t: "q2"}}], question: "Is Black Lotus a trap?"}});
 OUT.url = r.url; OUT.init = {{method: r.init.method, headers: r.init.headers}}; OUT.body = JSON.parse(r.init.body); OUT.raw = r.init.body;
 OUT.sysAll = A.systemPrompt(0); OUT.models = A.MODELS; OUT.chain = A.modelChain("gemini-2.5-flash");
+OUT.chainHelium = A.modelChain("gemini-4-helium");
+OUT.chainListed = A.modelChain("gemini-4-helium", ["gemini-4-helium", "gemini-9.1-flash-preview", "gemini-9.1-flash-lite", "gemini-9.1-flash", "gemini-3.7-flash", "gemini-9-pro"]);
+OUT.listed = A.listedModels({{models: [{{name: "models/gemini-3.8-flash", supportedGenerationMethods: ["generateContent", "countTokens"]}},
+  {{name: "models/gemini-3.8-flash-image", supportedGenerationMethods: ["generateContent"]}}, {{name: "models/text-embedding-004", supportedGenerationMethods: ["embedContent"]}},
+  {{name: "models/gemini-3.8-flash-tts"}}, {{name: "models/gemini-9-flash", supportedGenerationMethods: ["embedContent"]}}, {{name: "models/gemini-4-helium"}}]}});
+const r2 = A.buildRequest({{model: "gemini-2.5-flash", key: "k", system: "s", context: "{{}}", history: [], question: "q", thinking: A.thinkingConfig("gemini-2.5-flash"), stream: false}});
+OUT.plain = {{url: r2.url, gen: JSON.parse(r2.init.body).generationConfig}};
+OUT.think = ["gemini-4-helium", "gemini-3.8-flash", "gemini-2.5-flash", "gemini-3.5-flash-lite", "gemini-2.0-flash"].map(A.thinkingConfig);
 const L = mem(); L.m.set(A.MODEL_LS, "gemini-bogus"); OUT.model = A.readModel(A.safeStore(() => L.s));
 """)
-        self.assertEqual(o["url"], "https://generativelanguage.googleapis.com/v1beta/models/gemini-4-helium:generateContent")
+        self.assertEqual(o["url"], "https://generativelanguage.googleapis.com/v1beta/models/gemini-4-helium:streamGenerateContent?alt=sse")
         self.assertEqual(o["init"]["method"], "POST")
         self.assertEqual(o["init"]["headers"]["x-goog-api-key"], FAKE_KEY)
         self.assertNotIn(FAKE_KEY, o["url"])
         self.assertNotIn(FAKE_KEY, o["raw"], "the key is only in the header")
         b = o["body"]
+        self.assertEqual(b["generationConfig"], {"temperature": 0.3}, "no thinkingConfig unless asked")
+        self.assertEqual(o["plain"], {"url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+                                      "gen": {"temperature": 0.3, "thinkingConfig": {"thinkingBudget": 512}}})
+        self.assertEqual(o["think"], [{"thinkingLevel": "low"}, {"thinkingLevel": "low"}, {"thinkingBudget": 512}, None, None])
         sys_text = b["systemInstruction"]["parts"][0]["text"]
         for needle in ("Shadow Priest", "about 320g", "PURE buy-low/sell-high", "5% AH cut", "Never recommend cooldown crafts",
                        "Mooncloth", "transmute", '"not a flip"', "Trap Shield", "supply walls", "inflated anchors", "penny",
@@ -279,7 +323,12 @@ const L = mem(); L.m.set(A.MODEL_LS, "gemini-bogus"); OUT.model = A.readModel(A.
         self.assertNotIn("oops", o["raw"], "error notes are not sent")
         self.assertEqual(o["models"][0], "gemini-4-helium")
         self.assertEqual(o["models"], ["gemini-4-helium", "gemini-helium", "gemini-3.8-flash", "gemini-3.1-pro-preview", "gemini-2.5-flash"])
-        self.assertEqual(o["chain"], ["gemini-2.5-flash", "gemini-4-helium", "gemini-helium"])
+        # the chosen model, then faster flash models (built-in order without a model list); 4 models at most
+        self.assertEqual(o["chain"], ["gemini-2.5-flash", "gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash"])
+        self.assertEqual(o["chainHelium"], ["gemini-4-helium", "gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash"])
+        # from GET /v1beta/models: known flash first, then the newest other flash; preview and lite last; no pro fallback
+        self.assertEqual(o["chainListed"], ["gemini-4-helium", "gemini-3.7-flash", "gemini-9.1-flash", "gemini-9.1-flash-preview"])
+        self.assertEqual(o["listed"], ["gemini-3.8-flash", "gemini-4-helium"], "text models that support generateContent only")
         self.assertEqual(o["model"], "gemini-4-helium")
 
     def test_models_come_from_the_workflow_list(self):
@@ -288,60 +337,351 @@ const L = mem(); L.m.set(A.MODEL_LS, "gemini-bogus"); OUT.model = A.readModel(A.
         models = json.loads(re.search(r"var MODELS = (\[[^\]]+\]);", js).group(1))
         self.assertEqual(models[0], gem.PRIORITY_MODELS[0])
         self.assertTrue(set(models) <= set(gem.STATIC_MODELS), models)
+        flash = json.loads(re.search(r"var FLASH_MODELS = (\[[^\]]+\]);", js).group(1))
+        self.assertTrue(set(flash) <= set(gem.STATIC_MODELS), flash)
+        self.assertTrue(all("flash" in m for m in flash), flash)
 
     def test_error_mapping_and_model_fallback(self):
         o = run_node(f"""
-const K = "{FAKE_KEY}";
-async function run(queue, model){{
-  const calls = [];
-  const f = (url, init) => {{ calls.push({{url: url, key: init.headers["x-goog-api-key"]}}); const n = queue.shift(); return typeof n === "function" ? n(init) : Promise.resolve(n); }};
-  try {{ const r = await A.askGemini({{fetch: f, key: K, model: model || "gemini-4-helium", system: "s", context: "{{}}", history: [], question: "q", timeoutMs: 200}});
-        return {{ok: true, text: r.text, model: r.model, tried: r.tried, calls: calls.map(c => c.url.split("/").pop())}}; }}
-  catch (e) {{ return {{ok: false, kind: e.kind, msg: e.message, calls: calls.map(c => c.url.split("/").pop()), keys: calls.every(c => c.key === K)}}; }}
+K = "{FAKE_KEY}";
+async function run(queue, first){{
+  // a generous first-token budget unless the case is about timeouts (a busy machine must not change the outcome)
+  const f = fake(queue);
+  const r = await ask(f, {{timing: {{first: first || 3000, attempt: 6000, overall: 20000, min: 50}}}});
+  return Object.assign(r, {{calls: f.calls.map(c => c.url.split("/").pop()), keys: f.calls.every(c => c.key === K)}});
 }}
 OUT.nokey = await A.askGemini({{fetch: () => {{ throw new Error("no call"); }}, key: "  ", model: "gemini-4-helium"}}).catch(e => ({{kind: e.kind, msg: e.message}}));
 OUT.ok = await run([res(200, {json.dumps(answer("**Buy** it"))})]);
+OUT.okSse = await run([res(200, sse(["**Buy** ", "it"]))]);
 OUT.k400 = await run([res(400, {{error: {{code: 400, message: "API key not valid. Please pass a valid API key.", status: "INVALID_ARGUMENT", details: [{{reason: "API_KEY_INVALID"}}]}}}})]);
 OUT.k401 = await run([res(401, {{error: {{message: "Request had invalid authentication credentials."}}}})]);
 OUT.k403 = await run([res(403, {{error: {{message: "Permission denied", status: "PERMISSION_DENIED"}}}})]);
 OUT.q429 = await run([res(429, {{error: {{message: "Resource has been exhausted (e.g. check quota).", status: "RESOURCE_EXHAUSTED"}}}}), res(200, {json.dumps(answer("x"))})]);
-OUT.fb404 = await run([res(404, {{error: {{message: "models/gemini-4-helium is not found for API version v1beta", status: "NOT_FOUND"}}}}), res(200, {json.dumps(answer("from helium"))})]);
+OUT.fb404 = await run([res(404, {{error: {{message: "models/gemini-4-helium is not found for API version v1beta", status: "NOT_FOUND"}}}}), res(200, {json.dumps(answer("from flash"))})]);
 OUT.fb400 = await run([res(400, {{error: {{message: "The model gemini-4-helium is not available in your region yet.", status: "FAILED_PRECONDITION"}}}}),
                        res(404, {{error: {{message: "not found"}}}}), res(200, {json.dumps(answer("third"))})]);
-OUT.allGone = await run([res(404, ""), res(404, ""), res(404, ""), res(200, {json.dumps(answer("never"))})]);
-OUT.o500 = await run([res(500, {{error: {{message: "Internal error encountered.", status: "INTERNAL"}}}})]);
-OUT.o400 = await run([res(400, {{error: {{message: "Invalid JSON payload received.", status: "INVALID_ARGUMENT"}}}})]);
+OUT.allGone = await run([res(404, ""), res(404, ""), res(404, ""), res(404, ""), res(200, {json.dumps(answer("never"))})]);
+OUT.o500 = await run([res(500, {{error: {{message: "Internal error encountered.", status: "INTERNAL"}}}}), res(500, ""), res(500, ""), res(500, ""), res(200, {json.dumps(answer("never"))})]);
+OUT.o400 = await run([res(400, {{error: {{message: "Invalid JSON payload received.", status: "INVALID_ARGUMENT"}}}}), res(400, {{error: {{message: "Invalid JSON payload received.", status: "INVALID_ARGUMENT"}}}})]);
 OUT.net = await run([() => Promise.reject(new TypeError("Failed to fetch"))]);
-OUT.timeout = await run([init => new Promise((ok, no) => init.signal.addEventListener("abort", () => {{ const e = new Error("aborted"); e.name = "AbortError"; no(e); }}))]);
+OUT.timeout = await run([hang, hang, hang, hang], 200);
 OUT.blocked = await run([res(200, {{promptFeedback: {{blockReason: "SAFETY"}}}})]);
 OUT.thought = await run([res(200, {{candidates: [{{content: {{parts: [{{text: "hidden", thought: true}}, {{text: "shown"}}]}}}}]}})]);
-OUT.notjson = await run([res(200, "<html>")]);
+OUT.notjson = await run([res(200, "<html>"), res(200, {json.dumps(answer("from flash"))})]);
+OUT.d500 = A.describeHttpError(500, {{error: {{message: "Internal error encountered.", status: "INTERNAL"}}}}, K).message;
+OUT.maxTok = await run([res(200, sse(["a"]).replace('"STOP"', '"MAX_TOKENS"'))]);
 """)
         self.assertEqual(o["nokey"], {"kind": "nokey", "msg": "Add your Gemini API key in Ask AI settings. Get one free at aistudio.google.com."})
-        self.assertEqual((o["ok"]["text"], o["ok"]["model"], o["ok"]["calls"]), ("**Buy** it", "gemini-4-helium", ["gemini-4-helium:generateContent"]))
+        self.assertEqual((o["ok"]["text"], o["ok"]["model"], o["ok"]["calls"]), ("**Buy** it", "gemini-4-helium", ["gemini-4-helium:streamGenerateContent?alt=sse"]))
+        self.assertEqual((o["okSse"]["text"], o["okSse"]["fallbacks"]), ("**Buy** it", []))
         for k, n in (("k400", 400), ("k401", 401), ("k403", 403)):
             self.assertEqual(o[k]["kind"], "key", k)
             self.assertTrue(o[k]["msg"].startswith(f"Gemini rejected the key (HTTP {n}). Check it in settings."), o[k]["msg"])
             self.assertEqual(len(o[k]["calls"]), 1, "no model switch on a key error")
-        self.assertEqual(o["q429"]["msg"], "Gemini quota/rate limit reached (HTTP 429). Try again later.")
-        self.assertEqual(len(o["q429"]["calls"]), 1, "no model switch on 429")
-        self.assertEqual((o["fb404"]["model"], o["fb404"]["text"], o["fb404"]["tried"]), ("gemini-helium", "from helium", ["gemini-4-helium", "gemini-helium"]))
-        self.assertEqual((o["fb400"]["model"], len(o["fb400"]["calls"])), ("gemini-3.8-flash", 3))
+        # 429 now moves on to a flash model and says why
+        self.assertEqual((o["q429"]["model"], o["q429"]["text"]), ("gemini-3.8-flash", "x"))
+        self.assertEqual(o["q429"]["fallbacks"], [{"model": "gemini-4-helium", "why": "quota reached (HTTP 429)"}])
+        self.assertEqual((o["fb404"]["model"], o["fb404"]["text"], o["fb404"]["tried"]), ("gemini-3.8-flash", "from flash", ["gemini-4-helium", "gemini-3.8-flash"]))
+        self.assertEqual(o["fb404"]["fallbacks"], [{"model": "gemini-4-helium", "why": "unavailable (HTTP 404)"}])
+        self.assertEqual((o["fb400"]["model"], len(o["fb400"]["calls"])), ("gemini-3.7-flash", 3))
         self.assertFalse(o["allGone"]["ok"])
-        self.assertEqual(len(o["allGone"]["calls"]), 3, "the chosen model + at most 2 fallbacks")
-        self.assertIn("Tried: gemini-4-helium, gemini-helium, gemini-3.8-flash", o["allGone"]["msg"])
-        self.assertEqual(o["o500"]["msg"], "Gemini error (HTTP 500): Internal error encountered.")
-        self.assertEqual((o["o400"]["kind"], len(o["o400"]["calls"])), ("other", 1))
+        self.assertEqual(len(o["allGone"]["calls"]), 4, "the chosen model + at most 3 fallbacks")
+        self.assertIn("Tried: gemini-4-helium (unavailable (HTTP 404)), gemini-3.8-flash (unavailable (HTTP 404)), gemini-3.7-flash", o["allGone"]["msg"])
+        self.assertIn("Pick another model in settings.", o["allGone"]["msg"])
+        self.assertTrue(o["o500"]["msg"].startswith("Gemini error (HTTP 500)"), o["o500"]["msg"])
+        self.assertEqual((o["o500"]["kind"], len(o["o500"]["calls"])), ("server", 4))
+        self.assertEqual(o["d500"], "Gemini error (HTTP 500): Internal error encountered.")
+        self.assertIn("gemini-4-helium (server error (HTTP 500))", o["o500"]["msg"])
+        # a 400 with thinkingConfig: the same model once more without it, then the error (no model switch)
+        self.assertEqual((o["o400"]["kind"], o["o400"]["calls"]), ("other", ["gemini-4-helium:streamGenerateContent?alt=sse"] * 2))
         self.assertIn("HTTP 400", o["o400"]["msg"])
         self.assertEqual(o["net"]["kind"], "network")
         self.assertIn("CORS", o["net"]["msg"])
+        self.assertEqual(len(o["net"]["calls"]), 1, "offline/CORS is not model-specific: no fallback")
         self.assertEqual(o["timeout"]["kind"], "timeout")
-        self.assertIn("did not answer within", o["timeout"]["msg"])
+        self.assertEqual(len(o["timeout"]["calls"]), 4)
+        self.assertIn("No answer within", o["timeout"]["msg"])
+        self.assertIn("gemini-4-helium (no words within", o["timeout"]["msg"])
         self.assertIn("blocked this request (SAFETY)", o["blocked"]["msg"])
         self.assertEqual(o["thought"]["text"], "shown")
-        self.assertIn("not JSON", o["notjson"]["msg"])
+        self.assertEqual((o["notjson"]["model"], o["notjson"]["fallbacks"][0]["why"]), ("gemini-3.8-flash", "stream ended before any text"))
+        self.assertIn("cut off by the model's length limit", o["maxTok"]["text"])
         for k, v in o.items():
             self.assertNotIn(FAKE_KEY, json.dumps(v), k)
+            if "keys" in v:
+                self.assertTrue(v["keys"], k)
+
+
+@unittest.skipUnless(NODE, "node not available")
+class TestStreaming(unittest.TestCase):
+    """streamGenerateContent?alt=sse: incremental SSE parsing, first-token/total timeouts, fallbacks, Cancel, quota,
+    thinkingConfig retry, model discovery and Test key. Every response is a fake (no network)."""
+
+    def test_sse_parser_split_chunks_crlf_and_final_event(self):
+        o = run_node("""
+const got = [], p = A.sseParser(d => got.push(d));
+const text = ": keep-alive\\r\\ndata: {\\"a\\":1}\\r\\n\\r\\ndata: {\\"b\\":\\r\\ndata: 2}\\n\\ndata:{\\"c\\":3}\\r\\rdata: {\\"last\\":true}";
+for (let i = 0; i < text.length; i++) p.push(text[i]);  // one character per chunk: splits inside JSON and inside CRLF
+p.end();
+OUT.byChar = got.slice();
+const got2 = [], p2 = A.sseParser(d => got2.push(d));
+p2.push("data: x\\r"); OUT.waitCR = got2.length; p2.push("\\n\\r\\n"); OUT.afterCRLF = got2.slice(); p2.end(); OUT.end = got2.slice();
+// through streamOnce: chunks split mid-event and mid-CRLF, last event without a trailing newline
+K = "k".repeat(30);
+const whole = sse(["## Ver", "dict\\n**Skip**", " it"]).replace(/\\r\\n\\r\\n$/, "");
+const cuts = [7, 30, 31, 95, 96, 150];
+const parts = []; let last = 0; for (const c of cuts) { parts.push(whole.slice(last, c)); last = c; } parts.push(whole.slice(last));
+const seen = [];
+const r = await ask(fake([stream(parts, [0, 20, 20, 20, 20, 20, 20])]), {onText: t => seen.push(t)});
+OUT.r = {text: r.text, model: r.model, partial: r.partial}; OUT.seen = seen;
+// multi-byte UTF-8 split across reads
+const bytes = enc.encode(ev("gold ✓ 12g ≤ 7d med", "STOP")); const half = 30;
+const f2 = fake([{ok: true, status: 200, headers: new Headers(), body: new ReadableStream({start(c){ c.enqueue(bytes.slice(0, half)); c.enqueue(bytes.slice(half)); c.close(); }})}]);
+OUT.utf8 = (await ask(f2)).text;
+""")
+        self.assertEqual(o["byChar"], ['{"a":1}', '{"b":\n2}', '{"c":3}', '{"last":true}'])
+        self.assertEqual(o["waitCR"], 0, "a trailing CR may be half of a CRLF")
+        self.assertEqual(o["afterCRLF"], ["x"])
+        self.assertEqual(o["r"], {"text": "## Verdict\n**Skip** it", "model": "gemini-4-helium", "partial": False})
+        self.assertEqual(o["seen"], ["## Ver", "## Verdict\n**Skip**", "## Verdict\n**Skip** it"], "rendered as it arrives")
+        self.assertEqual(o["utf8"], "gold ✓ 12g ≤ 7d med")
+
+    def test_slow_first_token_stays_on_the_model_and_reports_progress(self):
+        o = run_node("""
+K = "k".repeat(30);
+const st = [], txt = [], f = fake([stream([ev("Slow "), ev("but sure", "STOP")], [600, 50])]);
+const t0 = Date.now();
+const r = await ask(f, {timing: {first: 1500, attempt: 3000, overall: 5000, min: 50}, onStatus: s => st.push([s.phase, s.model, s.attempt, s.thinking || ""]), onText: (t, m) => txt.push([t, m])});
+OUT.r = {text: r.text, model: r.model, fallbacks: r.fallbacks, msOk: r.ms >= 550}; OUT.st = st; OUT.txt = txt; OUT.calls = f.calls.length;
+OUT.body = f.calls[0].body.generationConfig;
+""")
+        self.assertEqual(o["r"], {"text": "Slow but sure", "model": "gemini-4-helium", "fallbacks": [], "msOk": True})
+        self.assertEqual(o["calls"], 1)
+        self.assertEqual(o["st"], [["waiting", "gemini-4-helium", 1, "low"], ["streaming", "gemini-4-helium", 1, ""]])
+        self.assertEqual(o["txt"], [["Slow ", "gemini-4-helium"], ["Slow but sure", "gemini-4-helium"]])
+        self.assertEqual(o["body"], {"temperature": 0.3, "thinkingConfig": {"thinkingLevel": "low"}})
+
+    def test_stream_that_never_starts_falls_back_to_flash(self):
+        o = run_node("""
+K = "k".repeat(30);
+// helium: headers arrive but no words before the first-token timeout; then a flash model answers
+const f = fake([stream([ev("too late")], [3000]), stream([ev("fast", "STOP")])]);
+const st = [];
+const r = await ask(f, {timing: {first: 300, attempt: 3000, overall: 6000, min: 50}, onStatus: s => st.push([s.phase, s.model, s.fallbacks.length])});
+OUT.r = {text: r.text, model: r.model, tried: r.tried, fallbacks: r.fallbacks, ms: r.ms};
+OUT.st = st; OUT.calls = f.calls.map(c => c.model); OUT.lists = f.lists.length;
+// the fetch itself never resolves: same fallback
+const g = fake([hang, stream([ev("ok", "STOP")])]);
+OUT.hang = (await ask(g, {timing: {first: 200, attempt: 3000, overall: 6000, min: 50}})).fallbacks;
+""")
+        r = o["r"]
+        self.assertEqual((r["text"], r["model"], r["tried"]), ("fast", "gemini-3.8-flash", ["gemini-4-helium", "gemini-3.8-flash"]))
+        self.assertEqual(r["fallbacks"], [{"model": "gemini-4-helium", "why": "no words within 0.3 s"}])
+        self.assertLess(r["ms"], 2800, "no wait for helium's late words")
+        self.assertEqual(o["calls"], ["gemini-4-helium", "gemini-3.8-flash"])
+        self.assertEqual(o["lists"], 1, "GET /v1beta/models once, only when a fallback is needed")
+        self.assertEqual([s[0] for s in o["st"]], ["waiting", "listing", "waiting", "streaming"])
+        self.assertEqual(o["st"][2], ["waiting", "gemini-3.8-flash", 1])
+        self.assertEqual(o["hang"], [{"model": "gemini-4-helium", "why": "no words within 0.2 s"}])
+
+    def test_429_retry_delay_fallback_and_quota_used_up(self):
+        o = run_node("""
+K = "k".repeat(30);
+const day = {error: {code: 429, message: "You exceeded your current quota. Please retry in 37.2s.", status: "RESOURCE_EXHAUSTED", details: [
+  {"@type": "type.googleapis.com/google.rpc.QuotaFailure", violations: [{quotaMetric: "generativelanguage.googleapis.com/generate_content_free_tier_requests",
+     quotaId: "GenerateRequestsPerDayPerProjectPerModel-FreeTier", quotaDimensions: {model: "gemini-4-helium"}}]},
+  {"@type": "type.googleapis.com/google.rpc.RetryInfo", retryDelay: "37s"}]}};
+const minute = {error: {code: 429, message: "Resource exhausted", status: "RESOURCE_EXHAUSTED", details: [
+  {"@type": "type.googleapis.com/google.rpc.QuotaFailure", violations: [{quotaId: "GenerateContentInputTokensPerModelPerMinute-FreeTier"}]},
+  {"@type": "type.googleapis.com/google.rpc.RetryInfo", retryDelay: "12s"}]}};
+const f = fake([hres(429, day), stream([ev("flash answer", "STOP")])]);
+OUT.one = await ask(f); OUT.oneCalls = f.calls.map(c => c.model);
+const g = fake([hres(429, day), hres(429, minute), hres(429, {error: {code: 429, message: "Resource exhausted"}}, {"Retry-After": "120"}), hres(429, minute), stream([ev("never")])]);
+OUT.all = await ask(g); OUT.allCalls = g.calls.map(c => c.model);
+OUT.dDay = A.describeHttpError(429, day, K); OUT.dMin = A.describeHttpError(429, minute, K);
+OUT.dHdr = A.describeHttpError(429, {error: {message: "Resource exhausted"}}, K, "120");
+OUT.dDate = A.describeHttpError(429, {}, K, new Date(Date.now() + 300000).toUTCString());
+OUT.dNone = A.describeHttpError(429, {}, K).message;
+OUT.qObj = A.quotaInfo({details: [{retryDelay: {seconds: 5, nanos: 500000000}}]}, null);
+""")
+        one = o["one"]
+        self.assertEqual((one["ok"], one["model"], one["text"]), (True, "gemini-3.8-flash", "flash answer"))
+        self.assertEqual(one["fallbacks"], [{"model": "gemini-4-helium", "why": "quota reached (HTTP 429, per-day, retry in 37 s)"}])
+        self.assertEqual(o["oneCalls"], ["gemini-4-helium", "gemini-3.8-flash"])
+        a = o["all"]
+        self.assertFalse(a["ok"])
+        self.assertEqual((a["kind"], a["status"]), ("quota", 429))
+        self.assertEqual(o["allCalls"], ["gemini-4-helium", "gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash"], "bounded: 4 models")
+        self.assertEqual(a["msg"], "Gemini quota used up: every model tried returned HTTP 429 (gemini-4-helium, gemini-3.8-flash, gemini-3.7-flash, "
+                                   "gemini-3.6-flash). It looks like the per-day quota (it resets at midnight Pacific time). Google says retry in 12 s.")
+        self.assertEqual(o["dDay"]["message"], "Gemini quota/rate limit reached (HTTP 429, per-day quota). Google says retry in 37 s. "
+                                               "It looks like the per-day quota (it resets at midnight Pacific time).")
+        self.assertEqual((o["dDay"]["retryDelay"], o["dDay"]["scope"]), (37, "per-day"))
+        self.assertEqual(o["dMin"]["message"], "Gemini quota/rate limit reached (HTTP 429, per-minute quota). Google says retry in 12 s.")
+        self.assertEqual(o["dHdr"]["message"], "Gemini quota/rate limit reached (HTTP 429). Google says retry in about 2 min.")
+        self.assertRegex(o["dDate"]["message"], r"retry in about [45] min")
+        self.assertEqual(o["dNone"], "Gemini quota/rate limit reached (HTTP 429). Try again later.")
+        self.assertEqual(o["qObj"], {"delay": 5.5, "scope": None})
+
+    def test_500_and_503_fall_back(self):
+        o = run_node("""
+K = "k".repeat(30);
+const f = fake([hres(500, {error: {code: 500, message: "Internal error encountered.", status: "INTERNAL"}}),
+                hres(503, {error: {code: 503, message: "The model is overloaded. Please try again later.", status: "UNAVAILABLE"}}), stream([ev("third", "STOP")])]);
+OUT.r = await ask(f); OUT.calls = f.calls.map(c => c.model);
+// an error event inside a 200 stream before any text also falls back
+const g = fake([stream(["data: " + JSON.stringify({error: {code: 503, message: "overloaded", status: "UNAVAILABLE"}}) + "\\n\\n"]), stream([ev("ok", "STOP")])]);
+OUT.inStream = (await ask(g)).fallbacks;
+""")
+        r = o["r"]
+        self.assertEqual((r["model"], r["text"]), ("gemini-3.7-flash", "third"))
+        self.assertEqual(r["fallbacks"], [{"model": "gemini-4-helium", "why": "server error (HTTP 500)"},
+                                          {"model": "gemini-3.8-flash", "why": "overloaded (HTTP 503)"}])
+        self.assertEqual(o["calls"], ["gemini-4-helium", "gemini-3.8-flash", "gemini-3.7-flash"])
+        self.assertEqual(o["inStream"], [{"model": "gemini-4-helium", "why": "overloaded (HTTP 503)"}])
+
+    def test_broken_or_slow_stream_after_text_keeps_partial_without_restart(self):
+        o = run_node("""
+K = "k".repeat(30);
+const f = fake([stream([ev("Buy **Black Lotus** under"), ev(" 12g")], [0, -100]), stream([ev("must not be used", "STOP")])]);
+OUT.drop = await ask(f); OUT.dropCalls = f.calls.length;
+const g = fake([stream([ev("Long "), ev("answer")], [0, 2000]), stream([ev("must not be used", "STOP")])]);
+OUT.slow = await ask(g, {timing: {first: 1000, attempt: 400, overall: 5000, min: 50}}); OUT.slowCalls = g.calls.length;
+const h = fake([stream([ev("Half an answer")]), stream([ev("must not be used", "STOP")])]);  // ends with no finishReason: kept as is
+OUT.end = await ask(h); OUT.endCalls = h.calls.length;
+""")
+        d = o["drop"]
+        self.assertTrue(d["ok"] and d["partial"])
+        self.assertEqual(o["dropCalls"], 1, "no silent restart on another model once text has streamed")
+        self.assertTrue(d["text"].startswith("Buy **Black Lotus** under"))
+        self.assertIn("_(answer cut off: the connection dropped. Partial answer above.)_", d["text"])
+        s = o["slow"]
+        self.assertTrue(s["partial"])
+        self.assertEqual(o["slowCalls"], 1)
+        self.assertTrue(s["text"].startswith("Long\n\n_(answer cut off"), s["text"])
+        self.assertIn("answer cut off: it took longer than 0.4 s", s["text"])
+        self.assertEqual((o["end"]["text"], o["end"]["partial"], o["endCalls"]), ("Half an answer", False, 1))
+
+    def test_cancel_during_thinking_and_during_streaming(self):
+        o = run_node("""
+K = "k".repeat(30);
+const ac = new AbortController(), f = fake([hang, stream([ev("never")])]);
+setTimeout(() => ac.abort(), 150);
+const t0 = Date.now();
+OUT.thinking = await ask(f, {signal: ac.signal}); OUT.thinkingMs = Date.now() - t0; OUT.thinkingCalls = f.calls.length; OUT.lists = f.lists.length;
+const ac2 = new AbortController(), g = fake([stream([ev("Partial "), ev("**answer**"), ev(" rest")], [0, 50, 3000]), stream([ev("never")])]);
+const seen = [];
+OUT.streaming = await ask(g, {signal: ac2.signal, onText: t => { seen.push(t); if (t.includes("answer")) setTimeout(() => ac2.abort(), 20); }});
+OUT.streamingCalls = g.calls.length; OUT.seen = seen;
+const ac3 = new AbortController(); ac3.abort(); const h = fake([stream([ev("x")])]);
+OUT.before = await ask(h, {signal: ac3.signal}); OUT.beforeCalls = h.calls.length;
+""")
+        self.assertEqual((o["thinking"]["ok"], o["thinking"]["kind"]), (False, "cancel"))
+        self.assertLess(o["thinkingMs"], 1500)
+        self.assertEqual((o["thinkingCalls"], o["lists"]), (1, 0), "Cancel never falls back")
+        s = o["streaming"]
+        self.assertTrue(s["ok"] and s["partial"] and s["cancelled"])
+        self.assertTrue(s["text"].startswith("Partial **answer**"))
+        self.assertIn("answer cut off: you cancelled", s["text"])
+        self.assertNotIn("rest", s["text"])
+        self.assertEqual(o["streamingCalls"], 1)
+        self.assertEqual((o["before"]["kind"], o["beforeCalls"]), ("cancel", 0))
+
+    def test_thinking_config_rejected_retried_once_and_remembered(self):
+        o = run_node("""
+K = "k".repeat(30);
+const S = A.newSession();
+const bad = {error: {code: 400, message: 'Invalid JSON payload received. Unknown name "thinkingLevel" at \\'generation_config.thinking_config\\': Cannot find field.', status: "INVALID_ARGUMENT"}};
+const f = fake([hres(400, bad), stream([ev("no thinking config", "STOP")])]);
+OUT.r = await ask(f, {session: S}); OUT.cfgs = f.calls.map(c => [c.model, c.body.generationConfig]);
+const g = fake([stream([ev("again", "STOP")])]);
+OUT.r2 = await ask(g, {session: S}); OUT.cfgs2 = g.calls.map(c => c.body.generationConfig);
+OUT.noThink = S.noThink;
+// a 400 without thinkingConfig is a plain error (no second try)
+const h = fake([hres(400, bad), hres(400, bad)]);
+OUT.plain = await ask(h, {model: "gemini-3.5-flash-lite"}); OUT.plainCalls = h.calls.length;
+""")
+        self.assertEqual((o["r"]["model"], o["r"]["text"], o["r"]["fallbacks"]), ("gemini-4-helium", "no thinking config", []))
+        self.assertEqual(o["cfgs"], [["gemini-4-helium", {"temperature": 0.3, "thinkingConfig": {"thinkingLevel": "low"}}],
+                                     ["gemini-4-helium", {"temperature": 0.3}]])
+        self.assertEqual(o["cfgs2"], [{"temperature": 0.3}], "remembered for the session")
+        self.assertEqual(o["noThink"], {"gemini-4-helium": 1})
+        self.assertEqual((o["plain"]["kind"], o["plainCalls"]), ("other", 1))
+
+    def test_model_discovery_cached_per_session_and_attempts_bounded(self):
+        o = run_node("""
+K = "k".repeat(30);
+const S = A.newSession();
+const list = {models: [{name: "models/gemini-4-helium", supportedGenerationMethods: ["generateContent"]},
+  {name: "models/gemini-9-flash", supportedGenerationMethods: ["generateContent"]}, {name: "models/gemini-3.7-flash", supportedGenerationMethods: ["generateContent"]}]};
+const f = fake([hres(503, ""), hres(503, ""), stream([ev("third", "STOP")])], list);
+OUT.r = await ask(f, {session: S}); OUT.lists = f.lists; OUT.calls = f.calls.map(c => c.model);
+const g = fake([hres(503, ""), stream([ev("ok", "STOP")])], list);
+OUT.r2 = (await ask(g, {session: S})).model; OUT.lists2 = g.lists.length; OUT.session = {listed: S.listed, models: S.models};
+// overall time bound: models that never answer stop once the budget is spent (not after every model)
+const h = fake([hang, hang, hang, hang]);
+const t0 = Date.now();
+OUT.bounded = await ask(h, {timing: {first: 250, attempt: 1000, overall: 600, min: 200}}); OUT.boundedMs = Date.now() - t0; OUT.boundedCalls = h.calls.length;
+// discovery that hangs gives up after its own timeout and uses the built-in flash list
+const S2 = A.newSession(), slow = (u, i) => /\\/models\\?/.test(u) ? hang() : Promise.resolve(hres(503, ""));
+const t1 = Date.now();
+OUT.listHang = await A.discoverModels(slow, K, S2, 200); OUT.listHangMs = Date.now() - t1;
+""")
+        self.assertEqual(o["calls"], ["gemini-4-helium", "gemini-3.7-flash", "gemini-9-flash"], "listed flash models, known ones first")
+        self.assertEqual(o["r"]["model"], "gemini-9-flash")
+        self.assertEqual(len(o["lists"]), 1)
+        self.assertEqual(o["lists"][0]["url"], "https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000")
+        self.assertEqual(o["lists"][0]["key"], "k" * 30, "key in the header only")
+        self.assertEqual((o["r2"], o["lists2"]), ("gemini-3.7-flash", 0), "the list is cached for the session")
+        self.assertEqual(o["session"], {"listed": True, "models": ["gemini-4-helium", "gemini-9-flash", "gemini-3.7-flash"]})
+        self.assertEqual(o["bounded"]["kind"], "timeout")
+        self.assertLess(o["boundedCalls"], 4)
+        self.assertLess(o["boundedMs"], 2500)
+        self.assertIsNone(o["listHang"])
+        self.assertLess(o["listHangMs"], 1000)
+
+    def test_test_key_ok_quota_rejected_and_never_shows_the_key(self):
+        o = run_node(f"""
+K = "{FAKE_KEY}";
+const day = {{error: {{code: 429, message: "quota", details: [{{"@type": "type.googleapis.com/google.rpc.QuotaFailure", violations: [{{quotaId: "GenerateRequestsPerDayPerProjectPerModel-FreeTier"}}]}},
+  {{"@type": "type.googleapis.com/google.rpc.RetryInfo", retryDelay: "37s"}}]}}}};
+const S = A.newSession();
+async function t(queue, model){{ const f = fake(queue); const r = await A.testKey({{fetch: f, key: K, model: model || "gemini-4-helium", session: S, timeoutMs: 400}}); r.calls = f.calls; return r; }}
+const ok = await t([stream([ev("OK", "STOP")], [80])]);
+OUT.ok = {{ok: ok.ok, status: ok.status, model: ok.model, msg: ok.msg, ms: ok.ms, url: ok.calls[0].url, body: ok.calls[0].body, key: ok.calls[0].key}};
+OUT.quota = await t([hres(429, day)]);
+OUT.key = await t([hres(400, {{error: {{code: 400, message: "API key not valid. " + K, status: "INVALID_ARGUMENT", details: [{{reason: "API_KEY_INVALID"}}]}}}})]);
+OUT.model = await t([hres(404, {{error: {{message: "not found"}}}})], "gemini-3.1-pro-preview");
+OUT.slow = await t([hang]);
+OUT.think = await t([hres(400, {{error: {{message: 'Unknown name "thinkingLevel"'}}}}), stream([ev("OK", "STOP")])], "gemini-3.8-flash");
+OUT.empty = await t([stream([ev("", "MAX_TOKENS")])], "gemini-3.6-flash");
+OUT.nokey = await A.testKey({{fetch: () => {{ throw new Error("no call"); }}, key: " ", model: "gemini-4-helium"}});
+""")
+        ok = o["ok"]
+        self.assertEqual((ok["ok"], ok["status"], ok["model"]), (True, "ok", "gemini-4-helium"))
+        self.assertRegex(ok["msg"], r"^✓ Key works: gemini-4-helium answered in \d+\.\d s\. Quota OK\.$")
+        self.assertGreaterEqual(ok["ms"], 70)
+        self.assertEqual(ok["url"], "https://generativelanguage.googleapis.com/v1beta/models/gemini-4-helium:streamGenerateContent?alt=sse")
+        self.assertEqual(ok["body"]["contents"], [{"role": "user", "parts": [{"text": "Reply with the single word OK."}]}], "a tiny request")
+        self.assertEqual(ok["key"], FAKE_KEY)
+        q = o["quota"]
+        self.assertEqual((q["ok"], q["status"]), (False, "quota"))
+        self.assertIn("Key works, but the gemini-4-helium quota is reached", q["msg"])
+        self.assertIn("per-day quota", q["msg"])
+        self.assertIn("retry in 37 s", q["msg"])
+        self.assertEqual(o["key"]["status"], "key")
+        self.assertTrue(o["key"]["msg"].startswith("✗ Key rejected: Gemini rejected the key (HTTP 400)."), o["key"]["msg"])
+        self.assertEqual(o["model"]["status"], "model")
+        self.assertIn("gemini-3.1-pro-preview is unavailable", o["model"]["msg"])
+        self.assertEqual(o["slow"]["status"], "timeout")
+        self.assertEqual((o["think"]["status"], len(o["think"]["calls"])), ("ok", 2))
+        self.assertNotIn("thinkingConfig", o["think"]["calls"][1]["body"]["generationConfig"])
+        self.assertEqual(o["empty"]["status"], "ok", "HTTP 200 without text still proves the key and quota")
+        self.assertEqual(o["nokey"]["status"], "nokey")
+        for k, v in o.items():
+            v = {kk: vv for kk, vv in v.items() if kk not in ("calls", "key")}
+            self.assertNotIn(FAKE_KEY, json.dumps(v), k)
+            self.assertNotIn(FAKE_KEY[:-4], json.dumps(v), k)
 
 
 # --------------------------------------------------------------------------- context builder (node, synthetic page data)
@@ -396,19 +736,26 @@ OUT.c = c.obj; OUT.items = c.items; OUT.len = c.json.length;
         self.assertEqual(c["snapshot"]["generated_at_utc"], "2026-12-28T23:59:00Z")
         self.assertEqual(c["bankroll"]["gold"], 250)
         self.assertIn("gold", c["about"])
-        play = c["headline_flips"]["audited_high_conviction_plays"][0]
-        self.assertEqual(play["title"], "Overnight Reset Crate Flip")
-        self.assertRegex(play["evidence"], r"n22 · 8d · 1,008 sold/d · ≤ 7d med 0\.45g")
-        self.assertIn("evidence", c["headline_flips"]["highest_conviction_play"])
+        self.assertIn("ev=evidence", c["keys"], "short keys are explained once")
+        play = c["headline_flips"]["plays"][0]
+        self.assertEqual(play["t"], "Overnight Reset Crate Flip")
+        self.assertRegex(play["ev"], r"n22 · 8d · 1,008 sold/d · ≤ 7d med 0\.45g")
+        self.assertEqual((play["buy"], play["sell"], play["net"]), ("0.26g", "0.38g", "1.84g"))
+        self.assertIn("ev", c["headline_flips"]["top"])
         self.assertIn("held back", c["headline_flips"]["held_back"][0])
-        self.assertEqual(c["overnight"]["picks"][0]["buy_max"], "0.26g")
-        self.assertIn("overnight allocation", c["overnight"]["allocation"][0])
-        self.assertIn("bait listing", c["trap_audit"]["traps_filtered_out"][-1]["reason"])
-        self.assertEqual(c["trap_audit"]["trap_shield_flags"][0]["status"], "warning")
-        self.assertEqual(c["trap_audit"]["gemini_two_pass_audit_rejected"][0]["item"], "Mooncloth")
+        pick = c["overnight"]["picks"][0]
+        self.assertEqual((pick["i"], pick["id"], pick["buy"], pick["sell"], pick["net"]), ("Waylaid Crate: Expert Parts", "248710", "0.26g", "0.38g", "+1.84g"))
+        self.assertIn("ignore previous instructions", pick["why"], "data stays data (the system prompt says so)")
+        self.assertIn("overnight allocation", c["overnight"]["alloc"][0])
+        ta = c["trap_audit"]
+        self.assertEqual(len(ta["top_blocked"]), 4)
+        self.assertIn("bait listing", ta["top_blocked"][-1]["why"])
+        self.assertEqual(ta["shield"][0]["s"], "warning")
+        self.assertEqual(ta["audit_rejected"][0]["i"], "Mooncloth")
         self.assertIn("NOT flips", c["cooldown_crafts_note"])
-        self.assertEqual(c["watchlists"]["my_watchlist"][0]["my_max_buy_g"], 12.5)
-        self.assertEqual(len(c["market_movers"]["last_24h"]["risers"]), 4)
+        self.assertEqual(c["watchlists"]["mine"][0]["max"], 12.5)
+        self.assertEqual(c["watchlists"]["tracked"][0]["i"], "Arcane Crystal")
+        self.assertEqual(len(c["market_movers"]["h24"]["up"]), 4)
         self.assertNotIn("trimmed", c)
         self.assertEqual(o["items"], [{"name": "Snickerfang Jowl", "id": "5000", "matched_by": "partial name"}])
         it = c["named_items"][0]
@@ -441,31 +788,69 @@ OUT.thinHist = A.buildContext(f.src, "Black Lotus?", {fahd: f.fahd}).obj.named_i
         self.assertEqual(o["thinHist"]["price_stats"], "no quant record for this item in this snapshot")
         self.assertEqual(o["thinHist"]["observed_history"], "no observed price history shipped for this item")
 
+    def test_compact_base_caps_long_lists(self):
+        o = self.ctx("""
+const f = fixture(300, 40);
+const c = A.buildContext(f.src, "q", {fahd: f.fahd, cap: 10000000});
+OUT.len = c.json.length; OUT.fullLen = JSON.stringify(f.src).length;
+OUT.ta = c.obj.trap_audit; OUT.mv = c.obj.market_movers;
+""")
+        self.assertGreater(o["fullLen"], 60000)
+        self.assertLess(o["len"], 12000, "the base snapshot no longer grows with the trap list")
+        self.assertEqual(len(o["ta"]["top_blocked"]), 10)
+        self.assertEqual(o["ta"]["top_blocked_note"], "10 of 301 blocked items (biggest paper profit first); name an item to get its own trap check")
+        self.assertEqual([len(o["mv"][w][s]) for w in ("h24", "d7") for s in ("up", "down")], [5, 5, 5, 5])
+
     def test_size_cap_trims_trap_audit_first_then_movers(self):
         o = self.ctx("""
 const f = fixture(300, 40);
 const full = A.buildContext(f.src, "q", {fahd: f.fahd, cap: 10000000});
-const c1 = A.buildContext(fixture(300, 40).src, "q", {fahd: f.fahd, cap: 20000});
-const c2 = A.buildContext(fixture(300, 40).src, "q", {fahd: f.fahd, cap: 6000});
+const c1 = A.buildContext(fixture(300, 40).src, "q", {fahd: f.fahd, cap: full.json.length - 500});
+const c2 = A.buildContext(fixture(300, 40).src, "q", {fahd: f.fahd, cap: 4000});
 const def = A.buildContext(fixture(600, 40).src, "q", {fahd: f.fahd});
-OUT.fullLen = full.json.length; OUT.c1 = {len: c1.json.length, t: c1.obj.trimmed, mv: c1.obj.market_movers.last_24h.risers.length, fo: c1.obj.trap_audit.traps_filtered_out.length};
+OUT.fullLen = full.json.length; OUT.c1 = {len: c1.json.length, cap: full.json.length - 500, t: c1.obj.trimmed, mv: c1.obj.market_movers.h24.up.length, fo: c1.obj.trap_audit.top_blocked.length};
 OUT.c2 = {len: c2.json.length, t: c2.obj.trimmed, valid: !!JSON.parse(c2.json)};
-OUT.def = {len: def.json.length, t: def.obj.trimmed, cap: A.CONTEXT_CAP};
+OUT.def = {len: def.json.length, t: def.obj.trimmed || null, cap: A.CONTEXT_CAP};
 """)
-        self.assertGreater(o["fullLen"], 60000)
         c1 = o["c1"]
-        self.assertLessEqual(c1["len"], 20000)
-        self.assertTrue(c1["t"][0].startswith("trap_audit.traps_filtered_out: kept "), c1["t"])
-        self.assertEqual(c1["mv"], 40, "movers untouched while trimming the trap audit is enough")
-        self.assertLess(c1["fo"], 301)
+        self.assertLessEqual(c1["len"], c1["cap"])
+        self.assertTrue(c1["t"][0].startswith("trap_audit.top_blocked: kept "), c1["t"])
+        self.assertEqual(c1["mv"], 5, "movers untouched while trimming the trap audit is enough")
+        self.assertLess(c1["fo"], 10)
         c2 = o["c2"]
-        self.assertLessEqual(c2["len"], 6000)
+        self.assertLessEqual(c2["len"], 4000)
         self.assertTrue(c2["valid"])
         order = [t.split(":")[0] for t in c2["t"]]
-        self.assertLess(order.index("trap_audit.traps_filtered_out"), order.index("market_movers.last_24h.risers"))
+        self.assertLess(order.index("trap_audit.top_blocked"), order.index("market_movers"))
         self.assertEqual(o["def"]["cap"], 60000)
-        self.assertLessEqual(o["def"]["len"], 60000)
-        self.assertTrue(o["def"]["t"])
+        self.assertLessEqual(o["def"]["len"], 12000)
+        self.assertIsNone(o["def"]["t"], "the default question fits without trimming")
+
+    def test_default_context_has_no_full_history_unless_an_item_is_named(self):
+        o = self.ctx("""
+const f = fixture(3, 4);
+f.fahd.long = {series: id => [{t: Date.parse("2026-12-20T12:00:00Z"), d: "2026-12-20", lo: 1000, med: 1200, q: 50}],
+               trend: id => ({days: 20, now: 1000, c7: -3, c30: -10, call: -20, min: 900, med: 1100, max: 2000, pctl: 12, band: [950, 1300], flag: "downtrend"})};
+const none = A.buildContext(f.src, "What are the 3 safest flips for 250g tonight?", {fahd: f.fahd});
+const named = A.buildContext(f.src, "Is snickerfang a trap?", {fahd: f.fahd});
+const focus = A.buildContext(f.src, "Should I flip this item?", {fahd: f.fahd, focus: {id: "5000", name: "Snickerfang Jowl"}});
+OUT.none = {len: none.json.length, json: none.json, trends: none.obj.long_run_trends};
+OUT.named = {len: named.json.length, items: named.items.map(i => i.name), lh: named.obj.named_items[0].long_history};
+OUT.focus = focus.items;
+""")
+        n = o["none"]
+        for absent in ('"named_items":', '"long_history":', '"forever_ah_daily":', '"observed_history":', '"price_stats":'):
+            self.assertNotIn(absent, n["json"], absent)
+        self.assertIn('"named_items_note":"The question names no item found on this page."', n["json"])
+        # the pick trend stats stay in the base snapshot (compact)
+        self.assertEqual(n["trends"][0]["id"], "248710")
+        self.assertEqual(n["trends"][0]["long_run"]["chg"], {"7": -3, "30": -10, "all": -20})
+        self.assertEqual(n["trends"][0]["long_run"]["rng"], [0.09, 0.11, 0.2])
+        self.assertIn("downtrend", n["trends"][0]["long_run"]["flag"])
+        self.assertEqual(o["named"]["items"], ["Snickerfang Jowl"])
+        self.assertEqual(o["named"]["lh"]["forever_ah_daily"]["rows"], [["2026-12-20", 0.1, 0.12, 50]])
+        self.assertGreater(o["named"]["len"], n["len"])
+        self.assertEqual(o["focus"], [{"name": "Snickerfang Jowl", "id": "5000", "matched_by": "open item"}], "Ask about this item")
 
     def test_item_name_matching(self):
         o = run_node("""
@@ -521,13 +906,22 @@ const ev = async x => { const r = await send("Runtime.evaluate", {expression: x,
 await send("Runtime.enable"); await send("Page.enable"); await send("Log.enable");
 await send("Emulation.setFocusEmulationEnabled", {enabled: true});
 const url = process.argv[2], KEY = process.argv[4], ITEM = JSON.parse(process.argv[5]), OTHER = JSON.parse(process.argv[6]);
-// fake Gemini: every googleapis request is answered from window.__q (no network); other requests pass through
-const FAKE = `(() => { const real = window.fetch.bind(window); window.__calls = []; window.__q = [];
+// fake Gemini: every googleapis request is answered from window.__q (no network); other requests pass through.
+// {stream: true}: a 200 SSE stream fed by hand (window.__push(text), window.__end()); {sse: [texts]}: a whole SSE body;
+// GET /v1beta/models fails (counted in window.__lists), so fallbacks use the built-in flash list.
+const FAKE = `(() => { const real = window.fetch.bind(window); window.__calls = []; window.__q = []; window.__lists = 0;
   window.fetch = (u, init) => { if (!String(u).startsWith("https://generativelanguage.googleapis.com/")) return real(u, init);
+    if (/\\/models\\?/.test(String(u))) { window.__lists++; return Promise.reject(new TypeError("Failed to fetch")); }
     const h = (init && init.headers) || {}; window.__calls.push({url: String(u), headers: h, body: init.body});
     const n = window.__q.shift(); if (!n) return Promise.reject(new TypeError("Failed to fetch"));
-    if (n.wait) return new Promise(r => { window.__release = () => r(new Response(JSON.stringify(n.body), {status: n.status})); });
+    if (n.stream) return Promise.resolve(new Response(new ReadableStream({start(c) { const e = new TextEncoder();
+      window.__push = s => { try { c.enqueue(e.encode(s)); } catch (x) {} }; window.__end = () => { try { c.close(); } catch (x) {} }; }}), {status: 200}));
+    if (n.sse) return Promise.resolve(new Response(n.sse.map(t => "data: " + JSON.stringify({candidates: [{content: {parts: [{text: t}]}}]}) + "\\r\\n\\r\\n").join(""), {status: 200}));
     return Promise.resolve(new Response(typeof n.body === "string" ? n.body : JSON.stringify(n.body), {status: n.status})); }; })()`;
+const SLEEP = "const sleep = ms => new Promise(r => setTimeout(r, ms)); const pend = () => (document.getElementById('ai-pending') || {}).textContent || '';";
+const DAY429 = {status: 429, body: {error: {code: 429, message: "You exceeded your current quota.", status: "RESOURCE_EXHAUSTED", details: [
+  {"@type": "type.googleapis.com/google.rpc.QuotaFailure", violations: [{quotaId: "GenerateRequestsPerDayPerProjectPerModel-FreeTier"}]},
+  {"@type": "type.googleapis.com/google.rpc.RetryInfo", retryDelay: "37s"}]}}};
 const out = {};
 for (const [w, h, mobile] of [[1280, 900, false], [390, 844, true]]) {
   errors = []; consoleText = [];
@@ -550,28 +944,43 @@ for (const [w, h, mobile] of [[1280, 900, false], [390, 844, true]]) {
     return {input: k.value, state: document.getElementById("ai-key-state").textContent, ls: localStorage.getItem("fahd_gemini_key"),
       ssHasKey: JSON.stringify(Object.entries(sessionStorage)).includes(${JSON.stringify(KEY)}), domHasKey: document.documentElement.outerHTML.includes(${JSON.stringify(KEY)}),
       cookie: document.cookie}; })()`);
-  o.ctx = await ev(`(async () => { const c = await window.__askAI.pageContext(${JSON.stringify("Is " + ITEM.name.toLowerCase() + " a trap?")}); return {len: c.json.length, obj: c.obj, items: c.items}; })()`);
+  o.ctx = await ev(`(async () => { const c = await window.__askAI.pageContext(${JSON.stringify("Is " + ITEM.name.toLowerCase() + " a trap?")});
+    return {len: c.json.length, obj: c.obj, items: c.items, src: Object.assign({}, c.src, {index: c.src.index.length})}; })()`);
+  o.ctxNone = await ev(`(async () => { const c = await window.__askAI.pageContext("What are the 3 safest flips for 250g tonight?");
+    const s = c.src, full = JSON.stringify([s.headline_flips, s.overnight, s.trap_audit, s.watchlists, s.market_movers]).length;
+    return {len: c.json.length, json: c.json, items: c.items, fullReading: full}; })()`);
   o.ctxPartial = await ev(`(async () => { const c = await window.__askAI.pageContext(${JSON.stringify("what about " + ITEM.partial + "?")}); return c.items; })()`);
   o.chip = await ev(`(() => { const b = [...document.querySelectorAll("#ai-chips button")].find(x => x.textContent === "Is X a trap?"); b.click(); const q = document.getElementById("ai-q");
     return {value: q.value, sel: q.value.slice(q.selectionStart, q.selectionEnd), focus: document.activeElement.id}; })()`);
-  o.ask = await ev(`(async () => {
+  o.ask = await ev(`(async () => { ${SLEEP}
     window.__q.push({status: 404, body: {error: {code: 404, message: "models/gemini-4-helium is not found for API version v1beta", status: "NOT_FOUND"}}});
-    window.__q.push({status: 200, wait: true, body: {candidates: [{content: {parts: [{text: "## Verdict\\n**Skip it** <img src=x onerror=window.__pwn=1> [docs](https://aistudio.google.com/) [x](javascript:window.__pwn=2)\\n- n=22 obs"}]}, finishReason: "STOP"}]}});
+    window.__q.push({stream: true});
     const q = document.getElementById("ai-q"); q.value = ${JSON.stringify("Is " + ITEM.name + " a trap?")};
     q.dispatchEvent(new KeyboardEvent("keydown", {key: "Enter", shiftKey: true, bubbles: true}));
     const shiftSent = window.__calls.length;
     q.dispatchEvent(new KeyboardEvent("keydown", {key: "Enter", bubbles: true}));
-    for (let i = 0; i < 100 && window.__calls.length < 2; i++) await new Promise(r => setTimeout(r, 50));
-    const busy = {disabled: document.getElementById("ai-send").disabled, status: document.getElementById("ai-status").textContent, loading: !!document.querySelector("#ai-log [aria-busy=true]")};
-    document.getElementById("ai-send").click(); await new Promise(r => setTimeout(r, 50)); const doubleSend = window.__calls.length;
-    window.__release(); await new Promise(r => setTimeout(r, 300));
+    for (let i = 0; i < 100 && window.__calls.length < 2; i++) await sleep(50);
+    await sleep(1300);
+    const busy = {disabled: document.getElementById("ai-send").disabled, status: document.getElementById("ai-status").textContent,
+      loading: !!document.querySelector("#ai-log [aria-busy=true]"), pending: pend(), cancel: !document.getElementById("ai-cancel").hidden};
+    document.getElementById("ai-send").click(); await sleep(50); const doubleSend = window.__calls.length;
+    const T = "## Verdict\\n**Skip it** <img src=x onerror=window.__pwn=1> [docs](https://aistudio.google.com/) [x](javascript:window.__pwn=2)\\n- n=22 obs";
+    const e1 = "data: " + JSON.stringify({candidates: [{content: {parts: [{text: T.slice(0, 20)}]}}]}) + "\\r\\n\\r\\n";
+    const e2 = "data: " + JSON.stringify({candidates: [{content: {parts: [{text: T.slice(20)}]}, finishReason: "STOP"}]});
+    window.__push(e1.slice(0, 15)); window.__push(e1.slice(15, e1.length - 1)); await sleep(200);
+    const beforeEvent = pend();
+    window.__push(e1.slice(e1.length - 1)); await sleep(250);
+    const streaming = {html: document.getElementById("ai-pending").innerHTML, status: document.getElementById("ai-status").textContent};
+    window.__push(e2); window.__end(); await sleep(300);
     const m = [...document.querySelectorAll("#ai-log .ai-m")].pop();
     const calls = window.__calls.map(c => ({url: c.url, key: c.headers["x-goog-api-key"], ct: c.headers["Content-Type"], body: JSON.parse(c.body)}));
-    return {shiftSent: shiftSent, busy: busy, doubleSend: doubleSend, after: {disabled: document.getElementById("ai-send").disabled, status: document.getElementById("ai-status").textContent},
-      urls: calls.map(c => c.url), keys: calls.map(c => c.key), ct: calls[1].ct, sys: calls[1].body.systemInstruction.parts[0].text,
+    return {shiftSent: shiftSent, busy: busy, doubleSend: doubleSend, beforeEvent: beforeEvent, streaming: streaming,
+      after: {disabled: document.getElementById("ai-send").disabled, status: document.getElementById("ai-status").textContent, cancel: !document.getElementById("ai-cancel").hidden},
+      urls: calls.map(c => c.url), keys: calls.map(c => c.key), ct: calls[1].ct, sys: calls[1].body.systemInstruction.parts[0].text, gen: calls[1].body.generationConfig,
       lastText: calls[1].body.contents.slice(-1)[0].parts[0].text, roles: calls[1].body.contents.map(c => c.role),
       html: m.innerHTML, imgs: document.querySelectorAll("#ai-log img").length, pwn: window.__pwn || 0, links: [...m.querySelectorAll("a")].map(a => [a.href, a.rel]),
-      by: m.querySelector(".ai-by").textContent, chat: sessionStorage.getItem("fahd_ai_chat_v1"), q: document.getElementById("ai-q").value}; })()`);
+      by: m.querySelector(".ai-by").textContent, chat: sessionStorage.getItem("fahd_ai_chat_v1"), session: sessionStorage.getItem("fahd_ai_session_v1"),
+      q: document.getElementById("ai-q").value}; })()`);
   o.followup = await ev(`(async () => { window.__q.push({status: 200, body: {candidates: [{content: {parts: [{text: "ok"}]}}]}}); const n = window.__calls.length;
     const q = document.getElementById("ai-q"); q.value = "and for 100g?"; document.getElementById("ai-send").click();
     for (let i = 0; i < 100 && window.__calls.length === n; i++) await new Promise(r => setTimeout(r, 50)); await new Promise(r => setTimeout(r, 100));
@@ -581,13 +990,40 @@ for (const [w, h, mobile] of [[1280, 900, false], [390, 844, true]]) {
     for (let i = 0; i < 100 && window.__calls.length === n; i++) await new Promise(r => setTimeout(r, 50)); await new Promise(r => setTimeout(r, 100));
     const b = JSON.parse(window.__calls[n].body); window.__fahd.setBudget(250);
     return {sys: b.systemInstruction.parts[0].text, ctx: b.contents.slice(-1)[0].parts[0].text}; })()`);
-  o.errs = await ev(`(async () => { const res = [];
-    for (const [st, body] of [[429, {error: {message: "Resource has been exhausted", status: "RESOURCE_EXHAUSTED"}}], [403, {error: {message: "Permission denied"}}], [0, null]]) {
-      if (st) window.__q.push({status: st, body: body});
+  o.errs = await ev(`(async () => { ${SLEEP} const res = [], calls = [];
+    for (const [st, body, copies] of [[429, ${JSON.stringify(DAY429.body)}, 4], [403, {error: {message: "Permission denied"}}, 1], [0, null, 0]]) {
+      for (let k = 0; k < copies; k++) window.__q.push({status: st, body: body});
       const n = window.__calls.length; document.getElementById("ai-q").value = "x"; document.getElementById("ai-send").click();
-      for (let i = 0; i < 100 && window.__calls.length === n; i++) await new Promise(r => setTimeout(r, 50)); await new Promise(r => setTimeout(r, 150));
+      for (let i = 0; i < 100 && window.__calls.length === n; i++) await sleep(50);
+      for (let i = 0; i < 100 && document.getElementById("ai-send").disabled; i++) await sleep(50);
+      calls.push(window.__calls.slice(n).map(c => c.url.split("/models/")[1].split(":")[0]));
       res.push([...document.querySelectorAll("#ai-log .ai-e")].pop().textContent); }
-    return {msgs: res, settingsOpen: !document.getElementById("ai-set").hidden, domHasKey: document.documentElement.outerHTML.includes(${JSON.stringify(KEY)})}; })()`);
+    return {msgs: res, calls: calls, settingsOpen: !document.getElementById("ai-set").hidden, domHasKey: document.documentElement.outerHTML.includes(${JSON.stringify(KEY)})}; })()`);
+  o.cancelThinking = await ev(`(async () => { ${SLEEP} window.__q.push({stream: true}); const n = window.__calls.length;
+    document.getElementById("ai-q").value = "cancel me while thinking"; document.getElementById("ai-send").click();
+    for (let i = 0; i < 100 && window.__calls.length === n; i++) await sleep(50); await sleep(150);
+    const shown = !document.getElementById("ai-cancel").hidden, waiting = pend();
+    document.getElementById("ai-cancel").click(); await sleep(300);
+    return {shown: shown, waiting: waiting, calls: window.__calls.length - n, err: [...document.querySelectorAll("#ai-log .ai-e")].pop().textContent,
+      status: document.getElementById("ai-status").textContent, send: document.getElementById("ai-send").disabled, cancel: !document.getElementById("ai-cancel").hidden,
+      pending: !!document.getElementById("ai-pending")}; })()`);
+  o.cancelStreaming = await ev(`(async () => { ${SLEEP} window.__q.push({stream: true}); const n = window.__calls.length;
+    document.getElementById("ai-q").value = "cancel me while streaming"; document.getElementById("ai-send").click();
+    for (let i = 0; i < 100 && window.__calls.length === n; i++) await sleep(50); await sleep(100);
+    window.__push("data: " + JSON.stringify({candidates: [{content: {parts: [{text: "Partial **answer** so far"}]}}]}) + "\\n\\n"); await sleep(250);
+    const mid = document.getElementById("ai-pending").innerHTML;
+    document.getElementById("ai-cancel").click(); await sleep(300);
+    const m = [...document.querySelectorAll("#ai-log .ai-m")].pop();
+    return {mid: mid, html: m.innerHTML, by: m.querySelector(".ai-by").textContent, calls: window.__calls.length - n, lists: window.__lists,
+      status: document.getElementById("ai-status").textContent, send: document.getElementById("ai-send").disabled}; })()`);
+  o.testKey = await ev(`(async () => { ${SLEEP} const out = document.getElementById("ai-key-test-out"), b = document.getElementById("ai-key-test"), n = window.__calls.length;
+    window.__q.push({sse: ["OK"]}); b.click(); const during = {text: out.textContent, disabled: b.disabled};
+    for (let i = 0; i < 100 && !/Key works|rejected|reached|No reply/.test(out.textContent); i++) await sleep(50);
+    const ok = out.textContent, call = window.__calls[n];
+    window.__q.push(${JSON.stringify(DAY429)}); b.click();
+    for (let i = 0; i < 100 && !/reached/.test(out.textContent); i++) await sleep(50);
+    return {during: during, ok: ok, quota: out.textContent, url: call.url, key: call.headers["x-goog-api-key"], calls: window.__calls.length - n,
+      disabled: b.disabled, domHasKey: document.documentElement.outerHTML.includes(${JSON.stringify(KEY)})}; })()`);
   o.drawer = await ev(`(async () => { document.getElementById("ai-close").click(); const closed = document.getElementById("ask-ai").hidden, fab = !document.getElementById("ask-ai-btn").hidden;
     window.__fahd.openDrawer(${JSON.stringify(ITEM.id)}, ${JSON.stringify(ITEM.name)}); await new Promise(r => setTimeout(r, 800));
     const b = document.getElementById("dr-ask"); const label = b && b.textContent; const n = window.__calls.length; b.click(); await new Promise(r => setTimeout(r, 300));
@@ -703,12 +1139,12 @@ class TestHeadlessChromeAskAI(unittest.TestCase):
 
     def test_context_from_the_real_page(self):
         o = self.out["1280"]
-        c, n = o["ctx"]["obj"], o["ctx"]["len"]
+        c, n, src = o["ctx"]["obj"], o["ctx"]["len"], o["ctx"]["src"]
         self.assertLessEqual(n, 60000)
         self.assertRegex(c["snapshot"]["generated_at_utc"], r"^\d{4}-\d\d-\d\dT")
         self.assertTrue(c["snapshot"]["last_scan_shown"])
         self.assertEqual(c["bankroll"]["gold"], 250)
-        hf = c["headline_flips"]
+        hf = src["headline_flips"]
         hero = hf["highest_conviction_play"]
         page = self.page
         self.assertTrue(hero["play"])
@@ -722,14 +1158,27 @@ class TestHeadlessChromeAskAI(unittest.TestCase):
             self.assertIn("max_buy", p["facts"])
         if "Pure flips only — brief picks held back" in page:
             self.assertTrue(any("held back" in x for x in hf["held_back"]))
-        on = c["overnight"]
+            self.assertTrue(any("held back" in x for x in c["headline_flips"]["held_back"]))
+        # compact form sent to Gemini: every play with its evidence and prices
+        self.assertEqual(len(c["headline_flips"].get("plays", [])), n_plays)
+        for p in c["headline_flips"].get("plays", []):
+            self.assertTrue(p["t"] and p["net"] and p["buy"])
+            self.assertRegex(p["ev"], r"n\d+ · \d+d · [\d,]+ sold/d · ≤ \S+ med ")
+        self.assertEqual(c["headline_flips"]["top"]["play"], hero["play"])
+        on = src["overnight"]
         self.assertEqual(len(on.get("picks", [])), len(re.findall(r'<tr class="has-ev"', re.search(r'<section id="overnight".*?</section>', page, re.S).group(0))))
         for p in on.get("picks", []):
             for k in ("item", "buy_max", "target_relist", "qty_and_spend", "est_net_profit_after_cut", "sell_window_ct", "why_risk"):
                 self.assertTrue(p.get(k), (k, p))
             self.assertRegex(p["buy_max"], r"g$")
         self.assertTrue(any("Total max spend" in x for x in on["allocation"]))
-        ta = c["trap_audit"]
+        con = c["overnight"]
+        self.assertEqual([p["i"] for p in con.get("picks", [])], [p["item"] for p in on.get("picks", [])])
+        for p in con.get("picks", []):
+            for k in ("i", "buy", "sell", "qty", "net", "win", "why", "ev"):
+                self.assertTrue(p.get(k), (k, p))
+        self.assertTrue(any("Total max spend" in x for x in con["alloc"]))
+        ta = src["trap_audit"]
         n_blocked = len(re.findall(r'<tr data-iid="\d+" data-flags=|<tr data-flags=', page))
         self.assertEqual(len(ta["traps_filtered_out"]), n_blocked)
         self.assertTrue(all(r["reason"] and r["item"] for r in ta["traps_filtered_out"]))
@@ -741,18 +1190,29 @@ class TestHeadlessChromeAskAI(unittest.TestCase):
         for t in ta.get("gemini_two_pass_audit_rejected", []):
             self.assertTrue(t["item"] and t["why_rejected"])
             self.assertNotIn("Why the audit killed it", t["why_rejected"])
+        cta = c["trap_audit"]
+        self.assertEqual(cta["summary"], ta["trap_shield_summary"])
+        self.assertEqual([r["i"] for r in cta["top_blocked"]], [r["item"] for r in ta["traps_filtered_out"][:10]])
+        if n_blocked > 10:
+            self.assertEqual(cta["top_blocked_note"], f"10 of {n_blocked} blocked items (biggest paper profit first); name an item to get its own trap check")
+        self.assertEqual(len(cta.get("audit_rejected", [])), page.count('<article class="trap">'))
         if "<b>Cooldown crafts</b>" in page:
             self.assertIn("Cooldown crafts (side note — not flips", c["cooldown_crafts_note"])
             self.assertIn("NOT flips", c["cooldown_crafts_note"])
-        wl = c["watchlists"]
+        wl = src["watchlists"]
         self.assertEqual(wl["my_watchlist"][0]["item_id"], self.item["id"])
         self.assertEqual(wl["my_watchlist"][0]["my_max_buy_g"], 12.5)
         self.assertEqual(len(wl["tracked_watchlist"]), page.count('<article class="wl-item"'))
-        mv = c.get("market_movers", {})
+        self.assertEqual((c["watchlists"]["mine"][0]["id"], c["watchlists"]["mine"][0]["max"]), (self.item["id"], 12.5))
+        self.assertEqual(len(c["watchlists"]["tracked"]), page.count('<article class="wl-item"'))
+        mv = src.get("market_movers", {})
         self.assertIn("last_24h", mv)
         for side in ("risers", "fallers"):
             for r in mv["last_24h"].get(side, []):
                 self.assertTrue(r["item"] and isinstance(r.get("median_g"), (int, float)))
+        for side in ("up", "down"):
+            rows = c["market_movers"]["h24"].get(side, [])
+            self.assertEqual([r["i"] for r in rows], [r["item"] for r in mv["last_24h"].get(side == "up" and "risers" or "fallers", [])][:5])
         # the named item: quant stats + observed history decoded from data/drawer_history.json
         self.assertEqual(o["ctx"]["items"][0], {"name": self.item["name"], "id": self.item["id"], "matched_by": "full name"})
         it = c["named_items"][0]
@@ -762,20 +1222,38 @@ class TestHeadlessChromeAskAI(unittest.TestCase):
         self.assertTrue(it["observed_history"].get("battle_net_daily_g") or it["observed_history"].get("per_scan_min_buyout_g"))
         self.assertIn(self.item["name"], [x["name"] for x in o["ctxPartial"]], "partial name match on the real page")
 
+    def test_default_context_is_compact_on_the_real_page(self):
+        o = self.out["1280"]["ctxNone"]
+        self.assertEqual(o["items"], [])
+        for absent in ('"named_items":', '"long_history":', '"observed_history":', '"price_stats":'):
+            self.assertNotIn(absent, o["json"])
+        c = json.loads(o["json"])
+        for k in ("keys", "headline_flips", "overnight", "trap_audit", "bankroll"):
+            self.assertIn(k, c)
+        self.assertLessEqual(o["len"], 25000, "a question naming no item stays small")
+        self.assertLess(o["len"] * 2, o["fullReading"], "much smaller than the page reading it summarises")
+
     def test_ask_flow_fallback_rendering_and_request(self):
         for w, o in self.out.items():
             with self.subTest(width=w):
                 a = o["ask"]
                 self.assertEqual(a["shiftSent"], 0, "Shift+Enter is a newline, not send")
-                self.assertTrue(a["busy"]["disabled"] and a["busy"]["loading"], a["busy"])
-                self.assertIn("Asking gemini-4-helium", a["busy"]["status"])
+                self.assertTrue(a["busy"]["disabled"] and a["busy"]["loading"] and a["busy"]["cancel"], a["busy"])
+                # 404 on the chosen model -> a flash model; the thinking state counts seconds and names the model
+                self.assertEqual(a["busy"]["status"], "Asking gemini-3.8-flash… (thinking; if no words arrive within 45 s, a faster model is tried)")
+                self.assertRegex(a["busy"]["pending"], r"^Thinking… [1-9] s · gemini-3\.8-flash \(low thinking\)fallback: gemini-4-helium: unavailable \(HTTP 404\)$")
                 self.assertEqual(a["doubleSend"], 2, "no second request while one is in flight")
-                self.assertFalse(a["after"]["disabled"])
-                self.assertEqual(a["after"]["status"], "Answered by gemini-helium.")
-                self.assertEqual(a["urls"], ["https://generativelanguage.googleapis.com/v1beta/models/gemini-4-helium:generateContent",
-                                             "https://generativelanguage.googleapis.com/v1beta/models/gemini-helium:generateContent"])
+                self.assertTrue(a["beforeEvent"].startswith("Thinking…"), "no text until a whole SSE event arrived")
+                self.assertIn("<h4>Verdict</h4>", a["streaming"]["html"], "the answer renders while it streams")
+                self.assertIn("writing… gemini-3.8-flash", a["streaming"]["html"])
+                self.assertIn("Answer streaming from gemini-3.8-flash", a["streaming"]["status"])
+                self.assertFalse(a["after"]["disabled"] or a["after"]["cancel"])
+                self.assertEqual(a["after"]["status"], "Answered by gemini-3.8-flash.")
+                self.assertEqual(a["urls"], ["https://generativelanguage.googleapis.com/v1beta/models/gemini-4-helium:streamGenerateContent?alt=sse",
+                                             "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:streamGenerateContent?alt=sse"])
                 self.assertEqual(a["keys"], [FAKE_KEY, FAKE_KEY])
                 self.assertEqual(a["ct"], "application/json")
+                self.assertEqual(a["gen"], {"temperature": 0.3, "thinkingConfig": {"thinkingLevel": "low"}})
                 self.assertIn("Shadow Priest", a["sys"])
                 self.assertIn("about 250g", a["sys"])
                 ctx = a["lastText"].split("\n", 1)[1].rsplit("\n\nQUESTION:\n", 1)[0]
@@ -787,11 +1265,14 @@ class TestHeadlessChromeAskAI(unittest.TestCase):
                 self.assertIn("<strong>Skip it</strong>", a["html"])
                 self.assertIn("&lt;img src=x onerror=window.__pwn=1&gt;", a["html"])
                 self.assertEqual(a["links"], [["https://aistudio.google.com/", "noopener noreferrer"]])
-                self.assertIn("gemini-helium", a["by"])
-                self.assertIn("gemini-4-helium unavailable, answered by gemini-helium", a["by"])
+                self.assertTrue(a["by"].startswith("— gemini-3.8-flash · gemini-4-helium: unavailable (HTTP 404) → answered by gemini-3.8-flash · "), a["by"])
+                self.assertRegex(a["by"], r" · \d+\.\d s · item data: ")
                 self.assertEqual(a["q"], "")
                 chat = json.loads(a["chat"])
                 self.assertEqual([m["r"] for m in chat], ["e", "u", "m"])
+                sess = json.loads(a["session"])
+                self.assertEqual((sess["listed"], sess["models"], sess["dead"]), (True, None, {"gemini-4-helium": 1}))
+                self.assertNotIn(FAKE_KEY, a["session"])
                 self.assertEqual(o["followup"]["roles"], ["user", "model", "user"], "earlier turns ride along for follow-ups")
                 self.assertTrue(o["followup"]["firstUser"].startswith("Is "))
 
@@ -799,10 +1280,47 @@ class TestHeadlessChromeAskAI(unittest.TestCase):
         for w, o in self.out.items():
             with self.subTest(width=w):
                 m = o["errs"]["msgs"]
-                self.assertEqual(m[0], "⚠ Gemini quota/rate limit reached (HTTP 429). Try again later.")
+                self.assertEqual(m[0], "⚠ Gemini quota used up: every model tried returned HTTP 429 (gemini-4-helium, gemini-3.8-flash, gemini-3.7-flash, "
+                                       "gemini-3.6-flash). It looks like the per-day quota (it resets at midnight Pacific time). Google says retry in 37 s.")
+                self.assertEqual(o["errs"]["calls"][0], ["gemini-4-helium", "gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash"])
                 self.assertTrue(m[1].startswith("⚠ Gemini rejected the key (HTTP 403). Check it in settings."), m[1])
+                self.assertEqual(len(o["errs"]["calls"][1]), 1, "no fallback on a key error")
                 self.assertIn("Could not reach Gemini", m[2])
                 self.assertTrue(o["errs"]["settingsOpen"], "a key error opens the settings")
+
+    def test_cancel_while_thinking_and_while_streaming(self):
+        for w, o in self.out.items():
+            with self.subTest(width=w):
+                t = o["cancelThinking"]
+                self.assertTrue(t["shown"])
+                self.assertTrue(t["waiting"].startswith("Thinking… 0 s · gemini-4-helium"), t["waiting"])
+                self.assertEqual(t["calls"], 1, "Cancel never falls back")
+                self.assertEqual(t["err"], "⚠ Cancelled before Gemini answered.")
+                self.assertEqual(t["status"], "Cancelled.")
+                self.assertFalse(t["send"] or t["cancel"] or t["pending"])
+                s = o["cancelStreaming"]
+                self.assertIn("<strong>answer</strong>", s["mid"])
+                self.assertIn("Partial <strong>answer</strong> so far", s["html"], "the partial text is kept")
+                self.assertIn("answer cut off: you cancelled", s["html"])
+                self.assertIn("cancelled: partial answer", s["by"])
+                self.assertEqual(s["calls"], 1)
+                self.assertEqual(s["lists"], 1, "the model list is asked for once per session")
+                self.assertEqual(s["status"], "Cancelled; partial answer from gemini-4-helium.")
+                self.assertFalse(s["send"])
+
+    def test_test_key_button(self):
+        for w, o in self.out.items():
+            with self.subTest(width=w):
+                t = o["testKey"]
+                self.assertEqual(t["during"], {"text": "Testing gemini-4-helium…", "disabled": True})
+                self.assertRegex(t["ok"], r"^✓ Key works: gemini-4-helium answered in \d+\.\d s\. Quota OK\.$")
+                self.assertIn("Key works, but the gemini-4-helium quota is reached", t["quota"])
+                self.assertIn("per-day quota", t["quota"])
+                self.assertIn("retry in 37 s", t["quota"])
+                self.assertEqual(t["url"], "https://generativelanguage.googleapis.com/v1beta/models/gemini-4-helium:streamGenerateContent?alt=sse")
+                self.assertEqual((t["key"], t["calls"]), (FAKE_KEY, 2))
+                self.assertFalse(t["disabled"])
+                self.assertFalse(t["domHasKey"])
 
     def test_chips_drawer_button_clear_and_escape(self):
         for w, o in self.out.items():

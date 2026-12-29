@@ -420,7 +420,7 @@ p10, else min, else median. Written by the build to `data/fah_trends.json` (lazy
   replaces the 7-day p10 series inside the existing 21 KB summary cap; its header and audit-checklist item 3 tell the
   model to judge "cheap" against the since-launch range and never promote a structural downtrend as a dip.
 - **Ask AI** (`ask_ai.js`): opening the panel lazy-loads the history; each named item carries its trend stats and a
-  downsampled history (daily for the last 14 days, 3-day medians before), the base snapshot carries the stats of the
+  downsampled history (daily for the last 14 days, 3-day medians before), the base snapshot carries compact stats of the
   headline and overnight picks, and the system prompt asks for since-launch judgement, no dip-buying of downtrends,
   weekday timing only when listed, and an explicit note when the history is short. Over the 60K cap the daily history
   is thinned to weekly medians, then dropped; trend stats stay.
@@ -545,14 +545,26 @@ The key is stored only in this browser (`localStorage`, `fahd_gemini_key`) and i
 the `x-goog-api-key` header. Clear removes it.
 
 Each question goes straight from the browser to
-`generativelanguage.googleapis.com/v1beta/models/<model>:generateContent` with a compact JSON snapshot of the page
-(at most 60,000 characters; the trap audit lists are trimmed first, then movers): snapshot time and bankroll, the
-headline flips with their data-gate evidence, overnight picks and allocation, Trap Shield blocks/warnings, the Gemini
-audit's rejected traps, the cooldown side note, both watchlists, market movers, and, for up to 5 items the question
-names (partial names work), their quant stats and observed price history. The model defaults to `gemini-4-helium`
-(the workflow's first choice); if it is unavailable (404, or a 400 naming the model), the next one or two in the list
-are tried and the answer says which model replied. Answers are rendered as escaped, minimal markdown; the chat lives
-in this tab's `sessionStorage`. The code is the plain, unminified `ask_ai.js` at the repo root, loaded only on first
+`generativelanguage.googleapis.com/v1beta/models/<model>:streamGenerateContent?alt=sse`, and the answer is rendered
+as it streams in. The context is a compact JSON snapshot of the page (short keys explained once in its `keys` field):
+snapshot time and bankroll, the headline flips with their data-gate evidence, overnight picks and allocation, the Trap
+Shield summary with the top 10 blocks and flags, the Gemini audit's rejected traps, the cooldown side note, both
+watchlists, the top 5 market movers and the picks' long-run trend stats (about 19K characters for a question that names
+no item, down from about 57K). Only for up to 5 items the question names (partial names work), or the "Ask about this
+item" one, does it add their full quant stats, trap checks and observed + since-launch price history (hard cap 60,000
+characters; the trap lists are trimmed first, then movers, then item histories).
+
+The model defaults to `gemini-4-helium` (the workflow's first choice), asked for a low thinking level (a model that
+rejects `thinkingConfig` is retried once without it and remembered for the tab session). While it thinks, the panel
+shows the model and the seconds elapsed, with a **Cancel** button (Cancel keeps any text that already arrived and
+never switches model). If no words arrive within 45 s, or the model answers 429 (quota), 5xx (busy) or 404
+(unavailable), the next faster flash model is tried. The flash models come from `GET /v1beta/models` (asked once per tab
+session), or a built-in list if that fails. At most 4 models and 3 minutes are used per question. Every answer names
+the model that replied and, after a fallback, which model failed and why. If a stream breaks after text has started,
+the partial answer is kept with a note and no other model is tried. A 429 shows Google's retry delay and whether it is
+the per-minute or per-day quota; when every model is over quota the panel says the quota is used up. **Test key** in ⚙
+settings sends a one-word request and reports the model, latency and quota status (OK, quota reached with retry delay,
+or key rejected). Answers are rendered as escaped, minimal markdown; the chat lives in this tab's `sessionStorage`. The code is the plain, unminified `ask_ai.js` at the repo root, loaded only on first
 use (the build references it with a content-hash `?v=` and never writes it). Advice only: you make every buy, bid
 and post yourself.
 
