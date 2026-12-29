@@ -41,6 +41,7 @@ import trap_filters  # noqa: E402
 import pure_flip  # noqa: E402
 import fah_history  # noqa: E402
 import fah_trends  # noqa: E402
+import edge_research  # noqa: E402
 
 BASE_URL = "https://forever-ah.com/v1"
 HOUSE_KEY = 3
@@ -2610,6 +2611,10 @@ def main() -> int:
                 bnet_agg, full_hist, catalog, meta=bnet_res, ah_stats=bnet_stats, forever_ah_by_id=forever_ah_by_id
             )
             full_ah_summary["catalog_lookups_performed"] = enrich_result["lookups"]
+            try:  # risk-free buy-then-vendor listings in this scan (scripts/edge_research.py; never marks a section stale)
+                full_ah_summary["vendor_flips"] = edge_research.bnet_vendor_flips(bnet_agg, catalog, full_hist)
+            except Exception as e:  # noqa: BLE001
+                log(f"WARN vendor flips skipped ({e})")
             bnet_ah.attach_catalog_metadata(full_ah_summary, catalog)
             bnet_ah.save_item_catalog(catalog)
             log(

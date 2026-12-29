@@ -28,6 +28,8 @@ ANALYSIS = DATA_DIR / "gemini_analysis.json"
 SCORECARD = DATA_DIR / "scorecard.json"
 TRACK_RECORD = DATA_DIR / "setup_track_record.json"
 STRATEGY_EXP = DATA_DIR / "strategy_experiments.json"
+EDGE_RESEARCH = DATA_DIR / "edge_research.json"
+EDGE_AREAS = ("vendor", "intraday", "thin", "neutral", "snipe", "per_item")
 BACKTEST = DATA_DIR / "backtest.json"
 FULL_AH_HIST = DATA_DIR / "full_ah_history.json.gz"
 HEATMAP = DATA_DIR / "hourly_heatmap.json"
@@ -445,6 +447,43 @@ def strategy_experiment_problems(se, page: str | None) -> list[str]:
     return probs
 
 
+def edge_research_problems(er, page: str | None, latest=None) -> list[str]:
+    """data/edge_research.json (scripts/edge_research.py): one verdict per researched area, the Stats tab shows the
+    Edge research card, and when the scan carries vendor flips the main page shows them (rows priced under vendor)."""
+    if not isinstance(er, dict) or not isinstance(er.get("verdicts"), list):
+        return ["edge_research.json has no verdicts"]
+    probs = []
+    areas = [v.get("area") for v in er["verdicts"] if isinstance(v, dict)]
+    if sorted(areas) != sorted(EDGE_AREAS):
+        probs.append(f"verdict areas {areas} != {list(EDGE_AREAS)}")
+    if page is not None and 'id="edge-research"' not in page:
+        probs.append("the Stats tab has no Edge research card")
+    vf = ((latest or {}).get("full_ah") or {}).get("vendor_flips") if isinstance(latest, dict) else None
+    if isinstance(vf, dict):
+        for r in vf.get("rows") or []:
+            if not (isinstance(r, dict) and 0 < (r.get("max_buy_c") or 0) < (r.get("vendor_c") or 0) and (r.get("profit_c") or 0) > 0):
+                probs.append(f"vendor flip row not under its vendor price: {r}")
+                break
+        if page is not None and 'id="vendor-flips"' not in page:
+            probs.append("latest.json has vendor_flips but the main page has no Vendor flips section")
+        bad = set(er.get("suspect_vendor_ids") or []) | {1818, 1828, 273125, 273127, 273129, 273130, 273131}
+        for r in list(vf.get("rows") or []):
+            if isinstance(r, dict) and r.get("item_id") in bad:
+                probs.append(f"vendor flip row uses an unverified vendor price: {r.get('name') or r.get('item_id')}")
+                break
+    if page is not None and 'id="vf-unverified"' in page:
+        probs.append("the Vendor flips section shows unverified vendor prices")
+    neu = next((v for v in er["verdicts"] if isinstance(v, dict) and v.get("area") == "neutral"), {})
+    nt = str(neu.get("text") or "")
+    if "house link unverified, confirm in game" not in nt.lower():
+        probs.append("neutral verdict is not labeled 'house link unverified, confirm in game'")
+    if "15% neutral cut" not in nt or "deposit" not in nt:
+        probs.append("neutral verdict does not mention the 15% neutral cut and deposits")
+    if page is not None and 'id="edge-research"' in page and "house link unverified, confirm in game" not in page.lower():
+        probs.append("the Edge research card does not label the neutral house link unverified")
+    return probs
+
+
 def main() -> int:
     # 1. data/latest.json (v1/v2 backward-compat + v3 full_ah fields)
     latest = load(LATEST)
@@ -629,6 +668,9 @@ def main() -> int:
         probs = track_record_problems(load(TRACK_RECORD), INDEX.read_text(encoding="utf-8") if INDEX.exists() else None)
         check(not probs, "setup_track_record.json consistent and the page shows only proven setups" + (f" ({'; '.join(probs[:4])})" if probs else ""))
 
+    if EDGE_RESEARCH.exists():
+        probs = edge_research_problems(load(EDGE_RESEARCH), INDEX.read_text(encoding="utf-8") if INDEX.exists() else None, load(LATEST))
+        check(not probs, "edge_research.json consistent and shown (Stats card, vendor flips)" + (f" ({'; '.join(probs[:4])})" if probs else ""))
     if STRATEGY_EXP.exists():
         probs = strategy_experiment_problems(load(STRATEGY_EXP), INDEX.read_text(encoding="utf-8") if INDEX.exists() else None)
         check(not probs, "strategy_experiments.json consistent and shown on the Stats tab" + (f" ({'; '.join(probs[:4])})" if probs else ""))

@@ -51,6 +51,7 @@ GH_PAT_NEW_URL = "https://github.com/settings/personal-access-tokens/new"
 BUILD_MARKER_PATH = ROOT / "data" / "build.json"
 BACKTEST_PATH = ROOT / "data" / "backtest.json"
 FLIP_BACKTEST_PATH = ROOT / "data" / "flip_backtest.json"  # scripts/flip_backtest.py (run by hand; the panel is skipped without it)
+EDGE_RESEARCH_PATH = ROOT / "data" / "edge_research.json"  # scripts/edge_research.py (run by hand; optional card)
 STRATEGY_EXP_PATH = ROOT / "data" / "strategy_experiments.json"  # scripts/strategy_experiments.py (run by hand; optional card)
 # Drawer price series live next to build.json and are fetched on the first drawer open (keeps index.html lean)
 DRAWER_HISTORY_NAME = "drawer_history.json"
@@ -1751,6 +1752,70 @@ def render_full_ah_scanner(d: dict) -> str:
   </div>"""
 
 
+def edge_research_bad_vendor_ids() -> set:
+    """Items whose Forever AH vendor price is unverified (see scripts/edge_research.unverified_vendor_ids)."""
+    try:
+        import edge_research  # noqa: PLC0415
+        return set(edge_research.unverified_vendor_ids({}, None)) | set(edge_research.KNOWN_BAD_VENDOR_IDS)
+    except Exception:  # noqa: BLE001
+        return {1818, 1828, 273125, 273127, 273129, 273130, 273131}
+
+
+def render_vendor_flips(d: dict) -> str:
+    """Main page: "Vendor flips right now" = listings in this Battle.net scan priced under the item's vendor sell price
+    (full_ah.vendor_flips from scripts/edge_research.bnet_vendor_flips): buy, then sell to any vendor -- no AH cut, no
+    deposit, no sale risk. Items whose vendor price is unverified (Forever AH disagrees with Battle.net / the catalog, or the market sits under
+    the listed vendor price) are never shown. Advice only; '' when the scan carries no vendor_flips field."""
+    fa = d.get("full_ah") if isinstance(d.get("full_ah"), dict) else {}
+    vf = fa.get("vendor_flips") if isinstance(fa.get("vendor_flips"), dict) else None
+    if vf is None:
+        return ""
+    bad = edge_research_bad_vendor_ids()
+    rows = [r for r in vf.get("rows") or [] if isinstance(r, dict) and r.get("profit_c") and r.get("item_id") not in bad][:5]
+    if rows:
+        tot = sum(int(r["profit_c"]) for r in rows)
+        lis = "".join(
+            '<li><b>' + esc(r.get("name") or str(r.get("item_id"))) + '</b> ×' + str(int(r.get("qty") or 0))
+            + ' at ≤ ' + fmt_gold(r.get("max_buy_c")) + ' → vendor ' + fmt_gold(r.get("vendor_c")) + ' each'
+            + ' <span class="pos">+' + fmt_gold(r.get("profit_c")) + '</span></li>' for r in rows)
+        body = (f'<p class="small">Buy, then sell to any vendor: no AH cut, no deposit, no sale risk. Up to <b>+{fmt_gold(tot)}</b> '
+                f'in this scan; other players take these within hours, so check the listing is still there.</p><ul class="vf-list">{lis}</ul>')
+    else:
+        body = '<p class="muted small">None worth a click in this scan (usually a few gold at a time when they appear).</p>'
+    return (f'<section id="vendor-flips" class="on-card" aria-labelledby="vf-h"><div class="sec-head"><h2 id="vf-h">Vendor flips right now</h2>'
+            f'<span class="on-src"><span class="badge">● risk-free</span></span></div>{body}</section>')
+
+
+def render_edge_research(er: dict | None) -> str:
+    """Stats tab: compact "Edge research" card (data/edge_research.json, scripts/edge_research.py): one verdict per
+    researched edge (vendor arbitrage, hour-of-day cycles, thin-market resets, neutral AH, sniping, per-item edges)
+    plus the "check at these times" sniping note. '' when the file is missing."""
+    if not isinstance(er, dict) or not isinstance(er.get("verdicts"), list):
+        return ""
+    rows = ""
+    for v in er["verdicts"]:
+        if not isinstance(v, dict):
+            continue
+        e = str(v.get("edge") or "")
+        cls = "prof-tag" if e.startswith("yes") or e.startswith("real") else "muted"
+        rows += (f'<tr><td><b>{esc(v.get("title") or "")}</b></td><td><span class="{cls}">{esc(e)}</span></td>'
+                 f'<td class="small">{esc(v.get("text") or "")}</td></tr>')
+    hs = ((er.get("snipe") or {}).get("hourly") or {})
+    blocks = hs.get("by_ct_block") or {}
+    best = sorted(((k, b) for k, b in blocks.items() if isinstance(b, dict) and b.get("n")), key=lambda kb: -kb[1].get("wins", 0))[:3]
+    when = ""
+    if best:
+        when = ('<p class="small"><b>When dips show up</b> (catchable dips, CT): '
+                + ", ".join(f'{esc(k)} ({b.get("wins", 0)} of {b.get("n", 0)} won)' for k, b in best) + ".</p>")
+    sp = er.get("split") or {}
+    return (f'<div class="card" id="edge-research"><h3 class="card-h">Edge research</h3>'
+            f'<div class="tbl-wrap"><table class="data static-sort" id="er-table"><thead><tr><th>Edge</th><th>Real?</th><th>Evidence</th></tr></thead>'
+            f'<tbody>{rows}</tbody></table></div>{when}'
+            f'<p class="muted small">Out of sample where possible: daily walk-forward TRAIN {esc(str((sp.get("train") or ["", ""])[0])[5:])}→{esc(str((sp.get("train") or ["", ""])[1])[5:])}, '
+            f'VALIDATE {esc(str((sp.get("validate") or ["", ""])[0])[5:])}→{esc(str((sp.get("validate") or ["", ""])[1])[5:])} (fair grade, realized net); hourly tests pick on the first 4 days and '
+            f'check the rest. Data through {esc(er.get("data_through") or "—")}. Full numbers: data/edge_research.json.</p></div>')
+
+
 def render_market(d: dict) -> str:
     """Flips tab: one market scanner card with three views (Full-AH signals, the 240-item market radar, live deals)
     instead of three stacked sections."""
@@ -3250,6 +3315,7 @@ i.cg,i.cs,i.cc{font-style:normal}
 .plan>p.muted{margin:12px 0 0}
 #overnight{margin-top:16px}
 .on-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0}
+#vendor-flips{margin-top:12px}.vf-list{margin:6px 0 0;padding-left:18px}.vf-list li{margin:2px 0}
 .on-meta{display:flex;flex-wrap:wrap;gap:4px 16px;margin:4px 0 12px;font-size:13px;color:var(--muted)}
 .on-lbl{margin-right:4px}.on-meta b{color:var(--ink-2);font-weight:500}
 .on-src{margin-left:auto}
@@ -5778,7 +5844,7 @@ def build_html(d: dict, a: dict, sc: dict, history: dict | None = None, bt: dict
 def build_page(d: dict, a: dict, sc: dict, history: dict | None = None, bt: dict | None = None,
                long_srcs: dict | None = None, tab_data_out: dict | None = None, fb: dict | None = None,
                track: dict | None = None, fah: dict | None = None, trends: dict | None = None,
-               se: dict | None = None) -> tuple[str, dict]:
+               se: dict | None = None, er: dict | None = None) -> tuple[str, dict]:
     """(index.html text, drawer history dict for data/drawer_history.json). With tab_data_out the Stats / More tab
     data (TAB_DATA_KEYS) leaves the page: tab_data_out["json"] gets the packed file text for data/tab_data.json and the
     payload carries its content-hashed URL ("xsrc"); without it the data stays inline.
@@ -5790,13 +5856,13 @@ def build_page(d: dict, a: dict, sc: dict, history: dict | None = None, bt: dict
         render_market(d) + render_flip_list(a, d),
         render_trap_shield(d, a) + render_audit_traps(a),
         render_my_watchlist() + render_flip_tracker() + render_watchlist(d),
-        render_scorecard(sc, a) + render_backtest(bt) + render_flip_backtest(fb, se) + render_cycle_timing(d, a) + render_consumables(d) + render_charts() + render_movers(),
+        render_scorecard(sc, a) + render_backtest(bt) + render_flip_backtest(fb, se) + render_edge_research(er) + render_cycle_timing(d, a) + render_consumables(d) + render_charts() + render_movers(),
         render_brief(d, a) + render_highlights(d) + render_crafts(d) + render_patterns(a) + render_capital(a) + render_pipeline(d, a))))
     tabs = "".join(
         f'<button type="button" role="tab" id="t-{k}" aria-controls="{k}" aria-selected="{"true" if i == 0 else "false"}"'
         f'{"" if i == 0 else " tabindex=\"-1\""}>{lbl}</button>' for i, (k, lbl, _h) in enumerate(panels))
     main_html = f"""<div class="hero">{render_plan(a, d)}
-{render_overnight(d, a)}</div>
+{render_overnight(d, a)}{render_vendor_flips(d)}</div>
 <nav class="tabs" role="tablist" aria-label="Dashboard sections" data-tabs="main">{tabs}</nav>
 """ + "\n".join(
         f'<div class="panel" id="{k}" role="tabpanel" aria-labelledby="t-{k}"{"" if i == 0 else " hidden"}>{h}\n</div>'
@@ -5921,7 +5987,8 @@ def main() -> int:
     fb = load(FLIP_BACKTEST_PATH, None) if FLIP_BACKTEST_PATH.exists() else None
     track = flip_setups.load_track_record()
     se = load(STRATEGY_EXP_PATH, None) if STRATEGY_EXP_PATH.exists() else None  # scripts/strategy_experiments.py
-    page, drawer_hist = build_page(d, a, sc, history, bt, long_history_srcs(trends_text), tab, fb, track, fah_store, trends, se)
+    er = load(EDGE_RESEARCH_PATH, None) if EDGE_RESEARCH_PATH.exists() else None  # scripts/edge_research.py
+    page, drawer_hist = build_page(d, a, sc, history, bt, long_history_srcs(trends_text), tab, fb, track, fah_store, trends, se, er)
     OUT_PATH.write_text(page, encoding="utf-8")
     (BUILD_MARKER_PATH.parent / DRAWER_HISTORY_NAME).write_text(json.dumps(drawer_hist, separators=(",", ":")) + "\n", encoding="utf-8")
     (BUILD_MARKER_PATH.parent / TAB_DATA_NAME).write_text(tab["json"], encoding="utf-8")
