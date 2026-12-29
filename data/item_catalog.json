@@ -520,9 +520,9 @@
  "2140": {
   "name": "Carving Knife",
   "category": "other",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 323,
-  "source": "bnet_classic1x"
+  "source": "forever_ah"
  },
  "2236": {
   "name": "Blackfang",
@@ -808,6 +808,13 @@
   "name": "Red Linen Robe",
   "category": "cloth_leather",
   "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah_craft"
+ },
+ "2575": {
+  "name": "Red Linen Shirt",
+  "category": "cloth_leather",
+  "quality": "COMMON",
   "vendor_sell": null,
   "source": "forever_ah_craft"
  },
@@ -4873,7 +4880,7 @@
  },
  "8150": {
   "name": "Deeprock Salt",
-  "category": "cloth_leather",
+  "category": "other",
   "quality": "COMMON",
   "vendor_sell": 250,
   "source": "forever_ah"
@@ -5352,7 +5359,7 @@
   "category": "consumables",
   "quality": "COMMON",
   "vendor_sell": 20,
-  "source": "forever_ah"
+  "source": "forever_ah_craft"
  },
  "9060": {
   "name": "Inlaid Mithril Cylinder",
@@ -5615,7 +5622,7 @@
  },
  "9756": {
   "name": "Gypsy Trousers",
-  "category": "cloth_leather",
+  "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": 294,
   "source": "forever_ah"
@@ -5973,6 +5980,13 @@
  "10008": {
   "name": "White Bandit Mask",
   "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah_craft"
+ },
+ "10009": {
+  "name": "Red Mageweave Pants",
+  "category": "cloth_leather",
   "quality": "UNCOMMON",
   "vendor_sell": null,
   "source": "forever_ah_craft"
@@ -6378,13 +6392,20 @@
  },
  "10500": {
   "name": "Fire Goggles",
-  "category": "cloth_leather",
+  "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": 3478,
   "source": "forever_ah"
  },
  "10501": {
   "name": "Catseye Ultra Goggles",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah_craft"
+ },
+ "10502": {
+  "name": "Spellpower Goggles Xtreme",
   "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": null,
@@ -7414,6 +7435,13 @@
  },
  "12210": {
   "name": "Roast Raptor",
+  "category": "other",
+  "quality": "COMMON",
+  "vendor_sell": null,
+  "source": "forever_ah_craft"
+ },
+ "12212": {
+  "name": "Jungle Stew",
   "category": "other",
   "quality": "COMMON",
   "vendor_sell": null,
@@ -9367,6 +9395,13 @@
  },
  "15049": {
   "name": "Blue Dragonscale Shoulders",
+  "category": "cloth_leather",
+  "quality": "RARE",
+  "vendor_sell": null,
+  "source": "forever_ah_craft"
+ },
+ "15050": {
+  "name": "Black Dragonscale Breastplate",
   "category": "cloth_leather",
   "quality": "RARE",
   "vendor_sell": null,
@@ -11733,7 +11768,7 @@
  },
  "248682": {
   "name": "Waylaid Crate: Apprentice Herbs",
-  "category": "consumables",
+  "category": "other",
   "quality": "COMMON",
   "vendor_sell": 0,
   "source": "forever_ah"
@@ -11770,7 +11805,7 @@
   "name": "Waylaid Crate: Journeyman Ore",
   "category": "metals",
   "quality": "COMMON",
-  "vendor_sell": null,
+  "vendor_sell": 0,
   "source": "forever_ah"
  },
  "248688": {
@@ -12359,7 +12394,7 @@
   "category": "consumables",
   "quality": "COMMON",
   "vendor_sell": null,
-  "source": "forever_ah"
+  "source": "forever_ah_craft"
  },
  "250328": {
   "name": "Elixir of Cunning",
