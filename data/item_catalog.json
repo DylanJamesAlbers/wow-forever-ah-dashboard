@@ -4063,7 +4063,7 @@
   "name": "Core of Earth",
   "category": "elementals",
   "quality": "COMMON",
-  "vendor_sell": null,
+  "vendor_sell": 400,
   "source": "forever_ah"
  },
  "7076": {
@@ -4455,7 +4455,7 @@
   "name": "Aquamarine",
   "category": "metals",
   "quality": "UNCOMMON",
-  "vendor_sell": null,
+  "vendor_sell": 1000,
   "source": "forever_ah"
  },
  "7910": {
@@ -5531,7 +5531,7 @@
  },
  "9801": {
   "name": "Superior Belt",
-  "category": "cloth_leather",
+  "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": 708,
   "source": "forever_ah"
@@ -6471,7 +6471,7 @@
   "name": "Golden Rod",
   "category": "enchanting",
   "quality": "COMMON",
-  "vendor_sell": null,
+  "vendor_sell": 500,
   "source": "forever_ah"
  },
  "11134": {
@@ -9892,7 +9892,7 @@
  },
  "16683": {
   "name": "Magister's Bindings",
-  "category": "cloth_leather",
+  "category": "other",
   "quality": "RARE",
   "vendor_sell": 8765,
   "source": "forever_ah"
@@ -11215,7 +11215,7 @@
  },
  "248684": {
   "name": "Waylaid Crate: Apprentice Textiles",
-  "category": "consumables",
+  "category": "other",
   "quality": "COMMON",
   "vendor_sell": 0,
   "source": "forever_ah"

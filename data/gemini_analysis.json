@@ -8,65 +8,235 @@
   "candidates_screened": 14,
   "traps_rejected": 5,
   "overnight_source": "gemini",
-  "generated_at_utc": "2026-12-28T23:44:46Z",
-  "generated_at_ct": "2026-12-28 17:44 CST",
+  "generated_at_utc": "2026-12-29T00:18:28Z",
+  "generated_at_ct": "2026-12-28 18:18 CST",
   "market_verdict": {
-    "headline": "Cooldowns + High-Liquidity Overnight Crates Ahead of Tue Reset",
-    "summary": "Keep Mooncloth (32.62g net) and Arcanite (8.08g net) CDs running. Deploy overnight capital into liquid, clean Trap-Shield picks ahead of Tue 9 AM CT reset.",
+    "headline": "High-volume Waylaid Crates and reset mats lead pure flips; avoid buyout-wall traps",
+    "summary": "With 250g liquid and 72% historical flip win rate (+89% avg ROI), focus on liquid dip-rebound flips and overnight Tue reset entries. Trap Shield blocked 104 of 224 items.",
     "sentiment": "cautious",
-    "top_play_now": "Mooncloth CD: buy 2x Felcloth <=1.50g (p10), craft Mooncloth (unlocked at 230), sell 37.50g (p10) for 32.62g net."
+    "top_play_now": "Waylaid Crate: Expert Parts buy<=0.26g -> sell 0.38g (+40% quant ROI, sold/d 1008, conf 74)",
+    "ev": {
+      "n": 22,
+      "d": 8,
+      "spd": 1007.9,
+      "med": 4500,
+      "mw": 7,
+      "mn": 7
+    }
   },
   "top_actions": [
     {
-      "title": "Mooncloth Cooldown (95h)",
-      "item_name": "Mooncloth",
-      "category": "cooldown",
-      "max_buy": "1.50g/ea (2x Felcloth)",
-      "target_sell": "37.50g",
-      "expected_profit": "32.62g",
-      "batch_size": "1",
-      "buy_window": "10 PM-2 AM CT (night -15%)",
-      "sell_window": "Any peak (649 sold/d)",
-      "hold_time": "95h CD",
-      "confidence": "high",
-      "roi_note": "CD net 32.62g (7d: 32.0-35.1g); Felcloth p10 1.50g vs med14 1.40g(n7), conf 74, Cooldowns 100% win(17/17)",
-      "buy_target": "1.50g/ea (2x Felcloth)",
-      "sell_target": "37.50g",
-      "posting_window": "Any peak (649 sold/d)"
-    },
-    {
-      "title": "Transmute: Arcanite (47h shared CD)",
-      "item_name": "Arcanite Bar",
-      "category": "cooldown",
-      "max_buy": "15.74g Crystal + 0.24g Bar",
-      "target_sell": "25.33g",
-      "expected_profit": "8.08g",
-      "batch_size": "1",
-      "buy_window": "Wed off-peak (2 AM-12 PM CT)",
-      "sell_window": "Mon 7 PM-1 AM CT",
-      "hold_time": "47h CD",
-      "confidence": "high",
-      "roi_note": "Beats Legionite CD (8.08g vs 7.45g net); 1077 sold/d vs 177, Arcane Crystal conf 73, Cooldowns 100% win(17/17)",
-      "buy_target": "15.74g Crystal + 0.24g Bar",
-      "sell_target": "25.33g",
-      "posting_window": "Mon 7 PM-1 AM CT"
-    },
-    {
-      "title": "Overnight: Waylaid Crate: Expert Parts",
+      "title": "Overnight Reset Crate Flip",
       "item_name": "Waylaid Crate: Expert Parts",
-      "category": "flip",
+      "category": "timing",
       "max_buy": "0.26g",
       "target_sell": "0.38g",
       "expected_profit": "1.84g",
       "batch_size": "19",
-      "buy_window": "10 PM-2 AM CT",
-      "sell_window": "Tue 9 AM-12 PM CT reset",
+      "buy_window": "10:00 PM-2:00 AM CT",
+      "sell_window": "Tue 9:00 AM-12:00 PM CT",
       "hold_time": "12h",
       "confidence": "high",
-      "roi_note": "now 0.26g vs med14 0.45g(n7), z -12.18, night -8.1%(n47/62), reset +8.8%(wk2), conf 74, liq 100, Trap Shield ok",
+      "roi_note": "now 0.26g vs med14 0.45g(n8), night -8.0%(n47/63), reset +8.8%(wk2), conf 74, sold/d 1008, +37% screener ROI",
       "buy_target": "0.26g",
       "sell_target": "0.38g",
-      "posting_window": "Tue 9 AM-12 PM CT reset",
+      "posting_window": "Tue 9:00 AM-12:00 PM CT",
+      "ev": {
+        "n": 22,
+        "d": 8,
+        "spd": 1007.9,
+        "med": 4500,
+        "mw": 7,
+        "mn": 7
+      }
+    },
+    {
+      "title": "Expert Fabrics Reset Flip",
+      "item_name": "Waylaid Crate: Expert Fabrics",
+      "category": "timing",
+      "max_buy": "1.00g",
+      "target_sell": "1.27g",
+      "expected_profit": "2.10g",
+      "batch_size": "10",
+      "buy_window": "10:00 PM-2:00 AM CT",
+      "sell_window": "Tue 9:00 AM-12:00 PM CT",
+      "hold_time": "12h",
+      "confidence": "high",
+      "roi_note": "now 1.00g vs med14 1.18g(n8), med7 1.30g(n7), night -10%(n47/64), sold/d 607, conf 64, +21% screener ROI",
+      "buy_target": "1.00g",
+      "sell_target": "1.27g",
+      "posting_window": "Tue 9:00 AM-12:00 PM CT",
+      "ev": {
+        "n": 22,
+        "d": 8,
+        "spd": 606.8,
+        "med": 12999,
+        "mw": 7,
+        "mn": 7
+      }
+    },
+    {
+      "title": "Raid Consumable Reset Play",
+      "item_name": "EZ-Thro Grenade",
+      "category": "timing",
+      "max_buy": "0.28g",
+      "target_sell": "0.33g",
+      "expected_profit": "4.00g",
+      "batch_size": "112",
+      "buy_window": "10:00 PM-2:00 AM CT",
+      "sell_window": "Tue 9:00 AM-12:00 PM CT",
+      "hold_time": "12h",
+      "confidence": "high",
+      "roi_note": "now 0.28g vs med14 0.34g(n8), agree 4/5, sold/d 709, +13% screener ROI (31.36g budget), conf 54",
+      "buy_target": "0.28g",
+      "sell_target": "0.33g",
+      "posting_window": "Tue 9:00 AM-12:00 PM CT",
+      "ev": {
+        "n": 12,
+        "d": 8,
+        "spd": 709.4,
+        "med": 3394,
+        "mw": 7,
+        "mn": 7
+      }
+    }
+  ],
+  "rejected_traps": [
+    {
+      "item": "Waylaid Crate: Earthly Expert Herbs",
+      "candidate_play": "buy<=0.33g -> sell 1.00g snipe",
+      "rejection_reason": "HARD-BLOCKED by Trap Shield: inflated anchor (target 0.85g / median 0.89g vs market value 0.41g); prior stop-loss miss",
+      "risk_flag": "overpriced_entry"
+    },
+    {
+      "item": "Flask of Distilled Wisdom",
+      "candidate_play": "buy<=17.20g -> sell 17.89g flip",
+      "rejection_reason": "Full-AH buyout-wall trap (76% wall%, 457/599 units at w5), -1.2% net ROI after 5% cut, prior stop-loss miss",
+      "risk_flag": "fake_wall"
+    },
+    {
+      "item": "Mooncloth",
+      "candidate_play": "buy<=37.00g -> sell 38.34g flip",
+      "rejection_reason": "Full-AH buyout-wall trap (88% wall%, 252/285 units at w5), -1.6% net ROI after 5% cut",
+      "risk_flag": "fake_wall"
+    },
+    {
+      "item": "Lesser Bloodstone Ore",
+      "candidate_play": "buy<=0.03g -> sell 0.04g flip",
+      "rejection_reason": "Sharp falling knife: slope -10%/day (R2 0.89), 0.01g/u margin leaves little cushion against fees",
+      "risk_flag": "falling_knife"
+    },
+    {
+      "item": "High Councillor's Cloak",
+      "candidate_play": "overnight BoE flip",
+      "rejection_reason": "HARD-BLOCKED by Trap Shield: deposit bleed (94c/u net eaten by 0.13g/u expected deposit loss)",
+      "risk_flag": "margin_after_cut"
+    }
+  ],
+  "capital_plan": {
+    "starting_capital": "250g",
+    "reserve_gold": "80.00g",
+    "allocations": [
+      {
+        "bucket": "Overnight Reset Basket",
+        "amount_gold": "108.88g",
+        "play": "Fused Wiring, Black Dragonscale, EZ-Thro Grenade, Lesser Astral Essence",
+        "expected_return": "see the picks",
+        "risk": "low",
+        "paper_play": "Expert Parts, Expert Fabrics, Fused Wiring, Black Dragonscale, Dynamite II, EZ-Thro Grenade, Lesser Astral Essence"
+      },
+      {
+        "bucket": "Liquid Dip Flips",
+        "amount_gold": "35.00g",
+        "play": "Waylaid Crate: Expert Parts, Waylaid Crate: Expert Fabrics",
+        "expected_return": "see the picks",
+        "risk": "low",
+        "paper_play": "Essence of Air (100u @ 0.35g)"
+      },
+      {
+        "bucket": "High-Margin Ring/Elem Flips",
+        "amount_gold": "26.12g",
+        "play": "No pick in this bucket passed the data gate: keep the gold in reserve",
+        "expected_return": "0g",
+        "risk": "medium",
+        "paper_play": "Jacinth Circle (10u @ 0.55g), Amber Hoop (10u @ 0.51g), Elemental Air (9u @ 1.62g)"
+      }
+    ],
+    "tier_250g": "Focus 108.88g on 7 liquid overnight picks, 35.00g on Essence of Air, 26.12g on rings/elementals; keep 80.00g reserve.",
+    "tier_500g": "Scale liquid consumables (Essence of Air, Black Dragonscale, EZ-Thro Grenade) up to 55g per overnight item cap.",
+    "tier_1000g": "Diversify across 10-12 high-velocity flips (sold/d >= 500) while keeping 25-30% cash reserve for reset snipes.",
+    "scale_up_rule": "Only increase batch size when sold/d exceeds 10x batch and wall% is under 15%."
+  },
+  "cycle_timing_playbook": [
+    {
+      "window": "10:00 PM-2:00 AM CT (Late Night)",
+      "phase": "buy",
+      "targets": "Waylaid Crate: Expert Parts, Waylaid Crate: Expert Fabrics",
+      "rationale": "Verified night_vs_prime discounts: -8.0% Expert Parts, -10% Expert Fabrics."
+    },
+    {
+      "window": "Tue 9:00 AM-12:00 PM CT (Reset)",
+      "phase": "sell",
+      "targets": "Waylaid Crate: Expert Parts, Fused Wiring, Jacinth Circle, Elemental Air",
+      "rationale": "Verified reset% surges: +8.8% Expert Parts, +11% Fused Wiring, +15% Jacinth Circle, +43% Elemental Air."
+    },
+    {
+      "window": "Sat/Sun Raid Peak 7 PM-1 AM CT",
+      "phase": "sell",
+      "targets": "Black Dragonscale, Ez-Thro Dynamite II",
+      "rationale": "Cycle data shows Black Dragonscale +3.1% peak prem and Ez-Thro Dynamite II +38% peak prem."
+    },
+    {
+      "window": "Wed-Fri Midweek",
+      "phase": "buy",
+      "targets": "Fused Wiring, EZ-Thro Grenade, Lesser Astral Essence",
+      "rationale": "Midweek stocking window before weekend and Tuesday reset demand."
+    }
+  ],
+  "pattern_calls": [
+    {
+      "item": "Waylaid Crate: Expert Parts",
+      "pattern": "dip_rebound",
+      "signal": "now 0.26g vs med14 0.45g(n8), z -7.7, night -8.0%(n47/63), reset +8.8%(wk2)",
+      "action": "Buy<=0.26g overnight and relist at 0.38g for Tue reset."
+    },
+    {
+      "item": "Jacinth Circle",
+      "pattern": "dip_rebound",
+      "signal": "now 0.55g vs med14 1.44g(n8), z -5.59, agree 5/5, reset +15%(wk2)",
+      "action": "Not a pick: held back by the data gate (net <1g).",
+      "paper_action": "Buy<=0.55g small batch (10u) and relist at 0.82g."
+    },
+    {
+      "item": "Elemental Air",
+      "pattern": "dip_rebound",
+      "signal": "now 1.69g vs med14 2.40g(n8), reset +43%(wk2), wall% 3.1%",
+      "action": "Not a pick: held back by the data gate (ROI <10%).",
+      "paper_action": "Buy<=1.62g on dip and sell into Tue reset at 1.87g."
+    },
+    {
+      "item": "Lesser Bloodstone Ore",
+      "pattern": "falling_knife",
+      "signal": "slope -10%/d (R2 0.89), now 0.03g vs med14 0.06g(n8)",
+      "action": "Avoid until daily slope stabilizes."
+    },
+    {
+      "item": "Fused Wiring",
+      "pattern": "dip_rebound",
+      "signal": "now 1.00g vs med14 2.42g(n8), z -2.3, reset +11%(wk2)",
+      "action": "Buy<=1.00g (8u) and relist at 1.30g for reset."
+    }
+  ],
+  "flip_candidates": [
+    {
+      "item": "Waylaid Crate: Expert Parts",
+      "buy_below": "0.26g",
+      "target_sell": "0.38g",
+      "batch_size": "19",
+      "est_margin": "+37% ROI (1.84g net)",
+      "posting_window": "Tue 9 AM-12 PM CT",
+      "risk": "low",
+      "note": "sold/d 1008, med14 0.45g(n8), night -8.0%(n47/63), conf 74",
       "sizing": {
         "qty": 19,
         "unit_c": 2600,
@@ -79,290 +249,23 @@
         "lot": null,
         "bind": "depth",
         "bankroll_g": 250.0
-      }
-    },
-    {
-      "title": "Liquid Flip: Jacinth Circle",
-      "item_name": "Jacinth Circle",
-      "category": "flip",
-      "max_buy": "0.55g",
-      "target_sell": "0.82g",
-      "expected_profit": "0.22g/u (41% net)",
-      "batch_size": "6",
-      "buy_window": "Now / dip",
-      "sell_window": "Tue reset (+15% wk2)",
-      "hold_time": "12-48h",
-      "confidence": "medium",
-      "roi_note": "now 0.55g vs med14 1.49g(n7), z -5.68, slope +2.2%/d, agree 5/5, conf 64, Flips 72% win(44/61)",
-      "buy_target": "0.55g",
-      "sell_target": "0.82g",
-      "posting_window": "Tue reset (+15% wk2)",
-      "sizing": {
-        "qty": 2,
-        "unit_c": 5500,
-        "max_g": 1.1,
-        "pct": 0.4,
-        "cap_pct": 22.0,
-        "depth": 2,
-        "liq": 101,
-        "cap": null,
-        "lot": null,
-        "bind": "depth",
-        "bankroll_g": 250.0
-      }
-    },
-    {
-      "title": "Overnight: Black Dragonscale",
-      "item_name": "Black Dragonscale",
-      "category": "flip",
-      "max_buy": "0.35g",
-      "target_sell": "0.42g",
-      "expected_profit": "2.20g",
-      "batch_size": "51",
-      "buy_window": "10 PM-2 AM CT",
-      "sell_window": "Tue 9 AM-12 PM CT reset",
-      "hold_time": "12h",
-      "confidence": "high",
-      "roi_note": "3575 sold/d, reset +31% (cycle), budget 17.85g, +12% ROI, liq 100, Trap Shield ok",
-      "buy_target": "0.35g",
-      "sell_target": "0.42g",
-      "posting_window": "Tue 9 AM-12 PM CT reset",
-      "sizing": {
-        "qty": 51,
-        "unit_c": 3500,
-        "max_g": 17.85,
-        "pct": 7.1,
-        "cap_pct": 22.0,
-        "depth": 51,
-        "liq": 893,
-        "cap": null,
-        "lot": null,
-        "bind": "depth",
-        "bankroll_g": 250.0
-      }
-    }
-  ],
-  "rejected_traps": [
-    {
-      "item": "Waylaid Crate: Earthly Expert Herbs",
-      "candidate_play": "Full-AH snipe 0.33g -> 1.00g",
-      "rejection_reason": "HARD-BLOCKED by Trap Shield: inflated anchor (target 0.85g/med 0.89g vs market value 0.41g); prior stop-loss miss.",
-      "risk_flag": "fake_wall"
-    },
-    {
-      "item": "Magister's Bindings",
-      "candidate_play": "High-velocity flip 2.20g -> 8.51g",
-      "rejection_reason": "HARD-BLOCKED by Trap Shield: falling knife (7d -79.0% without rebound, 24h -14%).",
-      "risk_flag": "falling_knife"
-    },
-    {
-      "item": "Mooncloth Gloves",
-      "candidate_play": "Tailoring craft 238g -> 315g (61.56g net)",
-      "rejection_reason": "0 sold/day and eats 238g of 250g bankroll, starving cooldowns and liquidity.",
-      "risk_flag": "capital_trap"
-    },
-    {
-      "item": "Flask of Distilled Wisdom",
-      "candidate_play": "Flip 17.20g -> 17.89g",
-      "rejection_reason": "76% buyout wall (w5 457/599), negative net (-0.21g), 7d -18%, and prior stop-loss miss.",
-      "risk_flag": "fake_wall"
-    },
-    {
-      "item": "Arcanite Bar",
-      "candidate_play": "Buyout flip 25.32g -> 25.09g",
-      "rejection_reason": "97% buyout wall (w5 268/277), -1.48g net after 5% AH cut; only profitable via Transmute CD.",
-      "risk_flag": "margin_after_cut"
-    }
-  ],
-  "capital_plan": {
-    "starting_capital": "250g",
-    "reserve_gold": "120g",
-    "allocations": [
-      {
-        "bucket": "Cooldowns (Mooncloth + Arcanite)",
-        "amount_gold": "20g",
-        "play": "2x Felcloth + 1x Arcane Crystal + 1x Thorium Bar",
-        "expected_return": "+40.70g net per cycle",
-        "risk": "low"
       },
-      {
-        "bucket": "Overnight Buy-Before-Bed",
-        "amount_gold": "72g",
-        "play": "Clean Trap-Shield crates, scales, dynamite + sized-down warns",
-        "expected_return": "+11.55g est net",
-        "risk": "medium"
-      },
-      {
-        "bucket": "Liquid Flips",
-        "amount_gold": "38g",
-        "play": "Jacinth Circle, Amber Hoop, Savannah Ring (thin-supply resets)",
-        "expected_return": "+12-20g est net",
-        "risk": "medium"
-      }
-    ],
-    "tier_250g": "Prioritize CDs (100% win) + <=75g overnight + <=40g flips; hold 120g+ cash reserve.",
-    "tier_500g": "Scale overnight to 150g across 6-8 clean items; add Flask of Natural Precision crafts.",
-    "tier_1000g": "Run max CDs on schedule, expand liquid flips to 200g, diversify into higher-ticket reagents.",
-    "scale_up_rule": "Only raise per-item cap above 55g after 3 consecutive graded overnight hits."
-  },
-  "cycle_timing_playbook": [
-    {
-      "window": "10 PM-2 AM CT (Tonight)",
-      "phase": "buy",
-      "targets": "Waylaid Crate: Expert Parts, Black Dragonscale, Ez-Thro Dynamite II",
-      "rationale": "Capture late-night dip listings ahead of Tue 9 AM CT reset."
-    },
-    {
-      "window": "Tue 9 AM-12 PM CT (Reset)",
-      "phase": "sell",
-      "targets": "Overnight crates, scales, Fused Wiring, Frostsaber E'ko",
-      "rationale": "Reset demand drives +8.8% to +164% cycle premiums."
-    },
-    {
-      "window": "Wed-Fri Off-Peak (2 AM-12 PM CT)",
-      "phase": "buy",
-      "targets": "Arcane Crystal, Dreamfoil, Felcloth",
-      "rationale": "Mid-week restock dips after raid nights; best entry for CDs."
-    },
-    {
-      "window": "On Cooldown (95h / 47h)",
-      "phase": "cooldown",
-      "targets": "Mooncloth (95h), Transmute: Arcanite (47h)",
-      "rationale": "Guaranteed 32.62g + 8.08g net after 5% AH cut with 100% track record."
-    }
-  ],
-  "pattern_calls": [
-    {
-      "item": "Waylaid Crate: Expert Parts",
-      "pattern": "dip_rebound",
-      "signal": "now 0.26g vs med14 0.45g(n7), z -12.18, night -8.1%, reset +8.8%(wk2)",
-      "action": "Buy <=0.26g overnight, relist 0.38g for Tue reset."
-    },
-    {
-      "item": "Jacinth Circle",
-      "pattern": "dip_rebound",
-      "signal": "now 0.55g vs med14 1.49g(n7), z -5.68, agree 5/5, conf 64",
-      "action": "Buy small batch <=0.55g, sell 0.82g into reset."
-    },
-    {
-      "item": "Felcloth",
-      "pattern": "breakout",
-      "signal": "7d +50%, 14d +161%, slope +5.0%/d, night -9.1%(n47/62)",
-      "action": "Buy night dips <=1.50g strictly for Mooncloth CD."
-    },
-    {
-      "item": "Black Lotus",
-      "pattern": "falling_knife",
-      "signal": "7d -25%, 14d -52%, p10 fell 10.97g -> 8.27g",
-      "action": "Avoid holding inventory; buy only to craft immediately."
-    },
-    {
-      "item": "Thorium Bar",
-      "pattern": "steady_floor",
-      "signal": "iqr 8.5%, vol 3.5%, p10 0.24g, 18314 sold/d",
-      "action": "Buy as needed for Transmute: Arcanite; do not flip."
-    }
-  ],
-  "flip_candidates": [
-    {
-      "item": "Jacinth Circle",
-      "buy_below": "0.55g",
-      "target_sell": "0.82g",
-      "batch_size": "6",
-      "est_margin": "0.22g/u (+41%)",
-      "posting_window": "Tue reset",
-      "risk": "medium",
-      "note": "now 0.55g vs med14 1.49g(n7), agree 5/5, conf 64, 102 sold/d",
-      "sizing": {
-        "qty": 2,
-        "unit_c": 5500,
-        "max_g": 1.1,
-        "pct": 0.4,
-        "cap_pct": 22.0,
-        "depth": 2,
-        "liq": 101,
-        "cap": null,
-        "lot": null,
-        "bind": "depth",
-        "bankroll_g": 250.0
-      }
-    },
-    {
-      "item": "Amber Hoop",
-      "buy_below": "0.51g",
-      "target_sell": "0.74g",
-      "batch_size": "5",
-      "est_margin": "0.20g/u (+40%)",
-      "posting_window": "Peak 7 PM-1 AM CT",
-      "risk": "medium",
-      "note": "now 0.51g vs med14 1.42g(n7), agree 4/4, conf 60, prior HIT",
-      "sizing": {
-        "qty": 3,
-        "unit_c": 5100,
-        "max_g": 1.53,
-        "pct": 0.6,
-        "cap_pct": 22.0,
-        "depth": 3,
-        "liq": 94,
-        "cap": null,
-        "lot": null,
-        "bind": "depth",
-        "bankroll_g": 250.0
-      }
-    },
-    {
-      "item": "Savannah Ring",
-      "buy_below": "0.35g",
-      "target_sell": "0.74g",
-      "batch_size": "4",
-      "est_margin": "0.35g/u (+101%)",
-      "posting_window": "Peak 7 PM-1 AM CT",
-      "risk": "medium",
-      "note": "now 0.35g vs med14 1.34g(n7), slope +4.9%/d, conf 61, 92 sold/d",
-      "sizing": {
-        "qty": 1,
-        "unit_c": 3500,
-        "max_g": 0.35,
-        "pct": 0.1,
-        "cap_pct": 22.0,
-        "depth": 1,
-        "liq": 92,
-        "cap": null,
-        "lot": null,
-        "bind": "depth",
-        "bankroll_g": 250.0
-      }
-    },
-    {
-      "item": "Prairie Ring",
-      "buy_below": "0.50g",
-      "target_sell": "0.73g",
-      "batch_size": "5",
-      "est_margin": "0.19g/u (+37%)",
-      "posting_window": "Peak 7 PM-1 AM CT",
-      "risk": "medium",
-      "note": "now 0.50g vs med14 1.30g(n7), z -8.79, conf 62, 115 sold/d",
-      "sizing": {
-        "qty": 3,
-        "unit_c": 5000,
-        "max_g": 1.5,
-        "pct": 0.6,
-        "cap_pct": 22.0,
-        "depth": 3,
-        "liq": 114,
-        "cap": null,
-        "lot": null,
-        "bind": "depth",
-        "bankroll_g": 250.0
+      "ev": {
+        "n": 22,
+        "d": 8,
+        "spd": 1007.9,
+        "med": 4500,
+        "mw": 7,
+        "mn": 7
       }
     }
   ],
-  "flip_market_note": "Prioritize low-wall jewelry resets (w5 1-3 units) and avoid high-supply buyout walls like Arcanite Bar (97%) and Mooncloth (88%).",
+  "flip_market_note": "Full-AH scan covers 7,541 items and 292,443 auctions. Prioritize clean ok-status consumables and thin-wall dip rebounds; size down any BoEs with unknown sold/d.",
   "watchouts": [
-    "Trap Shield hard-blocked 103 of 225 items; never chase inflated-anchor BoEs or Waylaid Crate: Earthly Expert Herbs.",
-    "Transmute: Arcanite and Legionite share ONE 47h CD; Arcanite wins on net margin (8.08g vs 7.45g) and velocity (1077 vs 177 sold/d).",
-    "Do NOT level Tailoring to 250 for Mooncloth—it unlocks at 230 in Forever and is already available at 240.",
-    "Mooncloth (88% wall) and Flask of Distilled Wisdom (76% wall) are not flip candidates; only craft Mooncloth via CD."
+    "Avoid buyout walls over 75% (Mooncloth 88%, Flask of Distilled Wisdom 76%, Arcanite Bar 97%).",
+    "Never chase penny listings or inflated anchors blocked by Trap Shield.",
+    "Respect the 5% AH cut and relist deposit fees; keep 12h auctions on fast-moving overnight flips.",
+    "Skip falling knives like Lesser Bloodstone Ore (-10%/d slope, R2 0.89)."
   ],
   "overnight_buy_before_bed": [
     {
@@ -374,9 +277,9 @@
       "max_budget_g": 4.93,
       "est_net_profit_g": 1.84,
       "relist_duration": "12h",
-      "best_sell_window_ct": "Tue 9 AM-12 PM CT reset",
+      "best_sell_window_ct": "Tue 9:00 AM-12:00 PM CT",
       "confidence": "high",
-      "reason": "Clean Trap Shield (ok), conf 74, 1008 sold/d, night -8.1%(n47/62), reset +8.8%(wk2).",
+      "reason": "trap ok, sold/d 1008, +37% ROI, night -8.0%(n47/63), reset +8.8%(wk2), conf 74",
       "sizing": {
         "qty": 19,
         "unit_c": 2595,
@@ -389,72 +292,64 @@
         "lot": null,
         "bind": "depth",
         "bankroll_g": 250.0
+      },
+      "fits_overnight_budget": true,
+      "ev": {
+        "n": 22,
+        "d": 8,
+        "spd": 1007.9,
+        "med": 4500,
+        "mw": 7,
+        "mn": 7
       }
     },
     {
-      "item_name": "Black Dragonscale",
-      "item_id": 15416,
-      "buy_max_g": 0.35,
-      "relist_target_g": 0.42,
-      "suggested_qty": 51,
-      "max_budget_g": 17.85,
-      "est_net_profit_g": 2.2,
+      "item_name": "Waylaid Crate: Expert Fabrics",
+      "item_id": 248708,
+      "buy_max_g": 1.0,
+      "relist_target_g": 1.27,
+      "suggested_qty": 10,
+      "max_budget_g": 10.0,
+      "est_net_profit_g": 2.1,
       "relist_duration": "12h",
-      "best_sell_window_ct": "Tue 9 AM-12 PM CT reset",
+      "best_sell_window_ct": "Tue 9:00 AM-12:00 PM CT",
       "confidence": "high",
-      "reason": "Clean Trap Shield (ok), 3575 sold/d, liq 100, +12% ROI, reset +31% cycle.",
+      "reason": "trap ok, sold/d 607, +21% ROI, night -10%(n47/64), reset +6.0%(wk2), conf 64",
       "sizing": {
-        "qty": 51,
-        "unit_c": 3500,
-        "max_g": 17.85,
-        "pct": 7.1,
+        "qty": 10,
+        "unit_c": 10000,
+        "max_g": 10.0,
+        "pct": 4.0,
         "cap_pct": 22.0,
-        "depth": 51,
-        "liq": 893,
-        "cap": 51,
+        "depth": 10,
+        "liq": 151,
+        "cap": 10,
         "lot": null,
         "bind": "depth",
         "bankroll_g": 250.0
-      }
-    },
-    {
-      "item_name": "Ez-Thro Dynamite II",
-      "item_id": 18588,
-      "buy_max_g": 0.15,
-      "relist_target_g": 0.17,
-      "suggested_qty": 110,
-      "max_budget_g": 16.5,
-      "est_net_profit_g": 1.71,
-      "relist_duration": "12h",
-      "best_sell_window_ct": "Tue 9 AM-12 PM CT reset",
-      "confidence": "medium",
-      "reason": "Clean Trap Shield (ok), 1266 sold/d, conf 64, liq 99, +10% ROI.",
-      "sizing": {
-        "qty": 110,
-        "unit_c": 1500,
-        "max_g": 16.5,
-        "pct": 6.6,
-        "cap_pct": 22.0,
-        "depth": 110,
-        "liq": 316,
-        "cap": 110,
-        "lot": null,
-        "bind": "depth",
-        "bankroll_g": 250.0
+      },
+      "fits_overnight_budget": true,
+      "ev": {
+        "n": 22,
+        "d": 8,
+        "spd": 606.8,
+        "med": 12999,
+        "mw": 7,
+        "mn": 7
       }
     },
     {
       "item_name": "Fused Wiring",
       "item_id": 7191,
       "buy_max_g": 1.0,
-      "relist_target_g": 1.25,
+      "relist_target_g": 1.3,
       "suggested_qty": 8,
       "max_budget_g": 8.0,
-      "est_net_profit_g": 1.53,
+      "est_net_profit_g": 1.85,
       "relist_duration": "12h",
-      "best_sell_window_ct": "Tue 9 AM-12 PM CT reset",
-      "confidence": "medium",
-      "reason": "Soft warn (falling_knife) so capped at 8g; 647 sold/d, +19% ROI, reset +11%(wk2).",
+      "best_sell_window_ct": "Tue 9:00 AM-12:00 PM CT",
+      "confidence": "high",
+      "reason": "trap ok, sold/d 647, +23% ROI, med14 2.42g(n8), reset +11%(wk2), conf 56",
       "sizing": {
         "qty": 8,
         "unit_c": 9998,
@@ -467,95 +362,244 @@
         "lot": null,
         "bind": "depth",
         "bankroll_g": 250.0
+      },
+      "fits_overnight_budget": true,
+      "ev": {
+        "n": 22,
+        "d": 8,
+        "spd": 647.1,
+        "med": 24204,
+        "mw": 7,
+        "mn": 7
       }
     },
     {
-      "item_name": "Frostsaber E'ko",
-      "item_id": 12430,
-      "buy_max_g": 0.14,
-      "relist_target_g": 0.17,
-      "suggested_qty": 148,
-      "max_budget_g": 20.57,
-      "est_net_profit_g": 3.71,
-      "relist_duration": "12h",
-      "best_sell_window_ct": "Tue 9 AM-12 PM CT reset",
-      "confidence": "medium",
-      "reason": "Soft warn (falling_knife+inflated_anchor); 680 sold/d, +18% ROI, night -7.9%.",
-      "sizing": {
-        "qty": 148,
-        "unit_c": 1390,
-        "max_g": 20.57,
-        "pct": 8.2,
-        "cap_pct": 22.0,
-        "depth": 148,
-        "liq": 170,
-        "cap": 148,
-        "lot": null,
-        "bind": "depth",
-        "bankroll_g": 250.0
-      }
-    },
-    {
-      "item_name": "Essence of Air",
-      "item_id": 7082,
+      "item_name": "Black Dragonscale",
+      "item_id": 15416,
       "buy_max_g": 0.35,
-      "relist_target_g": 0.4,
-      "suggested_qty": 19,
-      "max_budget_g": 6.72,
-      "est_net_profit_g": 0.51,
+      "relist_target_g": 0.42,
+      "suggested_qty": 51,
+      "max_budget_g": 17.85,
+      "est_net_profit_g": 2.2,
       "relist_duration": "12h",
-      "best_sell_window_ct": "Tue 9 AM-12 PM CT reset",
-      "confidence": "medium",
-      "reason": "Soft warn (thin_margin); 3052 sold/d, liq 100, night -5.5%(n47/62), +7.5% ROI.",
+      "best_sell_window_ct": "Tue 9:00 AM-12:00 PM CT",
+      "confidence": "high",
+      "reason": "trap ok, sold/d 3575, +12% ROI, med14 0.46g(n8), liq 100, conf 53",
       "sizing": {
-        "qty": 19,
-        "unit_c": 3536,
-        "max_g": 6.72,
-        "pct": 2.7,
+        "qty": 51,
+        "unit_c": 3500,
+        "max_g": 17.85,
+        "pct": 7.1,
         "cap_pct": 22.0,
-        "depth": 19,
-        "liq": 763,
-        "cap": 19,
+        "depth": 51,
+        "liq": 893,
+        "cap": 51,
         "lot": null,
         "bind": "depth",
         "bankroll_g": 250.0
+      },
+      "fits_overnight_budget": true,
+      "ev": {
+        "n": 22,
+        "d": 8,
+        "spd": 3575.0,
+        "med": 4498,
+        "mw": 7,
+        "mn": 7
+      }
+    },
+    {
+      "item_name": "Ez-Thro Dynamite II",
+      "item_id": 18588,
+      "buy_max_g": 0.15,
+      "relist_target_g": 0.18,
+      "suggested_qty": 110,
+      "max_budget_g": 16.5,
+      "est_net_profit_g": 2.02,
+      "relist_duration": "12h",
+      "best_sell_window_ct": "Tue 9:00 AM-12:00 PM CT",
+      "confidence": "high",
+      "reason": "trap ok, sold/d 1266, +12% ROI, med14 0.19g(n8), night -2.9%(n47/61), conf 65",
+      "sizing": {
+        "qty": 110,
+        "unit_c": 1500,
+        "max_g": 16.5,
+        "pct": 6.6,
+        "cap_pct": 22.0,
+        "depth": 110,
+        "liq": 316,
+        "cap": 110,
+        "lot": null,
+        "bind": "depth",
+        "bankroll_g": 250.0
+      },
+      "fits_overnight_budget": true,
+      "ev": {
+        "n": 20,
+        "d": 8,
+        "spd": 1265.5,
+        "med": 1841,
+        "mw": 7,
+        "mn": 7
+      }
+    },
+    {
+      "item_name": "EZ-Thro Grenade",
+      "item_id": 260803,
+      "buy_max_g": 0.28,
+      "relist_target_g": 0.33,
+      "suggested_qty": 112,
+      "max_budget_g": 31.36,
+      "est_net_profit_g": 4.0,
+      "relist_duration": "12h",
+      "best_sell_window_ct": "Tue 9:00 AM-12:00 PM CT",
+      "confidence": "high",
+      "reason": "trap ok, sold/d 709, +13% ROI, med14 0.34g(n8), agree 4/5, conf 54",
+      "sizing": {
+        "qty": 112,
+        "unit_c": 2800,
+        "max_g": 31.36,
+        "pct": 12.5,
+        "cap_pct": 22.0,
+        "depth": 112,
+        "liq": 177,
+        "cap": 112,
+        "lot": null,
+        "bind": "depth",
+        "bankroll_g": 250.0
+      },
+      "fits_overnight_budget": true,
+      "ev": {
+        "n": 12,
+        "d": 8,
+        "spd": 709.4,
+        "med": 3394,
+        "mw": 7,
+        "mn": 7
+      }
+    },
+    {
+      "item_name": "Lesser Astral Essence",
+      "item_id": 10998,
+      "buy_max_g": 0.08,
+      "relist_target_g": 0.1,
+      "suggested_qty": 253,
+      "max_budget_g": 20.24,
+      "est_net_profit_g": 2.61,
+      "relist_duration": "12h",
+      "best_sell_window_ct": "Morning/Prime 10 AM-7 PM CT",
+      "confidence": "high",
+      "reason": "trap ok, sold/d 1276, +13% ROI, med14 0.10g(n8), agree 4/5, conf 61",
+      "sizing": {
+        "qty": 253,
+        "unit_c": 800,
+        "max_g": 20.24,
+        "pct": 8.1,
+        "cap_pct": 22.0,
+        "depth": 253,
+        "liq": 318,
+        "cap": 253,
+        "lot": null,
+        "bind": "depth",
+        "bankroll_g": 250.0
+      },
+      "fits_overnight_budget": true,
+      "ev": {
+        "n": 21,
+        "d": 8,
+        "spd": 1275.9,
+        "med": 1000,
+        "mw": 7,
+        "mn": 7
       }
     }
   ],
   "overnight_rejected_traps": [
     {
       "item_name": "Waylaid Crate: Artisan Ingots",
-      "reason": "Penny listing trap: buy 23c vs target 0.04g (1,453% paper ROI)."
+      "reason": "Penny listing: buy 23c vs target 0.04g (1,453% paper ROI)"
     },
     {
       "item_name": "Waylaid Crate: Journeyman Curiosities",
-      "reason": "Penny listing trap: buy 1c vs target 0.06g (55,760% paper ROI)."
-    },
-    {
-      "item_name": "High Councillor's Cloak",
-      "reason": "Deposit bleed: 94c/u net eaten by 0.13g/u expected deposit loss."
-    },
-    {
-      "item_name": "Magister's Bindings",
-      "reason": "Falling knife: 7d -79.0% without rebound (24h -14%)."
+      "reason": "Penny listing: buy 1c vs target 0.06g (60,415% paper ROI)"
     },
     {
       "item_name": "Scaled Leather Headband",
-      "reason": "Realistic price 1.00g (cheap cluster) <= buy 1.00g."
+      "reason": "Realistic price 1.00g (cheap cluster) <= buy 1.00g"
+    },
+    {
+      "item_name": "Buccaneer's Bracers",
+      "reason": "Inflated anchor: target 0.28g / median 0.31g vs book p25x1.08 0.11g"
     }
   ],
   "trap_filtered": [],
-  "trap_concentration": [],
+  "trap_concentration": [
+    {
+      "scope": "gemini",
+      "key": "cat:consumables",
+      "label": "consumables",
+      "n": 4,
+      "of": 7,
+      "alloc_g": 62.79,
+      "share_pct": 57.7,
+      "picks": [
+        "Waylaid Crate: Expert Parts",
+        "Waylaid Crate: Expert Fabrics",
+        "Ez-Thro Dynamite II",
+        "EZ-Thro Grenade"
+      ],
+      "detail": "4 of 7 Gemini overnight picks (58% of 108.88g) share consumables"
+    }
+  ],
+  "pure_flip": {
+    "removed": {
+      "net": 5,
+      "roi": 1
+    },
+    "items": [
+      {
+        "s": "top_actions",
+        "i": "Essence of Air",
+        "r": "net"
+      },
+      {
+        "s": "top_actions",
+        "i": "Jacinth Circle",
+        "r": "net"
+      },
+      {
+        "s": "flip_candidates",
+        "i": "Essence of Air",
+        "r": "net"
+      },
+      {
+        "s": "flip_candidates",
+        "i": "Jacinth Circle",
+        "r": "net"
+      },
+      {
+        "s": "flip_candidates",
+        "i": "Amber Hoop",
+        "r": "net"
+      },
+      {
+        "s": "flip_candidates",
+        "i": "Elemental Air",
+        "r": "roi"
+      }
+    ]
+  },
   "gemini_calls": [
     {
       "stage": "screen+audit",
       "model": "gemini-helium",
-      "elapsed_s": 19.0,
+      "elapsed_s": 59.8,
       "finish_reason": "STOP",
       "usage": {
-        "prompt": 14579,
-        "output": 5314,
-        "total": 19893
+        "prompt": 14864,
+        "output": 5829,
+        "thoughts": 2048,
+        "total": 22741
       },
       "thinking_level": "low",
       "max_output_tokens": 16384,
@@ -563,11 +607,11 @@
     }
   ],
   "scorecard_snapshot": {
-    "total_calls": 142,
+    "total_calls": 144,
     "graded_calls": 100,
     "hits": 66,
     "misses": 21,
-    "open_calls": 42,
+    "open_calls": 44,
     "win_rate_pct": 75.9,
     "avg_net_roi_pct": 80.1
   }
