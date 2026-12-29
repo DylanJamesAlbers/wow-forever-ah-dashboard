@@ -153,6 +153,13 @@
   "vendor_sell": null,
   "source": "forever_ah"
  },
+ "868": {
+  "name": "Ardent Custodian",
+  "category": "other",
+  "quality": "EPIC",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "890": {
   "name": "Twisted Chanter's Staff",
   "category": "other",
@@ -2531,7 +2538,7 @@
   "category": "other",
   "quality": "COMMON",
   "vendor_sell": null,
-  "source": "forever_ah_craft"
+  "source": "forever_ah"
  },
  "4393": {
   "name": "Craftsman's Monocle",
@@ -2679,6 +2686,13 @@
   "quality": null,
   "vendor_sell": null,
   "source": "forever_ah_reagent"
+ },
+ "4481": {
+  "name": "Cresting Charm",
+  "category": "consumables",
+  "quality": "COMMON",
+  "vendor_sell": 176,
+  "source": "forever_ah"
  },
  "4536": {
   "name": "Shiny Red Apple",
@@ -4687,7 +4701,7 @@
   "category": "metals",
   "quality": "UNCOMMON",
   "vendor_sell": 6763,
-  "source": "forever_ah"
+  "source": "forever_ah_craft"
  },
  "7938": {
   "name": "Truesilver Gauntlets",
@@ -4758,6 +4772,13 @@
   "quality": "UNCOMMON",
   "vendor_sell": 250,
   "source": "forever_ah_craft"
+ },
+ "7969": {
+  "name": "Mithril Spurs",
+  "category": "metals",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
  },
  "7971": {
   "name": "Black Pearl",
@@ -4868,7 +4889,7 @@
   "name": "Scorpid Scale",
   "category": "cloth_leather",
   "quality": "COMMON",
-  "vendor_sell": null,
+  "vendor_sell": 250,
   "source": "forever_ah"
  },
  "8165": {
@@ -5316,7 +5337,7 @@
   "name": "Magic Resistance Potion",
   "category": "consumables",
   "quality": "COMMON",
-  "vendor_sell": null,
+  "vendor_sell": 20,
   "source": "forever_ah_craft"
  },
  "9060": {
@@ -5402,6 +5423,13 @@
   "quality": "COMMON",
   "vendor_sell": 700,
   "source": "forever_ah_craft"
+ },
+ "9252": {
+  "name": "Lower Map Fragment",
+  "category": "other",
+  "quality": "COMMON",
+  "vendor_sell": 62,
+  "source": "forever_ah"
  },
  "9254": {
   "name": "Cuergo's Treasure Map",
@@ -5573,7 +5601,7 @@
  },
  "9756": {
   "name": "Gypsy Trousers",
-  "category": "other",
+  "category": "cloth_leather",
   "quality": "UNCOMMON",
   "vendor_sell": 294,
   "source": "forever_ah"
@@ -7937,6 +7965,13 @@
   "vendor_sell": null,
   "source": "forever_ah"
  },
+ "13013": {
+  "name": "Elder Wizard's Mantle",
+  "category": "other",
+  "quality": "RARE",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "13014": {
   "name": "Axe of Rin'ji",
   "category": "other",
@@ -7974,6 +8009,13 @@
  },
  "13024": {
   "name": "Beazel's Basher",
+  "category": "other",
+  "quality": "RARE",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "13029": {
+  "name": "Umbral Crystal",
   "category": "other",
   "quality": "RARE",
   "vendor_sell": null,
@@ -8086,6 +8128,20 @@
  },
  "13073": {
   "name": "Mugthol's Helm",
+  "category": "other",
+  "quality": "RARE",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "13074": {
+  "name": "Golem Shard Leggings",
+  "category": "other",
+  "quality": "RARE",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "13081": {
+  "name": "Skullance Shield",
   "category": "other",
   "quality": "RARE",
   "vendor_sell": null,
@@ -8987,6 +9043,13 @@
   "vendor_sell": null,
   "source": "forever_ah"
  },
+ "14507": {
+  "name": "Pattern: Mooncloth Shoulders",
+  "category": "recipes",
+  "quality": "RARE",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "14508": {
   "name": "Pattern: Felcloth Shoulders",
   "category": "recipes",
@@ -9185,6 +9248,13 @@
  },
  "14944": {
   "name": "Warbringer's Crown",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "14946": {
+  "name": "Warbringer's Spaulders",
   "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": null,
@@ -9932,6 +10002,13 @@
   "vendor_sell": null,
   "source": "forever_ah"
  },
+ "15758": {
+  "name": "Pattern: Devilsaur Gauntlets",
+  "category": "recipes",
+  "quality": "COMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "15763": {
   "name": "Pattern: Blue Dragonscale Shoulders",
   "category": "recipes",
@@ -9992,8 +10069,8 @@
   "name": "Arcanite Skeleton Key",
   "category": "metals",
   "quality": "UNCOMMON",
-  "vendor_sell": null,
-  "source": "forever_ah_craft"
+  "vendor_sell": 625,
+  "source": "forever_ah"
  },
  "15992": {
   "name": "Dense Blasting Powder",
@@ -11101,6 +11178,13 @@
   "vendor_sell": 12500,
   "source": "bnet_forever"
  },
+ "19260": {
+  "name": "Three of Warlords",
+  "category": "other",
+  "quality": "RARE",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "19261": {
   "name": "Four of Warlords",
   "category": "other",
@@ -11621,7 +11705,7 @@
  },
  "248684": {
   "name": "Waylaid Crate: Apprentice Textiles",
-  "category": "consumables",
+  "category": "other",
   "quality": "COMMON",
   "vendor_sell": 0,
   "source": "forever_ah"
@@ -11650,9 +11734,9 @@
  "248688": {
   "name": "Waylaid Crate: Journeyman Textiles",
   "category": "consumables",
-  "quality": "Common",
+  "quality": "COMMON",
   "vendor_sell": 0,
-  "source": "bnet_forever"
+  "source": "forever_ah"
  },
  "248689": {
   "name": "Waylaid Crate: Journeyman Curiosities",
@@ -11931,7 +12015,7 @@
   "name": "Bauxite",
   "category": "metals",
   "quality": "UNCOMMON",
-  "vendor_sell": null,
+  "vendor_sell": 250,
   "source": "forever_ah"
  },
  "249426": {
@@ -14268,9 +14352,9 @@
  "273050": {
   "name": "Blackmaw Pouch",
   "category": "other",
-  "quality": "Common",
+  "quality": "COMMON",
   "vendor_sell": 200,
-  "source": "bnet_forever"
+  "source": "forever_ah"
  },
  "273086": {
   "name": "Blueprint: Anvil",
@@ -14947,9 +15031,9 @@
  "277486": {
   "name": "Scroll of Imbue Striking",
   "category": "consumables",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 75,
-  "source": "bnet_forever"
+  "source": "forever_ah"
  },
  "277492": {
   "name": "Scroll of Khadgar's Unlocking",
