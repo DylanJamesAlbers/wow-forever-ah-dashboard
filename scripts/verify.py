@@ -28,6 +28,7 @@ BACKTEST = DATA_DIR / "backtest.json"
 FULL_AH_HIST = DATA_DIR / "full_ah_history.json.gz"
 HEATMAP = DATA_DIR / "hourly_heatmap.json"
 INDEX = ROOT / "index.html"
+ASK_AI = ROOT / "ask_ai.js"
 
 CHART_JS = "https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"
 REQUIRED_HTML = [
@@ -56,6 +57,8 @@ REQUIRED_HTML = [
 WORKFLOW_TEMPLATE = ROOT / "docs" / "update-ah.workflow.yml"
 FORBIDDEN = ["SavedVariables", "WTF\\Account", "Account\\", "Authorization: Bearer", "BNET_CLIENT_SECRET="]
 SECRET_REGEXES = [re.compile(r"AIza[0-9A-Za-z_\-]{25,}")]
+ASK_AI_KEY_NOTE = "Your key is stored only in this browser (localStorage) and is sent only to Google's Gemini API."
+ASK_AI_HOSTS = ("https://generativelanguage.googleapis.com/", "https://aistudio.google.com/")
 MIN_HTML_BYTES = 12 * 1024
 MAX_HTML_GZ_BYTES = 120_000  # transfer budget of the built page: gzip.compress(level 9) must stay below this
 MAX_HISTORY_GZ_BYTES = 3 * 1024 * 1024
@@ -240,6 +243,28 @@ def html_budget_problems(body: bytes, limit: int = MAX_HTML_GZ_BYTES) -> list[st
     """[] when the built index.html compresses below the gzip budget, else one problem line."""
     n = html_gzip_bytes(body)
     return [] if n < limit else [f"index.html is {n:,} bytes gzip -9 (budget < {limit:,}); compact the page payload/markup"]
+
+
+def ask_ai_problems(page: str, js: str | None) -> list[tuple[str, str]]:
+    """Ask AI panel checks as (label, problem or "") pairs: shell markup in the page, the lazy ask_ai.js present and
+    referenced with its content-hash version, a password-type key input, the localStorage-only note, and only Google
+    Gemini / AI Studio URLs in the script."""
+    import hashlib
+    out = []
+    out.append(("index.html has the Ask AI panel shell (id=\"ask-ai\" + button)",
+                "" if 'id="ask-ai"' in page and 'id="ask-ai-btn"' in page else "Ask AI markup missing"))
+    m = re.search(r'id="ask-ai-btn" data-src="ask_ai\.js\?v=([0-9a-f]{10})"', page)
+    want = hashlib.sha256(js.encode("utf-8")).hexdigest()[:10] if js is not None else None
+    out.append(("ask_ai.js exists and index.html references it with its current version",
+                "ask_ai.js missing" if js is None else "ask_ai.js not referenced" if not m
+                else f"stale ask_ai.js version {m.group(1)} (file is {want}; rebuild index.html)" if m.group(1) != want else ""))
+    js = js or ""
+    out.append(("Ask AI key input is type=password",
+                "" if re.search(r'<input id="ai-key" type="password"', js) else "key input is not type=password"))
+    out.append(("Ask AI shows the localStorage-only key note", "" if ASK_AI_KEY_NOTE in js else "key storage note missing"))
+    bad = sorted({u for u in re.findall(r"https?://[^\s\"'<>)]+", js) if not u.startswith(ASK_AI_HOSTS)})
+    out.append(("ask_ai.js talks only to Google's Gemini API", f"other URLs: {bad[:3]}" if bad else ""))
+    return out
 
 
 def verify_bnet_fixture() -> None:
@@ -433,6 +458,8 @@ def main() -> int:
             else "Forever AH 240-item scan (Battle.net Full-AH ready)"
         )
         check(expected_badge in text, f"index.html displays mode badge {expected_badge!r}")
+        for label, prob in ask_ai_problems(text, ASK_AI.read_text(encoding="utf-8") if ASK_AI.exists() else None):
+            check(not prob, label + (f" ({prob})" if prob else ""))
     else:
         errors.append("index.html missing")
 
@@ -450,7 +477,7 @@ def main() -> int:
         check(all(isinstance(r.get("ct_hour"), int) and isinstance(r.get("ct_wd"), int) for r in runs), f"full_ah_history per-run snapshots carry CT hour/weekday ({len(runs)} runs)")
 
     # 6. Privacy & secret check
-    for path in (LATEST, ANALYSIS, SCORECARD, INDEX, HEATMAP):
+    for path in (LATEST, ANALYSIS, SCORECARD, INDEX, HEATMAP, ASK_AI):
         if path.exists():
             body = path.read_text(encoding="utf-8", errors="replace")
             hits = [f for f in FORBIDDEN if f in body]

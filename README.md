@@ -430,6 +430,26 @@ dialog's *Open GitHub Actions* link and click *Run workflow*.
 The header also shows the last scan time (CT), fetch duration, the last Actions run duration, and a freshness pill
 (Fresh < 8h, Aging < 16h, Stale after that).
 
+### Ask AI (chat about the dashboard data)
+
+The **✦ Ask AI** button (bottom right) opens a chat panel for questions like "What are the 3 safest flips for 250g
+tonight?" or "Is Snickerfang Jowl a trap?"; the item drawer has **✦ Ask about this item**. To use it, create a free
+Gemini API key at [aistudio.google.com](https://aistudio.google.com/apikey) and paste it into the panel's ⚙ settings.
+The key is stored only in this browser (`localStorage`, `fahd_gemini_key`) and is sent only to Google's Gemini API, in
+the `x-goog-api-key` header. Clear removes it.
+
+Each question goes straight from the browser to
+`generativelanguage.googleapis.com/v1beta/models/<model>:generateContent` with a compact JSON snapshot of the page
+(at most 60,000 characters; the trap audit lists are trimmed first, then movers): snapshot time and bankroll, the
+headline flips with their data-gate evidence, overnight picks and allocation, Trap Shield blocks/warnings, the Gemini
+audit's rejected traps, the cooldown side note, both watchlists, market movers, and, for up to 5 items the question
+names (partial names work), their quant stats and observed price history. The model defaults to `gemini-4-helium`
+(the workflow's first choice); if it is unavailable (404, or a 400 naming the model), the next one or two in the list
+are tried and the answer says which model replied. Answers are rendered as escaped, minimal markdown; the chat lives
+in this tab's `sessionStorage`. The code is the plain, unminified `ask_ai.js` at the repo root, loaded only on first
+use (the build references it with a content-hash `?v=` and never writes it). Advice only: you make every buy, bid
+and post yourself.
+
 ## Privacy
 
 The pipeline reads only public auction-house data. It never reads SavedVariables, account folders or character

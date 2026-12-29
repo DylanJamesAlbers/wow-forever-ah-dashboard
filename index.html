@@ -385,7 +385,8 @@ h1{font-size:18px}
 input[type=search]{max-width:none}
 }
 @media (max-width:400px){.kpis{grid-template-columns:1fr}}
-@media print{.scan-actions,.scan-status{display:none}body{background:#fff;color:#000}.card,.kpi,.action,.trap{break-inside:avoid}}</style>
+.ai-fab{position:fixed;right:16px;bottom:16px;z-index:30;box-shadow:0 6px 24px rgba(0,0,0,.5)}.ai-fab[hidden]{display:none}
+@media print{.scan-actions,.scan-status,.ai-fab{display:none}body{background:#fff;color:#000}.card,.kpi,.action,.trap{break-inside:avoid}}</style>
 </head>
 <body>
 <div class="wrap">
@@ -1243,6 +1244,8 @@ input[type=search]{max-width:none}
   </div>
   <div id="dr-body"></div>
 </aside>
+<button type="button" class="btn primary ai-fab" id="ask-ai-btn" data-src="ask_ai.js?v=1078eb23f5" aria-controls="ask-ai" aria-expanded="false">✦ Ask AI</button>
+<aside class="ai-panel" id="ask-ai" aria-label="Ask AI" hidden></aside>
 <script>(function(){
 "use strict";
 const REPO="DylanJamesAlbers/wow-forever-ah-dashboard",WF="update-ah.yml";
@@ -2591,6 +2594,7 @@ const rowStar=document.querySelector('.wl-star[data-iid="'+String(id).replace(/\
 const title=(mine&&mine.name)||(rowStar&&rowStar.dataset.name)||document.getElementById("dr-title").textContent;
 document.getElementById("dr-body").innerHTML=
 '<div class="dr-tools">'+starBtn(id,title,true)+'<button type="button" class="btn small-btn" id="dr-logflip">✎ Log this flip</button>'+
+'<button type="button" class="btn small-btn" id="dr-ask">✦ Ask about this item</button>'+
 (mine&&mine.max?'<span class="small muted">your max buy '+gold(mine.max)+"</span>":"")+"</div>"+
 '<h3 class="dr-h">Price history (observed)</h3>'+chartHTML+
 (nObs?'<details class="table-view"><summary>View data table</summary><div class="tbl-wrap">'+dataTableHTML(s)+"</div></details>":"")+
@@ -2632,6 +2636,8 @@ wrap.addEventListener("blur",hide);
 fillHeat(id,P.hm===undefined&&P.hmsrc?"loading":"");
 const lf=document.getElementById("dr-logflip");
 if(lf)lf.addEventListener("click",()=>logFlipFromDrawer(id,title));
+const ak=document.getElementById("dr-ask");
+if(ak)ak.addEventListener("click",()=>{closeDrawer();askAI({q:"Is "+cleanName(title)+" a trap? Should I flip it?",item:{id:id,name:cleanName(title)}});});
 drawerW=drawer.clientWidth;
 if(drawer.hidden){
 drawerReturn=document.activeElement;
@@ -3113,7 +3119,15 @@ window.addEventListener("storage",e=>{
 if(e.key===WL_KEY){const r=loadUserData(WL_KEY,normWl,"watchlist");wl=r.data;renderWl();syncStars(null);}
 if(e.key===FL_KEY){const r=loadUserData(FL_KEY,normFlips,"flip log");fl=r.data;renderFlips();}
 });
-window.__fahd={P:P,unpack:unpack,cmpVals:cmpVals,cellKey:cellKey,overBudget:c=>overBudget(c),setBudget:setBudget,
+const aiBtn=document.getElementById("ask-ai-btn");
+let aiLoad=null;
+function askAI(o){
+if(!aiBtn)return;
+if(!aiLoad)aiLoad=new Promise((ok,no)=>{const s=document.createElement("script");s.src=aiBtn.dataset.src;s.onload=ok;s.onerror=no;document.head.appendChild(s);});
+aiLoad.then(()=>window.__askAI.open(o),()=>{aiLoad=null;aiBtn.textContent="✦ Ask AI (load failed, retry)";});
+}
+if(aiBtn)aiBtn.addEventListener("click",()=>askAI());
+window.__fahd={P:P,unpack:unpack,bank:()=>budgetG,cur:()=>drawerCur,loadHist:loadHist,askAI:askAI,cmpVals:cmpVals,cellKey:cellKey,overBudget:c=>overBudget(c),setBudget:setBudget,
 debounce:debounce,openDrawer:openDrawer,closeDrawer:closeDrawer,drawerRow:drawerRow,drawerSeries:drawerSeries,quantRec:quantRec,sizeFor:sizeFor,
 w6:{parseCopper:parseCopper,copperInput:copperInput,aucGold:aucGold,aucTerm:aucTerm,aucList:aucList,cut5:cut5,
 flipCalc:flipCalc,flipStats:flipStats,normFlipsStrict:normFlipsStrict,normWl:normWl,importFlips:importFlips,

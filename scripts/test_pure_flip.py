@@ -852,17 +852,71 @@ class TestLiveBriefFollowups(unittest.TestCase):
         self.assertEqual(calls["Essence of Air"]["action"], "Buy <=0.39g.")
         self.assertEqual(json.dumps(pf.apply(copy.deepcopy(out), d), sort_keys=True), json.dumps(out, sort_keys=True))
 
-    def test_real_live_brief_has_no_cooldown_comparison_or_stale_bucket(self):
-        d, a, _sc, _h = real_pipeline()
-        raw_a = _REAL["raw"][1]
-        self.assertTrue(any("Arcanite wins on net margin" in w for w in raw_a["watchouts"]))  # the leak this guards against
-        self.assertFalse(any("Arcanite wins" in w or "Legionite" in w for w in a["watchouts"]), a["watchouts"])
-        self.assertTrue(any(w.startswith("Mooncloth (88% wall)") for w in a["watchouts"]))  # plain flip warning kept
-        cp = a["capital_plan"]
+    def test_leaky_live_brief_has_no_cooldown_comparison_or_stale_bucket(self):
+        # the leaky parts of the 2026-12-28 17:44 live brief, verbatim (fixture: the live data has moved on since)
+        a = brief()
+        a["watchouts"] = [
+            "Trap Shield hard-blocked 103 of 225 items; never chase inflated-anchor BoEs or Waylaid Crate: Earthly Expert Herbs.",
+            "Transmute: Arcanite and Legionite share ONE 47h CD; Arcanite wins on net margin (8.08g vs 7.45g) and velocity (1077 vs 177 sold/d).",
+            "Do NOT level Tailoring to 250 for Mooncloth—it unlocks at 230 in Forever and is already available at 240.",
+            "Mooncloth (88% wall) and Flask of Distilled Wisdom (76% wall) are not flip candidates; only craft Mooncloth via CD."]
+        a["capital_plan"] = {"starting_capital": "250g", "reserve_gold": "120g", "allocations": [
+            {"bucket": "Cooldowns (Mooncloth + Arcanite)", "amount_gold": "20g", "play": "2x Felcloth + 1x Arcane Crystal + 1x Thorium Bar",
+             "expected_return": "+40.70g net per cycle", "risk": "low"},
+            {"bucket": "Overnight Buy-Before-Bed", "amount_gold": "72g", "play": "Clean Trap-Shield crates, scales, dynamite + sized-down warns",
+             "expected_return": "+11.55g est net", "risk": "medium"},
+            {"bucket": "Liquid Flips", "amount_gold": "38g", "play": "Jacinth Circle, Amber Hoop, Savannah Ring (thin-supply resets)",
+             "expected_return": "+12-20g est net", "risk": "medium"}],
+            "tier_250g": "Prioritize CDs (100% win) + <=75g overnight + <=40g flips; hold 120g+ cash reserve.",
+            "tier_500g": "Scale overnight to 150g across 6-8 clean items; add Flask of Natural Precision crafts.",
+            "tier_1000g": "Run max CDs on schedule, expand liquid flips to 200g, diversify into higher-ticket reagents.",
+            "scale_up_rule": "Only raise per-item cap above 55g after 3 consecutive graded overnight hits."}
+        a["cycle_timing_playbook"] = [
+            {"window": "10 PM-2 AM CT (Tonight)", "phase": "buy", "targets": "Waylaid Crate: Expert Parts, Black Dragonscale, Ez-Thro Dynamite II",
+             "rationale": "Capture late-night dip listings ahead of Tue 9 AM CT reset."},
+            {"window": "Wed-Fri Off-Peak (2 AM-12 PM CT)", "phase": "buy", "targets": "Arcane Crystal, Dreamfoil, Felcloth",
+             "rationale": "Mid-week restock dips after raid nights; best entry for CDs."},
+            {"window": "On Cooldown (95h / 47h)", "phase": "cooldown", "targets": "Mooncloth (95h), Transmute: Arcanite (47h)",
+             "rationale": "Guaranteed 32.62g + 8.08g net after 5% AH cut with 100% track record."}]
+        # Ez-Thro Dynamite II at the brief's 0.01g prices fails the 10% ROI gate (see rounding_latest)
+        a["overnight_buy_before_bed"].append({"item_name": "Ez-Thro Dynamite II", "item_id": 18588, "buy_max_g": 0.15,
+                                              "relist_target_g": 0.17, "suggested_qty": 110})
+        d = rounding_latest()
+        pf.finalize(d)
+        self.assertTrue(any(pf.compares_cooldowns(w) for w in a["watchouts"]))  # the leak this guards against
+        out = pf.apply(copy.deepcopy(a), d)
+        self.assertEqual(out["watchouts"], [a["watchouts"][0], "Mooncloth (88% wall) and Flask of Distilled Wisdom (76% wall) are not flip candidates."])
+        cp = out["capital_plan"]
+        self.assertEqual([x["bucket"] for x in cp["allocations"]], ["Overnight Buy-Before-Bed", "Liquid Flips"])  # cooldown bucket gone
         self.assertFalse(any("Clean Trap-Shield" in x["play"] or x["expected_return"] == "+11.55g est net" for x in cp["allocations"]))
+        self.assertEqual({x["expected_return"] for x in cp["allocations"]}, {"see the picks"})
         self.assertNotIn("craft", cp["tier_500g"].lower())
-        for t in a["cycle_timing_playbook"]:
-            self.assertNotIn("Ez-Thro Dynamite II", t["targets"] if t["phase"] == "buy" else "")
+        self.assertFalse(any(pf.mentions_cooldown(cp[k]) for k in ("tier_250g", "tier_500g", "tier_1000g")))
+        pb = out["cycle_timing_playbook"]
+        self.assertEqual([t["targets"] for t in pb], ["Waylaid Crate: Expert Parts, Black Dragonscale", "Dreamfoil"])
+        self.assertFalse(any(pf.mentions_cooldown(t["rationale"]) for t in pb))
+        self.assertEqual(json.dumps(pf.apply(copy.deepcopy(out), d), sort_keys=True), json.dumps(out, sort_keys=True))
+
+    def test_real_live_brief_has_no_cooldown_comparison_or_stale_bucket(self):
+        # data-independent invariants of whatever brief is in data/ after the build's pipeline
+        d, a, _sc, _h = real_pipeline()
+        mv = a.get("market_verdict") or {}
+        texts = list(a.get("watchouts") or []) + [mv.get("headline"), mv.get("summary")]
+        self.assertFalse([t for t in texts if pf.mentions_cooldown(t)])
+        cp = a.get("capital_plan") or {}
+        for x in cp.get("allocations") or []:
+            self.assertFalse(pf.mentions_cooldown(x.get("bucket")) or pf.mentions_cooldown(x.get("play")), x)
+            if "paper_play" in x:  # a rewritten bucket never keeps the brief's stale expected return
+                self.assertIn(x["expected_return"], ("see the picks", "0g"), x)
+        self.assertFalse([k for k in ("tier_250g", "tier_500g", "tier_1000g", "scale_up_rule") if pf._tier_drop(cp.get(k))])
+        alive = {pf._norm(x.get("item_name") or x.get("item")) for k in ("top_actions", "flip_candidates", "overnight_buy_before_bed")
+                 for x in a.get(k) or []}
+        gated = {pf._norm(x["i"]) for x in a["pure_flip"]["items"] if x["r"] in pf.GATE_ORDER} - alive
+        for t in a.get("cycle_timing_playbook") or []:
+            self.assertNotEqual(str(t.get("phase")).lower(), "cooldown")
+            if str(t.get("phase")).lower() == "buy":
+                self.assertFalse({pf._norm(p) for p in pf._LIST_RE.split(t["targets"]) if p} & gated, t)
+        self.assertEqual(json.dumps(pf.apply(copy.deepcopy(a), d), sort_keys=True), json.dumps(a, sort_keys=True))
 
 
 if __name__ == "__main__":

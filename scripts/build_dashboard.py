@@ -12,6 +12,7 @@ Pure Python 3.12 standard library.
 
 from __future__ import annotations
 
+import hashlib
 import html
 import itertools
 import json
@@ -49,6 +50,7 @@ BACKTEST_PATH = ROOT / "data" / "backtest.json"
 DRAWER_HISTORY_NAME = "drawer_history.json"
 # Wave 6: CT weekday x hour aggregates written by fetch_ah_data (lazily loaded on the first drawer open)
 HEATMAP_PATH = ROOT / "data" / "hourly_heatmap.json"
+ASK_AI_PATH = ROOT / "ask_ai.js"  # hand-written Ask AI panel, lazy-loaded by the page; read (hashed) here, never written
 
 SERIES = ["#3987e5", "#d95926", "#199e70", "#c98500", "#d55181", "#008300"]
 
@@ -1942,6 +1944,21 @@ def render_movers() -> str:
 </section>"""
 
 
+def ask_ai_src() -> str:
+    """Relative URL of the lazy Ask AI script with a content-hash cache buster (changes only when ask_ai.js does)."""
+    try:
+        v = hashlib.sha256(ASK_AI_PATH.read_bytes()).hexdigest()[:10]
+    except OSError:
+        v = "missing"
+    return f"{ASK_AI_PATH.name}?v={v}"
+
+
+def render_ask_ai() -> str:
+    """Ask AI shell: a floating button and an empty panel; ask_ai.js (loaded on the first click) fills the panel."""
+    return (f'<button type="button" class="btn primary ai-fab" id="ask-ai-btn" data-src="{esc(ask_ai_src())}" aria-controls="ask-ai" '
+            'aria-expanded="false">✦ Ask AI</button>\n<aside class="ai-panel" id="ask-ai" aria-label="Ask AI" hidden></aside>')
+
+
 def render_footer() -> str:
     return """
 <footer>
@@ -2892,7 +2909,8 @@ dialog.modal::backdrop{background:rgba(0,0,0,.65)}
   input[type=search]{max-width:none}
 }
 @media (max-width:400px){.kpis{grid-template-columns:1fr}}
-@media print{.scan-actions,.scan-status{display:none}body{background:#fff;color:#000}.card,.kpi,.action,.trap{break-inside:avoid}}
+.ai-fab{position:fixed;right:16px;bottom:16px;z-index:30;box-shadow:0 6px 24px rgba(0,0,0,.5)}.ai-fab[hidden]{display:none}
+@media print{.scan-actions,.scan-status,.ai-fab{display:none}body{background:#fff;color:#000}.card,.kpi,.action,.trap{break-inside:avoid}}
 """
 
 JS = r"""
@@ -3941,6 +3959,7 @@ JS = r"""
     const title = (mine && mine.name) || (rowStar && rowStar.dataset.name) || document.getElementById("dr-title").textContent;
     document.getElementById("dr-body").innerHTML =
       '<div class="dr-tools">' + starBtn(id, title, true) + '<button type="button" class="btn small-btn" id="dr-logflip">✎ Log this flip</button>' +
+      '<button type="button" class="btn small-btn" id="dr-ask">✦ Ask about this item</button>' +
       (mine && mine.max ? '<span class="small muted">your max buy ' + gold(mine.max) + "</span>" : "") + "</div>" +
       '<h3 class="dr-h">Price history (observed)</h3>' + chartHTML +
       (nObs ? '<details class="table-view"><summary>View data table</summary><div class="tbl-wrap">' + dataTableHTML(s) + "</div></details>" : "") +
@@ -3982,6 +4001,8 @@ JS = r"""
     fillHeat(id, P.hm === undefined && P.hmsrc ? "loading" : "");
     const lf = document.getElementById("dr-logflip");
     if (lf) lf.addEventListener("click", () => logFlipFromDrawer(id, title));
+    const ak = document.getElementById("dr-ask");
+    if (ak) ak.addEventListener("click", () => { closeDrawer(); askAI({q: "Is " + cleanName(title) + " a trap? Should I flip it?", item: {id: id, name: cleanName(title)}}); });
     drawerW = drawer.clientWidth;
     if (drawer.hidden) {
       drawerReturn = document.activeElement;
@@ -4473,7 +4494,16 @@ JS = r"""
     if (e.key === WL_KEY) { const r = loadUserData(WL_KEY, normWl, "watchlist"); wl = r.data; renderWl(); syncStars(null); }
     if (e.key === FL_KEY) { const r = loadUserData(FL_KEY, normFlips, "flip log"); fl = r.data; renderFlips(); }
   });
-  window.__fahd = {P: P, unpack: unpack, cmpVals: cmpVals, cellKey: cellKey, overBudget: c => overBudget(c), setBudget: setBudget,
+  /* Ask AI: ask_ai.js (Gemini chat with your own key, kept in this browser) is fetched on first use */
+  const aiBtn = document.getElementById("ask-ai-btn");
+  let aiLoad = null;
+  function askAI(o){
+    if (!aiBtn) return;
+    if (!aiLoad) aiLoad = new Promise((ok, no) => { const s = document.createElement("script"); s.src = aiBtn.dataset.src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+    aiLoad.then(() => window.__askAI.open(o), () => { aiLoad = null; aiBtn.textContent = "✦ Ask AI (load failed, retry)"; });
+  }
+  if (aiBtn) aiBtn.addEventListener("click", () => askAI());
+  window.__fahd = {P: P, unpack: unpack, bank: () => budgetG, cur: () => drawerCur, loadHist: loadHist, askAI: askAI, cmpVals: cmpVals, cellKey: cellKey, overBudget: c => overBudget(c), setBudget: setBudget,
                    debounce: debounce, openDrawer: openDrawer, closeDrawer: closeDrawer, drawerRow: drawerRow, drawerSeries: drawerSeries, quantRec: quantRec, sizeFor: sizeFor,
                    w6: {parseCopper: parseCopper, copperInput: copperInput, aucGold: aucGold, aucTerm: aucTerm, aucList: aucList, cut5: cut5,
                         flipCalc: flipCalc, flipStats: flipStats, normFlipsStrict: normFlipsStrict, normWl: normWl, importFlips: importFlips,
@@ -5052,6 +5082,7 @@ def build_page(d: dict, a: dict, sc: dict, history: dict | None = None, bt: dict
 </div>
 {render_scan_settings()}
 {render_drawer()}
+{render_ask_ai()}
 <script>{SCAN_JS_MIN}</script>
 <script>{JS_MIN}</script>
 </body>
