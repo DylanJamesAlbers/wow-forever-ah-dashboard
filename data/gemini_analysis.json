@@ -6,7 +6,7 @@
   "two_pass_completed": false,
   "analysis_mode": "single_pass_audit",
   "candidates_screened": 14,
-  "traps_rejected": 6,
+  "traps_rejected": 7,
   "overnight_source": "gemini",
   "generated_at_utc": "2026-12-29T08:16:29Z",
   "generated_at_ct": "2026-12-29 02:16 CST",
@@ -14,52 +14,92 @@
     "headline": "Late-night reset dips offer high-velocity flips on Waylaid Crates and rings",
     "summary": "At 00:16 CST Tuesday reset is ~9h away. Focus 250g bankroll on liquid pure flips (conf 56-77) while avoiding blocked buyout walls and BoEs.",
     "sentiment": "cautious",
-    "top_play_now": "Flip Plated Armorfish: 6.84g net (580u, +40% ROI)",
-    "paper_top_play_now": "Waylaid Crate: Expert Parts buy<=0.25g -> sell 0.38g (conf 77, +46% ROI, 1072 sold/d)",
+    "top_play_now": "Flip Waylaid Crate: Apprentice Herbs: 1.26g net (40u, +17% ROI)",
+    "paper_top_play_now": "Flip Plated Armorfish: 6.84g net (580u, +40% ROI)",
     "ev": {
-      "n": 26,
+      "n": 27,
       "d": 8,
-      "spd": 2320.8,
-      "med": 899,
+      "spd": 919.0,
+      "med": 3216,
       "mw": 7,
       "mn": 7
     }
   },
   "top_actions": [
     {
-      "title": "Flip Plated Armorfish",
-      "item_name": "Plated Armorfish",
+      "title": "Flip Waylaid Crate: Apprentice Herbs",
+      "item_name": "Waylaid Crate: Apprentice Herbs",
       "category": "flip",
-      "max_buy": "0.03g",
-      "target_sell": "0.04g",
-      "expected_profit": "6.84g net (580u, +40% ROI)",
-      "batch_size": "580 units",
+      "max_buy": "0.19g",
+      "target_sell": "0.23g",
+      "expected_profit": "1.26g net (40u, +17% ROI)",
+      "batch_size": "40 units",
       "buy_window": "10 PM–2 AM CT",
       "sell_window": "Tue 9:00 AM–12:00 PM CT reset",
       "hold_time": "12h",
-      "confidence": "medium",
-      "roi_note": "Deterministic data-gated flip: n26 · 8d · 2,321 sold/d · ≤ 7d med 0.09g (n7).",
+      "confidence": "high",
+      "roi_note": "Deterministic data-gated flip: n27 · 8d · 919 sold/d · ≤ 7d med 0.32g (n7).",
       "ev": {
-        "n": 26,
+        "n": 27,
         "d": 8,
-        "spd": 2320.8,
-        "med": 899,
+        "spd": 919.0,
+        "med": 3216,
         "mw": 7,
         "mn": 7
       },
       "src": "rule",
-      "buy_target": "0.03g",
-      "sell_target": "0.04g",
+      "buy_target": "0.19g",
+      "sell_target": "0.23g",
       "posting_window": "Tue 9:00 AM–12:00 PM CT reset",
-      "item_id": 286152,
+      "item_id": 248682,
       "sizing": {
-        "qty": 580,
-        "unit_c": 294,
-        "max_g": 17.05,
-        "pct": 6.8,
+        "qty": 40,
+        "unit_c": 1855,
+        "max_g": 7.42,
+        "pct": 3.0,
         "cap_pct": 22.0,
-        "depth": 910,
-        "liq": 580,
+        "depth": 40,
+        "liq": 229,
+        "cap": null,
+        "lot": null,
+        "bind": "depth",
+        "bankroll_g": 250.0
+      }
+    },
+    {
+      "title": "Flip Red Winter Clothes",
+      "item_name": "Red Winter Clothes",
+      "category": "flip",
+      "max_buy": "1.40g",
+      "target_sell": "1.77g",
+      "expected_profit": "7.66g net (33u, +17% ROI)",
+      "batch_size": "33 units",
+      "buy_window": "10 PM–2 AM CT",
+      "sell_window": "Tue 9:00 AM–12:00 PM CT reset",
+      "hold_time": "12h",
+      "confidence": "medium",
+      "roi_note": "Deterministic data-gated flip: n22 · 8d · 134 sold/d · ≤ 7d med 2.00g (n7).",
+      "ev": {
+        "n": 22,
+        "d": 8,
+        "spd": 133.9,
+        "med": 19979,
+        "mw": 7,
+        "mn": 7
+      },
+      "src": "rule",
+      "buy_target": "1.40g",
+      "sell_target": "1.77g",
+      "posting_window": "Tue 9:00 AM–12:00 PM CT reset",
+      "item_id": 34085,
+      "sizing": {
+        "qty": 33,
+        "unit_c": 14000,
+        "max_g": 46.2,
+        "pct": 18.5,
+        "cap_pct": 22.0,
+        "depth": 50,
+        "liq": 33,
         "cap": null,
         "lot": null,
         "bind": "liquidity",
@@ -67,118 +107,38 @@
       }
     },
     {
-      "title": "Flip Waylaid Crate: Earthly Expert Herbs",
-      "item_name": "Waylaid Crate: Earthly Expert Herbs",
+      "title": "Flip Adventurer's Cape",
+      "item_name": "Adventurer's Cape",
       "category": "flip",
-      "max_buy": "0.35g",
-      "target_sell": "0.43g",
-      "expected_profit": "3.64g net (70u, +15% ROI)",
-      "batch_size": "70 units",
+      "max_buy": "1.60g",
+      "target_sell": "2.04g",
+      "expected_profit": "1.80g net (9u, +12% ROI)",
+      "batch_size": "9 units",
       "buy_window": "10 PM–2 AM CT",
       "sell_window": "Tue 9:00 AM–12:00 PM CT reset",
       "hold_time": "12h",
       "confidence": "medium",
-      "roi_note": "Deterministic data-gated flip: n26 · 8d · 1,159 sold/d · ≤ 7d med 1.00g (n7).",
+      "roi_note": "Deterministic data-gated flip: n27 · 8d · 95 sold/d · ≤ 7d med 4.56g (n7).",
       "ev": {
-        "n": 26,
+        "n": 27,
         "d": 8,
-        "spd": 1158.7,
-        "med": 9995,
+        "spd": 95.0,
+        "med": 45598,
         "mw": 7,
         "mn": 7
       },
       "src": "rule",
-      "buy_target": "0.35g",
-      "sell_target": "0.43g",
+      "buy_target": "1.60g",
+      "sell_target": "2.04g",
       "posting_window": "Tue 9:00 AM–12:00 PM CT reset",
-      "item_id": 248690,
+      "item_id": 10258,
       "sizing": {
-        "qty": 70,
-        "unit_c": 3500,
-        "max_g": 24.5,
-        "pct": 9.8,
+        "qty": 9,
+        "unit_c": 16000,
+        "max_g": 14.4,
+        "pct": 5.8,
         "cap_pct": 22.0,
-        "depth": 70,
-        "liq": 289,
-        "cap": null,
-        "lot": null,
-        "bind": "depth",
-        "bankroll_g": 250.0
-      }
-    },
-    {
-      "title": "Flip Waylaid Crate: Apprentice Textiles",
-      "item_name": "Waylaid Crate: Apprentice Textiles",
-      "category": "flip",
-      "max_buy": "0.12g",
-      "target_sell": "0.15g",
-      "expected_profit": "1.23g net (64u, +17% ROI)",
-      "batch_size": "64 units",
-      "buy_window": "10 PM–2 AM CT",
-      "sell_window": "Tue 9:00 AM–12:00 PM CT reset",
-      "hold_time": "12h",
-      "confidence": "medium",
-      "roi_note": "Deterministic data-gated flip: n26 · 8d · 718 sold/d · ≤ 7d med 0.18g (n7).",
-      "ev": {
-        "n": 26,
-        "d": 8,
-        "spd": 718.2,
-        "med": 1849,
-        "mw": 7,
-        "mn": 7
-      },
-      "src": "rule",
-      "buy_target": "0.12g",
-      "sell_target": "0.15g",
-      "posting_window": "Tue 9:00 AM–12:00 PM CT reset",
-      "item_id": 248684,
-      "sizing": {
-        "qty": 64,
-        "unit_c": 1162,
-        "max_g": 7.44,
-        "pct": 3.0,
-        "cap_pct": 22.0,
-        "depth": 64,
-        "liq": 179,
-        "cap": null,
-        "lot": null,
-        "bind": "depth",
-        "bankroll_g": 250.0
-      }
-    },
-    {
-      "title": "Flip Sentinel Cap",
-      "item_name": "Sentinel Cap",
-      "category": "flip",
-      "max_buy": "0.39g",
-      "target_sell": "0.96g",
-      "expected_profit": "2.41g net (5u, +124% ROI)",
-      "batch_size": "5 units",
-      "buy_window": "10 PM–2 AM CT",
-      "sell_window": "Tue 9:00 AM–12:00 PM CT reset",
-      "hold_time": "12h",
-      "confidence": "medium",
-      "roi_note": "Deterministic data-gated flip: n26 · 8d · 93 sold/d · ≤ 7d med 1.34g (n7).",
-      "ev": {
-        "n": 26,
-        "d": 8,
-        "spd": 93.2,
-        "med": 13400,
-        "mw": 7,
-        "mn": 7
-      },
-      "src": "rule",
-      "buy_target": "0.39g",
-      "sell_target": "0.96g",
-      "posting_window": "Tue 9:00 AM–12:00 PM CT reset",
-      "item_id": 7441,
-      "sizing": {
-        "qty": 5,
-        "unit_c": 3900,
-        "max_g": 1.95,
-        "pct": 0.8,
-        "cap_pct": 22.0,
-        "depth": 5,
+        "depth": 9,
         "liq": 23,
         "cap": null,
         "lot": null,
@@ -187,39 +147,39 @@
       }
     },
     {
-      "title": "Flip Durable Cape",
-      "item_name": "Durable Cape",
+      "title": "Flip Superior Shoulders",
+      "item_name": "Superior Shoulders",
       "category": "flip",
-      "max_buy": "0.16g",
-      "target_sell": "0.29g",
-      "expected_profit": "1.73g net (18u, +60% ROI)",
-      "batch_size": "18 units",
-      "buy_window": "10 PM–2 AM CT",
-      "sell_window": "Tue 9:00 AM–12:00 PM CT reset",
-      "hold_time": "12h",
+      "max_buy": "0.39g",
+      "target_sell": "0.93g",
+      "expected_profit": "1.98g net (4u, +127% ROI)",
+      "batch_size": "4 units",
+      "buy_window": "Now (live min ≤ buy)",
+      "sell_window": "Peak 7 PM–1 AM CT",
+      "hold_time": "1–3d",
       "confidence": "medium",
-      "roi_note": "Deterministic data-gated flip: n26 · 8d · 80 sold/d · ≤ 7d med 0.55g (n7).",
+      "roi_note": "Deterministic data-gated flip: n27 · 8d · 132 sold/d · ≤ 7d med 1.11g (n7).",
       "ev": {
-        "n": 26,
+        "n": 27,
         "d": 8,
-        "spd": 79.5,
-        "med": 5500,
+        "spd": 132.4,
+        "med": 11100,
         "mw": 7,
         "mn": 7
       },
       "src": "rule",
-      "buy_target": "0.16g",
-      "sell_target": "0.29g",
-      "posting_window": "Tue 9:00 AM–12:00 PM CT reset",
-      "item_id": 9822,
+      "buy_target": "0.39g",
+      "sell_target": "0.93g",
+      "posting_window": "Peak 7 PM–1 AM CT",
+      "item_id": 9807,
       "sizing": {
-        "qty": 18,
-        "unit_c": 1600,
-        "max_g": 2.88,
-        "pct": 1.2,
+        "qty": 4,
+        "unit_c": 3900,
+        "max_g": 1.56,
+        "pct": 0.6,
         "cap_pct": 22.0,
-        "depth": 18,
-        "liq": 19,
+        "depth": 4,
+        "liq": 132,
         "cap": null,
         "lot": null,
         "bind": "depth",
@@ -263,6 +223,12 @@
       "candidate_play": "Overnight Fabric Crate",
       "rejection_reason": "Trap Shield: Thin margin: realistic target 1.06g (paper 1.24g, book p25×1.08) leaves 0.01g/u net (+1.2% ROI, 0.63g total) after cut + deposits — below the screener minimum (ROI +1.2% < 8%)",
       "risk_flag": "margin_after_cut"
+    },
+    {
+      "item": "Sentinel Cap",
+      "candidate_play": "Flip Sentinel Cap",
+      "rejection_reason": "Trap Shield: Inflated anchor: target 1.28g / median 1.28g vs market value 0.57g",
+      "risk_flag": "overpriced_entry"
     }
   ],
   "capital_plan": {
@@ -272,25 +238,25 @@
       {
         "bucket": "Overnight Reset Crates",
         "amount_gold": "50g",
-        "play": "Plated Armorfish (small)",
+        "play": "Adventurer's Cape, Waylaid Crate: Apprentice Herbs, Red Winter Clothes",
         "expected_return": "see the picks",
-        "risk": "low"
+        "risk": "low",
+        "paper_play": "Plated Armorfish (small)"
       },
       {
         "bucket": "Liquid Dip Flips",
         "amount_gold": "70g",
-        "play": "Waylaid Crate: Earthly Expert Herbs, Waylaid Crate: Apprentice Textiles, Sentinel Cap, Durable Cape",
+        "play": "Superior Shoulders",
         "expected_return": "see the picks",
         "risk": "medium",
-        "paper_play": "Waylaid Crate: Expert Parts, Waylaid Crate: Expert Fabrics"
+        "paper_play": "Waylaid Crate: Earthly Expert Herbs, Waylaid Crate: Apprentice Textiles, Sentinel Cap, Durable Cape"
       },
       {
         "bucket": "Ring Flips",
         "amount_gold": "50g",
         "play": "No pick in this bucket passed the data gate: keep the gold in reserve",
         "expected_return": "0g",
-        "risk": "medium",
-        "paper_play": "Jacinth Circle, Coral Band"
+        "risk": "medium"
       }
     ],
     "tier_250g": "Cap overnight <=55g/item, keep 80g reserve, prioritize conf >=60 crates and proven rings.",
@@ -329,8 +295,7 @@
       "item": "Waylaid Crate: Expert Parts",
       "pattern": "dip_rebound",
       "signal": "now 0.25g vs med14 0.45g(n8), z -8.08, long-run flag cheap (pctl 39)",
-      "action": "Not a pick: held back by the data gate (history <5d/8 obs).",
-      "paper_action": "Buy<=0.25g, relist 0.38g for Tue reset"
+      "action": "Not a pick: held back by the data gate (history <5d/8 obs)."
     },
     {
       "item": "Waylaid Crate: Earthly Expert Herbs",
@@ -367,76 +332,6 @@
   ],
   "overnight_buy_before_bed": [
     {
-      "item_name": "Waylaid Crate: Journeyman Fabrics",
-      "item_id": 248705,
-      "buy_max_g": 0.59,
-      "relist_target_g": 0.69,
-      "suggested_qty": 20,
-      "max_budget_g": 11.8,
-      "est_net_profit_g": 1.31,
-      "relist_duration": "12h",
-      "best_sell_window_ct": "Tue 9:00 AM-12:00 PM CT",
-      "confidence": "medium",
-      "reason": "conf 56, now 0.60g vs med14 0.92g(n8), sold/d 455, night -5.8%(n49/64), +10% ROI",
-      "fits_overnight_budget": true,
-      "sizing": {
-        "qty": 20,
-        "unit_c": 5900,
-        "max_g": 11.8,
-        "pct": 4.7,
-        "cap_pct": 22.0,
-        "depth": 36,
-        "liq": 454,
-        "cap": 20,
-        "lot": null,
-        "bind": "pick",
-        "bankroll_g": 250.0
-      },
-      "ev": {
-        "n": 26,
-        "d": 8,
-        "spd": 455.0,
-        "med": 9940,
-        "mw": 7,
-        "mn": 7
-      }
-    },
-    {
-      "item_name": "Plated Armorfish",
-      "item_id": 286152,
-      "buy_max_g": 0.03,
-      "relist_target_g": 0.04,
-      "suggested_qty": 300,
-      "max_budget_g": 9.0,
-      "est_net_profit_g": 2.4,
-      "relist_duration": "12h",
-      "best_sell_window_ct": "Tue 9:00 AM-12:00 PM CT",
-      "confidence": "medium",
-      "reason": "Screener warn:cycle_noise+inflated_anchor, sized down from 580; sold/d 2321, night -24%",
-      "fits_overnight_budget": true,
-      "sizing": {
-        "qty": 300,
-        "unit_c": 294,
-        "max_g": 8.82,
-        "pct": 3.5,
-        "cap_pct": 22.0,
-        "depth": 910,
-        "liq": 580,
-        "cap": 300,
-        "lot": null,
-        "bind": "pick",
-        "bankroll_g": 250.0
-      },
-      "ev": {
-        "n": 26,
-        "d": 8,
-        "spd": 2320.8,
-        "med": 899,
-        "mw": 7,
-        "mn": 7
-      }
-    },
-    {
       "item_name": "Adventurer's Cape",
       "item_id": 10258,
       "buy_max_g": 1.6,
@@ -455,7 +350,7 @@
         "max_g": 9.6,
         "pct": 3.8,
         "cap_pct": 22.0,
-        "depth": 19,
+        "depth": 9,
         "liq": 23,
         "cap": 6,
         "lot": null,
@@ -463,7 +358,7 @@
         "bankroll_g": 250.0
       },
       "ev": {
-        "n": 26,
+        "n": 27,
         "d": 8,
         "spd": 95.0,
         "med": 45598,
@@ -514,6 +409,14 @@
       "flags": [
         "thin_margin"
       ]
+    },
+    {
+      "section": "top_actions",
+      "item": "Sentinel Cap",
+      "reason": "Inflated anchor: target 1.28g / median 1.28g vs market value 0.57g",
+      "flags": [
+        "inflated_anchor"
+      ]
     }
   ],
   "trap_concentration": [
@@ -521,22 +424,21 @@
       "scope": "gemini",
       "key": "cat:other",
       "label": "other",
-      "n": 3,
-      "of": 4,
-      "alloc_g": 23.55,
-      "share_pct": 71.0,
+      "n": 2,
+      "of": 3,
+      "alloc_g": 20.8,
+      "share_pct": 68.4,
       "picks": [
-        "Waylaid Crate: Expert Parts",
         "Waylaid Crate: Journeyman Fabrics",
         "Plated Armorfish"
       ],
-      "detail": "3 of 4 Gemini overnight picks (71% of 33.15g) share other"
+      "detail": "2 of 3 Gemini overnight picks (68% of 30.40g) share other"
     }
   ],
   "pure_flip": {
     "removed": {
+      "history": 8,
       "net": 7,
-      "history": 3,
       "roi": 1
     },
     "items": [
@@ -594,6 +496,31 @@
         "s": "overnight",
         "i": "Waylaid Crate: Expert Parts",
         "r": "history"
+      },
+      {
+        "s": "top_actions",
+        "i": "Plated Armorfish",
+        "r": "history"
+      },
+      {
+        "s": "top_actions",
+        "i": "Waylaid Crate: Apprentice Textiles",
+        "r": "history"
+      },
+      {
+        "s": "top_actions",
+        "i": "Durable Cape",
+        "r": "history"
+      },
+      {
+        "s": "overnight",
+        "i": "Waylaid Crate: Journeyman Fabrics",
+        "r": "history"
+      },
+      {
+        "s": "overnight",
+        "i": "Plated Armorfish",
+        "r": "history"
       }
     ]
   },
@@ -616,14 +543,28 @@
   ],
   "scorecard_snapshot": {
     "total_calls": 150,
-    "graded_calls": 109,
-    "hits": 70,
+    "graded_calls": 110,
+    "hits": 71,
     "misses": 23,
     "expired": 16,
-    "open_calls": 41,
-    "win_rate_pct": 75.3,
-    "avg_net_roi_pct": 75.7,
+    "open_calls": 40,
+    "win_rate_pct": 75.5,
+    "avg_net_roi_pct": 76.0,
     "recent_hits": [
+      {
+        "call_id": "a51e9b42d333",
+        "title": "Fused Wiring Reset Flip",
+        "item_name": "Fused Wiring",
+        "category": "flip",
+        "status": "hit",
+        "max_buy_copper": 11400,
+        "target_sell_copper": 23700,
+        "last_price_copper": 24200,
+        "theoretical_net_roi_pct": 97.5,
+        "grade_reason": "target_hit",
+        "created_at_utc": "2026-12-29T06:33:17Z",
+        "graded_at_utc": "2026-12-29T13:49:40Z"
+      },
       {
         "call_id": "f46e352fb84c",
         "title": "Amber Hoop Thin-Supply Flip",
@@ -679,20 +620,6 @@
         "grade_reason": "target_hit",
         "created_at_utc": "2026-12-28T22:29:08Z",
         "graded_at_utc": "2026-12-29T05:20:27Z"
-      },
-      {
-        "call_id": "75906f9cb3b9",
-        "title": "Flip: Amber Hoop",
-        "item_name": "Amber Hoop",
-        "category": "flip",
-        "status": "hit",
-        "max_buy_copper": 4500,
-        "target_sell_copper": 7400,
-        "last_price_copper": 7999,
-        "theoretical_net_roi_pct": 56.2,
-        "grade_reason": "target_hit",
-        "created_at_utc": "2026-12-28T22:13:12Z",
-        "graded_at_utc": "2026-12-28T22:28:47Z"
       }
     ],
     "recent_misses": [
@@ -771,14 +698,14 @@
     "by_strategy": {
       "Flips": {
         "calls": 102,
-        "hits": 48,
+        "hits": 49,
         "misses": 18,
         "expired": 6,
-        "open": 30,
-        "graded": 72,
-        "win_rate_pct": 72.7,
-        "realized_roi_pct": 84.4,
-        "roi_n": 62,
+        "open": 29,
+        "graded": 73,
+        "win_rate_pct": 73.1,
+        "realized_roi_pct": 84.6,
+        "roi_n": 63,
         "roi_excluded": 4
       },
       "Overnight": {
@@ -832,6 +759,6 @@
     }
   },
   "cached_note": "Preserved prior Gemini brief; live charts and tables updated.",
-  "checked_at_utc": "2026-12-29T08:35:21Z",
-  "checked_at_ct": "2026-12-29 02:35 CST"
+  "checked_at_utc": "2026-12-29T13:53:30Z",
+  "checked_at_ct": "2026-12-29 07:53 CST"
 }

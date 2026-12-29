@@ -566,6 +566,13 @@
   "vendor_sell": null,
   "source": "forever_ah_mover"
  },
+ "2299": {
+  "name": "Burning War Axe",
+  "category": "other",
+  "quality": "RARE",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "2309": {
   "name": "Embossed Leather Boots",
   "category": "cloth_leather",
@@ -1802,7 +1809,7 @@
   "name": "Wintersbite",
   "category": "herbs",
   "quality": "COMMON",
-  "vendor_sell": null,
+  "vendor_sell": 100,
   "source": "forever_ah"
  },
  "3820": {
@@ -2803,7 +2810,7 @@
   "name": "Firebloom",
   "category": "herbs",
   "quality": "COMMON",
-  "vendor_sell": null,
+  "vendor_sell": 250,
   "source": "forever_ah"
  },
  "4655": {
@@ -3237,6 +3244,13 @@
   "name": "Thick Murloc Scale",
   "category": "cloth_leather",
   "quality": "COMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "5819": {
+  "name": "Sunblaze Coif",
+  "category": "other",
+  "quality": "RARE",
   "vendor_sell": null,
   "source": "forever_ah"
  },
@@ -3698,9 +3712,9 @@
  "6471": {
   "name": "Perfect Deviate Scale",
   "category": "cloth_leather",
-  "quality": null,
-  "vendor_sell": null,
-  "source": "forever_ah_reagent"
+  "quality": "COMMON",
+  "vendor_sell": 500,
+  "source": "forever_ah"
  },
  "6515": {
   "name": "Disciple's Gloves",
@@ -3736,6 +3750,13 @@
   "quality": "Uncommon",
   "vendor_sell": 162,
   "source": "bnet_classic1x"
+ },
+ "6541": {
+  "name": "Willow Gloves",
+  "category": "cloth_leather",
+  "quality": "UNCOMMON",
+  "vendor_sell": 163,
+  "source": "forever_ah"
  },
  "6542": {
   "name": "Willow Cape",
@@ -4348,7 +4369,7 @@
  },
  "7413": {
   "name": "Infiltrator Cap",
-  "category": "other",
+  "category": "cloth_leather",
   "quality": "UNCOMMON",
   "vendor_sell": 2157,
   "source": "forever_ah"
@@ -5016,7 +5037,7 @@
   "category": "cloth_leather",
   "quality": "UNCOMMON",
   "vendor_sell": 6230,
-  "source": "forever_ah_craft"
+  "source": "forever_ah"
  },
  "8215": {
   "name": "Wild Leather Cloak",
@@ -6040,6 +6061,13 @@
   "vendor_sell": null,
   "source": "forever_ah_craft"
  },
+ "10050": {
+  "name": "Mageweave Bag",
+  "category": "cloth_leather",
+  "quality": "Common",
+  "vendor_sell": 2500,
+  "source": "bnet_forever"
+ },
  "10051": {
   "name": "Red Mageweave Bag",
   "category": "cloth_leather",
@@ -6422,8 +6450,8 @@
   "name": "Mithril Casing",
   "category": "metals",
   "quality": "COMMON",
-  "vendor_sell": null,
-  "source": "forever_ah_craft"
+  "vendor_sell": 1000,
+  "source": "forever_ah"
  },
  "10576": {
   "name": "Mithril Mechanical Dragonling",
@@ -6701,9 +6729,9 @@
  "11184": {
   "name": "Blue Power Crystal",
   "category": "other",
-  "quality": "Common",
+  "quality": "COMMON",
   "vendor_sell": 0,
-  "source": "bnet_forever"
+  "source": "forever_ah"
  },
  "11185": {
   "name": "Green Power Crystal",
@@ -6808,6 +6836,13 @@
   "category": "metals",
   "quality": null,
   "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "11382": {
+  "name": "Blood of the Mountain",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": 750,
   "source": "forever_ah"
  },
  "11415": {
@@ -8177,7 +8212,7 @@
  },
  "13144": {
   "name": "Serenity Belt",
-  "category": "cloth_leather",
+  "category": "other",
   "quality": "RARE",
   "vendor_sell": null,
   "source": "forever_ah"
@@ -8772,7 +8807,7 @@
  },
  "14166": {
   "name": "Buccaneer's Bracers",
-  "category": "cloth_leather",
+  "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": 238,
   "source": "forever_ah"
@@ -8786,6 +8821,13 @@
  },
  "14178": {
   "name": "Watcher's Cap",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "14182": {
+  "name": "Watcher's Mantle",
   "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": null,
@@ -8984,6 +9026,13 @@
   "name": "Hawkeye's Cloak",
   "category": "other",
   "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "14635": {
+  "name": "Pattern: Gem-studded Leather Belt",
+  "category": "recipes",
+  "quality": "COMMON",
   "vendor_sell": null,
   "source": "forever_ah"
  },
@@ -9570,6 +9619,13 @@
  },
  "15357": {
   "name": "Headhunter's Spaulders",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "15360": {
+  "name": "Trickster's Bindings",
   "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": null,
@@ -11017,6 +11073,13 @@
   "vendor_sell": null,
   "source": "forever_ah"
  },
+ "19262": {
+  "name": "Five of Warlords",
+  "category": "other",
+  "quality": "RARE",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "19263": {
   "name": "Six of Warlords",
   "category": "other",
@@ -11231,7 +11294,7 @@
   "name": "Rumsey Rum Black Label",
   "category": "consumables",
   "quality": "COMMON",
-  "vendor_sell": null,
+  "vendor_sell": 50,
   "source": "forever_ah"
  },
  "21153": {
@@ -11350,7 +11413,7 @@
   "name": "Steam Tonk Controller",
   "category": "consumables",
   "quality": "UNCOMMON",
-  "vendor_sell": null,
+  "vendor_sell": 5000,
   "source": "forever_ah_craft"
  },
  "23197": {
@@ -11365,6 +11428,13 @@
   "category": "other",
   "quality": "RARE",
   "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "34085": {
+  "name": "Red Winter Clothes",
+  "category": "cloth_leather",
+  "quality": "COMMON",
+  "vendor_sell": 7,
   "source": "forever_ah"
  },
  "34087": {
@@ -11516,7 +11586,7 @@
  },
  "248684": {
   "name": "Waylaid Crate: Apprentice Textiles",
-  "category": "consumables",
+  "category": "other",
   "quality": "COMMON",
   "vendor_sell": 0,
   "source": "forever_ah"
@@ -11595,8 +11665,8 @@
   "name": "Waylaid Crate: Earthly Artisan Herbs",
   "category": "consumables",
   "quality": "COMMON",
-  "vendor_sell": null,
-  "source": "forever_ah_mover"
+  "vendor_sell": 0,
+  "source": "forever_ah"
  },
  "248696": {
   "name": "Waylaid Crate: Flowering Artisan Herbs",
@@ -11623,7 +11693,7 @@
   "name": "Waylaid Crate: Artisan Curiosities",
   "category": "consumables",
   "quality": "COMMON",
-  "vendor_sell": null,
+  "vendor_sell": 0,
   "source": "forever_ah"
  },
  "248703": {
@@ -11635,7 +11705,7 @@
  },
  "248704": {
   "name": "Waylaid Crate: Apprentice Parts",
-  "category": "consumables",
+  "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": 0,
   "source": "forever_ah"
@@ -11894,7 +11964,7 @@
  },
  "249796": {
   "name": "Hyjal Berries",
-  "category": "consumables",
+  "category": "other",
   "quality": "COMMON",
   "vendor_sell": null,
   "source": "forever_ah"
@@ -13283,7 +13353,7 @@
   "category": "other",
   "quality": "COMMON",
   "vendor_sell": null,
-  "source": "forever_ah_craft"
+  "source": "forever_ah"
  },
  "260807": {
   "name": "Compact Critter Carrier",
@@ -14599,7 +14669,7 @@
   "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": null,
-  "source": "forever_ah"
+  "source": "forever_ah_craft"
  },
  "277023": {
   "name": "Azure Gustwoven Bracers",
