@@ -2538,7 +2538,7 @@
   "category": "other",
   "quality": "COMMON",
   "vendor_sell": null,
-  "source": "forever_ah"
+  "source": "forever_ah_craft"
  },
  "4393": {
   "name": "Craftsman's Monocle",
@@ -3580,7 +3580,7 @@
   "name": "Silver Rod",
   "category": "enchanting",
   "quality": "COMMON",
-  "vendor_sell": null,
+  "vendor_sell": 125,
   "source": "forever_ah"
  },
  "6348": {
@@ -3943,9 +3943,9 @@
  "6597": {
   "name": "Battleforge Shoulderguards",
   "category": "other",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 1707,
-  "source": "bnet_classic1x"
+  "source": "forever_ah"
  },
  "6600": {
   "name": "Dervish Belt",
@@ -5051,7 +5051,7 @@
   "category": "cloth_leather",
   "quality": "UNCOMMON",
   "vendor_sell": 5537,
-  "source": "forever_ah"
+  "source": "forever_ah_craft"
  },
  "8211": {
   "name": "Wild Leather Vest",
@@ -5338,7 +5338,7 @@
   "category": "consumables",
   "quality": "COMMON",
   "vendor_sell": 20,
-  "source": "forever_ah_craft"
+  "source": "forever_ah"
  },
  "9060": {
   "name": "Inlaid Mithril Cylinder",
@@ -6364,10 +6364,10 @@
  },
  "10500": {
   "name": "Fire Goggles",
-  "category": "other",
+  "category": "cloth_leather",
   "quality": "UNCOMMON",
-  "vendor_sell": null,
-  "source": "forever_ah_craft"
+  "vendor_sell": 3478,
+  "source": "forever_ah"
  },
  "10501": {
   "name": "Catseye Ultra Goggles",
@@ -11476,7 +11476,7 @@
   "name": "Snowman Kit",
   "category": "other",
   "quality": "COMMON",
-  "vendor_sell": null,
+  "vendor_sell": 0,
   "source": "forever_ah"
  },
  "21340": {
@@ -11569,6 +11569,13 @@
   "quality": "RARE",
   "vendor_sell": null,
   "source": "forever_ah_craft"
+ },
+ "211853": {
+  "name": "Scroll: VOCE WELL",
+  "category": "consumables",
+  "quality": "COMMON",
+  "vendor_sell": 15,
+  "source": "forever_ah"
  },
  "213545": {
   "name": "Scroll: PEATCHY ATTAX",
@@ -12022,7 +12029,7 @@
   "name": "Pitchblende",
   "category": "metals",
   "quality": "UNCOMMON",
-  "vendor_sell": null,
+  "vendor_sell": 375,
   "source": "forever_ah"
  },
  "249427": {
