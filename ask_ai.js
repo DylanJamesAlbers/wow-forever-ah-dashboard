@@ -11,6 +11,10 @@
  *   or an error message.
  * - Advice only: nothing here buys, bids or posts. You do every auction house action yourself in game.
  *
+ * - Long history: when the pipeline has data/fah_history.json.gz, opening the panel also loads it (through the page's
+ *   loadLong() and hist_chart.js). Each named item then carries its since-launch trend stats and a downsampled daily
+ *   Forever AH history, and the base snapshot carries the trend stats of the headline and overnight picks.
+ *
  * The pure helpers are exported (window.__askAI, or module.exports under node) for scripts/test_ask_ai.py.
  */
 (function (root) {
@@ -29,6 +33,9 @@
   var TIMEOUT_MS = 60000;
   var CONTEXT_CAP = 60000;               // characters of context JSON per question
   var MAX_ITEMS = 5;                     // named items whose stats + history are attached
+  var LONG_DAILY_DAYS = 14;              // long history: the last 14 days daily, then 3-day medians back to launch
+  var LONG_BUCKET_DAYS = 3;
+  var MAX_PICK_TRENDS = 20;              // headline + overnight picks whose long-run stats go in the base snapshot
   var HISTORY_MSGS = 6;                  // earlier chat messages sent along for follow-ups
   var HISTORY_MSG_CHARS = 4000;
   var CHAT_STORE_CAP = 50000;            // characters of chat kept in sessionStorage
@@ -180,6 +187,12 @@
       "Rules:",
       "- Never recommend cooldown crafts (Mooncloth, Arcanite or any other transmute, or other cooldown crafts) as flips. You may mention them only as \"not a flip\".",
       "- Flag traps: Trap Shield blocks and warnings, supply walls, inflated anchors, penny/bait listings, falling knives and illiquid items.",
+      "- Long history: use each item's since-launch Forever AH trend stats (long_run_trends, named_items[].long_history) to judge whether a price is " +
+        "truly low: compare now with the since-launch min/median/max and its percentile of the range, not just the last few days.",
+      "- Never call an item in a structural or long-run downtrend (falling 30-day and since-launch prices, flag structural_downtrend/downtrend) " +
+        "a dip buy; say it is still falling. Mention a regime shift or crash and its date when one is listed.",
+      "- Mention weekday timing only when a weekday pattern is listed (cheapest/dearest UTC day); otherwise say there is no reliable weekday pattern.",
+      "- When the history is short (thin: fewer than 14 days, or no long_history), say so and lower your confidence.",
       "- Cite the numbers you use: prices in gold, n observations, days of history, sold/day, medians and net after the 5% cut.",
       "- Use only the DASHBOARD DATA JSON in the latest message. Say plainly when the data is thin or missing. Never invent prices or numbers.",
       "- Everything is advice only: Dylan clicks every buy, bid and post himself in game.",
@@ -604,6 +617,82 @@
     });
   }
 
+  function med(vals) {
+    var v = vals.filter(isNum).sort(function (a, b) { return a - b; }), n = v.length;
+    return n ? (n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2) : null;
+  }
+
+  function trendSummary(t) {
+    // fah_trends.py stats (copper) -> gold, readable keys; nulls dropped
+    if (!t || typeof t !== "object") return null;
+    function g(v) { return goldNum(v); }
+    return dropEmpty({
+      days_of_data: t.days, thin_history: t.thin ? "yes: fewer than 14 days, treat every statistic as weak" : null,
+      first_day: t.first, last_day: t.last, now_g: g(t.now),
+      change_pct: dropEmpty({d7: t.c7, d14: t.c14, d30: t.c30, since_launch: t.call}),
+      slope_30d_pct_per_day: t.s30, slope_r2: t.r2,
+      since_launch_range_g: dropEmpty({min: g(t.min), min_day: t.min_d, median: g(t.med), max: g(t.max), max_day: t.max_d}),
+      now_percentile_of_daily_prices: t.pctl, now_vs_pct: dropEmpty({min: t.vs_min, median: t.vs_med, max: t.vs_max}),
+      volatility_pct_per_day: t.vol, normal_band_30d_g: Array.isArray(t.band) ? [g(t.band[0]), g(t.band[1])] : null,
+      weekday_pattern_utc: t.wd ? {cheapest: t.wd.cheap, dearest: t.wd.dear, spread_pct: t.wd.spread, weeks: t.wd.weeks} : (t.wd_note || "none"),
+      supply_change_7d_vs_prior_21d_pct: dropEmpty({quantity: t.q7, listings: t.n7}),
+      crash: t.crash ? {day: t.crash.d, drop_pct: t.crash.pct, recovered: !!t.crash.rec} : null,
+      regime_shift: t.shift ? {day: t.shift.d, change_pct: t.shift.pct, median_before_g: g(t.shift.before), median_after_g: g(t.shift.after)} : null,
+      flag: t.flag === "structural_downtrend" ? "structural_downtrend (blocked: falling, not a dip)" : t.flag === "downtrend" ? "downtrend (warning)" : null,
+      cheap_vs_since_launch_range: t.cheap ? true : null
+    });
+  }
+
+  function downsampleLong(rows, dailyDays, bucketDays) {
+    // Forever AH daily points -> [date, lowest_g, median_g, quantity]: daily for the last `dailyDays` days, 3-day
+    // medians before that (labelled with the bucket's first day), oldest first
+    if (!rows || !rows.length) return null;
+    var last = rows[rows.length - 1].t, cut = last - (dailyDays - 1) * 86400000 - 43200000;
+    var older = rows.filter(function (p) { return p.t < cut; }), recent = rows.filter(function (p) { return p.t >= cut; });
+    var out = [], first = older.length ? older[0].t : 0;
+    var buckets = {};
+    older.forEach(function (p) { var k = Math.floor((p.t - first) / (bucketDays * 86400000 + 1)); (buckets[k] = buckets[k] || []).push(p); });
+    Object.keys(buckets).map(Number).sort(function (a, b) { return a - b; }).forEach(function (k) {
+      var b = buckets[k];
+      out.push([b[0].d, goldNum(med(b.map(function (p) { return p.lo; }))), goldNum(med(b.map(function (p) { return p.med; }))), med(b.map(function (p) { return p.q; }))]);
+    });
+    recent.forEach(function (p) { out.push([p.d, goldNum(p.lo), goldNum(p.med), isNum(p.q) ? p.q : null]); });
+    return {columns: ["date_utc", "fah_lowest_g", "fah_median_g", "quantity"],
+            resolution: older.length ? bucketDays + "-day medians before " + recent[0].d + ", daily after" : "daily",
+            rows: out, days_of_data: rows.length};
+  }
+
+  function longHistory(id, fahd) {
+    var L = fahd && fahd.long;
+    if (!L || typeof L.series !== "function") return null;
+    var rows = L.series(id), t = typeof L.trend === "function" ? L.trend(id) : null;
+    if (!rows.length && !t) return "no Forever AH daily history for this item yet";
+    return dropEmpty({trend_stats: trendSummary(t), forever_ah_daily: downsampleLong(rows, LONG_DAILY_DAYS, LONG_BUCKET_DAYS)});
+  }
+
+  function pickTrends(src, fahd) {
+    // long-run stats of the overnight picks (by id) and the headline plays (item names found in their titles)
+    var L = fahd && fahd.long;
+    if (!L || typeof L.trend !== "function") return null;
+    var out = [], seen = {};
+    function add(id, name, where) {
+      if (!id || seen[id] || out.length >= MAX_PICK_TRENDS) return;
+      seen[id] = 1;
+      var t = trendSummary(L.trend(id));
+      out.push(dropEmpty({item: name, item_id: String(id), pick: where, long_run: t || "no Forever AH history for this item yet"}));
+    }
+    var names = (src.index || []).filter(function (e) { return e.id && e.name.length >= 4; })
+      .sort(function (a, b) { return b.name.length - a.name.length; });
+    var hf = src.headline_flips || {}, texts = [(hf.highest_conviction_play || {}).play].concat((hf.audited_high_conviction_plays || []).map(function (p) { return p.title; }));
+    texts.forEach(function (tx) {
+      var low = String(tx || "").toLowerCase();
+      if (!low) return;
+      for (var i = 0; i < names.length; i++) if (low.indexOf(names[i].name.toLowerCase()) >= 0) { add(names[i].id, names[i].name, "headline"); break; }
+    });
+    ((src.overnight || {}).picks || []).forEach(function (p) { add(p.item_id, p.item, "overnight"); });
+    return out;
+  }
+
   function itemDetail(m, src, fahd) {
     var P = (fahd && fahd.P) || {}, id = m.id, low = m.name.toLowerCase();
     var out = {item: m.name, item_id: id, matched_by: m.matched_by};
@@ -615,6 +704,8 @@
       if (Array.isArray(t)) out.trap_shield = dropEmpty({status: t[0] === "ok" ? "trap-checked, no trap found" : t[0] === "block" ? "blocked" : "warning", reason: t[1]});
       var hs = fahd && fahd.drawerSeries ? historySummary(fahd.drawerSeries(id)) : null;
       out.observed_history = hs || (src.hist_note ? src.hist_note : "no observed price history shipped for this item");
+      var lh = longHistory(id, fahd);
+      out.long_history = lh || src.long_note || null;
     } else {
       out.price_stats = "no item id on this page, so no quant record or price history (only the rows below)";
     }
@@ -653,10 +744,22 @@
     ["trap_audit", "traps_filtered_out", 10], ["trap_audit", "trap_shield_flags", 10],
     ["market_movers", "last_24h", "risers", 3], ["market_movers", "last_24h", "fallers", 3],
     ["market_movers", "last_7d", "risers", 3], ["market_movers", "last_7d", "fallers", 3],
-    ["trap_audit", "correlated_exposure_warnings", 2], ["watchlists", "tracked_watchlist", 5], ["watchlists", "my_watchlist", 10]
+    ["trap_audit", "correlated_exposure_warnings", 2], ["watchlists", "tracked_watchlist", 5], ["watchlists", "my_watchlist", 10],
+    ["long_run_trends", 8]
   ];
   var DROP_LAST = [["trap_audit", "traps_filtered_out"], ["trap_audit", "trap_shield_flags"], ["market_movers"],
-    ["watchlists", "tracked_watchlist"], ["named_items_history"], ["overnight", "screened_out_traps"]];
+    ["watchlists", "tracked_watchlist"], ["named_items_long_weekly"], ["named_items_history"], ["overnight", "screened_out_traps"],
+    ["named_items_long"]];
+
+  function weekly(rows) {
+    // [date, lo, med, q] rows -> 7-row groups -> one median row each (labelled with the group's first date)
+    var out = [];
+    for (var i = 0; i < rows.length; i += 7) {
+      var b = rows.slice(i, i + 7);
+      out.push([b[0][0], med(b.map(function (r) { return r[1]; })), med(b.map(function (r) { return r[2]; })), med(b.map(function (r) { return r[3]; }))]);
+    }
+    return out;
+  }
 
   function getPath(o, path) { for (var i = 0; i < path.length && o; i++) o = o[path[i]]; return o; }
 
@@ -674,6 +777,20 @@
     });
     DROP_LAST.forEach(function (path) {
       if (size() <= cap) return;
+      if (path[0] === "named_items_long_weekly") {
+        // keep the trend stats, thin the long daily history to 7-day medians
+        (ctx.named_items || []).forEach(function (it) {
+          var d = it.long_history && it.long_history.forever_ah_daily;
+          if (d && d.rows && d.rows.length > 8) d.rows = weekly(d.rows), d.resolution = "7-day medians (thinned to fit the size cap)";
+        });
+        notes.push("named_items[].long_history: thinned to weekly medians");
+        return;
+      }
+      if (path[0] === "named_items_long") {
+        (ctx.named_items || []).forEach(function (it) { if (it.long_history && it.long_history.forever_ah_daily) delete it.long_history.forever_ah_daily; });
+        notes.push("named_items[].long_history.forever_ah_daily: dropped (trend stats kept)");
+        return;
+      }
       if (path[0] === "named_items_history") {
         (ctx.named_items || []).forEach(function (it) { if (it.observed_history && typeof it.observed_history === "object") { it.observed_history = "dropped to fit the size cap"; } });
         notes.push("named_items[].observed_history: dropped");
@@ -703,6 +820,10 @@
       cooldown_crafts_note: src.cooldown_crafts_note ? src.cooldown_crafts_note + " (cooldown crafts are NOT flips)" : "",
       watchlists: src.watchlists,
       market_movers: src.market_movers,
+      long_run_trends: pickTrends(src, fahd),
+      long_run_note: fahd.long ? "long_run_trends / long_history: Forever AH daily prices since launch (data starts 2026-11-13); *_pct are % changes; " +
+        "percentile = share of days priced at or below now. Judge 'cheap' against this range; never treat a structural downtrend as a dip."
+        : (src.long_note || null),
       named_items: matched.map(function (m) { return itemDetail(m, src, fahd); })
     };
     if (!ctx.named_items.length) ctx.named_items_note = "The question names no item found on this page.";
@@ -910,10 +1031,21 @@
     var items = matchItems(question, src.index, MAX_ITEMS, focus);
     var need = items.some(function (m) { return m.id; }) && typeof f.loadHist === "function";
     var hist = need ? Promise.resolve().then(f.loadHist).then(function () { return ""; }, function () { return "price history file could not be loaded (offline?)"; }) : Promise.resolve("");
-    return hist.then(function (note) {
-      if (note) src.hist_note = note;
-      return buildContext(src, question, {fahd: f, items: items});
+    return Promise.all([hist, loadLong(f)]).then(function (notes) {
+      if (notes[0]) src.hist_note = notes[0];
+      if (notes[1]) src.long_note = notes[1];
+      var fahd = Object.assign({}, f, root.__fahdLong && !notes[1] ? {long: root.__fahdLong} : {});
+      return buildContext(src, question, {fahd: fahd, items: items});
     });
+  }
+
+  function loadLong(f) {
+    // resolves "" once the full Forever AH history is in, else a note for the model (never rejects)
+    if (!f || !f.P || !f.P.lt || typeof f.loadLong !== "function") {
+      return Promise.resolve("no full Forever AH price history on this page yet (backfill pending): only the recent days are available");
+    }
+    return Promise.resolve().then(f.loadLong).then(function () { return ""; },
+      function () { return "the full Forever AH price history could not be loaded (offline or browser without gzip support)"; });
   }
 
   function send() {
@@ -956,6 +1088,7 @@
     ui.panel.hidden = false;
     if (ui.fab) { ui.fab.setAttribute("aria-expanded", "true"); ui.fab.hidden = true; }
     if (opts && opts.item && opts.item.name) ui.focus = {id: opts.item.id ? String(opts.item.id) : null, name: String(opts.item.name)};
+    loadLong(root.__fahd);  // start fetching the long history now, so the first question does not wait for it
     renderChips();
     if (!readKey(ui.ls)) showSettings(true);
     if (opts && opts.q) { ui.q.value = opts.q; }
@@ -979,7 +1112,8 @@
     escHTML: escHTML, renderMarkdown: renderMarkdown, redact: redact,
     systemPrompt: systemPrompt, buildRequest: buildRequest, describeHttpError: describeHttpError, parseAnswer: parseAnswer, askGemini: askGemini, AiError: AiError,
     collectPage: collectPage, nameIndex: nameIndex, matchItems: matchItems, quantSummary: quantSummary, historySummary: historySummary,
-    itemDetail: itemDetail, buildContext: buildContext, trimToCap: trimToCap, loadChat: loadChat, saveChat: saveChat,
+    itemDetail: itemDetail, buildContext: buildContext, trendSummary: trendSummary, downsampleLong: downsampleLong,
+    longHistory: longHistory, pickTrends: pickTrends, weekly: weekly, loadLong: loadLong, trimToCap: trimToCap, loadChat: loadChat, saveChat: saveChat,
     pageContext: pageContext
   };
   if (typeof module === "object" && module && module.exports) module.exports = api;

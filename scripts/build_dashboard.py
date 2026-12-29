@@ -31,6 +31,8 @@ import quant_engine  # noqa: E402
 import scorecard as scorecard_mod  # noqa: E402
 import trap_filters  # noqa: E402
 import pure_flip  # noqa: E402
+import fah_history  # noqa: E402
+import fah_trends  # noqa: E402
 
 LATEST_PATH = ROOT / "data" / "latest.json"
 ANALYSIS_PATH = ROOT / "data" / "gemini_analysis.json"
@@ -51,6 +53,11 @@ DRAWER_HISTORY_NAME = "drawer_history.json"
 # Wave 6: CT weekday x hour aggregates written by fetch_ah_data (lazily loaded on the first drawer open)
 HEATMAP_PATH = ROOT / "data" / "hourly_heatmap.json"
 ASK_AI_PATH = ROOT / "ask_ai.js"  # hand-written Ask AI panel, lazy-loaded by the page; read (hashed) here, never written
+# Full Forever AH history (fetch / backfill write it), its trend stats (written here) and the lazy chart script
+# (hand-written, hashed here, never written): all three are fetched on the first drawer / Ask AI open
+FAH_HISTORY_PATH = ROOT / "data" / fah_history.HISTORY_NAME
+FAH_TRENDS_PATH = ROOT / "data" / fah_trends.TRENDS_NAME
+HIST_JS_PATH = ROOT / "hist_chart.js"
 
 SERIES = ["#3987e5", "#d95926", "#199e70", "#c98500", "#d55181", "#008300"]
 
@@ -842,6 +849,54 @@ def derive_quant(*tables: dict) -> list[str]:
         for v in hits:
             v[idx[field]] = None
     return list(drop)
+
+
+def _conf_parts_js(g, trp: dict):
+    """Python mirror of the page's conf_parts re-derivation (quantRec): the six confidence terms from obs, span_d,
+    liq.score, vol.pct, agree and the strategy's shipped track-record term, rounded like JS Math.round. Literal
+    constants on purpose: they mirror the JS, so a change in quant_engine makes rows differ (kept) instead of
+    being re-derived wrongly."""
+    obs, span, ag = g("obs"), g("span_d"), g("agree")
+    if not (_isnum(obs) and _isnum(span) and isinstance(ag, list) and len(ag) == 2 and all(_isnum(x) for x in ag)):
+        return None
+    vol, liq = g("vol.pct"), g("liq.score")
+
+    def pr(w, x):
+        return _js_round(w * min(1, max(0, x)) * 10) / 10
+    return [pr(15, obs / 28), pr(10, span / 14), pr(20, (liq or 0) / 100), pr(15, 1 - vol / 30 if _isnum(vol) else 0),
+            pr(25, ag[0] / ag[1] if ag[1] else 0), trp.get(g("strategy") or "Other", 0)]
+
+
+CONF_PARTS_DERIVE_MIN_ROWS = 40
+
+
+def derive_conf_parts(payload: dict) -> int:
+    """Payload compaction (build_payload, real-size tables): null every conf_parts list the page re-derives exactly (_conf_parts_js;
+    the per-strategy track-record term ships once as "trp") and list it in "qd". All or nothing like derive_quant:
+    a row whose conf_parts is missing while the JS would fill it in disables the derivation. Returns rows nulled."""
+    idx = {f: i for i, f in enumerate(QUANT_FIELDS)}
+    rows = [v for t in (payload.get("q") or {}, payload.get("qx") or {}) for v in t.values()]
+    trp: dict = {}
+    for v in rows:
+        cp = v[idx["conf_parts"]]
+        if isinstance(cp, list) and len(cp) == 6:
+            trp.setdefault(v[idx["strategy"]] or "Other", []).append(cp[5])
+    trp = {k: xs[0] for k, xs in trp.items() if all(x == xs[0] for x in xs)}
+    hits = []
+    for v in rows:
+        want = _conf_parts_js(lambda k, v=v: v[idx[k]], trp)
+        if want is None:
+            continue
+        if v[idx["conf_parts"]] is None:
+            return 0
+        if v[idx["conf_parts"]] == want:
+            hits.append(v)
+    for v in hits:
+        v[idx["conf_parts"]] = None
+    if hits:
+        payload["qd"] = list(payload.get("qd") or []) + ["conf_parts"]
+        payload["trp"] = trp
+    return len(hits)
 
 
 def render_evidence(r: dict | None, stats: dict | None, strategy: str | None = None, lazy_id: int | None = None) -> str:
@@ -1953,6 +2008,24 @@ def ask_ai_src() -> str:
     return f"{ASK_AI_PATH.name}?v={v}"
 
 
+def _sha10(b: bytes) -> str:
+    return hashlib.sha256(b).hexdigest()[:10]
+
+
+def long_history_srcs(trends_text: str | None) -> dict | None:
+    """Payload "lt": content-hashed URLs of the history file, the trend stats and hist_chart.js, or None while
+    data/fah_history.json.gz does not exist (the drawer then keeps its 8-day chart)."""
+    try:
+        hist = FAH_HISTORY_PATH.read_bytes()
+        js = HIST_JS_PATH.read_bytes()
+    except OSError:
+        return None
+    out = {"h": f"data/{FAH_HISTORY_PATH.name}?v={_sha10(hist)}", "js": f"{HIST_JS_PATH.name}?v={_sha10(js)}"}
+    if trends_text:
+        out["t"] = f"data/{FAH_TRENDS_PATH.name}?v={_sha10(trends_text.encode('utf-8'))}"
+    return out
+
+
 def render_ask_ai() -> str:
     """Ask AI shell: a floating button and an empty panel; ask_ai.js (loaded on the first click) fills the panel."""
     return (f'<button type="button" class="btn primary ai-fab" id="ask-ai-btn" data-src="{esc(ask_ai_src())}" aria-controls="ask-ai" '
@@ -2216,7 +2289,7 @@ def build_payload(d: dict, history: dict | None = None, drawer_ids=()) -> dict:
     # Key order is a gzip choice (32 KB window; the payload follows the page markup): the pre-rendered win-rate chips
     # and small scalars first, the trap lines, the chart series, then the text tables with item names next to each
     # other (deals, crafts + reagent names, opp, movers, full_ah, cycles), then the quant value maps.
-    return {
+    out = {
         "wr": {name: strategy_winrate_chip(q.get("strategies"), name) for name in scorecard_mod.STRATEGIES},
         "cw": dict(quant_engine.CONF_WEIGHTS),
         "tgt": quant_engine.TARGET_NET_ROI * 100,
@@ -2242,6 +2315,9 @@ def build_payload(d: dict, history: dict | None = None, drawer_ids=()) -> dict:
         "h": drawer_history(history, hist_ids),
         "fd": fah_daily,
     }
+    if len(q_rows) + len(qx_rows) >= CONF_PARTS_DERIVE_MIN_ROWS:
+        derive_conf_parts(out)  # ~1.2 KB gzip on the real page; small tables keep their explicit values
+    return out
 
 
 def trap_payload(d: dict, ids) -> dict:
@@ -3273,6 +3349,10 @@ JS = r"""
     const lq = r.liq, it = r.intraday;
     if (qd.includes("liq.wall_pct") && nil(lq.wall_pct) && ok(lq.q5) && ok(lq.qty) && lq.qty) lq.wall_pct = Math.round(lq.q5 / lq.qty * 100 * 10) / 10;
     if (qd.includes("intraday.late_vs_prime_pct") && nil(it.late_vs_prime_pct) && ok(it.late.avg) && ok(it.prime.avg) && it.prime.avg) it.late_vs_prime_pct = Math.round((it.late.avg / it.prime.avg - 1) * 100 * 10) / 10;
+    if (qd.includes("conf_parts") && nil(r.conf_parts) && ok(r.obs) && ok(r.span_d) && Array.isArray(r.agree)) {
+      const pr = (w, x) => Math.round(w * Math.min(1, Math.max(0, x)) * 10) / 10, a = r.agree;
+      r.conf_parts = [pr(15, r.obs / 28), pr(10, r.span_d / 14), pr(20, (r.liq.score || 0) / 100), pr(15, ok(r.vol.pct) ? 1 - r.vol.pct / 30 : 0), pr(25, a[1] ? a[0] / a[1] : 0), P.trp[r.strategy || "Other"] || 0];
+    }
     if (qd.includes("conf_band") && nil(r.conf_band) && ok(r.conf)) r.conf_band = r.conf >= 70 ? "high" : r.conf >= 45 ? "medium" : "low";
     const ref = r.med14 !== null && r.med14 !== undefined ? r.med14 : r.med7;
     if (qd.includes("pct_vs_med") && nil(r.pct_vs_med) && ok(r.cur) && ok(ref) && ref) r.pct_vs_med = Math.round((r.cur / ref - 1) * 100 * 10) / 10;
@@ -3930,6 +4010,7 @@ JS = r"""
   function openDrawer(id, name){
     if (!drawer || id === null || id === undefined || id === "") return;
     const seq = ++drawerSeq;
+    if (P.lt) loadLong().then(() => { if (seq === drawerSeq && !drawer.hidden && P.h) renderDrawer(id, name); }, () => {});
     if (P.hm === undefined && P.hmsrc) loadHeat().then(() => { if (seq === drawerSeq && !drawer.hidden) fillHeat(id, ""); }, () => { if (seq === drawerSeq && !drawer.hidden) fillHeat(id, "failed"); });
     if (!P.h) {
       renderDrawer(id, name, "loading");
@@ -3946,13 +4027,13 @@ JS = r"""
     wireHeat(box);
   }
   function renderDrawer(id, name, histState){
-    const r = quantRec(id), s = drawerSeries(id), mine = wlGet(id);
+    const r = quantRec(id), s = drawerSeries(id), mine = wlGet(id), LG = window.__fahdLong, lg = !histState && LG && LG.has(id);  // lg: full history (hist_chart.js)
     drawerCur = {id: id, name: name, hs: histState};
     document.getElementById("dr-title").textContent = name || (P.names && P.names[id]) || ("Item #" + id);
     document.getElementById("dr-sub").textContent = "#" + id + (r ? " · strategy " + (r.strategy || "Other") + " · " + EVN(r.days) + " days · " + EVN(r.runs) + " scans" : " · no quant record yet");
     const ch = histState === "loading" ? '<p class="muted">Loading observed price history…</p>'
       : histState === "failed" ? '<p class="ev-na">Price history could not be loaded (' + esc(P.hsrc.split("?")[0]) + " — offline?). The math below is from the embedded quant data.</p>"
-      : chartSVG(s, r, drawer.clientWidth ? drawer.clientWidth - 40 : (window.innerWidth < 760 ? window.innerWidth - 30 : 700), mine && mine.max ? [{v: mine.max, l: "max " + gold(mine.max)}] : []);
+      : (lg ? LG.chart.bind(LG, id) : chartSVG)(s, r, drawer.clientWidth ? drawer.clientWidth - 40 : (window.innerWidth < 760 ? window.innerWidth - 30 : 700), mine && mine.max ? [{v: mine.max, l: "max " + gold(mine.max)}] : []);
     const chartHTML = typeof ch === "string" ? ch : ch.html;
     const nObs = s.med.length + s.min.length + s.run.length + s.fd.length;
     const rowStar = document.querySelector('.wl-star[data-iid="' + String(id).replace(/\D/g, "") + '"]:not(.wide)');
@@ -3962,19 +4043,19 @@ JS = r"""
       '<button type="button" class="btn small-btn" id="dr-ask">✦ Ask about this item</button>' +
       (mine && mine.max ? '<span class="small muted">your max buy ' + gold(mine.max) + "</span>" : "") + "</div>" +
       '<h3 class="dr-h">Price history (observed)</h3>' + chartHTML +
-      (nObs ? '<details class="table-view"><summary>View data table</summary><div class="tbl-wrap">' + dataTableHTML(s) + "</div></details>" : "") +
+      (nObs || lg ? '<details class="table-view"><summary>View data table</summary><div class="tbl-wrap">' + (lg ? ch.table : dataTableHTML(s)) + "</div></details>" : "") +
       '<h3 class="dr-h">Intraday CT heatmap (weekday × hour)</h3><div id="dr-heat"></div>' +
       trapHTML(id) +
       '<h3 class="dr-h">Full math</h3>' +
       (r ? '<dl class="ev-grid dr-grid">' + drawerRows(r).join("") + "</dl>" : '<p class="ev-none">Quant: insufficient data (no quant record for this item yet)</p>');
-    if (typeof ch !== "string") {
+    if (typeof ch !== "string" && ch.pts.length) {
       const wrap = drawer.querySelector(".dr-chart"), svg = wrap.querySelector("svg"), tip = wrap.querySelector(".dr-tip"), cross = svg.querySelector(".dr-cross"), live = wrap.querySelector(".sr");
       let cur = -1;
       const showAt = (i, announce) => {
         const best = ch.pts[i], box = svg.getBoundingClientRect();
         cur = i;
         cross.setAttribute("x1", best.px); cross.setAttribute("x2", best.px); cross.setAttribute("visibility", "visible");
-        tip.innerHTML = tipFor(s, best.t); tip.hidden = false;
+        tip.innerHTML = lg ? ch.tip(best.t) : tipFor(s, best.t); tip.hidden = false;
         const left = best.px / ch.W * box.width;
         tip.style.left = Math.min(Math.max(0, left + 10), Math.max(0, box.width - 170)) + "px";
         if (announce && live) live.textContent = Array.from(tip.children).map(el => el.textContent).join(", ");
@@ -4496,14 +4577,21 @@ JS = r"""
   });
   /* Ask AI: ask_ai.js (Gemini chat with your own key, kept in this browser) is fetched on first use */
   const aiBtn = document.getElementById("ask-ai-btn");
-  let aiLoad = null;
+  let aiLoad = null, ltLoad = null;
+  const lazyJs = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+  function loadLong(){
+    // full Forever AH history + trend stats (hist_chart.js, data/fah_history.json.gz, data/fah_trends.json): first drawer / Ask AI use
+    if (!P.lt) return Promise.reject(new Error("no long history"));
+    if (!ltLoad) ltLoad = lazyJs(P.lt.js).then(() => window.__fahdLong.load(P.lt)).catch(e => { ltLoad = null; throw e; });
+    return ltLoad;
+  }
   function askAI(o){
     if (!aiBtn) return;
-    if (!aiLoad) aiLoad = new Promise((ok, no) => { const s = document.createElement("script"); s.src = aiBtn.dataset.src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+    if (!aiLoad) aiLoad = lazyJs(aiBtn.dataset.src);
     aiLoad.then(() => window.__askAI.open(o), () => { aiLoad = null; aiBtn.textContent = "✦ Ask AI (load failed, retry)"; });
   }
   if (aiBtn) aiBtn.addEventListener("click", () => askAI());
-  window.__fahd = {P: P, unpack: unpack, bank: () => budgetG, cur: () => drawerCur, loadHist: loadHist, askAI: askAI, cmpVals: cmpVals, cellKey: cellKey, overBudget: c => overBudget(c), setBudget: setBudget,
+  window.__fahd = {P: P, unpack: unpack, bank: () => budgetG, cur: () => drawerCur, loadHist: loadHist, loadLong: loadLong, rd: renderDrawer, askAI: askAI, cmpVals: cmpVals, cellKey: cellKey, overBudget: c => overBudget(c), setBudget: setBudget,
                    debounce: debounce, openDrawer: openDrawer, closeDrawer: closeDrawer, drawerRow: drawerRow, drawerSeries: drawerSeries, quantRec: quantRec, sizeFor: sizeFor,
                    w6: {parseCopper: parseCopper, copperInput: copperInput, aucGold: aucGold, aucTerm: aucTerm, aucList: aucList, cut5: cut5,
                         flipCalc: flipCalc, flipStats: flipStats, normFlipsStrict: normFlipsStrict, normWl: normWl, importFlips: importFlips,
@@ -5021,7 +5109,8 @@ def build_html(d: dict, a: dict, sc: dict, history: dict | None = None, bt: dict
     return build_page(d, a, sc, history, bt)[0]
 
 
-def build_page(d: dict, a: dict, sc: dict, history: dict | None = None, bt: dict | None = None) -> tuple[str, dict]:
+def build_page(d: dict, a: dict, sc: dict, history: dict | None = None, bt: dict | None = None,
+               long_srcs: dict | None = None) -> tuple[str, dict]:
     """(index.html text, drawer history dict for data/drawer_history.json)."""
     main_html = f"""{render_hero(d, a)}
 {render_highlights(d)}
@@ -5049,6 +5138,8 @@ def build_page(d: dict, a: dict, sc: dict, history: dict | None = None, bt: dict
     drawer_hist["fd"] = payload_obj.pop("fd")
     payload_obj["hsrc"] = f"data/{DRAWER_HISTORY_NAME}?v={re.sub(r'[^0-9A-Za-z]', '', build_marker(d))}"
     payload_obj["hn"] = len(drawer_hist["items"])
+    if long_srcs:
+        payload_obj["lt"] = long_srcs
     hm = load(HEATMAP_PATH, None) if HEATMAP_PATH.exists() else None
     if isinstance(hm, dict) and isinstance(hm.get("items"), dict) and hm["items"]:
         payload_obj["hmsrc"] = f"data/{HEATMAP_PATH.name}?v={re.sub(r'[^0-9A-Za-z]', '', build_marker(d))}"
@@ -5104,6 +5195,12 @@ def main() -> int:
     except Exception as e:  # noqa: BLE001
         print(f"[build] WARN full-AH history unavailable ({e})", file=sys.stderr)
         history = {}
+    trends: dict = {}
+    try:
+        # Trend stats from the full Forever AH daily history (none until scripts/backfill_fah_history.py ran)
+        trends = fah_trends.compute_trends(fah_history.load(FAH_HISTORY_PATH))
+    except Exception as e:  # noqa: BLE001
+        print(f"[build] WARN Forever AH history unavailable ({e})", file=sys.stderr)
     try:
         d["quant"] = quant_engine.refresh_track_record(quant_engine.ensure_quant(d, history=history or None, sc=sc), sc)
         # Raid-consumable highlight items missing from an older stored quant block: same offline engine
@@ -5114,6 +5211,12 @@ def main() -> int:
         # Fetch-step Trap Shield, or computed in memory for older snapshots (never written back); the stored
         # Gemini brief is post-filtered the same way so a hard-blocked item can never render as a pick.
         trap_filters.ensure_trap_shield(d, history=history)
+        if trends:
+            try:
+                # long Forever AH history: structural-downtrend blocks / warnings, long-run quant signals, order
+                print(f"[build] long-run trends ({len(trends)} items): {fah_trends.apply(d, trends)}", file=sys.stderr)
+            except Exception as e:  # noqa: BLE001
+                print(f"[build] WARN long-run trend pass failed ({e})", file=sys.stderr)
         trap_filters.filter_analysis(a, d)
     except Exception as e:  # noqa: BLE001
         print(f"[build] WARN trap shield unavailable ({e})", file=sys.stderr)
@@ -5134,7 +5237,12 @@ def main() -> int:
         backtest.write(bt, BACKTEST_PATH)
     except Exception as e:  # noqa: BLE001
         print(f"[build] WARN backtest unavailable ({e})", file=sys.stderr)
-    page, drawer_hist = build_page(d, a, sc, history, bt)
+    trends_text = fah_trends.trends_file(trends) if trends else None
+    if trends_text:
+        FAH_TRENDS_PATH.write_text(trends_text, encoding="utf-8")
+    else:
+        FAH_TRENDS_PATH.unlink(missing_ok=True)  # never leave stats that no longer match a history file
+    page, drawer_hist = build_page(d, a, sc, history, bt, long_history_srcs(trends_text))
     OUT_PATH.write_text(page, encoding="utf-8")
     (BUILD_MARKER_PATH.parent / DRAWER_HISTORY_NAME).write_text(json.dumps(drawer_hist, separators=(",", ":")) + "\n", encoding="utf-8")
     marker = {"generated_at_utc": build_marker(d), "generated_at_ct": d.get("generated_at_ct")}

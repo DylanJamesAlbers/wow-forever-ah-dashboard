@@ -19,6 +19,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import bnet_ah  # noqa: E402
 import trap_filters  # noqa: E402
 import pure_flip  # noqa: E402
+import fah_history  # noqa: E402
+import fah_trends  # noqa: E402
 
 DATA_DIR = ROOT / "data"
 LATEST = DATA_DIR / "latest.json"
@@ -29,6 +31,10 @@ FULL_AH_HIST = DATA_DIR / "full_ah_history.json.gz"
 HEATMAP = DATA_DIR / "hourly_heatmap.json"
 INDEX = ROOT / "index.html"
 ASK_AI = ROOT / "ask_ai.js"
+FAH_HISTORY = DATA_DIR / fah_history.HISTORY_NAME
+FAH_TRENDS = DATA_DIR / fah_trends.TRENDS_NAME
+HIST_JS = ROOT / "hist_chart.js"
+MAX_FAH_HISTORY_GZ_BYTES = 4 * 1024 * 1024
 
 CHART_JS = "https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"
 REQUIRED_HTML = [
@@ -267,6 +273,73 @@ def ask_ai_problems(page: str, js: str | None) -> list[tuple[str, str]]:
     return out
 
 
+def fah_history_problems(raw: dict) -> list[str]:
+    """Structural problems of data/fah_history.json.gz (version, aligned columns, copper ints, fetch stamps)."""
+    probs = []
+    if not isinstance(raw, dict) or raw.get("v") != fah_history.VERSION:
+        return [f"version {raw.get('v') if isinstance(raw, dict) else '?'} != {fah_history.VERSION}"]
+    try:
+        fah_history.day_num(str(raw.get("start")))
+    except ValueError:
+        probs.append(f"bad start {raw.get('start')!r}")
+    for k, e in (raw.get("items") or {}).items():
+        if not str(k).isdigit() or not isinstance(e, dict):
+            probs.append(f"{k}: not an item entry")
+            continue
+        cols = [e.get(f) for f in fah_history.FIELDS]
+        if e.get("d0") is None:
+            if any(cols):
+                probs.append(f"{k}: points without d0")
+            continue
+        if not isinstance(e["d0"], int) or e["d0"] < 0 or not all(isinstance(c, list) for c in cols) or len({len(c) for c in cols}) != 1:
+            probs.append(f"{k}: misaligned columns / bad d0")
+            continue
+        if any(v is not None and (not isinstance(v, int) or isinstance(v, bool) or v < 0) for c in cols for v in c):
+            probs.append(f"{k}: values must be non-negative copper ints or null")
+        if e.get("at") is not None and fah_history.parse_iso(e.get("at")) is None:
+            probs.append(f"{k}: bad fetch time {e.get('at')!r}")
+    return probs
+
+
+def long_history_problems(page: str, hist: bytes | None, trends_text: str | None, js: str | None) -> list[tuple[str, str]]:
+    """Full Forever AH history wiring: with data/fah_history.json.gz the page references it, data/fah_trends.json and
+    hist_chart.js by their current content hashes and the trend stats match the history; without it the page
+    references none of them (the drawer keeps its 8-day chart)."""
+    import hashlib
+
+    def sha(b: bytes) -> str:
+        return hashlib.sha256(b).hexdigest()[:10]
+    refs = {k: (m.group(1) if (m := re.search(rx + r"\?v=([0-9a-f]{10})", page)) else None) for k, rx in
+            (("h", r"data/fah_history\.json\.gz"), ("t", r"data/fah_trends\.json"), ("js", r"hist_chart\.js"))}
+    if hist is None:
+        return [("no full-history references without data/fah_history.json.gz",
+                 f"page references {[k for k, v in refs.items() if v]}" if any(refs.values()) else "")]
+    out = []
+    try:
+        raw = json.loads(gzip.decompress(hist).decode("utf-8"))
+        probs = fah_history_problems(raw)
+    except (OSError, ValueError, EOFError) as e:
+        raw, probs = None, [f"unreadable ({e})"]
+    n = len((raw or {}).get("items") or {}) if isinstance(raw, dict) else 0
+    out.append((f"fah_history.json.gz: {n} item(s), aligned columns, copper ints", "; ".join(probs[:4])))
+    out.append((f"fah_history.json.gz size {len(hist) // 1024} KB <= {MAX_FAH_HISTORY_GZ_BYTES // 1024} KB",
+                "" if len(hist) <= MAX_FAH_HISTORY_GZ_BYTES else "too large"))
+    out.append(("index.html references the current fah_history.json.gz",
+                "" if refs["h"] == sha(hist) else f"reference {refs['h']} != file {sha(hist)} (rebuild index.html)"))
+    out.append(("index.html references the current hist_chart.js",
+                "hist_chart.js missing" if js is None else "" if refs["js"] == sha(js.encode("utf-8")) else f"stale reference {refs['js']}"))
+    bad = sorted(set(re.findall(r"https?://[^\s\"'<>)]+", js or "")))
+    out.append(("hist_chart.js makes no cross-origin requests", f"URLs: {bad[:3]}" if bad else ""))
+    if raw is not None and not probs:
+        want = fah_trends.trends_file(fah_trends.compute_trends(fah_history.normalize(raw)))
+        ok = trends_text == want if want and raw.get("items") else trends_text is None
+        out.append(("fah_trends.json matches the history (rebuilt by build_dashboard.py)", "" if ok else "stale or missing trend stats"))
+        if trends_text:
+            out.append(("index.html references the current fah_trends.json",
+                        "" if refs["t"] == sha(trends_text.encode("utf-8")) else f"stale reference {refs['t']}"))
+    return out
+
+
 def verify_bnet_fixture() -> None:
     """Quick in-process sanity check of bnet_ah parser, aggregator & scanner."""
     reg = [
@@ -460,6 +533,11 @@ def main() -> int:
         check(expected_badge in text, f"index.html displays mode badge {expected_badge!r}")
         for label, prob in ask_ai_problems(text, ASK_AI.read_text(encoding="utf-8") if ASK_AI.exists() else None):
             check(not prob, label + (f" ({prob})" if prob else ""))
+        for label, prob in long_history_problems(
+                text, FAH_HISTORY.read_bytes() if FAH_HISTORY.exists() else None,
+                FAH_TRENDS.read_text(encoding="utf-8") if FAH_TRENDS.exists() else None,
+                HIST_JS.read_text(encoding="utf-8") if HIST_JS.exists() else None):
+            check(not prob, label + (f" ({prob})" if prob else ""))
     else:
         errors.append("index.html missing")
 
@@ -477,7 +555,7 @@ def main() -> int:
         check(all(isinstance(r.get("ct_hour"), int) and isinstance(r.get("ct_wd"), int) for r in runs), f"full_ah_history per-run snapshots carry CT hour/weekday ({len(runs)} runs)")
 
     # 6. Privacy & secret check
-    for path in (LATEST, ANALYSIS, SCORECARD, INDEX, HEATMAP, ASK_AI):
+    for path in (LATEST, ANALYSIS, SCORECARD, INDEX, HEATMAP, ASK_AI, HIST_JS, FAH_TRENDS):
         if path.exists():
             body = path.read_text(encoding="utf-8", errors="replace")
             hits = [f for f in FORBIDDEN if f in body]

@@ -39,6 +39,8 @@ import bnet_ah  # noqa: E402
 import quant_engine  # noqa: E402
 import trap_filters  # noqa: E402
 import pure_flip  # noqa: E402
+import fah_history  # noqa: E402
+import fah_trends  # noqa: E402
 
 BASE_URL = "https://forever-ah.com/v1"
 HOUSE_KEY = 3
@@ -75,6 +77,7 @@ TIER_DAILY = 2  # tracked 30d daily histories (charts, cooldown margins)
 TIER_CRAFTING = 3  # the 5 non-core professions
 TIER_CORE_HOURLY = 4  # hourly for tracked items (daily-resolution cycle metrics otherwise)
 TIER_LOW = 5  # movers & deals (slow lane)
+TIER_FAH_HISTORY = 6  # full-history top-ups for data/fah_history.json.gz (main lane, after everything else)
 
 # Start-by deadlines (seconds since the Forever AH phase started). A task not started by its
 # tier's deadline is skipped and falls back to the previous snapshot. Higher-priority tiers
@@ -1018,6 +1021,7 @@ def plan_fah_batch(
     daily_ids: list[int],
     hourly_core_ids: list[int],
     mover_windows: list[int],
+    fah_history_ids: list[int] = (),
 ) -> list[tuple[str, int, str]]:
     """The Forever AH batch as (key, tier, lane) specs in submission order (pure; main() binds the fetchers).
 
@@ -1032,6 +1036,7 @@ def plan_fah_batch(
     specs += [(f"daily:{i}", TIER_DAILY, "main") for i in daily_ids]
     specs += [(f"crafting:{p}", TIER_CRAFTING, "main") for p in CRAFTING_PROFESSIONS if p not in ("alchemy", "tailoring")]
     specs += [(f"hourly:{i}", TIER_CORE_HOURLY, "main") for i in hourly_core_ids]
+    specs += [(f"fahhist:{i}", TIER_FAH_HISTORY, "main") for i in fah_history_ids]
     specs += [(f"movers:{'h24' if w == 24 else 'd7'}", TIER_LOW, "slow") for w in mover_windows]
     specs.append(("deals", TIER_LOW, "slow"))
     return specs
@@ -2117,6 +2122,31 @@ def main() -> int:
     prev_fah = build_fah_lookup(prev.get("tracked_items") or [], prev.get("expanded_market") or [])
     run_focus_ids = run_snapshot_focus_ids(prev, tracked_ids)
 
+    # Full Forever AH daily history (data/fah_history.json.gz, created by scripts/backfill_fah_history.py): a few
+    # history requests per run (oldest fetch first, picks/overnight/watchlist/trap audit first, never-backfilled
+    # items first) overlap the batch; nothing happens until the file exists. Failures never break the run.
+    fah_hist_path = DATA_DIR / fah_history.HISTORY_NAME
+    fah_hist = None
+    fah_hist_plan: list[tuple[int, datetime, bool]] = []
+    try:
+        fah_hist = fah_history.load(fah_hist_path)
+        if fah_hist is not None:
+            pri_ids, other_ids = fah_history.universe(
+                prev, load_json(DATA_DIR / "gemini_analysis.json", {}), load_json(DATA_DIR / "drawer_history.json", {}))
+            fah_hist_plan = fah_history.plan_topup(fah_hist, pri_ids, other_ids, now)
+            log(f"fah history: {fah_history.summary(fah_hist)}; top-up plan {len(fah_hist_plan)} request(s) "
+                f"({sum(1 for p in fah_hist_plan if p[2])} full backfills) for {len(pri_ids)} priority + {len(other_ids)} other items")
+        else:
+            log(f"fah history: data/{fah_history.HISTORY_NAME} not found (run scripts/backfill_fah_history.py); no top-ups")
+    except Exception as e:  # noqa: BLE001
+        log(f"WARN fah history unavailable ({e}); no top-ups this run")
+        fah_hist, fah_hist_plan = None, []
+
+    def _fah_hist_task(iid: int, from_dt: datetime):
+        # no retry: the next run rotates back to this item; the gate keeps the shared pacing
+        return lambda: safe_get(f"/houses/{HOUSE_KEY}/items/{iid}/history", fah_history.fetch_params(from_dt, now),
+                                default=None, retries=0)
+
     # ---- Phase 1: Battle.net 100% full-AH scan FIRST (seconds) as the data backbone
     bnet_client_id = os.environ.get("BNET_CLIENT_ID", "").strip()
     bnet_client_secret = os.environ.get("BNET_CLIENT_SECRET", "").strip()
@@ -2175,9 +2205,13 @@ def main() -> int:
         ("crafting:tailoring", lambda: fetch_crafting(CRAFTING_PROFESSIONS["tailoring"]), TIER_ESSENTIAL, "main"),
         ("deals", fetch_deals, TIER_LOW, "slow"),
     ]
+    # The 4th main worker is idle during the Battle.net scan: the first full-history top-up(s) use it
+    fah_hist_early = fah_hist_plan[: fah_history.TOPUP_HEAD_START_MAX]
+    early_specs += [(f"fahhist:{iid}", _fah_hist_task(iid, f), TIER_FAH_HISTORY, "main") for iid, f, _full in fah_hist_early]
     early_keys = {k for k, *_r in early_specs}
+    hist_early_deadline = time.monotonic() + fah_history.TOPUP_DEADLINE_S
     for key, fn, tier, lane in early_specs:
-        runner.add(key, fn, tier, lane=lane)
+        runner.add(key, fn, tier, lane=lane, deadline=hist_early_deadline if tier == TIER_FAH_HISTORY else None)
     fah_start = time.monotonic()
     runner.hold()
     runner.start()
@@ -2241,6 +2275,7 @@ def main() -> int:
     batch_anchor = time.monotonic()
     total_budget = FAH_TOTAL_BUDGET_S if bnet_ok else FAH_TOTAL_BUDGET_V2_S
     tier_deadline = {t: batch_anchor + d for t, d in FAH_DEADLINES_S["bnet" if bnet_ok else "v2"].items()}
+    tier_deadline[TIER_FAH_HISTORY] = batch_anchor + fah_history.TOPUP_DEADLINE_S
     market_chunks = [
         market_lookup_ids[i : i + MARKET_IDS_CHUNK] for i in range(0, len(market_lookup_ids), MARKET_IDS_CHUNK)
     ]
@@ -2322,6 +2357,8 @@ def main() -> int:
         task_fns[f"hourly:{iid}"] = _hourly_task(iid)
     for iid in daily_due:
         task_fns[f"daily:{iid}"] = lambda i=iid: fetch_history_raw(i, "day", 30)
+    for iid, f, _full in fah_hist_plan:
+        task_fns[f"fahhist:{iid}"] = _fah_hist_task(iid, f)
 
     # Market rows that landed during the Battle.net scan count towards the mid-batch re-screen trigger
     early_ctx["on_done"] = _on_done
@@ -2338,6 +2375,7 @@ def main() -> int:
     for key, tier, lane in plan_fah_batch(
         bnet_ok=bnet_ok, n_market_chunks=len(market_chunks), hourly_screen_ids=hourly_screen_ids,
         daily_ids=daily_due, hourly_core_ids=hourly_core_ids, mover_windows=fah_mover_windows,
+        fah_history_ids=[iid for iid, _f, _full in fah_hist_plan],
     ):
         if key in early_keys:
             continue
@@ -2485,6 +2523,30 @@ def main() -> int:
         save_daily_cache(daily_cache_path, daily_cache)
     except OSError as e:
         log(f"WARN cannot write {DAILY_CACHE_NAME} ({e})")
+    fah_hist_stats: dict = {}
+    fah_hist_trends: dict = {}
+    if fah_hist is not None:
+        try:
+            fetched = 0
+            for iid, _f, full in fah_hist_plan:
+                payload = res.get(f"fahhist:{iid}")
+                if isinstance(payload, dict) and isinstance(payload.get("points"), list):
+                    fah_history.merge_fetch(fah_hist, iid, payload["points"], now, full=full)
+                    fetched += 1
+            # free: completed days from the daily cache, today's point from this run's Forever AH market rows
+            cached = fah_history.merge_daily_cache(fah_hist, daily_cache)
+            live = fah_history.merge_live_rows(fah_hist, list(tracked_items) + list(candidate_rows) + (bulk_items if not bnet_ok else []), now)
+            fah_hist["updated"] = now_iso
+            size = fah_history.save(fah_hist_path, fah_hist)
+            fah_hist_trends = fah_trends.compute_trends(fah_hist)
+            fah_hist_stats = {"requests_planned": len(fah_hist_plan), "fetched": fetched,
+                              "skipped": sum(1 for iid, _f, _x in fah_hist_plan if f"fahhist:{iid}" in skipped),
+                              "cache_points_merged": cached, "live_points_merged": live, "gz_bytes": size,
+                              **fah_history.summary(fah_hist)}
+            log(f"fah history: {fetched}/{len(fah_hist_plan)} top-ups, {cached} cache + {live} live points merged, "
+                f"{size // 1024} KB ({fah_hist_stats['items']} items, {fah_hist_stats['full']} backfilled)")
+        except Exception as e:  # noqa: BLE001
+            log(f"WARN fah history merge failed ({e}); the file is left as it was")
     hourly_raw: dict[int, list | None] = {
         iid: res.get(f"hourly:{iid}") for iid in hourly_screen_ids + mid_topup_ids + hourly_core_ids
         if f"hourly:{iid}" not in skipped
@@ -2722,6 +2784,7 @@ def main() -> int:
         "forever_ah_backoffs": GATE.backoffs,
         "phase_durations_s": dict(timer.durations),
         "daily_history_refreshes": len(daily_due),
+        "fah_history": fah_hist_stats,
         "section_sources": {
             **{f"movers.{k}": (v.get("source") or "forever_ah") for k, v in movers.items() if isinstance(v, dict)},
             **{f"history.{k}": v.get("source") for k, v in history.items() if v.get("source")},
@@ -2773,6 +2836,12 @@ def main() -> int:
         )
     except Exception as e:  # noqa: BLE001
         log(f"WARN trap shield failed ({bnet_ah.sanitize_error(e, bnet_secrets)}); dashboard recomputes it offline")
+    try:
+        # Long Forever AH history: structural-downtrend blocks / warnings, long-run quant signals, overnight order
+        if fah_hist_trends:
+            log(f"long-run trends ({len(fah_hist_trends)} items): {fah_trends.apply(out, fah_hist_trends)}")
+    except Exception as e:  # noqa: BLE001
+        log(f"WARN long-run trend pass failed ({bnet_ah.sanitize_error(e, bnet_secrets)}); the build re-applies it")
     try:
         # Pure flips only: cooldown crafts and overnight picks without enough data (history, sold/day, a
         # median-backed target, >= 10% ROI / 1g net) leave the overnight list; the allocation is re-fitted

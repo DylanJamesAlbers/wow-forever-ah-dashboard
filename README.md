@@ -37,6 +37,9 @@ Pure Python 3 standard library. No `pip install`, no build step.
 13. **Item drawer** – click/tap a row or card (or its ⤢ button; Esc/✕ closes) for an inline-SVG chart of the observed
     history (Battle.net daily median + min, per-run scan mins, Forever AH daily p10 for tracked items, Bollinger
     band and buy/sell target lines, hover crosshair, data table) and the full math from `latest.json["quant"]`.
+    Once `data/fah_history.json.gz` exists, the chart shows the **full Forever AH history since launch** (daily lowest
+    and median, Battle.net daily and per-scan points overlaid, 7d / 14d / 30d / All toggle) and the long-run trend
+    stats (see [Full Forever AH history](#full-forever-ah-history-datafah_historyjsongz)).
     Every column header is sortable (click / Enter / Space toggles ▼/▲, numeric-aware, missing values last, `aria-sort`).
 14. **Backtest / signal reliability** – hit rates and median net ROI (after the 5% cut) with sample counts, from
     `data/backtest.json` (see [Backtest](#backtest-scriptsbacktestpy)).
@@ -97,7 +100,9 @@ prices only where samples exist, and that every entry matches its cycle metric's
 | Quant | `scripts/quant_engine.py` (called by fetch; `--write` recomputes offline) | `latest.json["quant"]` |
 | Analyze | `scripts/analyze_with_gemini.py` | `data/gemini_analysis.json` |
 | Trap Shield | `scripts/trap_filters.py` (called by fetch; standalone = offline report) | `latest.json["trap_shield"]` |
-| Build | `scripts/build_dashboard.py` | `index.html`, `data/build.json`, `data/drawer_history.json` |
+| History | `scripts/fah_history.py` (top-ups called by fetch; `scripts/backfill_fah_history.py` = one-off backfill) | `data/fah_history.json.gz` |
+| Trends | `scripts/fah_trends.py` (called by fetch, analyze and build) | `data/fah_trends.json` (build) |
+| Build | `scripts/build_dashboard.py` | `index.html`, `data/build.json`, `data/drawer_history.json`, `data/fah_trends.json` |
 | Verify | `scripts/verify.py` | exit code 0 / 1 |
 
 ```bash
@@ -246,6 +251,7 @@ result says so. Every check returns `block` (hard: removed) / `warn` (soft: −8
 | `illiquid` | < 5 sold/day; BoE gear/recipes < 30/day (crafted gear < 10/day) | < 20/day, BoE gear < 100/day, batch > 50% of a day |
 | `deposit_bleed` / `no_margin` | net after the 5% cut and expected deposit loss ≤ 0 (deposit = vendor sell × 2.5%/listing hour, lost on each expiry of a queue model: (wall + qty) / sold-per-day vs duration) | deposits > 25% of the net |
 | `falling_knife` | worst 7d change (cycle metric or Forever AH) ≤ −40% without a +10% 24h rebound; 24h ≤ −40% on a 7d ≤ −25% slide | 7d ≤ −20%, 24h ≤ −30% |
+| `structural_downtrend` | full Forever AH history: ≥ 21 days, 30d ≤ −25%, since launch ≤ −35% and a negative 30-day slope (not a dip) | ≥ 14 days and 30d ≤ −15% with all-time ≤ −20%, or a 30-day slope ≤ −1%/day (R² ≥ 0.5) |
 | `stale_deal` | deal unit buyout > 3% under the live Battle.net min, or no live listing | |
 | `crafting_mirage` | order-book cost of the needed reagent quantities vs the realistic output price (undercut the live min) ≤ 0 profit, mats > 40% of the bankroll, reagent supply short, skill above yours (when exposed), output unlisted and < 10/day | thin reagent books (> 15% over listed), unverified output price |
 | `cycle_noise` / `volatility` | | 24h ≥ +100% / 7d ≥ +150% spikes, overnight windows with < 6 samples, cycle data > 24h old; volatility ≥ 60% |
@@ -331,6 +337,106 @@ apply to live, cached and rule-based briefs alike):
 - The Gemini prompt carries the same rules (PURE FLIPS ONLY block, top-action category flip/timing, cooldown
   margins only as a side note, no cooldown rows in the quant digest), and `verify.py` fails a built page whose hero,
   plays, KPI strip, pattern actions, playbook targets, capital plan or watchouts name or push a cooldown craft.
+
+### Full Forever AH history (`data/fah_history.json.gz`)
+
+Forever AH keeps a daily history per item back to WoW: Forever's launch (data starts 2026-11-13). One request
+(`/houses/3/items/{id}/history?resolution=day&from=<365 days ago>&to=<now>`) returns all of it, but takes ~8-9 s.
+
+**Format** (gzip JSON, columnar, copper ints, `null` = no point that day; written atomically and deterministically:
+gzip mtime 0 + sorted keys, so an unchanged history is byte-identical):
+
+```json
+{"v": 1, "start": "2026-11-13", "updated": "<iso>",
+ "items": {"12359": {"d0": 0, "lo": [2200, ...], "med": [2361, ...], "p10": [2326, ...], "q": [6811, ...], "n": [138, ...],
+                     "at": "2026-12-29T00:15:52Z", "full": 1}}}
+```
+
+`d0` = day offset of the first slot from `start`; `lo` / `med` / `p10` = daily min / median / p10 unit price, `q` =
+quantity, `n` = listings; `at` = last history request (rotation key); `full` = a 365-day fetch completed. ~280 KB for
+500 items × 47 days; it grows ~6 KB per day.
+
+**Backfill (run once by hand, then commit the file):**
+
+```bash
+python3 scripts/backfill_fah_history.py               # sequential: ~500 items × ~9 s ≈ 75 min
+python3 scripts/backfill_fah_history.py --workers 2   # modestly parallel (max 3)
+python3 scripts/backfill_fah_history.py --limit 50    # in chunks; re-running resumes (backfilled items are skipped)
+python3 scripts/backfill_fah_history.py --dry-run     # list the items, no requests
+python3 scripts/backfill_fah_history.py --limit 0     # only create an empty file: the workflow backfills ~6 items/run
+git add data/fah_history.json.gz
+```
+
+The universe is every item the dashboard tracks: the drawer's items (`data/drawer_history.json`), the quant records,
+and, first, the priority items (tracked watchlist, overnight candidates, Gemini picks, Trap Shield audit). The script
+uses the fetch step's request gate (≥ 0.5 s between request starts, one retry with backoff, `Retry-After`, shared
+pause on 429/5xx) and checkpoints the file every 10 items (Ctrl-C keeps what was fetched).
+
+**Incremental top-up (every workflow run, only once the file exists).** `fetch_ah_data.py` plans at most
+`TOPUP_MAX_REQUESTS = 6` history requests: never-backfilled priority items (full range), priority items not fetched
+since 00:00 UTC (oldest `at` first, from the day before the last fetch, ≥ 3 days), then the same for the other items;
+an item fetched today is not due, so ~6 × 3 runs/day rotate through the universe. The first request runs on the idle
+4th main worker during the Battle.net scan (like the early Forever AH batch tasks); the rest join the batch as the
+lowest main-lane tier with a 62 s start-by deadline and no retry, so they never delay higher tiers and the batch's
+worst-case end (80 s deadline + one request) is unchanged: ≤ 6 × ~9 s of worker time spread over 4 workers, typically
+≤ 15 s of extra wall time. Free merges every run: today's point from this run's Forever AH market rows (tracked items
+and screener candidates: same min/p10/median/quantity/listings fields) and the completed days in
+`data/fah_daily_cache.json`. Merge rules: a history response replaces the stored points of the dates it covers; a
+market row only replaces today's (UTC) point; cache points replace stored days only when the cache was fetched after
+the item's last history request; stored days are never dropped. New items (e.g. a new drawer item that only has a
+live point) are queued for backfill first; items that leave the universe keep their history but are no longer topped
+up. Any Forever AH failure leaves the file as it was; the run continues. Stats: `market_scan_stats.fah_history`.
+
+Without the file nothing changes: no top-ups, the drawer keeps its 8-day chart, Ask AI says the long history is
+pending, and the analyze/build steps skip the long-run pass.
+
+**Trend stats (`scripts/fah_trends.py`, pure Python, medians / robust spreads, zero/None guarded).** Daily price =
+p10, else min, else median. Written by the build to `data/fah_trends.json` (lazy, never inline):
+
+| Stat | Definition |
+|---|---|
+| `days`, `span`, `thin` | days with a price, calendar span; **thin = fewer than 14 days** (labelled everywhere) |
+| `c7` / `c14` / `c30` / `call` | % change: median of the last 3 daily prices vs the median within ±1 day of k days back (span ≥ k); `call` vs the first 3 days |
+| `s30`, `r2` | log-linear OLS slope of the last 30 days (% per day, ≥ 7 points) and its R² |
+| `min` / `med` / `max`, `pctl`, `pos`, `vs_*` | since-launch range of daily prices; percentile of now (share of days ≤ now, mid-rank); position in the range; now vs min/median/max % |
+| `vol`, `band` | robust volatility 1.4826 × MAD of daily log returns (%); 30-day median ± 1.4826 × MAD band |
+| `wd` | weekday (UTC) pattern only when supported: ≥ 21 days, ≥ 3 prices per weekday, price vs its centred 7-day median, cheapest–dearest spread ≥ 4% and the cheapest day below its local median in ≥ 60% of its weeks (else `wd_note`) |
+| `q7` / `n7` | supply trend: median quantity / listings of the last 7 days vs the 21 days before |
+| `crash` | worst episode ≤ −35% below the max of the 7 days before it: first day, worst %, recovered (≥ 90% of that peak) |
+| `shift` | regime shift: the split (≥ 7 days per side) with the largest gap in mean log price, when the medians differ ≥ 25% and the sides' IQRs do not overlap: date, %, medians (`pctl_regime` = percentile within the new regime) |
+| `flag` | `structural_downtrend`: ≥ 21 days, 30d ≤ −25%, all-time ≤ −35%, 30-day slope < 0 · `downtrend`: ≥ 14 days and (30d ≤ −15% and all-time ≤ −20%, or slope ≤ −1%/day with R² ≥ 0.5) |
+| `cheap` | not thin, no flag and percentile ≤ 35 (post-shift percentile when a regime shift happened) |
+
+**Where the stats act** (`fah_trends.apply`, idempotent, in the fetch, analyze and build steps):
+- **Trap Shield** (`trap_filters.apply_long_trends`): `structural_downtrend` hard-blocks overnight candidates (moved to the
+  rejected traps), live deals and Flips/Overnight quant records; every block lands in `trap_shield.blocked` (reason chip
+  "structural downtrend", Gemini blocklist, brief post-filter, drawer). A `downtrend` adds a soft warning (−8 confidence).
+  Every existing Trap Shield and pure-flip rule is unchanged.
+- **Quant ranking**: buy-side records get two more agreement signals, `range` (cheap vs its range) and `longrun` (no
+  downtrend flag), so confidence rises for items cheap against their since-launch range and falls for falling ones;
+  overnight candidates are re-sorted by screener score × 1.15 (cheap) / × 0.85 (downtrend warning), then the
+  allocation is re-fitted.
+- **Gemini prompt**: a `LONG-RUN FOREVER AH HISTORY` pipe table (16 rows: overnight candidates, quant flips, tracked items)
+  replaces the 7-day p10 series inside the existing 21 KB summary cap; its header and audit-checklist item 3 tell the
+  model to judge "cheap" against the since-launch range and never promote a structural downtrend as a dip.
+- **Ask AI** (`ask_ai.js`): opening the panel lazy-loads the history; each named item carries its trend stats and a
+  downsampled history (daily for the last 14 days, 3-day medians before), the base snapshot carries the stats of the
+  headline and overnight picks, and the system prompt asks for since-launch judgement, no dip-buying of downtrends,
+  weekday timing only when listed, and an explicit note when the history is short. Over the 60K cap the daily history
+  is thinned to weekly medians, then dropped; trend stats stay.
+
+**Drawer chart (`hist_chart.js`, lazy).** Loaded with the history and trend files on the first drawer or Ask AI open
+(content-hashed URLs in the payload's `lt`). GitHub Pages serves the `.gz` as-is, so the browser inflates it with
+`DecompressionStream` (plain JSON is accepted too); without it the 8-day chart stays. Forever AH daily median (solid)
+and lowest (dashed) share the Forever AH hue; Battle.net daily median / min and per-scan mins are dots in their usual
+hues; buy/sell targets and your max buy as reference lines; crosshair tooltip with qty/listings; keyboard stepping;
+range radiogroup (←/→); trend-stat panel; data table. `verify.py` checks the file structure, the hashed references,
+that `data/fah_trends.json` matches the history, and that the page references none of it while the file is absent.
+
+**Page budget.** The new inline code is ~200 B gzip. To keep headroom after the backfill, `build_payload` no longer
+ships the six confidence terms (`conf_parts`) for rows the page re-derives exactly (same formula, JS rounding mirrored;
+the per-strategy track-record term ships once as `trp`; all-or-nothing like the other derived fields): −1.2 KB gzip.
+index.html is ~118.7 KB gzip today and ~118.9 KB with a simulated 500-item backfill (budget < 120 KB).
 
 ### Scorecard strategy breakdown
 

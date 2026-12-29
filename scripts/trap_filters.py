@@ -39,6 +39,10 @@ Taxonomy (code -> HARD-BLOCK / SOFT-WARN):
                        -> warn (the target is capped at the vendor price).
   falling_knife        worst 7d change (cycle metric and Forever AH) <= -40% without a >= +10% 24h rebound, or a
                        24h crash <= -40% on a 7d <= -25% trend -> block; 7d <= -20% or 24h <= -30% -> warn.
+  structural_downtrend (long history, data/fah_history.json.gz via scripts/fah_trends.py) >= 21 days of Forever AH
+                       daily prices with 30d <= -25%, since launch <= -35% and a negative 30-day slope -> block (it is
+                       not a dip); >= 14 days with 30d <= -15% and all-time <= -20%, or a 30-day slope <= -1%/day
+                       (R^2 >= 0.5) -> warn. Applied by apply_long_trends after the section checks.
   stale_deal           the deal's unit buyout is no longer on the live book (unit < live min by > 3%) or the item
                        has no live listing at all -> block.
   crafting_mirage      effective reagent cost from the order books for the needed quantities, output price vs the
@@ -144,7 +148,7 @@ DEEP_UNKNOWN_SPD_AUCTIONS = 50  # sold/day unknown: the book alone must prove de
 DEEP_UNKNOWN_SPD_UNITS = 500
 DEEP_MIN_UNITS_PER_AUCTION = 2.0  # stackable listings when is_commodity is unknown
 THIN_MARGIN_DISQUALIFY = frozenset({"supply_wall", "buyout_wall", "falling_knife", "single_listing_bait", "deposit_bleed",
-                                    "thin_market", "vendor_price"})
+                                    "thin_market", "vendor_price", "structural_downtrend"})
 # Position sizing
 SIZING_CAP_PCT = {"overnight": PER_ITEM_BUDGET_PCT, "deals": PER_ITEM_BUDGET_PCT, "flips": PER_ITEM_BUDGET_PCT}
 SIZING_LIQ_DAYS = {"overnight": 0.25, "deals": 1.0, "flips": 1.0}  # overnight = bnet_ah.OVERNIGHT_MAX_DAILY_SHARE
@@ -177,6 +181,7 @@ TRAP_LABEL = {
     "deposit_bleed": "deposit bleed",
     "no_margin": "no margin",
     "falling_knife": "falling knife",
+    "structural_downtrend": "structural downtrend",
     "stale_deal": "stale deal",
     "crafting_mirage": "crafting mirage",
     "cycle_noise": "cycle noise",
@@ -189,7 +194,7 @@ GEMINI_RISK_FLAG = {
     "supply_wall": "fake_wall", "buyout_wall": "fake_wall", "inflated_anchor": "overpriced_entry",
     "single_listing_bait": "thin_liquidity", "thin_market": "thin_liquidity", "illiquid": "thin_liquidity",
     "deposit_bleed": "margin_after_cut", "no_margin": "margin_after_cut", "falling_knife": "falling_knife",
-    "stale_deal": "thin_liquidity", "crafting_mirage": "capital_trap", "cycle_noise": "thin_liquidity",
+    "structural_downtrend": "falling_knife", "stale_deal": "thin_liquidity", "crafting_mirage": "capital_trap", "cycle_noise": "thin_liquidity",
     "volatility": "thin_liquidity", "thin_margin": "margin_after_cut", "vendor_price": "overpriced_entry",
 }
 SECTION_LABEL = {"overnight": "Overnight", "deals": "Live deals", "crafting": "Crafting", "flips": "Flip radar",
@@ -508,7 +513,7 @@ def _flag(flags: list, code: str, severity: str, detail: str) -> None:
 
 
 # Which hard block explains a rejection best (root cause first: a phantom/bait/thin book makes every price stat moot)
-REASON_PRIORITY = ("stale_deal", "single_listing_bait", "thin_market", "falling_knife", "buyout_wall", "supply_wall",
+REASON_PRIORITY = ("stale_deal", "single_listing_bait", "thin_market", "falling_knife", "structural_downtrend", "buyout_wall", "supply_wall",
                    "inflated_anchor", "crafting_mirage", "illiquid", "deposit_bleed", "no_margin", "thin_margin",
                    "vendor_price", "cycle_noise", "volatility")
 
@@ -1831,6 +1836,144 @@ def build_trap_shield(latest: dict, history: dict | None = None, agg: dict | Non
         shield["books"] = latest["trap_shield"]["books"]
     latest["trap_shield"] = shield
     return shield
+
+
+LONG_TREND_CODE = "structural_downtrend"
+
+
+def long_trend_flag(s: dict | None) -> tuple[str, str] | None:
+    """(severity, detail) of the structural_downtrend check for one item's long-run stats (scripts/fah_trends.py),
+    or None. Thresholds live in fah_trends.trend_flag: "structural_downtrend" blocks, "downtrend" warns."""
+    if not isinstance(s, dict) or s.get("flag") not in ("structural_downtrend", "downtrend"):
+        return None
+
+    def p(v):
+        return f"{v:+.0f}%" if isinstance(v, (int, float)) else "n/a"
+    facts = f"30d {p(s.get('c30'))}, all {p(s.get('call'))} ({s.get('days')}d)"
+    if s["flag"] == "structural_downtrend":
+        return "block", f"Structural downtrend, not a dip: {facts}"
+    return "warn", f"Long-run downtrend: {facts}"
+
+
+def _add_warn(t: dict, detail: str) -> bool:
+    """Add a structural_downtrend soft warning to a compact trap record (idempotent)."""
+    if not isinstance(t, dict) or t.get("v") == "block" or LONG_TREND_CODE in (t.get("codes") or []):
+        return False
+    t["codes"] = sorted(set(t.get("codes") or []) | {LONG_TREND_CODE})
+    if isinstance(t.get("flags"), list):
+        t["flags"] = (t["flags"] + [{"code": LONG_TREND_CODE, "severity": "warn", "detail": detail}])[:4]
+    t["reason"] = detail if t.get("v") == "ok" else f"{t.get('reason') or ''}; {detail}"[:200]
+    t["v"] = "warn"
+    t["penalty"] = min(CONF_PENALTY_MAX, int(_num(t.get("penalty")) or 0) + CONF_PENALTY_PER_WARN)
+    return True
+
+
+def apply_long_trends(latest: dict, trends: dict | None) -> dict:
+    """Trap Shield pass for the long Forever AH history (after build_trap_shield / ensure_trap_shield, in memory,
+    idempotent). A structural downtrend is a hard block -- overnight candidates move to the rejected traps, live
+    deals leave the list, Flips/Overnight quant records get a block verdict -- and every block is added to
+    trap_shield["blocked"] (reason chip "structural downtrend"), so the Gemini brief filter, the pure-flip gate
+    and the drawer see it like any other block. A weaker long-run downtrend adds a soft warning (-8 confidence)."""
+    ts = latest.get("trap_shield") if isinstance(latest, dict) else None
+    if not trends or not isinstance(ts, dict):
+        return {}
+    blocked = ts.setdefault("blocked", [])
+    have = {(e.get("item_id"), e.get("section")) for e in blocked if isinstance(e, dict) and LONG_TREND_CODE in (e.get("flags") or [])}
+    added, warned = [], 0
+
+    def block_entry(iid, name, section, detail, **extra) -> None:
+        if (iid, section) in have:
+            return
+        have.add((iid, section))
+        if section == "flips" and isinstance(iid, int):
+            # a quant record already blocked elsewhere keeps its one audit row: the code joins that row's flags
+            for e in blocked:
+                if isinstance(e, dict) and e.get("item_id") == iid:
+                    if LONG_TREND_CODE not in (e.get("flags") or []):
+                        e["flags"] = (list(e.get("flags") or []) + [LONG_TREND_CODE])[:5]
+                    return
+        e = {"item_id": iid if isinstance(iid, int) else None, "name": str(name or "")[:80], "section": section,
+             "verdict": "block", "flags": [LONG_TREND_CODE], "reason": detail[:200]}
+        e.update({k: v for k, v in extra.items() if v is not None})
+        blocked.append(e)
+        added.append(e)
+
+    oc = latest.get("overnight_candidates")
+    if isinstance(oc, dict):
+        kept = []
+        stats = oc.setdefault("stats", {})
+        reasons = stats.setdefault("rejection_reasons", {})
+        for c in oc.get("candidates") or []:
+            fl = long_trend_flag(trends.get(str((c or {}).get("item_id")))) if isinstance(c, dict) else None
+            if fl and fl[0] == "block":
+                lbl = TRAP_LABEL[LONG_TREND_CODE]
+                reasons[lbl] = reasons.get(lbl, 0) + 1
+                oc.setdefault("rejected", []).insert(0, {"item_name": c.get("item_name"), "item_id": c.get("item_id"),
+                                                         "category": c.get("category"), "flag": lbl, "reason": fl[1]})
+                entry = {"item_id": c.get("item_id"), "name": c.get("item_name"), "verdict": "block", "flags": [LONG_TREND_CODE],
+                         "reason": fl[1], "paper_profit_g": c.get("est_net_profit_g"), "section": "overnight"}
+                oc.setdefault("trap_blocked", []).insert(0, entry)
+                block_entry(c.get("item_id"), c.get("item_name"), "overnight", fl[1], paper_profit_g=c.get("est_net_profit_g"))
+                continue
+            if fl and _add_warn(c.setdefault("trap", {"v": "ok", "codes": [], "flags": [], "penalty": 0}), fl[1]):
+                warned += 1
+            kept.append(c)
+        if len(kept) != len(oc.get("candidates") or []):
+            oc["candidates"] = kept
+            stats["candidates_returned"] = len(kept)
+            stats["rejected_count"] = sum(v for v in reasons.values() if isinstance(v, int))
+    if isinstance(latest.get("deals"), list):
+        kept = []
+        for d in latest["deals"]:
+            fl = long_trend_flag(trends.get(str((d or {}).get("item_id")))) if isinstance(d, dict) else None
+            if fl and fl[0] == "block":
+                block_entry(d.get("item_id"), d.get("name"), "deals", fl[1],
+                            paper_profit_g=round((_num(d.get("sellable_profit")) or 0) / 10000.0, 2))
+                continue
+            if fl and isinstance(d.get("trap"), dict) and _add_warn(d["trap"], fl[1]):
+                warned += 1
+            kept.append(d)
+        latest["deals"] = kept
+    for k, rec in (((latest.get("quant") or {}).get("items")) or {}).items():
+        if not isinstance(rec, dict) or not str(k).isdigit() or rec.get("strategy") not in ("Flips", "Overnight"):
+            continue
+        fl = long_trend_flag(trends.get(str(k)))
+        if not fl:
+            continue
+        t = rec.get("trap") if isinstance(rec.get("trap"), dict) else {"v": "ok"}
+        if fl[0] == "block":
+            if t.get("v") != "block" or LONG_TREND_CODE not in (t.get("codes") or []):
+                rec["trap"] = {"v": "block", "codes": sorted(set(t.get("codes") or []) | {LONG_TREND_CODE})[:4],
+                               "reason": fl[1][:110], "penalty": QUANT_BLOCK_PENALTY}
+                rec.pop("sizing", None)
+            block_entry(int(k), rec.get("name"), "flips", fl[1])
+        elif _add_warn(t, fl[1]):
+            t.pop("flags", None)
+            rec["trap"] = t
+            warned += 1
+    if added or warned:
+        counts = {}
+        for e in blocked:
+            for code in dict.fromkeys(e.get("flags") or []):
+                counts[code] = counts.get(code, 0) + 1
+        ts["counts_by_flag"] = dict(sorted(counts.items(), key=lambda x: (-x[1], x[0])))
+        ts["blocked_count"] = int(ts.get("blocked_count") or 0) + len(added)
+        ts["warned_count"] = int(ts.get("warned_count") or 0) + warned
+        cbs = ts.setdefault("counts_by_section", {})
+        for e in added:
+            cbs[e["section"]] = cbs.get(e["section"], 0) + 1
+        ts["long_trend"] = {"blocked": sum(1 for e in blocked if LONG_TREND_CODE in (e.get("flags") or [])),
+                            "warned": int((ts.get("long_trend") or {}).get("warned") or 0) + warned}
+    if added or warned:
+        try:
+            import quant_engine  # lazy (quant_engine -> bnet_ah -> trap_filters)
+            stats = (latest.get("quant") or {}).get("strategies")
+            for rec in (((latest.get("quant") or {}).get("items")) or {}).values():
+                if isinstance(rec, dict) and rec.get("trap") and "obs" in rec:
+                    rec["conf"], rec["conf_band"], _p = quant_engine.confidence_from_record(rec, stats)
+        except Exception:  # noqa: BLE001
+            pass
+    return {"blocked": len(added), "warned": warned}
 
 
 def ensure_trap_shield(latest: dict, history: dict | None = None, catalog: dict | None = None) -> dict:

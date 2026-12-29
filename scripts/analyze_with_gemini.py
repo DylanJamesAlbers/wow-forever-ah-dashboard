@@ -56,6 +56,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import quant_engine  # noqa: E402
 import trap_filters  # noqa: E402
+import fah_trends  # noqa: E402
 import pure_flip  # noqa: E402
 import scorecard  # noqa: E402
 
@@ -544,6 +545,49 @@ def format_quant_digest(d: dict, limit: int = QUANT_DIGEST_ROWS) -> list[str]:
     return lines
 
 
+LONG_RUN_ROWS = 16
+
+
+def format_long_run_digest(d: dict, limit: int = LONG_RUN_ROWS) -> list[str]:
+    """Since-launch Forever AH trend stats (scripts/fah_trends.py, in memory as d["fah_trends"]) for the overnight
+    candidates, the quant flips/overnight records and the tracked items, as one compact pipe table."""
+    tr = d.get("fah_trends") if isinstance(d.get("fah_trends"), dict) else None
+    if not tr:
+        return []
+    ids: list[str] = []
+    for c in (d.get("overnight_candidates") or {}).get("candidates") or []:
+        if isinstance(c, dict):
+            ids.append(str(c.get("item_id")))
+    items = ((d.get("quant") or {}).get("items")) or {}
+    flips = sorted((k for k, r in items.items() if isinstance(r, dict) and r.get("strategy") in ("Flips", "Overnight")),
+                   key=lambda k: -(items[k].get("conf") or 0))
+    ids += flips + [str(t.get("item_id")) for t in d.get("tracked_items") or [] if isinstance(t, dict)]
+    rows, seen = [], set()
+    for iid in ids:
+        s = tr.get(iid)
+        if iid in seen or not isinstance(s, dict):
+            continue
+        seen.add(iid)
+        name = (items.get(iid) or {}).get("name") or next((t.get("name") for t in d.get("tracked_items") or [] if str(t.get("item_id")) == iid), None) \
+            or next((c.get("item_name") for c in (d.get("overnight_candidates") or {}).get("candidates") or [] if str(c.get("item_id")) == iid), iid)
+        wd = f"{s['wd']['cheap']}<{s['wd']['dear']}" if s.get("wd") else "-"
+        ev = (f"crash{s['crash']['pct']:+.0f}%@{s['crash']['d'][5:]}" if s.get("crash") else "") + \
+             (f" shift{s['shift']['pct']:+.0f}%@{s['shift']['d'][5:]}" if s.get("shift") else "")
+        flag = {"structural_downtrend": "STRUCT", "downtrend": "down"}.get(s.get("flag"), "cheap" if s.get("cheap") else "-")
+        rows.append([_cell(name, 28), iid, f"{s['days']}{'(thin)' if s.get('thin') else ''}", gv(s.get("now")), pv(s.get("c7")),
+                     pv(s.get("c30")), pv(s.get("call")), nv(s.get("pctl")), gv(s.get("min")), gv(s.get("med")), gv(s.get("max")),
+                     pv(s.get("vol"), False), wd, pv(s.get("q7")), ev.strip() or "-", flag])
+        if len(rows) >= limit:
+            break
+    if not rows:
+        return []
+    return ["\n## LONG-RUN FOREVER AH HISTORY since launch (daily p10; judge 'cheap' against THIS range, not the last week)",
+            "pctl=% of days priced <= now; all%=vs first days; flag STRUCT=structural downtrend (hard-blocked, never a dip buy), "
+            "down=long-run downtrend (warn), cheap=low in its range and not falling; thin=<14 days (say so); "
+            "wd=cheapest<dearest UTC weekday, only when supported; sup7d%=quantity 7d vs prior 21d"] + table(
+        "Long-run stats (gold)", "item|id|days|now|7d%|30d%|all%|pctl|min|med|max|vol%/d|wd|sup7d%|event|flag", rows)
+
+
 def _cycle_rows(d: dict, limit: int) -> list[list]:
     cycles = d.get("cycle_metrics") or {}
     if not cycles:
@@ -610,15 +654,18 @@ def build_summary(
         lines.extend(format_overnight_digest(d.get("overnight_candidates"), limit=overnight_limit))
 
     lines.extend(format_quant_digest(d, limit=quant_limit))
+    long_run = format_long_run_digest(d)
+    lines.extend(long_run)
 
     if include_full_ah:
         lines.extend(format_full_ah_digest(d.get("full_ah"), bucket_limits=full_ah_limits))
 
-    lines.append("\n## 7-day daily p10 series (gold, oldest->newest)")
-    for _key, h in (d.get("history") or {}).items():
-        pts = [p.get("price") for p in h.get("points", []) if p.get("price")]
-        if pts:
-            lines.append(f"- {h.get('name')}: " + ",".join(gv(p) for p in pts))
+    if not long_run:  # the long-run table replaces the short series once the full history exists
+        lines.append("\n## 7-day daily p10 series (gold, oldest->newest)")
+        for _key, h in (d.get("history") or {}).items():
+            pts = [p.get("price") for p in h.get("points", []) if p.get("price")]
+            if pts:
+                lines.append(f"- {h.get('name')}: " + ",".join(gv(p) for p in pts))
 
     cyc = _cycle_rows(d, cycle_limit)
     if cyc:
@@ -768,7 +815,7 @@ ANALYSIS_SCHEMA = """{{
 AUDIT_CHECKLIST = """ADVERSARIAL AUDIT (apply to every candidate before promoting it)
 1. Liquidity: can sold/d absorb the batch within hold_time? Unknown sold/d ('-') = treat as unproven.
 2. Fake walls / outliers: is the discount one odd listing or a stacked wall (w5, wall%)?
-3. Falling knife: 7d/14d/30d trend sharply negative (cycle metrics, movers, daily series)?
+3. Falling knife / structural downtrend: LONG-RUN flag, 30d/all% or 7d/14d trend sharply down?
 4. Real net after 5% AH cut + deposits, worth the capital?
 5. Pure flip? Reject cooldown/profession crafts (Mooncloth, transmutes) from every pick list; data-backed target
    (<= med7/med14), known sold/day >= 20, >= 5 days of history, >= 10% ROI and >= 1g net.
@@ -1880,6 +1927,12 @@ def main() -> int:
         # Fetch-step audit block, or computed in memory for older snapshots (deals/overnight filtered in `data`)
         ts = trap_filters.ensure_trap_shield(data)
         log(f"trap shield: blocked={ts.get('blocked_count')} warned={ts.get('warned_count')} ({ts.get('mode')})")
+        # long Forever AH history (none until the backfill ran): trend stats for the prompt, structural-downtrend
+        # blocks / warnings and long-run quant signals (in memory, like the rest of this block)
+        trends = fah_trends.load_trends(LATEST_PATH.parent)
+        if trends:
+            data["fah_trends"] = trends
+            log(f"long-run trends ({len(trends)} items): {fah_trends.apply(data, trends)}")
         # pure flips only: cooldown crafts and overnight picks without enough data leave the screener list
         log(f"pure-flip data gate (overnight): {pure_flip.finalize(data)}")
     except Exception as e:  # noqa: BLE001
