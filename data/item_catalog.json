@@ -1641,7 +1641,7 @@
   "name": "Gold Bar",
   "category": "metals",
   "quality": "UNCOMMON",
-  "vendor_sell": null,
+  "vendor_sell": 600,
   "source": "forever_ah_craft"
  },
  "3600": {
@@ -1984,6 +1984,13 @@
   "name": "Plans: Shadow Crescent Axe",
   "category": "recipes",
   "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "3871": {
+  "name": "Plans: Golden Scale Shoulders",
+  "category": "recipes",
+  "quality": "RARE",
   "vendor_sell": null,
   "source": "forever_ah"
  },
@@ -3753,7 +3760,7 @@
  },
  "6541": {
   "name": "Willow Gloves",
-  "category": "cloth_leather",
+  "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": 163,
   "source": "forever_ah"
@@ -4679,8 +4686,8 @@
   "name": "Ornate Mithril Helm",
   "category": "metals",
   "quality": "UNCOMMON",
-  "vendor_sell": null,
-  "source": "forever_ah_craft"
+  "vendor_sell": 6763,
+  "source": "forever_ah"
  },
  "7938": {
   "name": "Truesilver Gauntlets",
@@ -5037,7 +5044,7 @@
   "category": "cloth_leather",
   "quality": "UNCOMMON",
   "vendor_sell": 6230,
-  "source": "forever_ah"
+  "source": "forever_ah_craft"
  },
  "8215": {
   "name": "Wild Leather Cloak",
@@ -5532,9 +5539,9 @@
  "9399": {
   "name": "Precision Arrow",
   "category": "other",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 3,
-  "source": "bnet_classic1x"
+  "source": "forever_ah"
  },
  "9433": {
   "name": "Forgotten Wraps",
@@ -5812,9 +5819,9 @@
  "9861": {
   "name": "Archer's Gloves",
   "category": "cloth_leather",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 1753,
-  "source": "bnet_classic1x"
+  "source": "forever_ah"
  },
  "9862": {
   "name": "Archer's Trousers",
@@ -6640,7 +6647,7 @@
   "category": "other",
   "quality": "COMMON",
   "vendor_sell": 500,
-  "source": "forever_ah"
+  "source": "forever_ah_craft"
  },
  "11134": {
   "name": "Lesser Mystic Essence",
@@ -8196,8 +8203,22 @@
   "vendor_sell": null,
   "source": "forever_ah"
  },
+ "13131": {
+  "name": "Sparkleshell Mantle",
+  "category": "other",
+  "quality": "RARE",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "13132": {
   "name": "Skeletal Shoulders",
+  "category": "other",
+  "quality": "RARE",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "13133": {
+  "name": "Drakesfire Epaulets",
   "category": "other",
   "quality": "RARE",
   "vendor_sell": null,
@@ -8938,6 +8959,13 @@
   "vendor_sell": null,
   "source": "forever_ah"
  },
+ "14480": {
+  "name": "Pattern: Ghostweave Vest",
+  "category": "recipes",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "14482": {
   "name": "Pattern: Cindercloth Cloak",
   "category": "recipes",
@@ -9403,9 +9431,9 @@
  "15114": {
   "name": "Rigid Cape",
   "category": "cloth_leather",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 372,
-  "source": "bnet_classic1x"
+  "source": "forever_ah"
  },
  "15116": {
   "name": "Rigid Shoulders",
@@ -9908,6 +9936,13 @@
   "name": "Pattern: Blue Dragonscale Shoulders",
   "category": "recipes",
   "quality": "RARE",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "15768": {
+  "name": "Pattern: Wicked Leather Belt",
+  "category": "recipes",
+  "quality": "UNCOMMON",
   "vendor_sell": null,
   "source": "forever_ah"
  },
@@ -10599,16 +10634,16 @@
  },
  "18238": {
   "name": "Shadowskin Gloves",
-  "category": "cloth_leather",
+  "category": "other",
   "quality": "RARE",
   "vendor_sell": null,
-  "source": "forever_ah"
+  "source": "forever_ah_craft"
  },
  "18254": {
   "name": "Runn Tum Tuber Surprise",
   "category": "other",
   "quality": "COMMON",
-  "vendor_sell": null,
+  "vendor_sell": 18,
   "source": "forever_ah_craft"
  },
  "18255": {
@@ -11586,7 +11621,7 @@
  },
  "248684": {
   "name": "Waylaid Crate: Apprentice Textiles",
-  "category": "other",
+  "category": "consumables",
   "quality": "COMMON",
   "vendor_sell": 0,
   "source": "forever_ah"
@@ -11705,7 +11740,7 @@
  },
  "248704": {
   "name": "Waylaid Crate: Apprentice Parts",
-  "category": "other",
+  "category": "consumables",
   "quality": "UNCOMMON",
   "vendor_sell": 0,
   "source": "forever_ah"
@@ -11910,7 +11945,7 @@
   "name": "Pristine Leather",
   "category": "cloth_leather",
   "quality": "UNCOMMON",
-  "vendor_sell": null,
+  "vendor_sell": 125,
   "source": "forever_ah"
  },
  "249428": {
@@ -12718,6 +12753,13 @@
   "vendor_sell": 1,
   "source": "forever_ah"
  },
+ "250977": {
+  "name": "Recipe: Lesser Spellblasting Potion",
+  "category": "recipes",
+  "quality": "COMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "250982": {
   "name": "Recipe: Minor Frenzy Potion",
   "category": "recipes",
@@ -13353,7 +13395,7 @@
   "category": "other",
   "quality": "COMMON",
   "vendor_sell": null,
-  "source": "forever_ah"
+  "source": "forever_ah_craft"
  },
  "260807": {
   "name": "Compact Critter Carrier",
@@ -15146,6 +15188,13 @@
   "quality": "COMMON",
   "vendor_sell": null,
   "source": "forever_ah_mover"
+ },
+ "279938": {
+  "name": "Trapper's Workbench",
+  "category": "other",
+  "quality": "COMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
  },
  "279940": {
   "name": "Toxin Study",
