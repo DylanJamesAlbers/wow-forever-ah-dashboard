@@ -2286,7 +2286,7 @@
   "category": "cloth_leather",
   "quality": "COMMON",
   "vendor_sell": null,
-  "source": "forever_ah_craft"
+  "source": "forever_ah"
  },
  "4340": {
   "name": "Gray Dye",
@@ -4346,6 +4346,13 @@
   "vendor_sell": 1484,
   "source": "forever_ah"
  },
+ "7420": {
+  "name": "Phalanx Headguard",
+  "category": "other",
+  "quality": "Uncommon",
+  "vendor_sell": 2658,
+  "source": "bnet_classic1x"
+ },
  "7428": {
   "name": "Shadowcat Hide",
   "category": "cloth_leather",
@@ -4499,6 +4506,13 @@
   "quality": "COMMON",
   "vendor_sell": null,
   "source": "forever_ah_craft"
+ },
+ "7728": {
+  "name": "Beguiler Robes",
+  "category": "other",
+  "quality": "RARE",
+  "vendor_sell": null,
+  "source": "forever_ah"
  },
  "7730": {
   "name": "Cobalt Crusher",
@@ -5130,6 +5144,13 @@
   "vendor_sell": null,
   "source": "forever_ah"
  },
+ "8748": {
+  "name": "Double Mail Coif",
+  "category": "other",
+  "quality": "POOR",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "8766": {
   "name": "Morning Glory Dew",
   "category": "consumables",
@@ -5503,7 +5524,7 @@
  },
  "9756": {
   "name": "Gypsy Trousers",
-  "category": "cloth_leather",
+  "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": 294,
   "source": "forever_ah"
@@ -7100,9 +7121,9 @@
  "12019": {
   "name": "Cerulean Talisman",
   "category": "other",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 4220,
-  "source": "bnet_classic1x"
+  "source": "forever_ah"
  },
  "12020": {
   "name": "Thallium Choker",
@@ -7965,9 +7986,23 @@
   "vendor_sell": null,
   "source": "forever_ah"
  },
+ "13066": {
+  "name": "Wyrmslayer Spaulders",
+  "category": "other",
+  "quality": "RARE",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "13070": {
   "name": "Sapphiron's Scale Boots",
   "category": "cloth_leather",
+  "quality": "RARE",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "13073": {
+  "name": "Mugthol's Helm",
+  "category": "other",
   "quality": "RARE",
   "vendor_sell": null,
   "source": "forever_ah"
@@ -8987,6 +9022,13 @@
   "vendor_sell": null,
   "source": "forever_ah"
  },
+ "14940": {
+  "name": "Warbringer's Sabatons",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "14943": {
   "name": "Warbringer's Belt",
   "category": "other",
@@ -9927,7 +9969,7 @@
  },
  "16168": {
   "name": "Heaven Peach",
-  "category": "consumables",
+  "category": "other",
   "quality": "COMMON",
   "vendor_sell": null,
   "source": "forever_ah"
@@ -9976,6 +10018,13 @@
  },
  "16220": {
   "name": "Formula: Enchant Boots - Spirit",
+  "category": "recipes",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "16244": {
+  "name": "Formula: Enchant Gloves - Greater Strength",
   "category": "recipes",
   "quality": "UNCOMMON",
   "vendor_sell": null,
@@ -10688,6 +10737,13 @@
   "vendor_sell": null,
   "source": "forever_ah_craft"
  },
+ "18656": {
+  "name": "Schematic: Powerful Seaforium Charge",
+  "category": "recipes",
+  "quality": "COMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "18658": {
   "name": "Schematic: Ultra-Flash Shadow Reflector",
   "category": "recipes",
@@ -10840,7 +10896,7 @@
   "category": "other",
   "quality": "RARE",
   "vendor_sell": null,
-  "source": "forever_ah_craft"
+  "source": "forever_ah"
  },
  "19056": {
   "name": "Argent Boots",
@@ -11383,7 +11439,7 @@
  },
  "248684": {
   "name": "Waylaid Crate: Apprentice Textiles",
-  "category": "consumables",
+  "category": "other",
   "quality": "COMMON",
   "vendor_sell": 0,
   "source": "forever_ah"
@@ -12549,6 +12605,13 @@
   "quality": "COMMON",
   "vendor_sell": null,
   "source": "forever_ah_craft"
+ },
+ "251526": {
+  "name": "Recipe: Savory Whimsyfin Delight",
+  "category": "recipes",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
  },
  "252030": {
   "name": "Pungent Skycheddar",
@@ -14013,6 +14076,13 @@
   "vendor_sell": 200,
   "source": "bnet_forever"
  },
+ "273086": {
+  "name": "Blueprint: Anvil",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "273092": {
   "name": "Blueprint: Repair Bot",
   "category": "other",
@@ -14047,6 +14117,13 @@
   "quality": "UNCOMMON",
   "vendor_sell": null,
   "source": "forever_ah"
+ },
+ "273115": {
+  "name": "Blueprint: Iron Oven",
+  "category": "recipes",
+  "quality": "Uncommon",
+  "vendor_sell": 120000,
+  "source": "bnet_forever"
  },
  "273117": {
   "name": "Blueprint: Anarchist's Workbench",
@@ -14989,6 +15066,13 @@
  "279968": {
   "name": "First Aid Kit",
   "category": "consumables",
+  "quality": "COMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "279969": {
+  "name": "Field Guide",
+  "category": "other",
   "quality": "COMMON",
   "vendor_sell": null,
   "source": "forever_ah"

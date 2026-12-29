@@ -1,51 +1,216 @@
 {
-  "status": "cached",
-  "engine": "gemini-helium (API)",
-  "pass1_model": "gemini-helium (API)",
-  "pass2_model": "gemini-helium (API)",
+  "status": "live",
+  "engine": "gemini-4-helium (API)",
+  "pass1_model": "gemini-4-helium (API)",
+  "pass2_model": "gemini-4-helium (API)",
   "two_pass_completed": false,
   "analysis_mode": "single_pass_audit",
   "candidates_screened": 14,
-  "traps_rejected": 6,
+  "traps_rejected": 5,
   "overnight_source": "gemini",
-  "generated_at_utc": "2026-12-29T00:18:28Z",
-  "generated_at_ct": "2026-12-28 18:18 CST",
+  "generated_at_utc": "2026-12-29T06:33:17Z",
+  "generated_at_ct": "2026-12-29 00:33 CST",
   "market_verdict": {
-    "headline": "High-volume Waylaid Crates and reset mats lead pure flips; avoid buyout-wall traps",
-    "summary": "With 250g liquid and 72% historical flip win rate (+89% avg ROI), focus on liquid dip-rebound flips and overnight Tue reset entries. Trap Shield blocked 104 of 224 items.",
-    "sentiment": "cautious",
-    "top_play_now": "Waylaid Crate: Expert Parts buy<=0.26g -> sell 0.38g (+40% quant ROI, sold/d 1008, conf 74)",
+    "headline": "Pre-reset overnight window favors liquid pure flips over thin BoEs",
+    "summary": "2026-12-28 23:16 CST ahead of Tue 9AM CT reset. Focus on Trap-Shield-cleared flips with strong quant evidence and >=20 sold/d.",
+    "sentiment": "neutral",
+    "top_play_now": "Fused Wiring: buy<=1.14g, sell 2.37g (RESET), +97% net ROI on 4 units.",
     "ev": {
-      "n": 23,
+      "n": 24,
       "d": 8,
-      "spd": 1071.8,
-      "med": 4500,
+      "spd": 644.9,
+      "med": 24204,
       "mw": 7,
       "mn": 7
     }
   },
   "top_actions": [
     {
-      "title": "Overnight Reset Crate Flip",
-      "item_name": "Waylaid Crate: Expert Parts",
-      "category": "timing",
-      "max_buy": "0.26g",
-      "target_sell": "0.38g",
-      "expected_profit": "1.84g",
-      "batch_size": "19",
+      "title": "Fused Wiring Reset Flip",
+      "item_name": "Fused Wiring",
+      "category": "flip",
+      "max_buy": "1.14g",
+      "target_sell": "2.37g",
+      "expected_profit": "4.44g",
+      "batch_size": "4",
       "buy_window": "10:00 PM-2:00 AM CT",
       "sell_window": "Tue 9:00 AM-12:00 PM CT",
       "hold_time": "12h",
       "confidence": "high",
-      "roi_note": "now 0.26g vs med14 0.45g(n8), night -8.0%(n47/63), reset +8.8%(wk2), conf 74, sold/d 1008, +37% screener ROI",
-      "buy_target": "0.26g",
-      "sell_target": "0.38g",
+      "roi_note": "now 1.14g vs med14 2.42g(n8), w5 4 (0.8% wall), sold/d 645, conf 58, Flips 73% win",
+      "buy_target": "1.14g",
+      "sell_target": "2.37g",
       "posting_window": "Tue 9:00 AM-12:00 PM CT",
+      "sizing": {
+        "qty": 4,
+        "unit_c": 11400,
+        "max_g": 4.56,
+        "pct": 1.8,
+        "cap_pct": 22.0,
+        "depth": 4,
+        "liq": 161,
+        "cap": null,
+        "lot": null,
+        "bind": "depth",
+        "bankroll_g": 250.0
+      },
       "ev": {
-        "n": 23,
+        "n": 24,
         "d": 8,
-        "spd": 1071.8,
-        "med": 4500,
+        "spd": 644.9,
+        "med": 24204,
+        "mw": 7,
+        "mn": 7
+      }
+    },
+    {
+      "title": "Waylaid Crate: Expert Fabrics Overnight",
+      "item_name": "Waylaid Crate: Expert Fabrics",
+      "category": "flip",
+      "max_buy": "1.00g",
+      "target_sell": "1.18g",
+      "expected_profit": "2.42g",
+      "batch_size": "20",
+      "buy_window": "10:00 PM-2:00 AM CT",
+      "sell_window": "Tue 9:00 AM-12:00 PM CT",
+      "hold_time": "12h",
+      "confidence": "high",
+      "roi_note": "now 1.00g vs med14 1.18g(n8), night -9.0%(n49/64), sold/d 607, conf 66, reset +6.0%",
+      "buy_target": "1.00g",
+      "sell_target": "1.18g",
+      "posting_window": "Tue 9:00 AM-12:00 PM CT",
+      "sizing": {
+        "qty": 20,
+        "unit_c": 10000,
+        "max_g": 20.0,
+        "pct": 8.0,
+        "cap_pct": 22.0,
+        "depth": 20,
+        "liq": 151,
+        "cap": null,
+        "lot": null,
+        "bind": "depth",
+        "bankroll_g": 250.0
+      },
+      "ev": {
+        "n": 24,
+        "d": 8,
+        "spd": 606.8,
+        "med": 12999,
+        "mw": 7,
+        "mn": 7
+      }
+    },
+    {
+      "title": "Jacinth Circle Dip Flip",
+      "item_name": "Jacinth Circle",
+      "category": "flip",
+      "max_buy": "0.50g",
+      "target_sell": "1.22g",
+      "expected_profit": "6.59g",
+      "batch_size": "10",
+      "buy_window": "Now (late night)",
+      "sell_window": "Mon-Tue Peak/Reset",
+      "hold_time": "12-24h",
+      "confidence": "high",
+      "roi_note": "now 0.50g vs med14 1.48g(n8), z -6.35, reset +18%(wk2), sold/d 102, conf 68",
+      "buy_target": "0.50g",
+      "sell_target": "1.22g",
+      "posting_window": "Mon-Tue Peak/Reset",
+      "sizing": {
+        "qty": 8,
+        "unit_c": 5000,
+        "max_g": 4.0,
+        "pct": 1.6,
+        "cap_pct": 22.0,
+        "depth": 8,
+        "liq": 102,
+        "cap": null,
+        "lot": null,
+        "bind": "depth",
+        "bankroll_g": 250.0
+      },
+      "ev": {
+        "n": 24,
+        "d": 8,
+        "spd": 102.2,
+        "med": 14798,
+        "mw": 7,
+        "mn": 7
+      }
+    },
+    {
+      "title": "Viking Sword Dip Flip",
+      "item_name": "Viking Sword",
+      "category": "flip",
+      "max_buy": "0.44g",
+      "target_sell": "0.85g",
+      "expected_profit": "3.68g",
+      "batch_size": "10",
+      "buy_window": "Now (late night)",
+      "sell_window": "7:00 PM-1:00 AM CT",
+      "hold_time": "12-24h",
+      "confidence": "medium",
+      "roi_note": "now 0.44g vs med14 0.99g(n8), z -6.78, sold/d 128, conf 70, long-run cheap (pctl 22)",
+      "buy_target": "0.44g",
+      "sell_target": "0.85g",
+      "posting_window": "7:00 PM-1:00 AM CT",
+      "sizing": {
+        "qty": 19,
+        "unit_c": 4400,
+        "max_g": 8.36,
+        "pct": 3.3,
+        "cap_pct": 22.0,
+        "depth": 19,
+        "liq": 128,
+        "cap": null,
+        "lot": null,
+        "bind": "depth",
+        "bankroll_g": 250.0
+      },
+      "ev": {
+        "n": 24,
+        "d": 8,
+        "spd": 128.5,
+        "med": 9900,
+        "mw": 7,
+        "mn": 7
+      }
+    },
+    {
+      "title": "Honed Stiletto Flip",
+      "item_name": "Honed Stiletto",
+      "category": "flip",
+      "max_buy": "0.44g",
+      "target_sell": "0.73g",
+      "expected_profit": "2.54g",
+      "batch_size": "10",
+      "buy_window": "Now (late night)",
+      "sell_window": "7:00 PM-1:00 AM CT",
+      "hold_time": "12-24h",
+      "confidence": "medium",
+      "roi_note": "now 0.44g vs med14 0.99g(n8), vol 3.1%, sold/d 121, conf 68, long-run cheap (pctl 5)",
+      "buy_target": "0.44g",
+      "sell_target": "0.73g",
+      "posting_window": "7:00 PM-1:00 AM CT",
+      "sizing": {
+        "qty": 17,
+        "unit_c": 4400,
+        "max_g": 7.48,
+        "pct": 3.0,
+        "cap_pct": 22.0,
+        "depth": 17,
+        "liq": 121,
+        "cap": null,
+        "lot": null,
+        "bind": "depth",
+        "bankroll_g": 250.0
+      },
+      "ev": {
+        "n": 24,
+        "d": 8,
+        "spd": 121.3,
+        "med": 9900,
         "mw": 7,
         "mn": 7
       }
@@ -53,348 +218,549 @@
   ],
   "rejected_traps": [
     {
-      "item": "Waylaid Crate: Earthly Expert Herbs",
-      "candidate_play": "buy<=0.33g -> sell 1.00g snipe",
-      "rejection_reason": "HARD-BLOCKED by Trap Shield: inflated anchor (target 0.85g / median 0.89g vs market value 0.41g); prior stop-loss miss",
-      "risk_flag": "overpriced_entry"
-    },
-    {
-      "item": "Flask of Distilled Wisdom",
-      "candidate_play": "buy<=17.20g -> sell 17.89g flip",
-      "rejection_reason": "Full-AH buyout-wall trap (76% wall%, 457/599 units at w5), -1.2% net ROI after 5% cut, prior stop-loss miss",
-      "risk_flag": "fake_wall"
-    },
-    {
-      "item": "Mooncloth",
-      "candidate_play": "buy<=37.00g -> sell 38.34g flip",
-      "rejection_reason": "Full-AH buyout-wall trap (88% wall%, 252/285 units at w5), -1.6% net ROI after 5% cut",
-      "risk_flag": "fake_wall"
-    },
-    {
-      "item": "Lesser Bloodstone Ore",
-      "candidate_play": "buy<=0.03g -> sell 0.04g flip",
-      "rejection_reason": "Sharp falling knife: slope -10%/day (R2 0.89), 0.01g/u margin leaves little cushion against fees",
+      "item": "Waylaid Crate: Artisan Ingots",
+      "candidate_play": "Overnight dip flip",
+      "rejection_reason": "Structural downtrend: 30d -84%, all -98% (47d); soft-warned falling_knife + supply_wall",
       "risk_flag": "falling_knife"
     },
     {
-      "item": "High Councillor's Cloak",
-      "candidate_play": "overnight BoE flip",
-      "rejection_reason": "HARD-BLOCKED by Trap Shield: deposit bleed (94c/u net eaten by 0.13g/u expected deposit loss)",
-      "risk_flag": "margin_after_cut"
+      "item": "Fel Hide",
+      "candidate_play": "Overnight dip flip",
+      "rejection_reason": "Structural downtrend: 30d -57%, all -75% (47d)",
+      "risk_flag": "falling_knife"
     },
     {
-      "item": "Fused Wiring",
-      "candidate_play": "Overnight 1.0g → 1.3g",
-      "rejection_reason": "Trap Shield: Realistic price 1.44g (market value) ≤ buy 1.50g",
-      "risk_flag": "overpriced_entry"
+      "item": "Sealed Artisan's Writ",
+      "candidate_play": "Overnight dip flip",
+      "rejection_reason": "Structural downtrend: 30d -94%, all -98% (47d) and inflated_anchor",
+      "risk_flag": "falling_knife"
+    },
+    {
+      "item": "Waylaid Crate: Journeyman Curiosities",
+      "candidate_play": "Penny snipe flip",
+      "rejection_reason": "Hard-blocked penny listing bait: buy 1c vs target 0.06g (60,415% paper ROI)",
+      "risk_flag": "fake_wall"
+    },
+    {
+      "item": "High Councillor's Cloak",
+      "candidate_play": "Overnight BoE flip",
+      "rejection_reason": "Hard-blocked illiquid BoE: sold/day unknown",
+      "risk_flag": "thin_liquidity"
     }
   ],
   "capital_plan": {
     "starting_capital": "250g",
-    "reserve_gold": "80.00g",
+    "reserve_gold": "155g",
     "allocations": [
       {
-        "bucket": "Overnight Reset Basket",
-        "amount_gold": "108.88g",
-        "play": "Plated Armorfish, Waylaid Crate: Earthly Expert Herbs, Heart of Fire, Waylaid Crate: Apprentice Textiles",
-        "expected_return": "see the picks",
-        "risk": "low",
-        "paper_play": "Fused Wiring, Black Dragonscale, EZ-Thro Grenade, Lesser Astral Essence"
+        "bucket": "Overnight High-Conviction",
+        "amount_gold": "24.55g",
+        "play": "Fused Wiring (4.55g) + Waylaid Crate: Expert Fabrics (20.00g)",
+        "expected_return": "6.86g",
+        "risk": "low"
       },
       {
-        "bucket": "Liquid Dip Flips",
-        "amount_gold": "35.00g",
-        "play": "Waylaid Crate: Expert Parts",
+        "bucket": "Overnight Soft-Warned Small Size",
+        "amount_gold": "36.60g",
+        "play": "Frostsaber E'ko (5.27g), Sentinel Cap (1.56g), Scaled Leather Bracers (0.93g), Wild Leather Shoulders (1.54g)",
         "expected_return": "see the picks",
-        "risk": "low",
-        "paper_play": "Waylaid Crate: Expert Parts, Waylaid Crate: Expert Fabrics"
+        "risk": "medium",
+        "paper_play": "Earthly Expert Herbs (27.30g), Frostsaber E'ko (5.27g), Sentinel Cap (1.56g), Scaled Leather Bracers (0.93g), Wild Leather Shoulders (1.54g)"
       },
       {
-        "bucket": "High-Margin Ring/Elem Flips",
-        "amount_gold": "26.12g",
-        "play": "No pick in this bucket passed the data gate: keep the gold in reserve",
-        "expected_return": "0g",
+        "bucket": "Intraday Weapon/Ring Flips",
+        "amount_gold": "13.80g",
+        "play": "Jacinth Circle (5.00g), Viking Sword (4.40g), Honed Stiletto (4.40g)",
+        "expected_return": "12.81g",
         "risk": "medium"
       }
     ],
-    "tier_250g": "Focus 108.88g on 7 liquid overnight picks, 35.00g on Essence of Air, 26.12g on rings/elementals; keep 80.00g reserve.",
-    "tier_500g": "Scale liquid consumables (Essence of Air, Black Dragonscale, EZ-Thro Grenade) up to 55g per overnight item cap.",
-    "tier_1000g": "Diversify across 10-12 high-velocity flips (sold/d >= 500) while keeping 25-30% cash reserve for reset snipes.",
-    "scale_up_rule": "Only increase batch size when sold/d exceeds 10x batch and wall% is under 15%."
+    "tier_250g": "Deploy ~75g across verified pure flips and overnight dips; hold 175g reserve for Tue reset snipes.",
+    "tier_500g": "Scale Fused Wiring and Expert Fabrics batches up to 50g per item when w5 wall% stays under 10%.",
+    "tier_1000g": "Diversify across 10-12 liquid resets with strict 55g per-item overnight cap.",
+    "scale_up_rule": "Only increase batch size after 2+ realized hits on an item with sold/d >= 100 and no wall% spike."
   },
   "cycle_timing_playbook": [
     {
-      "window": "10:00 PM-2:00 AM CT (Late Night)",
+      "window": "Mon 10:00 PM-Tue 2:00 AM CT",
       "phase": "buy",
-      "targets": "Waylaid Crate: Expert Parts",
-      "rationale": "Verified night_vs_prime discounts: -8.0% Expert Parts, -10% Expert Fabrics."
+      "targets": "Fused Wiring, Waylaid Crate: Expert Fabrics, Waylaid Crate: Earthly Expert Herbs",
+      "rationale": "Night-vs-day dips of -9% to -16% ahead of Tue 9:00 AM CT reset."
     },
     {
-      "window": "Tue 9:00 AM-12:00 PM CT (Reset)",
+      "window": "Tue 9:00 AM-12:00 PM CT",
       "phase": "sell",
-      "targets": "Waylaid Crate: Expert Parts, Fused Wiring, Jacinth Circle, Elemental Air",
-      "rationale": "Verified reset% surges: +8.8% Expert Parts, +11% Fused Wiring, +15% Jacinth Circle, +43% Elemental Air."
+      "targets": "Fused Wiring, Waylaid Crate: Expert Fabrics, Frostsaber E'ko",
+      "rationale": "Reset momentum +6.0% to +164% on screener overnight flips."
     },
     {
-      "window": "Sat/Sun Raid Peak 7 PM-1 AM CT",
-      "phase": "sell",
-      "targets": "Black Dragonscale, Ez-Thro Dynamite II",
-      "rationale": "Cycle data shows Black Dragonscale +3.1% peak prem and Ez-Thro Dynamite II +38% peak prem."
-    },
-    {
-      "window": "Wed-Fri Midweek",
+      "window": "Wed-Fri Off-Peak",
       "phase": "buy",
-      "targets": "Fused Wiring",
-      "rationale": "Midweek stocking window before weekend and Tuesday reset demand."
+      "targets": "Dreamfoil, Flask of Natural Precision, Flask of Distilled Wisdom",
+      "rationale": "Mid-week restocking dips when raiders are stocked."
+    },
+    {
+      "window": "Tue 7:00 PM-1:00 AM CT",
+      "phase": "sell",
+      "targets": "Viking Sword, Honed Stiletto, Jacinth Circle",
+      "rationale": "Peak Americas AH sales window for liquid gear and ring flips."
     }
   ],
   "pattern_calls": [
     {
-      "item": "Waylaid Crate: Expert Parts",
+      "item": "Fused Wiring",
       "pattern": "dip_rebound",
-      "signal": "now 0.26g vs med14 0.45g(n8), z -7.7, night -8.0%(n47/63), reset +8.8%(wk2)",
-      "action": "Buy<=0.26g overnight and relist at 0.38g for Tue reset."
+      "signal": "now 1.14g vs med14 2.42g(n8), z -2.62, slope +1.7%/d, sold/d 645",
+      "action": "Buy up to 1.14g tonight; relist 2.37g for Tue reset."
+    },
+    {
+      "item": "Waylaid Crate: Expert Fabrics",
+      "pattern": "dip_rebound",
+      "signal": "now 1.00g vs med14 1.18g(n8), night -9.0%, conf 66, sold/d 607",
+      "action": "Buy 20 at <=1.00g; relist 1.18g-1.27g for Tue reset."
     },
     {
       "item": "Jacinth Circle",
       "pattern": "dip_rebound",
-      "signal": "now 0.55g vs med14 1.44g(n8), z -5.59, agree 5/5, reset +15%(wk2)",
-      "action": "Not a pick: held back by the data gate (net <1g)."
+      "signal": "now 0.50g vs med14 1.48g(n8), z -6.35, reset +18%(wk2)",
+      "action": "Buy <=0.50g; relist 1.22g into peak/reset."
     },
     {
-      "item": "Elemental Air",
-      "pattern": "dip_rebound",
-      "signal": "now 1.69g vs med14 2.40g(n8), reset +43%(wk2), wall% 3.1%",
-      "action": "Not a pick: held back by the data gate (ROI <10%)."
-    },
-    {
-      "item": "Lesser Bloodstone Ore",
-      "pattern": "falling_knife",
-      "signal": "slope -10%/d (R2 0.89), now 0.03g vs med14 0.06g(n8)",
-      "action": "Avoid until daily slope stabilizes."
-    },
-    {
-      "item": "Fused Wiring",
-      "pattern": "dip_rebound",
-      "signal": "now 1.00g vs med14 2.42g(n8), z -2.3, reset +11%(wk2)",
-      "action": "Buy<=1.00g (8u) and relist at 1.30g for reset."
+      "item": "Viking Sword",
+      "pattern": "steady_floor",
+      "signal": "now 0.44g vs long-run min 0.44g (pctl 22), vol 8.6%, sold/d 128",
+      "action": "Buy <=0.44g; relist 0.85g."
     }
   ],
   "flip_candidates": [
     {
-      "item": "Waylaid Crate: Expert Parts",
-      "buy_below": "0.26g",
-      "target_sell": "0.38g",
-      "batch_size": "19",
-      "est_margin": "+37% ROI (1.84g net)",
-      "posting_window": "Tue 9 AM-12 PM CT",
+      "item": "Fused Wiring",
+      "buy_below": "1.14g",
+      "target_sell": "2.37g",
+      "batch_size": "4",
+      "est_margin": "97%",
+      "posting_window": "Tue 9:00 AM-12:00 PM CT",
       "risk": "low",
-      "note": "sold/d 1008, med14 0.45g(n8), night -8.0%(n47/63), conf 74",
+      "note": "w5=4 (0.8% wall), sold/d 645, quant conf 58, trap ok.",
       "sizing": {
-        "qty": 63,
-        "unit_c": 2600,
-        "max_g": 16.38,
-        "pct": 6.6,
+        "qty": 4,
+        "unit_c": 11400,
+        "max_g": 4.56,
+        "pct": 1.8,
         "cap_pct": 22.0,
-        "depth": 63,
-        "liq": 267,
+        "depth": 4,
+        "liq": 161,
         "cap": null,
         "lot": null,
         "bind": "depth",
         "bankroll_g": 250.0
       },
       "ev": {
-        "n": 23,
+        "n": 24,
         "d": 8,
-        "spd": 1071.8,
-        "med": 4500,
+        "spd": 644.9,
+        "med": 24204,
+        "mw": 7,
+        "mn": 7
+      }
+    },
+    {
+      "item": "Waylaid Crate: Expert Fabrics",
+      "buy_below": "1.00g",
+      "target_sell": "1.18g",
+      "batch_size": "20",
+      "est_margin": "12%",
+      "posting_window": "Tue 9:00 AM-12:00 PM CT",
+      "risk": "low",
+      "note": "sold/d 607, quant conf 66, trap ok, night -9.0%.",
+      "sizing": {
+        "qty": 20,
+        "unit_c": 10000,
+        "max_g": 20.0,
+        "pct": 8.0,
+        "cap_pct": 22.0,
+        "depth": 20,
+        "liq": 151,
+        "cap": null,
+        "lot": null,
+        "bind": "depth",
+        "bankroll_g": 250.0
+      },
+      "ev": {
+        "n": 24,
+        "d": 8,
+        "spd": 606.8,
+        "med": 12999,
+        "mw": 7,
+        "mn": 7
+      }
+    },
+    {
+      "item": "Jacinth Circle",
+      "buy_below": "0.50g",
+      "target_sell": "1.22g",
+      "batch_size": "10",
+      "est_margin": "131%",
+      "posting_window": "7:00 PM-1:00 AM CT",
+      "risk": "medium",
+      "note": "sold/d 102, med14 1.48g(n8), z -6.35, conf 68.",
+      "sizing": {
+        "qty": 8,
+        "unit_c": 5000,
+        "max_g": 4.0,
+        "pct": 1.6,
+        "cap_pct": 22.0,
+        "depth": 8,
+        "liq": 102,
+        "cap": null,
+        "lot": null,
+        "bind": "depth",
+        "bankroll_g": 250.0
+      },
+      "ev": {
+        "n": 24,
+        "d": 8,
+        "spd": 102.2,
+        "med": 14798,
+        "mw": 7,
+        "mn": 7
+      }
+    },
+    {
+      "item": "Viking Sword",
+      "buy_below": "0.44g",
+      "target_sell": "0.85g",
+      "batch_size": "10",
+      "est_margin": "82%",
+      "posting_window": "7:00 PM-1:00 AM CT",
+      "risk": "medium",
+      "note": "sold/d 128, med14 0.99g(n8), z -6.78, conf 70.",
+      "sizing": {
+        "qty": 19,
+        "unit_c": 4400,
+        "max_g": 8.36,
+        "pct": 3.3,
+        "cap_pct": 22.0,
+        "depth": 19,
+        "liq": 128,
+        "cap": null,
+        "lot": null,
+        "bind": "depth",
+        "bankroll_g": 250.0
+      },
+      "ev": {
+        "n": 24,
+        "d": 8,
+        "spd": 128.5,
+        "med": 9900,
+        "mw": 7,
+        "mn": 7
+      }
+    },
+    {
+      "item": "Honed Stiletto",
+      "buy_below": "0.44g",
+      "target_sell": "0.73g",
+      "batch_size": "10",
+      "est_margin": "57%",
+      "posting_window": "7:00 PM-1:00 AM CT",
+      "risk": "medium",
+      "note": "sold/d 121, med14 0.99g(n8), vol 3.1%, conf 68.",
+      "sizing": {
+        "qty": 17,
+        "unit_c": 4400,
+        "max_g": 7.48,
+        "pct": 3.0,
+        "cap_pct": 22.0,
+        "depth": 17,
+        "liq": 121,
+        "cap": null,
+        "lot": null,
+        "bind": "depth",
+        "bankroll_g": 250.0
+      },
+      "ev": {
+        "n": 24,
+        "d": 8,
+        "spd": 121.3,
+        "med": 9900,
         "mw": 7,
         "mn": 7
       }
     }
   ],
-  "flip_market_note": "Full-AH scan covers 7,541 items and 292,443 auctions. Prioritize clean ok-status consumables and thin-wall dip rebounds; size down any BoEs with unknown sold/d.",
+  "flip_market_note": "Full-AH scan shows 7,561 unique items with 116 Trap-Shield blocks. Stick to verified high-velocity flips and avoid buyout walls like Mooncloth (79% wall) and Arcane Crystal (84% wall).",
   "watchouts": [
-    "Avoid buyout walls over 75% (Mooncloth 88%, Flask of Distilled Wisdom 76%, Arcanite Bar 97%).",
-    "Never chase penny listings or inflated anchors blocked by Trap Shield.",
-    "Respect the 5% AH cut and relist deposit fees; keep 12h auctions on fast-moving overnight flips.",
-    "Skip falling knives like Lesser Bloodstone Ore (-10%/d slope, R2 0.89)."
+    "Avoid chasing penny listings or inflated anchors blocked by Trap Shield.",
+    "Respect soft warnings (inflated_anchor, falling_knife, illiquid) by sizing down batches.",
+    "Do not repeat past misses like Waylaid Crate: Earthly Expert Herbs stop-loss without tighter entries.",
+    "Keep 150g+ reserve to snipe fresh Tue 9:00 AM CT reset undercuts."
   ],
   "overnight_buy_before_bed": [
     {
-      "item_name": "Waylaid Crate: Expert Parts",
-      "item_id": 248710,
-      "buy_max_g": 0.26,
-      "relist_target_g": 0.38,
-      "suggested_qty": 19,
-      "max_budget_g": 4.93,
-      "est_net_profit_g": 1.7,
+      "item_name": "Fused Wiring",
+      "item_id": 7191,
+      "buy_max_g": 1.14,
+      "relist_target_g": 2.37,
+      "suggested_qty": 4,
+      "max_budget_g": 4.55,
+      "est_net_profit_g": 4.44,
       "relist_duration": "12h",
       "best_sell_window_ct": "Tue 9:00 AM-12:00 PM CT",
       "confidence": "high",
-      "reason": "trap ok, sold/d 1008, +37% ROI, night -8.0%(n47/63), reset +8.8%(wk2), conf 74",
-      "fits_overnight_budget": true,
+      "reason": "trap ok, w5=4 (0.8% wall), sold/d 645, disc 53% vs 14d, reset +11%(wk2).",
       "sizing": {
-        "qty": 19,
-        "unit_c": 2600,
-        "max_g": 4.94,
-        "pct": 2.0,
+        "qty": 4,
+        "unit_c": 11385,
+        "max_g": 4.55,
+        "pct": 1.8,
         "cap_pct": 22.0,
-        "depth": 63,
-        "liq": 267,
-        "cap": 19,
+        "depth": 4,
+        "liq": 161,
+        "cap": 4,
         "lot": null,
-        "bind": "pick",
+        "bind": "depth",
         "bankroll_g": 250.0
       },
+      "fits_overnight_budget": true,
       "ev": {
-        "n": 23,
+        "n": 24,
         "d": 8,
-        "spd": 1071.8,
-        "med": 4500,
+        "spd": 644.9,
+        "med": 24204,
         "mw": 7,
         "mn": 7
+      }
+    },
+    {
+      "item_name": "Waylaid Crate: Expert Fabrics",
+      "item_id": 248708,
+      "buy_max_g": 1.0,
+      "relist_target_g": 1.27,
+      "suggested_qty": 20,
+      "max_budget_g": 19.99,
+      "est_net_profit_g": 4.2,
+      "relist_duration": "12h",
+      "best_sell_window_ct": "Tue 9:00 AM-12:00 PM CT",
+      "confidence": "high",
+      "reason": "trap ok, sold/d 607, disc 23% vs 14d, night -12%, quant conf 66.",
+      "sizing": {
+        "qty": 20,
+        "unit_c": 9996,
+        "max_g": 19.99,
+        "pct": 8.0,
+        "cap_pct": 22.0,
+        "depth": 20,
+        "liq": 151,
+        "cap": 20,
+        "lot": null,
+        "bind": "depth",
+        "bankroll_g": 250.0
       },
-      "paper_est_net_profit_g": 1.84
+      "fits_overnight_budget": true,
+      "ev": {
+        "n": 24,
+        "d": 8,
+        "spd": 606.8,
+        "med": 12999,
+        "mw": 7,
+        "mn": 7
+      }
+    },
+    {
+      "item_name": "Waylaid Crate: Earthly Expert Herbs",
+      "item_id": 248690,
+      "buy_max_g": 0.35,
+      "relist_target_g": 0.56,
+      "suggested_qty": 78,
+      "max_budget_g": 27.3,
+      "est_net_profit_g": 13.5,
+      "relist_duration": "12h",
+      "best_sell_window_ct": "10:00 AM-7:00 PM CT",
+      "confidence": "medium",
+      "reason": "warn:inflated_anchor (size cautiously); sold/d 1159, disc 65%, night -16%, quant conf 68.",
+      "sizing": {
+        "qty": 78,
+        "unit_c": 3500,
+        "max_g": 27.3,
+        "pct": 10.9,
+        "cap_pct": 22.0,
+        "depth": 78,
+        "liq": 289,
+        "cap": 78,
+        "lot": null,
+        "bind": "depth",
+        "bankroll_g": 250.0
+      },
+      "fits_overnight_budget": true,
+      "ev": {
+        "n": 24,
+        "d": 8,
+        "spd": 1158.7,
+        "med": 9995,
+        "mw": 7,
+        "mn": 7
+      }
+    },
+    {
+      "item_name": "Frostsaber E'ko",
+      "item_id": 12430,
+      "buy_max_g": 0.15,
+      "relist_target_g": 0.21,
+      "suggested_qty": 34,
+      "max_budget_g": 5.27,
+      "est_net_profit_g": 1.55,
+      "relist_duration": "12h",
+      "best_sell_window_ct": "Tue 9:00 AM-12:00 PM CT",
+      "confidence": "medium",
+      "reason": "warn:falling_knife+volatility; sold/d 738, disc 41%, night -7.9%, reset +164%.",
+      "sizing": {
+        "qty": 34,
+        "unit_c": 1550,
+        "max_g": 5.27,
+        "pct": 2.1,
+        "cap_pct": 22.0,
+        "depth": 34,
+        "liq": 184,
+        "cap": 34,
+        "lot": null,
+        "bind": "depth",
+        "bankroll_g": 250.0
+      },
+      "fits_overnight_budget": true,
+      "ev": {
+        "n": 20,
+        "d": 8,
+        "spd": 737.6,
+        "med": 2480,
+        "mw": 7,
+        "mn": 7
+      }
+    },
+    {
+      "item_name": "Sentinel Cap",
+      "item_id": 7441,
+      "buy_max_g": 0.39,
+      "relist_target_g": 0.93,
+      "suggested_qty": 4,
+      "max_budget_g": 1.56,
+      "est_net_profit_g": 1.8,
+      "relist_duration": "12h",
+      "best_sell_window_ct": "10:00 AM-7:00 PM CT",
+      "confidence": "medium",
+      "reason": "warn:illiquid; sold/d 93, disc 71%, night -5.6%, quant conf 57.",
+      "sizing": {
+        "qty": 4,
+        "unit_c": 3900,
+        "max_g": 1.56,
+        "pct": 0.6,
+        "cap_pct": 22.0,
+        "depth": 4,
+        "liq": 23,
+        "cap": 4,
+        "lot": null,
+        "bind": "depth",
+        "bankroll_g": 250.0
+      },
+      "fits_overnight_budget": true,
+      "ev": {
+        "n": 24,
+        "d": 8,
+        "spd": 93.2,
+        "med": 13400,
+        "mw": 7,
+        "mn": 7
+      }
+    },
+    {
+      "item_name": "Scaled Leather Bracers",
+      "item_id": 9829,
+      "buy_max_g": 0.13,
+      "relist_target_g": 0.41,
+      "suggested_qty": 7,
+      "max_budget_g": 0.93,
+      "est_net_profit_g": 1.74,
+      "relist_duration": "12h",
+      "best_sell_window_ct": "Tue 9:00 AM-12:00 PM CT",
+      "confidence": "medium",
+      "reason": "warn:illiquid; sold/d 86, disc 82%, night -15%, quant conf 52.",
+      "sizing": {
+        "qty": 7,
+        "unit_c": 1325,
+        "max_g": 0.93,
+        "pct": 0.4,
+        "cap_pct": 22.0,
+        "depth": 7,
+        "liq": 21,
+        "cap": 7,
+        "lot": null,
+        "bind": "depth",
+        "bankroll_g": 250.0
+      },
+      "fits_overnight_budget": true,
+      "ev": {
+        "n": 24,
+        "d": 8,
+        "spd": 86.2,
+        "med": 7000,
+        "mw": 7,
+        "mn": 7
+      }
     }
   ],
   "overnight_rejected_traps": [
     {
-      "item_name": "Fused Wiring",
-      "reason": "Trap Shield: Realistic price 1.44g (market value) ≤ buy 1.50g"
+      "item_name": "Waylaid Crate: Artisan Ingots",
+      "reason": "Structural downtrend, not a dip: 30d -84%, all -98% (47d)"
     },
     {
-      "item_name": "Waylaid Crate: Artisan Ingots",
-      "reason": "Penny listing: buy 23c vs target 0.04g (1,453% paper ROI)"
+      "item_name": "Fel Hide",
+      "reason": "Structural downtrend, not a dip: 30d -57%, all -75% (47d)"
+    },
+    {
+      "item_name": "Sealed Artisan's Writ",
+      "reason": "Structural downtrend, not a dip: 30d -94%, all -98% (47d)"
+    },
+    {
+      "item_name": "Essence of Air",
+      "reason": "Structural downtrend, not a dip: 30d -86%, all -96% (47d)"
     },
     {
       "item_name": "Waylaid Crate: Journeyman Curiosities",
       "reason": "Penny listing: buy 1c vs target 0.06g (60,415% paper ROI)"
-    },
-    {
-      "item_name": "Scaled Leather Headband",
-      "reason": "Realistic price 1.00g (cheap cluster) <= buy 1.00g"
-    },
-    {
-      "item_name": "Buccaneer's Bracers",
-      "reason": "Inflated anchor: target 0.28g / median 0.31g vs book p25x1.08 0.11g"
     }
   ],
-  "trap_filtered": [
-    {
-      "section": "overnight_buy_before_bed",
-      "item": "Fused Wiring",
-      "reason": "Realistic price 1.44g (market value) ≤ buy 1.50g",
-      "flags": [
-        "inflated_anchor",
-        "no_margin"
-      ]
-    }
-  ],
+  "trap_filtered": [],
   "trap_concentration": [
     {
       "scope": "gemini",
-      "key": "cat:other",
-      "label": "other",
-      "n": 5,
+      "key": "cat:consumables",
+      "label": "consumables",
+      "n": 2,
       "of": 6,
-      "alloc_g": 95.95,
-      "share_pct": 95.1,
+      "alloc_g": 47.29,
+      "share_pct": 79.3,
       "picks": [
         "Waylaid Crate: Expert Fabrics",
-        "Black Dragonscale",
-        "Ez-Thro Dynamite II",
-        "EZ-Thro Grenade",
-        "Lesser Astral Essence"
+        "Waylaid Crate: Earthly Expert Herbs"
       ],
-      "detail": "5 of 6 Gemini overnight picks (95% of 100.88g) share other"
+      "detail": "2 of 6 Gemini overnight picks (79% of 59.60g) share consumables"
     }
   ],
   "pure_flip": {
-    "removed": {
-      "history": 7,
-      "net": 5,
-      "roi": 1
-    },
-    "items": [
-      {
-        "s": "top_actions",
-        "i": "Essence of Air",
-        "r": "net"
-      },
-      {
-        "s": "top_actions",
-        "i": "Jacinth Circle",
-        "r": "net"
-      },
-      {
-        "s": "flip_candidates",
-        "i": "Essence of Air",
-        "r": "net"
-      },
-      {
-        "s": "flip_candidates",
-        "i": "Jacinth Circle",
-        "r": "net"
-      },
-      {
-        "s": "flip_candidates",
-        "i": "Amber Hoop",
-        "r": "net"
-      },
-      {
-        "s": "flip_candidates",
-        "i": "Elemental Air",
-        "r": "roi"
-      },
-      {
-        "s": "top_actions",
-        "i": "Waylaid Crate: Expert Fabrics",
-        "r": "history"
-      },
-      {
-        "s": "top_actions",
-        "i": "EZ-Thro Grenade",
-        "r": "history"
-      },
-      {
-        "s": "overnight",
-        "i": "Waylaid Crate: Expert Fabrics",
-        "r": "history"
-      },
-      {
-        "s": "overnight",
-        "i": "Black Dragonscale",
-        "r": "history"
-      },
-      {
-        "s": "overnight",
-        "i": "Ez-Thro Dynamite II",
-        "r": "history"
-      },
-      {
-        "s": "overnight",
-        "i": "EZ-Thro Grenade",
-        "r": "history"
-      },
-      {
-        "s": "overnight",
-        "i": "Lesser Astral Essence",
-        "r": "history"
-      }
-    ]
+    "removed": {},
+    "items": []
   },
   "gemini_calls": [
     {
       "stage": "screen+audit",
-      "model": "gemini-helium",
-      "elapsed_s": 59.8,
+      "model": "gemini-4-helium",
+      "elapsed_s": 18.6,
       "finish_reason": "STOP",
       "usage": {
-        "prompt": 14864,
-        "output": 5829,
-        "thoughts": 2048,
-        "total": 22741
+        "prompt": 14669,
+        "output": 5161,
+        "total": 19830
       },
       "thinking_level": "low",
       "max_output_tokens": 16384,
@@ -402,223 +768,12 @@
     }
   ],
   "scorecard_snapshot": {
-    "total_calls": 144,
-    "graded_calls": 106,
-    "hits": 68,
+    "total_calls": 149,
+    "graded_calls": 107,
+    "hits": 69,
     "misses": 22,
-    "expired": 16,
-    "open_calls": 38,
-    "win_rate_pct": 75.6,
-    "avg_net_roi_pct": 76.9,
-    "recent_hits": [
-      {
-        "call_id": "8ce0c70a6619",
-        "title": "Jacinth Circle Thin Flip",
-        "item_name": "Jacinth Circle",
-        "category": "flip",
-        "status": "hit",
-        "max_buy_copper": 7000,
-        "target_sell_copper": 8200,
-        "last_price_copper": 8894,
-        "theoretical_net_roi_pct": 11.3,
-        "grade_reason": "target_hit",
-        "created_at_utc": "2026-12-28T22:13:12Z",
-        "graded_at_utc": "2026-12-29T05:20:27Z"
-      },
-      {
-        "call_id": "3dfda58d016d",
-        "title": "Fused Wiring Overnight Flip",
-        "item_name": "Fused Wiring",
-        "category": "flip",
-        "status": "hit",
-        "max_buy_copper": 11400,
-        "target_sell_copper": 14400,
-        "last_price_copper": 15000,
-        "theoretical_net_roi_pct": 20.0,
-        "grade_reason": "target_hit",
-        "created_at_utc": "2026-12-28T22:29:08Z",
-        "graded_at_utc": "2026-12-29T05:20:27Z"
-      },
-      {
-        "call_id": "75906f9cb3b9",
-        "title": "Flip: Amber Hoop",
-        "item_name": "Amber Hoop",
-        "category": "flip",
-        "status": "hit",
-        "max_buy_copper": 4500,
-        "target_sell_copper": 7400,
-        "last_price_copper": 7999,
-        "theoretical_net_roi_pct": 56.2,
-        "grade_reason": "target_hit",
-        "created_at_utc": "2026-12-28T22:13:12Z",
-        "graded_at_utc": "2026-12-28T22:28:47Z"
-      },
-      {
-        "call_id": "ff6a5d610eb9",
-        "title": "Craft Mooncloth on 95h CD",
-        "item_name": "Mooncloth",
-        "category": "cooldown",
-        "status": "hit",
-        "max_buy_copper": 12000,
-        "target_sell_copper": 381500,
-        "last_price_copper": 381500,
-        "theoretical_net_roi_pct": 2920.2,
-        "grade_reason": "craft_target_hit",
-        "created_at_utc": "2026-12-28T14:37:08Z",
-        "graded_at_utc": "2026-12-28T14:41:48Z"
-      },
-      {
-        "call_id": "b20b8691ddae",
-        "title": "Overnight Flip: Earthly Expert Herbs Crate",
-        "item_name": "Waylaid Crate: Earthly Expert Herbs",
-        "category": "flip",
-        "status": "hit",
-        "max_buy_copper": 2900,
-        "target_sell_copper": 9600,
-        "last_price_copper": 3793,
-        "theoretical_net_roi_pct": 214.5,
-        "grade_reason": "target_hit",
-        "created_at_utc": "2026-12-28T14:37:08Z",
-        "graded_at_utc": "2026-12-28T14:41:48Z"
-      }
-    ],
-    "recent_misses": [
-      {
-        "call_id": "030d97987d2a",
-        "title": "Disciplined Dip Swing: Black Lotus",
-        "item_name": "Black Lotus",
-        "category": "timing",
-        "status": "miss",
-        "max_buy_copper": 85000,
-        "target_sell_copper": 108000,
-        "last_price_copper": 83200,
-        "theoretical_net_roi_pct": -7.0,
-        "grade_reason": "expired_below_target",
-        "created_at_utc": "2026-12-27T02:38:57Z",
-        "graded_at_utc": "2026-12-29T05:20:27Z"
-      },
-      {
-        "call_id": "c53427524087",
-        "title": "Transmute: Undeath to Water",
-        "item_name": "Essence of Water",
-        "category": "shuffle",
-        "status": "expired",
-        "max_buy_copper": 5000,
-        "target_sell_copper": 43500,
-        "last_price_copper": 40000,
-        "theoretical_net_roi_pct": null,
-        "grade_reason": "never_reached_max_buy",
-        "created_at_utc": "2026-12-22T01:33:49Z",
-        "graded_at_utc": "2026-12-29T05:20:27Z"
-      },
-      {
-        "call_id": "8972f3dc6fbc",
-        "title": "Flip: Scroll of Agility II",
-        "item_name": "Scroll of Agility II",
-        "category": "flip",
-        "status": "expired",
-        "max_buy_copper": 700,
-        "target_sell_copper": 2000,
-        "last_price_copper": null,
-        "theoretical_net_roi_pct": null,
-        "grade_reason": "never_reached_max_buy",
-        "created_at_utc": "2026-12-24T03:22:03Z",
-        "graded_at_utc": "2026-12-29T05:20:27Z"
-      },
-      {
-        "call_id": "dc3dc1c6aa4c",
-        "title": "Craft Flask of Natural Precision (Trimmed Batch)",
-        "item_name": "Flask of Natural Precision",
-        "category": "craft",
-        "status": "expired",
-        "max_buy_copper": 238100,
-        "target_sell_copper": 274000,
-        "last_price_copper": 290996,
-        "theoretical_net_roi_pct": null,
-        "grade_reason": "never_reached_max_buy",
-        "created_at_utc": "2026-12-27T02:38:57Z",
-        "graded_at_utc": "2026-12-29T05:20:27Z"
-      },
-      {
-        "call_id": "dadc9098acd2",
-        "title": "Overnight Herbs Crate",
-        "item_name": "Waylaid Crate: Earthly Expert Herbs",
-        "category": "flip",
-        "status": "miss",
-        "max_buy_copper": 6500,
-        "target_sell_copper": 9800,
-        "last_price_copper": 4700,
-        "theoretical_net_roi_pct": -31.3,
-        "grade_reason": "stop_loss_25pct",
-        "created_at_utc": "2026-12-28T22:13:12Z",
-        "graded_at_utc": "2026-12-28T23:43:27Z"
-      }
-    ],
-    "median_touch_suspect_hits": 50,
-    "by_strategy": {
-      "Flips": {
-        "calls": 96,
-        "hits": 46,
-        "misses": 17,
-        "expired": 6,
-        "open": 27,
-        "graded": 69,
-        "win_rate_pct": 73.0,
-        "realized_roi_pct": 86.3,
-        "roi_n": 59,
-        "roi_excluded": 4
-      },
-      "Overnight": {
-        "calls": 17,
-        "hits": 4,
-        "misses": 4,
-        "expired": 2,
-        "open": 7,
-        "graded": 10,
-        "win_rate_pct": 50.0,
-        "realized_roi_pct": 16.6,
-        "roi_n": 8,
-        "roi_excluded": 0
-      },
-      "Cooldowns": {
-        "calls": 22,
-        "hits": 17,
-        "misses": 0,
-        "expired": 2,
-        "open": 3,
-        "graded": 19,
-        "win_rate_pct": 100.0,
-        "realized_roi_pct": null,
-        "roi_n": 0,
-        "roi_excluded": 17
-      },
-      "Crafting": {
-        "calls": 9,
-        "hits": 1,
-        "misses": 1,
-        "expired": 6,
-        "open": 1,
-        "graded": 8,
-        "win_rate_pct": 50.0,
-        "realized_roi_pct": 4.7,
-        "roi_n": 1,
-        "roi_excluded": 1
-      },
-      "Other": {
-        "calls": 0,
-        "hits": 0,
-        "misses": 0,
-        "expired": 0,
-        "open": 0,
-        "graded": 0,
-        "win_rate_pct": null,
-        "realized_roi_pct": null,
-        "roi_n": 0,
-        "roi_excluded": 0
-      }
-    }
-  },
-  "cached_note": "Preserved prior Gemini brief; live charts and tables updated.",
-  "checked_at_utc": "2026-12-29T05:24:17Z",
-  "checked_at_ct": "2026-12-28 23:24 CST"
+    "open_calls": 42,
+    "win_rate_pct": 75.8,
+    "avg_net_roi_pct": 77.5
+  }
 }
