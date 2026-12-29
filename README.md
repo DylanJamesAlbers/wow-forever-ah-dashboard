@@ -586,6 +586,39 @@ prompt carries the same headline and proven classes, Ask AI's system prompt and 
 `verify.py` fails a page that shows a plan card or overnight row while no class is proven. One relist per item:
 `build_dashboard.pick_targets` feeds the card, the overnight row and (via the item's quant targets) the drawer chart,
 its net row and Ask AI's item stats.
+### Strategy experiments (`scripts/strategy_experiments.py`)
+
+Offline, deterministic (~5 s): `python3 scripts/strategy_experiments.py` writes `data/strategy_experiments.json`; the build
+renders it as the **Strategy experiments** card inside the Stats tab's Honest backtest panel (skipped without the file;
+`verify.py` checks the file's consistency and the card). It tests three ideas on the same walk-forward days and the same
+grades as the flip backtest (`honest_grade.grade_fair` primary, `grade` = harsh), TRAIN Nov 19 → Dec 12, VALIDATE Dec 13 → 28:
+
+1. **Relist at prices that sell**: fixed (14-day snapshot-low median) vs the 14-day p25, the 7-day median, the median low on
+   days the listed quantity fell (sell-through), the lowest of the last 3 days undercut 1%, and a 3-step ladder.
+2. **Hold consumables longer**: 2 / 4 / 7-day windows, with or without one 7% step-down after 2 days unsold.
+3. **Buy before raid nights**: the weekday effect on raid consumables (flasks, elixirs, potions, oils, scrolls) as the mean
+   deviation of each item's daily low from its own centred 7-day geometric mean, averaged per date, 95% bootstrap over
+   dates; UTC Wed / Thu / Fri hold the Tue–Thu 6–11 PM CT raid evenings. The two cheapest non-raid UTC weekdays on TRAIN
+   are the buy days; the hold runs to the end of Friday UTC; relist at the 21-day raid-day median.
+   + combinations, then filters (≥ 10 sold/day, under the 7-day p10, deposit ≤ 25% of the margin, price bands) by greedy
+   forward selection on TRAIN.
+
+Entry = the decision snapshot low when it is 10–60% under the item's 14-day median (deeper "dips" are lone mispriced
+listings); ≤ 50g a position, ≤ 3 new a day (largest expected net first), one position per item, the existing 1g / 10% net
+gate; the 250g path is `honest_grade.simulate_bankroll`. A repricing ladder is graded stage by stage with the same
+functions (one stage = exactly `flip_backtest.grade_pick`, tested). Besides fair and strict net it reports a **realized**
+net that never credits unsold stock marked above its buy price. A variant would go live only if `honest_grade.is_proven`
+passes on its VALIDATE picks (strategy-wide or a setup class) on fair **and** realized net with a positive TRAIN mean.
+`test_strategy_experiments.py` proves no look-ahead: rewriting every day after D leaves the candidates and picks of every
+day up to D unchanged.
+
+**Result (data through 2026-12-28, 25 variants): nothing passed**, so the live pick logic is unchanged and Tonight's plan
+keeps "No confident flips tonight". Raid consumables are ~6% pricier on raid days than on other days (95% CI +1.6% to
++10.9%) and ~6% cheaper on Sat / Sun UTC, but the swing does not survive the 5% cut, deposits and the spread out of sample.
+Long holds and filters that looked good on TRAIN (up to 88% wins) won 27–37% on VALIDATE. An early pass that ranked by
+deepest discount looked "proven" only because it bought glitch dips and counted marked-up unsold stock; hence the 60% cap
+and the realized-net requirement.
+
 ## Automation (GitHub Actions)
 
 `.github/workflows/update-ah.yml` runs at 14:00 and 23:00 UTC (8 AM / 5 PM CT in winter) and on demand, then commits

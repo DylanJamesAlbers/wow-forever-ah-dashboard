@@ -752,7 +752,8 @@ class TestReviewFollowups(unittest.TestCase):
         survivors = {pf._norm(x.get("item_name") or x.get("item")) for k in ("top_actions", "flip_candidates", "overnight_buy_before_bed")
                      for x in a[k]} | {pf._norm(c["item_name"]) for c in d["overnight_candidates"]["candidates"]}
         for x in (a.get("capital_plan") or {}).get("allocations") or []:
-            if x["play"] != pf._ALLOC_HOLD:
+            # the hold line and a reserve bucket that names no item ("Cash reserve: Hold cash ...") are not pick lists
+            if x["play"] != pf._ALLOC_HOLD and not pf._RESERVE_RE.search(str(x.get("bucket") or "")):
                 for piece in pf._LIST_RE.split(x["play"]):
                     self.assertTrue(not piece.strip() or any(s and s in pf._norm(piece) for s in survivors), (x["play"], piece))
         for p in a.get("pattern_calls") or []:

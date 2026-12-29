@@ -51,6 +51,7 @@ GH_PAT_NEW_URL = "https://github.com/settings/personal-access-tokens/new"
 BUILD_MARKER_PATH = ROOT / "data" / "build.json"
 BACKTEST_PATH = ROOT / "data" / "backtest.json"
 FLIP_BACKTEST_PATH = ROOT / "data" / "flip_backtest.json"  # scripts/flip_backtest.py (run by hand; the panel is skipped without it)
+STRATEGY_EXP_PATH = ROOT / "data" / "strategy_experiments.json"  # scripts/strategy_experiments.py (run by hand; optional card)
 # Drawer price series live next to build.json and are fetched on the first drawer open (keeps index.html lean)
 DRAWER_HISTORY_NAME = "drawer_history.json"
 # Stats / More tab data (charts, crafts, cycle metrics, movers): written next to build.json and fetched on the first
@@ -2221,7 +2222,66 @@ def _fb_sc(x: dict | None) -> str:
     return f'n {x["n"]} · won {x.get("win_rate_pct") or 0:.0f}% · {_fb_g(x.get("mean_net_g"))}/pick'
 
 
-def render_flip_backtest(fb: dict | None) -> str:
+def _se_cell(x: dict | None) -> str:
+    """'n 28 · won 36% (≥21%) · -0.64g/pick · 250g→232g' from a strategy_experiments row half."""
+    x = x or {}
+    if not x.get("n"):
+        return "no picks"
+    return (f'n {x["n"]} · won {x.get("win_pct") or 0:.0f}% <span class="muted">(≥{x.get("lb_pct") or 0:.0f}%)</span> · '
+            f'{_fb_g(x.get("mean_g"))}/pick · {BUDGET_PILLS_G[2]}g→{x.get("bankroll_final_g") or 0:.0f}g')
+
+
+def render_strategy_experiments(se: dict | None) -> str:
+    """Compact "Strategy experiments" card (data/strategy_experiments.json, scripts/strategy_experiments.py): the old
+    logic vs the best variant of each tested strategy and the best combination, TRAIN vs VALIDATE (fair grade), the
+    raid-night weekday effect and the verdict. '' when the file is missing."""
+    if not isinstance(se, dict) or not isinstance(se.get("rows"), list):
+        return ""
+    rows = {r.get("name"): r for r in se["rows"] if isinstance(r, dict)}
+    best = se.get("best") or {}
+    old = se.get("old_baseline") or {}
+    sp = se.get("split") or {}
+
+    def oldc(x):
+        x = x or {}
+        return "—" if not x.get("n") else (f'n {x["n"]} · won {x.get("win_rate_pct") or 0:.0f}% <span class="muted">(≥{x.get("wilson_lb_pct") or 0:.0f}%)</span> · '
+                                         f'{_fb_g(x.get("mean_net_g"))}/pick')
+    body = (f'<tr><td><b>Old logic</b> (current)</td><td class="num">{oldc(old.get("train"))}</td><td class="num">{oldc(old.get("validate"))}</td></tr>'
+            if old.get("train") else "")
+    for key, lbl in (("relist", "1 · Relist at prices that sell"), ("hold", "2 · Hold consumables longer"),
+                     ("raid", "3 · Buy before raid nights"), ("combo", "Best combination")):
+        r = rows.get(best.get(key))
+        if not r:
+            continue
+        flag = ' <span class="prof-tag">proven</span>' if r.get("ships") else ""
+        body += (f'<tr><td><b>{esc(lbl)}</b>{flag}<br><span class="muted small">{esc(r.get("text") or "")}</span></td>'
+                 f'<td class="num">{_se_cell(r.get("train"))}</td><td class="num">{_se_cell(r.get("validate"))}</td></tr>')
+    w = ((se.get("weekday") or {}).get("snap") or {})
+    wd = {x.get("wd"): x.get("mean_pct") for x in w.get("by_weekday") or [] if isinstance(x, dict)}
+    ci = w.get("raid_vs_other_ci_pct") or [None, None]
+    wk = ""
+    if w.get("raid_vs_other_pct") is not None and None not in ci:
+        order = sorted((v, k) for k, v in wd.items() if isinstance(v, (int, float)))
+        lo2 = ", ".join(f"{k} {v:+.1f}%" for v, k in order[:2])
+        hi2 = ", ".join(f"{k} {v:+.1f}%" for v, k in order[::-1][:2])
+        wk = (f'<p class="small"><b>Raid-night effect</b> (raid consumables, daily low vs their own week, UTC days): pricier {esc(hi2)}; '
+              f'cheaper {esc(lo2)}. Raid days (Wed–Fri UTC = Tue–Thu evenings CT) {w["raid_vs_other_pct"]:+.1f}% vs the rest '
+              f'(95% CI {ci[0]:+.1f}% to {ci[1]:+.1f}%, {w.get("dates", 0)} days). Real, but smaller than the 5% cut plus deposits and the spread.</p>')
+    passed = se.get("passed") or []
+    verdict = (f'{len(passed)} strategy variant(s) passed the proven-setup gate out of sample: {", ".join(passed)}.' if passed else
+               "No strategy passed the proven-setup gate out of sample, so Tonight's plan stays on “No confident flips tonight”.")
+    tr, va = sp.get("train") or ["", ""], sp.get("validate") or ["", ""]
+    return (f'<div class="card" id="strat-exp"><h3 class="card-h">Strategy experiments</h3><p class="fb-head"><b>{esc(verdict)}</b></p>'
+            f'<div class="tbl-wrap"><table class="data static-sort" id="se-table"><thead><tr><th>Fair grade</th>'
+            f'<th class="num">TRAIN {esc(str(tr[0])[5:])} → {esc(str(tr[1])[5:])}</th>'
+            f'<th class="num">VALIDATE {esc(str(va[0])[5:])} → {esc(str(va[1])[5:])}</th></tr></thead>'
+            f'<tbody>{body}</tbody></table></div>{wk}'
+            f'<p class="muted small">{se.get("variants_tried", 0)} variants, each picked on TRAIN and judged on VALIDATE (data through '
+            f'{esc(se.get("data_through") or "—")}); ≤ 50g a position, ≤ 3 new a day. Going live needs the gate to pass on VALIDATE on fair net '
+            f'and on realized net (unsold stock marked up is not gold). Full numbers: data/strategy_experiments.json.</p></div>')
+
+
+def render_flip_backtest(fb: dict | None, se: dict | None = None) -> str:
     """Compact "Honest backtest" panel from data/flip_backtest.json (scripts/flip_backtest.py): FAIR (primary) vs STRICT
     vs the old touch win rate, gold per pick, the 250g bankroll replay before (current logic) vs after (recalibrated
     rules + proven-setup gate), TRAIN vs VALIDATE of the final rules, proven setup classes, best / worst setups and the
@@ -2296,6 +2356,7 @@ def render_flip_backtest(fb: dict | None) -> str:
   <p class="small"><b>Top winners:</b> {top(wf.get("top_winners_fair") or wf.get("top_winners") or [], "fair_net_g" if wf.get("top_winners_fair") else "net_g")}<br><b>Top losers:</b> {top(wf.get("top_losers_fair") or wf.get("top_losers") or [], "fair_net_g" if wf.get("top_losers_fair") else "net_g")}</p>
   <p class="muted small">Replay = synthetic live inputs rebuilt from the Forever AH day (no Gemini, deals or hourly data); Battle.net scans grade with high confidence, Forever AH days low.{esc(sens_txt)} Full numbers: data/flip_backtest.json · data/setup_track_record.json.</p>
   </div>
+  {render_strategy_experiments(se)}
 </section>"""
 
 
@@ -5716,7 +5777,8 @@ def build_html(d: dict, a: dict, sc: dict, history: dict | None = None, bt: dict
 
 def build_page(d: dict, a: dict, sc: dict, history: dict | None = None, bt: dict | None = None,
                long_srcs: dict | None = None, tab_data_out: dict | None = None, fb: dict | None = None,
-               track: dict | None = None, fah: dict | None = None, trends: dict | None = None) -> tuple[str, dict]:
+               track: dict | None = None, fah: dict | None = None, trends: dict | None = None,
+               se: dict | None = None) -> tuple[str, dict]:
     """(index.html text, drawer history dict for data/drawer_history.json). With tab_data_out the Stats / More tab
     data (TAB_DATA_KEYS) leaves the page: tab_data_out["json"] gets the packed file text for data/tab_data.json and the
     payload carries its content-hashed URL ("xsrc"); without it the data stays inline.
@@ -5728,7 +5790,7 @@ def build_page(d: dict, a: dict, sc: dict, history: dict | None = None, bt: dict
         render_market(d) + render_flip_list(a, d),
         render_trap_shield(d, a) + render_audit_traps(a),
         render_my_watchlist() + render_flip_tracker() + render_watchlist(d),
-        render_scorecard(sc, a) + render_backtest(bt) + render_flip_backtest(fb) + render_cycle_timing(d, a) + render_consumables(d) + render_charts() + render_movers(),
+        render_scorecard(sc, a) + render_backtest(bt) + render_flip_backtest(fb, se) + render_cycle_timing(d, a) + render_consumables(d) + render_charts() + render_movers(),
         render_brief(d, a) + render_highlights(d) + render_crafts(d) + render_patterns(a) + render_capital(a) + render_pipeline(d, a))))
     tabs = "".join(
         f'<button type="button" role="tab" id="t-{k}" aria-controls="{k}" aria-selected="{"true" if i == 0 else "false"}"'
@@ -5858,7 +5920,8 @@ def main() -> int:
     # Honest flip backtest (scripts/flip_backtest.py, run by hand): rendered only when its file exists
     fb = load(FLIP_BACKTEST_PATH, None) if FLIP_BACKTEST_PATH.exists() else None
     track = flip_setups.load_track_record()
-    page, drawer_hist = build_page(d, a, sc, history, bt, long_history_srcs(trends_text), tab, fb, track, fah_store, trends)
+    se = load(STRATEGY_EXP_PATH, None) if STRATEGY_EXP_PATH.exists() else None  # scripts/strategy_experiments.py
+    page, drawer_hist = build_page(d, a, sc, history, bt, long_history_srcs(trends_text), tab, fb, track, fah_store, trends, se)
     OUT_PATH.write_text(page, encoding="utf-8")
     (BUILD_MARKER_PATH.parent / DRAWER_HISTORY_NAME).write_text(json.dumps(drawer_hist, separators=(",", ":")) + "\n", encoding="utf-8")
     (BUILD_MARKER_PATH.parent / TAB_DATA_NAME).write_text(tab["json"], encoding="utf-8")

@@ -27,6 +27,7 @@ LATEST = DATA_DIR / "latest.json"
 ANALYSIS = DATA_DIR / "gemini_analysis.json"
 SCORECARD = DATA_DIR / "scorecard.json"
 TRACK_RECORD = DATA_DIR / "setup_track_record.json"
+STRATEGY_EXP = DATA_DIR / "strategy_experiments.json"
 BACKTEST = DATA_DIR / "backtest.json"
 FULL_AH_HIST = DATA_DIR / "full_ah_history.json.gz"
 HEATMAP = DATA_DIR / "hourly_heatmap.json"
@@ -424,6 +425,26 @@ def track_record_problems(t, page: str | None) -> list[str]:
     return probs
 
 
+def strategy_experiment_problems(se, page: str | None) -> list[str]:
+    """data/strategy_experiments.json (scripts/strategy_experiments.py): row count = variants tried, the passed list =
+    the rows marked to ship, a shipping row passed the gate on VALIDATE (fair and realized net), and the Stats tab shows
+    the card."""
+    if not isinstance(se, dict) or not isinstance(se.get("rows"), list):
+        return ["strategy_experiments.json has no rows"]
+    probs = []
+    if se.get("variants_tried") != len(se["rows"]):
+        probs.append("variants_tried disagrees with the rows")
+    if sorted(se.get("passed") or []) != sorted(r.get("name") for r in se["rows"] if r.get("ships")):
+        probs.append("passed list disagrees with the rows marked to ship")
+    for r in se["rows"]:
+        v = r.get("validate") or {}
+        if r.get("ships") and not ((v.get("proven") or r.get("proven_classes_validate")) and v.get("real_proven")):
+            probs.append(f"{r.get('name')}: ships without passing the gate on VALIDATE")
+    if page is not None and 'id="strat-exp"' not in page:
+        probs.append("the Stats tab has no Strategy experiments card")
+    return probs
+
+
 def main() -> int:
     # 1. data/latest.json (v1/v2 backward-compat + v3 full_ah fields)
     latest = load(LATEST)
@@ -607,6 +628,10 @@ def main() -> int:
     if TRACK_RECORD.exists():
         probs = track_record_problems(load(TRACK_RECORD), INDEX.read_text(encoding="utf-8") if INDEX.exists() else None)
         check(not probs, "setup_track_record.json consistent and the page shows only proven setups" + (f" ({'; '.join(probs[:4])})" if probs else ""))
+
+    if STRATEGY_EXP.exists():
+        probs = strategy_experiment_problems(load(STRATEGY_EXP), INDEX.read_text(encoding="utf-8") if INDEX.exists() else None)
+        check(not probs, "strategy_experiments.json consistent and shown on the Stats tab" + (f" ({'; '.join(probs[:4])})" if probs else ""))
 
     # 5. Data footprint check
     if DATA_DIR.exists():
