@@ -5,18 +5,18 @@
   "pass2_model": "gemini-4-helium (API)",
   "two_pass_completed": false,
   "analysis_mode": "single_pass_audit",
-  "candidates_screened": 13,
+  "candidates_screened": 14,
   "traps_rejected": 5,
   "overnight_source": "gemini",
-  "generated_at_utc": "2026-12-29T18:27:14Z",
-  "generated_at_ct": "2026-12-29 12:27 CST",
+  "generated_at_utc": "2026-12-29T18:29:45Z",
+  "generated_at_ct": "2026-12-29 12:29 CST",
   "market_verdict": {
-    "headline": "Cautious flip market: zero proven setups, thin overnight edges",
-    "summary": "Fair-grade backtest shows 22.4% win rate (-1.0g avg) and no proven setup classes. Prioritize low-risk liquid dips and strict Trap Shield discipline with a large gold reserve.",
+    "headline": "Cautious small-batch flips only; no proven setup edge yet",
+    "summary": "Live rules show 0 proven classes (backtest 22.4% win, avg -1.0g/flip). Stick to tiny, liquid pure flips <=1.50g with tight stops and keep large cash reserve.",
     "sentiment": "cautious",
-    "top_play_now": "Scroll of Cat Familiar overnight dip buy (<=0.40g -> 0.47g, 40u, conf 74)",
+    "top_play_now": "Scroll of Cat Familiar buy<=0.40g -> sell 0.47g (liq 94, sold/d 907, conf 74)",
     "ev": {
-      "n": 30,
+      "n": 31,
       "d": 8,
       "spd": 907.1,
       "med": 4885,
@@ -26,200 +26,21 @@
   },
   "top_actions": [
     {
-      "title": "Scroll of Cat Familiar overnight dip",
+      "title": "Scroll of Cat Familiar Dip Flip",
       "item_name": "Scroll of Cat Familiar",
-      "category": "timing",
+      "category": "flip",
       "max_buy": "0.40g",
       "target_sell": "0.47g",
       "expected_profit": "1.77g",
-      "batch_size": "40 units (16.00g)",
-      "buy_window": "10:00 PM - 2:00 AM CT",
-      "sell_window": "Tue raid peak 7:00 PM - 1:00 AM CT",
+      "batch_size": "40",
+      "buy_window": "10 PM-2 AM CT (Fri off-peak)",
+      "sell_window": "7 PM-1 AM CT (Tue raid peak)",
       "hold_time": "24h",
       "confidence": "low",
-      "roi_note": "now 0.40g vs med14 0.49g(n8), med7 0.49g(n7), sold/d 907, night -15%(n49/64), conf 74, Overnight 0% win(0/2)",
+      "roi_note": "now 0.40g vs med14 0.49g(n8), z -2.78, night -15%(n49/64), peak_prem +32%, sold/d 907, conf 74; unproven class",
       "buy_target": "0.40g",
       "sell_target": "0.47g",
-      "posting_window": "Tue raid peak 7:00 PM - 1:00 AM CT",
-      "ev": {
-        "n": 30,
-        "d": 8,
-        "spd": 907.1,
-        "med": 4885,
-        "mw": 7,
-        "mn": 7
-      }
-    },
-    {
-      "title": "Magic Resistance Potion overnight dip",
-      "item_name": "Magic Resistance Potion",
-      "category": "timing",
-      "max_buy": "0.10g",
-      "target_sell": "0.12g",
-      "expected_profit": "1.40g",
-      "batch_size": "100 units (10.00g)",
-      "buy_window": "10:00 PM - 2:00 AM CT",
-      "sell_window": "Morning/Prime 10:00 AM - 7:00 PM CT",
-      "hold_time": "12h",
-      "confidence": "low",
-      "roi_note": "now 0.10g vs med14 0.12g(n8), sold/d 1620, night -21%(n49/63), conf 62, long-run flag cheap (pctl 50)",
-      "buy_target": "0.10g",
-      "sell_target": "0.12g",
-      "posting_window": "Morning/Prime 10:00 AM - 7:00 PM CT",
-      "ev": {
-        "n": 29,
-        "d": 8,
-        "spd": 1620.2,
-        "med": 1198,
-        "mw": 7,
-        "mn": 7
-      }
-    },
-    {
-      "title": "Durable Cape soft-warned dip",
-      "item_name": "Durable Cape",
-      "category": "timing",
-      "max_buy": "0.15g",
-      "target_sell": "0.33g",
-      "expected_profit": "1.44g",
-      "batch_size": "10 units (1.54g)",
-      "buy_window": "10:00 PM - 2:00 AM CT",
-      "sell_window": "AM 10:00 AM - 7:00 PM CT",
-      "hold_time": "12h",
-      "confidence": "low",
-      "roi_note": "now 0.15g vs med14 0.53g(n8), sold/d 80, warn:illiquid+inflated_anchor, target capped at 0.33g",
-      "buy_target": "0.15g",
-      "sell_target": "0.33g",
-      "posting_window": "AM 10:00 AM - 7:00 PM CT",
-      "ev": {
-        "n": 30,
-        "d": 8,
-        "spd": 79.5,
-        "med": 5500,
-        "mw": 7,
-        "mn": 7
-      }
-    }
-  ],
-  "rejected_traps": [
-    {
-      "item": "Elemental Air",
-      "candidate_play": "Overnight dip flip",
-      "rejection_reason": "Trap Shield blocked: realistic target 1.95g leaves 0.05g/u net (+2.8% ROI) after cut + deposits, below minimum.",
-      "risk_flag": "margin_after_cut"
-    },
-    {
-      "item": "Mooncloth",
-      "candidate_play": "Buyout-wall flip",
-      "rejection_reason": "Full-AH wall trap (91% supply within 5% of min 37.19g vs ref 38.38g, -2.0% ROI) and cooldown output.",
-      "risk_flag": "fake_wall"
-    },
-    {
-      "item": "Black Lotus",
-      "candidate_play": "Raid-reset herb flip",
-      "rejection_reason": "Buyout wall (84% within 5% of 8.72g vs ref 8.38g), -8.8% ROI and 7d -15% downtrend.",
-      "risk_flag": "fake_wall"
-    },
-    {
-      "item": "Snickerfang Jowl",
-      "candidate_play": "High-velocity dip flip",
-      "rejection_reason": "Prior scorecard MISS, Trap Shield soft warn: falling_knife + cycle_noise + volatility (iqr 211%).",
-      "risk_flag": "falling_knife"
-    },
-    {
-      "item": "Waylaid Crate: Artisan Curiosities",
-      "candidate_play": "Overnight penny snipe",
-      "rejection_reason": "Trap Shield blocked: penny listing bait (buy 24c vs target 0.05g, 1903% paper ROI).",
-      "risk_flag": "overpriced_entry"
-    }
-  ],
-  "capital_plan": {
-    "starting_capital": "250g",
-    "reserve_gold": "197.64g",
-    "allocations": [
-      {
-        "bucket": "Overnight Core",
-        "amount_gold": "26.00g",
-        "play": "Scroll of Cat Familiar (16.00g) + Magic Resistance Potion (10.00g)",
-        "expected_return": "3.17g",
-        "risk": "low"
-      },
-      {
-        "bucket": "Liquid Flips",
-        "amount_gold": "26.36g",
-        "play": "Durable Cape (1.54g), Adventurer's Cape (12.87g capped)",
-        "expected_return": "see the picks",
-        "risk": "medium",
-        "paper_play": "Waylaid Crate: Expert Fabrics (10.20g), Amber Hoop (2.00g), Durable Cape (1.54g), Adventurer's Cape (12.87g capped)"
-      }
-    ],
-    "tier_250g": "Deploy <=53g across small-ticket dips; keep ~197g liquid reserve while win rate is unproven (22.4% backtest).",
-    "tier_500g": "Keep per-item cap <=55g; add more liquid consumable flips only after a setup class proves positive net edge.",
-    "tier_1000g": "Scale batch sizes strictly within sold/d absorption limits and avoid buyout walls (>70% w5 share).",
-    "scale_up_rule": "Only increase allocation after 10+ consecutive fair-graded flips show >40% win rate and positive avg net ROI."
-  },
-  "cycle_timing_playbook": [
-    {
-      "window": "Mon 7:00 PM - Tue 9:00 AM CT",
-      "phase": "sell",
-      "targets": "Marefoil, Arcane Crystal, Fel Crystal, Flask of Natural Precision",
-      "rationale": "Pre-reset peak raid demand; Tue reset momentum positive for Arcane Crystal (+10%) and Flask of Natural Precision (+12%)."
-    },
-    {
-      "window": "Tue 9:00 AM - 12:00 PM CT",
-      "phase": "sell",
-      "targets": "Scroll of Cat Familiar, Blood of the Mountain",
-      "rationale": "Reset window shows +5.1% on Cat Familiar and +33% on Blood of the Mountain (wk1)."
-    },
-    {
-      "window": "Wed - Fri Off-Peak (2 AM - 12 PM CT)",
-      "phase": "buy",
-      "targets": "Dreamfoil, Marefoil",
-      "rationale": "Cycle lows cluster Wed-Fri off-peak when raiders are stocked and supply builds."
-    },
-    {
-      "window": "Nightly 10:00 PM - 2:00 AM CT",
-      "phase": "buy",
-      "targets": "Scroll of Cat Familiar, Magic Resistance Potion",
-      "rationale": "Late-night CT averages dip -7.2% to -21% vs prime time (n49/64 samples)."
-    }
-  ],
-  "pattern_calls": [
-    {
-      "item": "Scroll of Cat Familiar",
-      "pattern": "dip_rebound",
-      "signal": "now 0.40g vs med14 0.49g(n8), z -2.78, peak_prem +32%, sold/d 907",
-      "action": "Buy <=0.40g overnight, relist 0.47g for Tue raid peak"
-    },
-    {
-      "item": "Magic Resistance Potion",
-      "pattern": "steady_floor",
-      "signal": "now 0.10g vs med14 0.12g(n8), long-run pctl 50 flag cheap, night -21%",
-      "action": "Buy <=0.10g late night, relist 0.12g AM/Prime"
-    },
-    {
-      "item": "Snickerfang Jowl",
-      "pattern": "falling_knife",
-      "signal": "Trap Shield warn: falling_knife + cycle_noise, iqr 211%, reset -82%",
-      "action": "Avoid chasing until volatility stabilizes"
-    },
-    {
-      "item": "Black Lotus",
-      "pattern": "range_bound",
-      "signal": "84% supply wall within 5% of 8.72g, 7d -15%, 14d -48%",
-      "action": "Skip for flipping; negative -8.8% ROI after 5% cut"
-    }
-  ],
-  "flip_candidates": [
-    {
-      "item": "Scroll of Cat Familiar",
-      "buy_below": "0.40g",
-      "target_sell": "0.47g",
-      "batch_size": "40u",
-      "est_margin": "1.77g (+11%)",
-      "posting_window": "24h (PEAK)",
-      "risk": "medium",
-      "note": "Clean Trap Shield check, 907 sold/d, med14 0.49g(n8), conf 74",
+      "posting_window": "7 PM-1 AM CT (Tue raid peak)",
       "sizing": {
         "qty": 40,
         "unit_c": 4000,
@@ -234,23 +55,349 @@
         "bankroll_g": 250.0
       },
       "ev": {
-        "n": 30,
+        "n": 31,
         "d": 8,
         "spd": 907.1,
         "med": 4885,
         "mw": 7,
         "mn": 7
       }
+    },
+    {
+      "title": "Waylaid Crate: Journeyman Fabrics Overnight",
+      "item_name": "Waylaid Crate: Journeyman Fabrics",
+      "category": "timing",
+      "max_buy": "0.78g",
+      "target_sell": "0.97g",
+      "expected_profit": "5.74g",
+      "batch_size": "41",
+      "buy_window": "10 PM-2 AM CT",
+      "sell_window": "10 AM-7 PM CT (AM)",
+      "hold_time": "12h",
+      "confidence": "low",
+      "roi_note": "now 0.78g vs med14 0.92g(n8), med7 0.99g(n7), -15%, night -5.8%(n49/64), sold/d 455, conf 63; long-run 1d thin",
+      "buy_target": "0.78g",
+      "sell_target": "0.97g",
+      "posting_window": "10 AM-7 PM CT (AM)",
+      "ev": {
+        "n": 31,
+        "d": 8,
+        "spd": 455.0,
+        "med": 9940,
+        "mw": 7,
+        "mn": 7
+      }
+    },
+    {
+      "title": "Fused Wiring Reset Flip",
+      "item_name": "Fused Wiring",
+      "category": "timing",
+      "max_buy": "1.50g",
+      "target_sell": "2.37g",
+      "expected_profit": "2.95g",
+      "batch_size": "4",
+      "buy_window": "10 PM-2 AM CT / Sat low",
+      "sell_window": "Tue 9 AM-12 PM CT reset",
+      "hold_time": "12h",
+      "confidence": "low",
+      "roi_note": "now 1.50g vs med14 2.42g(n8), z -1.88, reset +20%(wk1), sold/d 645, conf 55; pctl 99 so keep batch tiny",
+      "buy_target": "1.50g",
+      "sell_target": "2.37g",
+      "posting_window": "Tue 9 AM-12 PM CT reset",
+      "ev": {
+        "n": 31,
+        "d": 8,
+        "spd": 644.9,
+        "med": 24204,
+        "mw": 7,
+        "mn": 7
+      }
     }
   ],
-  "flip_market_note": "Backtest 2026-11-20..2026-12-28 shows 22.4% win rate across 98 filled flips (avg -1.0g). No setup class is PROVEN; treat all flips as speculative and keep sizes small.",
+  "rejected_traps": [
+    {
+      "item": "Mooncloth",
+      "candidate_play": "Buy-low flip at 37.19g",
+      "rejection_reason": "Buyout wall 91% of supply (w5 184/202); net -0.73g (-2.0% ROI) after 5% cut",
+      "risk_flag": "fake_wall"
+    },
+    {
+      "item": "Arcanite Bar",
+      "candidate_play": "Buy-low flip at 24.87g",
+      "rejection_reason": "Buyout wall 75% (w5 358/480); net -0.90g (-3.6% ROI) vs ref 25.23g",
+      "risk_flag": "fake_wall"
+    },
+    {
+      "item": "Flask of Supreme Power",
+      "candidate_play": "Raid-night flip at 17.80g",
+      "rejection_reason": "Buyout wall 85% (w5 456/534); net -0.70g (-3.9% ROI) vs ref 18.00g",
+      "risk_flag": "fake_wall"
+    },
+    {
+      "item": "Elemental Air",
+      "candidate_play": "Overnight dip flip",
+      "rejection_reason": "HARD-BLOCKED: realistic target 1.95g leaves 0.05g/u (+2.8% ROI), below 8% min",
+      "risk_flag": "margin_after_cut"
+    },
+    {
+      "item": "Waylaid Crate: Artisan Curiosities",
+      "candidate_play": "Overnight snipe at 24c",
+      "rejection_reason": "HARD-BLOCKED: penny listing bait (24c vs 0.05g target, 1,903% paper ROI)",
+      "risk_flag": "fake_wall"
+    }
+  ],
+  "capital_plan": {
+    "starting_capital": "250g",
+    "reserve_gold": "180.00g",
+    "allocations": [
+      {
+        "bucket": "Overnight Core",
+        "amount_gold": "54.02g",
+        "play": "Scroll of Cat Familiar (16.00g), Fused Wiring (6.00g)",
+        "expected_return": "see the picks",
+        "risk": "medium",
+        "paper_play": "Scroll of Cat Familiar (16.00g) + Journeyman Fabrics (32.02g) + Fused Wiring (6.00g)"
+      },
+      {
+        "bucket": "Intraday Small Flips",
+        "amount_gold": "15.98g",
+        "play": "Waylaid Crate: Journeyman Fabrics",
+        "expected_return": "see the picks",
+        "risk": "medium",
+        "paper_play": "Magic Resistance Potion (10.00g) + Fen Ring (3.10g) + cash buffer"
+      }
+    ],
+    "tier_250g": "Deploy ~70g max across 4-5 liquid pure flips; keep 180g reserve while setups are unproven.",
+    "tier_500g": "Cap single-item spend at 55g; widen only into classes with proven positive fair-grade win rate.",
+    "tier_1000g": "Maintain 40%+ cash reserve; scale batch sizes only where w5 wall% <10% and sold/d >400.",
+    "scale_up_rule": "Only raise position size after 10+ fair-graded flips show positive avg net ROI."
+  },
+  "cycle_timing_playbook": [
+    {
+      "window": "10 PM-2 AM CT (Night)",
+      "phase": "buy",
+      "targets": "Scroll of Cat Familiar, Waylaid Crate: Journeyman Fabrics",
+      "rationale": "Night vs prime discounts: -15%, -5.8%, -21% respectively with high liquidity (liq 87-99)."
+    },
+    {
+      "window": "Tue 9 AM-12 PM CT (Reset)",
+      "phase": "sell",
+      "targets": "Fused Wiring, Waylaid Crate: Journeyman Fabrics",
+      "rationale": "Observed reset% momentum: Fused Wiring +20%(wk1), Journeyman Fabrics +13%(wk1)."
+    },
+    {
+      "window": "7 PM-1 AM CT (Raid Peak)",
+      "phase": "sell",
+      "targets": "Scroll of Cat Familiar",
+      "rationale": "Cycle peak_prem +32%; best sell Tue raid peak (7 PM-1 AM CT)."
+    },
+    {
+      "window": "Wed-Fri Daytime",
+      "phase": "buy",
+      "targets": "Scroll of Cat Familiar (Fri off-peak), Fused Wiring (Sat low)",
+      "rationale": "Mid-week/off-peak cycle lows offer cleaner entry below 14d median."
+    }
+  ],
+  "pattern_calls": [
+    {
+      "item": "Scroll of Cat Familiar",
+      "pattern": "dip_rebound",
+      "signal": "now 0.40g vs med14 0.49g(n8), z -2.78, slope +0.8%, peak_prem +32%",
+      "action": "Buy <=0.40g, relist 0.47g for Tue raid peak"
+    },
+    {
+      "item": "Fen Ring",
+      "pattern": "dip_rebound",
+      "signal": "now 0.31g vs med14 1.00g(n8), z -13.77, long-run cheap pctl 20",
+      "action": "Not a pick: held back by the data gate (net <1g).",
+      "paper_action": "Small flip <=0.31g -> 0.50g (qty 10)"
+    },
+    {
+      "item": "Fused Wiring",
+      "pattern": "breakout",
+      "signal": "long-run pctl 99 (now 2.42g vs med 0.48g), dip to 1.50g (-38%)",
+      "action": "Tiny batch (qty 4) <=1.50g -> 2.37g on reset"
+    },
+    {
+      "item": "Mooncloth",
+      "pattern": "range_bound",
+      "signal": "wall% 91 (w5 184/202), -2.0% ROI at 37.19g vs ref 38.38g",
+      "action": "Avoid pure flip; wall blocks exit"
+    }
+  ],
+  "flip_candidates": [
+    {
+      "item": "Scroll of Cat Familiar",
+      "buy_below": "0.40g",
+      "target_sell": "0.47g",
+      "batch_size": "40",
+      "est_margin": "1.77g (+11%)",
+      "posting_window": "24h / Tue raid peak",
+      "risk": "medium",
+      "note": "now 0.40g vs med14 0.49g(n8), sold/d 907, liq 94, conf 74",
+      "sizing": {
+        "qty": 40,
+        "unit_c": 4000,
+        "max_g": 16.0,
+        "pct": 6.4,
+        "cap_pct": 22.0,
+        "depth": 40,
+        "liq": 226,
+        "cap": null,
+        "lot": null,
+        "bind": "depth",
+        "bankroll_g": 250.0
+      },
+      "ev": {
+        "n": 31,
+        "d": 8,
+        "spd": 907.1,
+        "med": 4885,
+        "mw": 7,
+        "mn": 7
+      }
+    },
+    {
+      "item": "Waylaid Crate: Journeyman Fabrics",
+      "buy_below": "0.78g",
+      "target_sell": "0.97g",
+      "batch_size": "41",
+      "est_margin": "5.74g (+18%)",
+      "posting_window": "12h / AM 10AM-7PM CT",
+      "risk": "medium",
+      "note": "now 0.78g vs med14 0.92g(n8), sold/d 455, liq 87, conf 63",
+      "sizing": {
+        "qty": 41,
+        "unit_c": 7800,
+        "max_g": 31.98,
+        "pct": 12.8,
+        "cap_pct": 22.0,
+        "depth": 41,
+        "liq": 113,
+        "cap": null,
+        "lot": null,
+        "bind": "depth",
+        "bankroll_g": 250.0
+      },
+      "ev": {
+        "n": 31,
+        "d": 8,
+        "spd": 455.0,
+        "med": 9940,
+        "mw": 7,
+        "mn": 7
+      }
+    },
+    {
+      "item": "Fused Wiring",
+      "buy_below": "1.50g",
+      "target_sell": "2.37g",
+      "batch_size": "4",
+      "est_margin": "2.95g (+49%)",
+      "posting_window": "12h / Tue reset",
+      "risk": "medium",
+      "note": "now 1.50g vs med14 2.42g(n8), sold/d 645, liq 84, conf 55",
+      "sizing": {
+        "qty": 4,
+        "unit_c": 15000,
+        "max_g": 6.0,
+        "pct": 2.4,
+        "cap_pct": 22.0,
+        "depth": 4,
+        "liq": 161,
+        "cap": null,
+        "lot": null,
+        "bind": "depth",
+        "bankroll_g": 250.0
+      },
+      "ev": {
+        "n": 31,
+        "d": 8,
+        "spd": 644.9,
+        "med": 24204,
+        "mw": 7,
+        "mn": 7
+      }
+    }
+  ],
+  "flip_market_note": "Track record is 9.1% win rate (2/20 flips, 0/2 overnight) and backtest shows 22.4% win rate across 98 filled flips. Size small until proven setups emerge.",
   "watchouts": [
-    "No proven edge in fair-grade backtest (22.4% win rate) and scorecard Flips win rate is 10% (2/20).",
-    "Avoid massive supply walls (w5 >70%): Mooncloth 91%, Flask of Supreme Power 85%, Black Lotus 84%, Arcanite Bar 75%.",
-    "Respect Trap Shield penny-listing blocks (Waylaid Crate: Artisan Curiosities, Journeyman Curiosities) and inflated anchors.",
-    "Factor in deposit bleed on high-vendor-value cloth/leather BoEs (e.g. Adventurer's Cape, Durable Cape) if relisted multiple times."
+    "No proven setup classes in backtest; treat all picks as low-conviction small tests.",
+    "Fused Wiring sits at 99th percentile long-run (2.42g vs 0.48g med); avoid chasing large stacks.",
+    "Soft-warned items (Scroll of Greater Cryoblast volatility 120%, Durable Cape illiquid+inflated_anchor) need smaller batches.",
+    "Tracked consumables (Mooncloth, Arcanite Bar, Flask of Supreme Power, Black Lotus) have 75-91% buyout walls—skip as flips."
   ],
   "overnight_buy_before_bed": [
+    {
+      "item_name": "Fused Wiring",
+      "item_id": 7191,
+      "buy_max_g": 1.5,
+      "relist_target_g": 2.37,
+      "suggested_qty": 4,
+      "max_budget_g": 6.0,
+      "est_net_profit_g": 2.95,
+      "relist_duration": "12h",
+      "best_sell_window_ct": "Tue 9 AM-12 PM CT reset",
+      "confidence": "medium",
+      "reason": "now 1.50g vs med14 2.42g(n8), reset +20%(wk1), sold/d 645, conf 55; pctl 99 so qty capped at 4",
+      "sizing": {
+        "qty": 4,
+        "unit_c": 15000,
+        "max_g": 6.0,
+        "pct": 2.4,
+        "cap_pct": 22.0,
+        "depth": 4,
+        "liq": 161,
+        "cap": 4,
+        "lot": null,
+        "bind": "depth",
+        "bankroll_g": 250.0
+      },
+      "fits_overnight_budget": true,
+      "ev": {
+        "n": 31,
+        "d": 8,
+        "spd": 644.9,
+        "med": 24204,
+        "mw": 7,
+        "mn": 7
+      }
+    },
+    {
+      "item_name": "Waylaid Crate: Journeyman Fabrics",
+      "item_id": 248705,
+      "buy_max_g": 0.78,
+      "relist_target_g": 0.97,
+      "suggested_qty": 41,
+      "max_budget_g": 32.02,
+      "est_net_profit_g": 5.74,
+      "relist_duration": "12h",
+      "best_sell_window_ct": "10 AM-7 PM CT (AM)",
+      "confidence": "medium",
+      "reason": "now 0.78g vs med14 0.92g(n8), night -5.8%(n49/64), sold/d 455, conf 63; trap ok",
+      "sizing": {
+        "qty": 41,
+        "unit_c": 7809,
+        "max_g": 32.02,
+        "pct": 12.8,
+        "cap_pct": 22.0,
+        "depth": 41,
+        "liq": 113,
+        "cap": 41,
+        "lot": null,
+        "bind": "depth",
+        "bankroll_g": 250.0
+      },
+      "fits_overnight_budget": true,
+      "ev": {
+        "n": 31,
+        "d": 8,
+        "spd": 455.0,
+        "med": 9940,
+        "mw": 7,
+        "mn": 7
+      }
+    },
     {
       "item_name": "Scroll of Cat Familiar",
       "item_id": 277493,
@@ -260,9 +407,9 @@
       "max_budget_g": 16.0,
       "est_net_profit_g": 1.77,
       "relist_duration": "24h",
-      "best_sell_window_ct": "PEAK (7 PM-1 AM CT)",
+      "best_sell_window_ct": "7 PM-1 AM CT (PEAK)",
       "confidence": "medium",
-      "reason": "Clean Trap Shield, sold/d 907, now 0.40g vs med14 0.49g(n8), night -15%(n49/64), conf 74",
+      "reason": "now 0.40g vs med14 0.49g(n8), night -15%(n49/64), sold/d 907, liq 94, conf 74; trap ok",
       "sizing": {
         "qty": 40,
         "unit_c": 3999,
@@ -278,7 +425,7 @@
       },
       "fits_overnight_budget": true,
       "ev": {
-        "n": 30,
+        "n": 31,
         "d": 8,
         "spd": 907.1,
         "med": 4885,
@@ -295,9 +442,9 @@
       "max_budget_g": 7.05,
       "est_net_profit_g": 1.27,
       "relist_duration": "12h",
-      "best_sell_window_ct": "AM (10 AM-7 PM CT)",
+      "best_sell_window_ct": "10 AM-7 PM CT (AM)",
       "confidence": "medium",
-      "reason": "sold/d 1191, now 0.08g vs med14 0.14g(n8), soft warn:volatility (120%), capped target 0.10g",
+      "reason": "now 0.08g vs med14 0.14g(n8), sold/d 1191, liq 100, conf 48; soft-warn volatility 120%",
       "sizing": {
         "qty": 91,
         "unit_c": 775,
@@ -313,7 +460,7 @@
       },
       "fits_overnight_budget": true,
       "ev": {
-        "n": 30,
+        "n": 31,
         "d": 8,
         "spd": 1191.2,
         "med": 1499,
@@ -330,9 +477,9 @@
       "max_budget_g": 1.54,
       "est_net_profit_g": 1.44,
       "relist_duration": "12h",
-      "best_sell_window_ct": "AM (10 AM-7 PM CT)",
+      "best_sell_window_ct": "10 AM-7 PM CT (AM)",
       "confidence": "medium",
-      "reason": "sold/d 80, now 0.15g vs med14 0.53g(n8), soft warn:illiquid+inflated_anchor, small size",
+      "reason": "buy<=0.15g, sold/d 80, night -17%; soft-warn illiquid+inflated_anchor, tiny 1.54g cap",
       "sizing": {
         "qty": 10,
         "unit_c": 1539,
@@ -348,45 +495,10 @@
       },
       "fits_overnight_budget": true,
       "ev": {
-        "n": 30,
+        "n": 31,
         "d": 8,
         "spd": 79.5,
         "med": 5500,
-        "mw": 7,
-        "mn": 7
-      }
-    },
-    {
-      "item_name": "Adventurer's Cape",
-      "item_id": 10258,
-      "buy_max_g": 1.61,
-      "relist_target_g": 2.04,
-      "suggested_qty": 8,
-      "max_budget_g": 12.87,
-      "est_net_profit_g": 1.59,
-      "relist_duration": "12h",
-      "best_sell_window_ct": "AM (10 AM-7 PM CT)",
-      "confidence": "medium",
-      "reason": "sold/d 95, night -9.8%, soft warn:deposit_bleed+illiquid, 47d long-run med 2.13g",
-      "sizing": {
-        "qty": 8,
-        "unit_c": 16093,
-        "max_g": 12.87,
-        "pct": 5.1,
-        "cap_pct": 22.0,
-        "depth": 8,
-        "liq": 23,
-        "cap": 8,
-        "lot": null,
-        "bind": "depth",
-        "bankroll_g": 250.0
-      },
-      "fits_overnight_budget": true,
-      "ev": {
-        "n": 30,
-        "d": 8,
-        "spd": 95.0,
-        "med": 45598,
         "mw": 7,
         "mn": 7
       }
@@ -395,23 +507,19 @@
   "overnight_rejected_traps": [
     {
       "item_name": "Waylaid Crate: Journeyman Curiosities",
-      "reason": "Penny listing: buy 1c vs target 0.06g (60,415% paper ROI)."
+      "reason": "Penny listing: buy 1c vs target 0.06g (60,415% paper ROI)"
     },
     {
       "item_name": "Waylaid Crate: Earthly Artisan Herbs",
-      "reason": "Penny listing: buy 14c vs target 0.03g (2,214% paper ROI)."
-    },
-    {
-      "item_name": "Elemental Air",
-      "reason": "Thin margin: realistic target 1.95g leaves +2.8% ROI after cut + deposits."
+      "reason": "Penny listing: buy 14c vs target 0.03g (2,214% paper ROI)"
     },
     {
       "item_name": "Scouting Trousers",
-      "reason": "Inflated anchor: target 0.62g / median 0.65g vs cheap cluster 0.15g."
+      "reason": "Inflated anchor: target 0.62g / median 0.65g vs cheap cluster 0.15g"
     },
     {
-      "item_name": "Sentinel Shoulders",
-      "reason": "Inflated anchor: target 1.01g / median 1.05g vs cheap cluster 0.40g."
+      "item_name": "Free Action Potion",
+      "reason": "Thin margin: realistic target 0.10g leaves 12c/u net (+1.3% ROI)"
     }
   ],
   "trap_filtered": [],
@@ -420,51 +528,41 @@
       "scope": "gemini",
       "key": "cat:consumables",
       "label": "consumables",
-      "n": 2,
+      "n": 3,
       "of": 5,
-      "alloc_g": 23.05,
-      "share_pct": 52.9,
+      "alloc_g": 55.07,
+      "share_pct": 88.0,
       "picks": [
+        "Waylaid Crate: Journeyman Fabrics",
         "Scroll of Cat Familiar",
         "Scroll of Greater Cryoblast"
       ],
-      "detail": "2 of 5 Gemini overnight picks (53% of 43.56g) share consumables"
+      "detail": "3 of 5 Gemini overnight picks (88% of 62.61g) share consumables"
     }
   ],
   "pure_flip": {
     "removed": {
-      "net": 4,
-      "roi": 2
+      "net": 4
     },
     "items": [
       {
         "s": "top_actions",
-        "i": "Waylaid Crate: Expert Fabrics",
-        "r": "roi"
+        "i": "Magic Resistance Potion",
+        "r": "net"
       },
       {
         "s": "top_actions",
-        "i": "Amber Hoop",
+        "i": "Fen Ring",
         "r": "net"
       },
       {
         "s": "flip_candidates",
-        "i": "Waylaid Crate: Expert Fabrics",
-        "r": "roi"
-      },
-      {
-        "s": "flip_candidates",
-        "i": "Amber Hoop",
+        "i": "Waylaid Crate: Apprentice Parts",
         "r": "net"
       },
       {
         "s": "flip_candidates",
-        "i": "Jacinth Circle",
-        "r": "net"
-      },
-      {
-        "s": "overnight",
-        "i": "Magic Resistance Potion",
+        "i": "Fen Ring",
         "r": "net"
       }
     ]
@@ -473,12 +571,13 @@
     {
       "stage": "screen+audit",
       "model": "gemini-4-helium",
-      "elapsed_s": 22.8,
+      "elapsed_s": 21.9,
       "finish_reason": "STOP",
       "usage": {
-        "prompt": 13124,
-        "output": 4998,
-        "total": 18122
+        "prompt": 13056,
+        "output": 5056,
+        "thoughts": 2163,
+        "total": 20275
       },
       "thinking_level": "low",
       "max_output_tokens": 12288,
@@ -486,11 +585,11 @@
     }
   ],
   "scorecard_snapshot": {
-    "total_calls": 159,
+    "total_calls": 163,
     "graded_calls": 61,
     "hits": 2,
     "misses": 20,
-    "open_calls": 98,
+    "open_calls": 102,
     "win_rate_pct": 9.1,
     "avg_net_roi_pct": -30.5
   }

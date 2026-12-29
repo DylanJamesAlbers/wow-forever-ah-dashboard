@@ -1364,6 +1364,13 @@
   "vendor_sell": null,
   "source": "forever_ah"
  },
+ "3203": {
+  "name": "Dense Triangle Mace",
+  "category": "other",
+  "quality": "RARE",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "3220": {
   "name": "Blood Sausage",
   "category": "other",
@@ -3398,6 +3405,13 @@
   "name": "Greater Mana Potion",
   "category": "consumables",
   "quality": "COMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "6195": {
+  "name": "Wax-polished Armor",
+  "category": "other",
+  "quality": "UNCOMMON",
   "vendor_sell": null,
   "source": "forever_ah"
  },
@@ -7198,9 +7212,9 @@
  "12009": {
   "name": "Tundra Ring",
   "category": "other",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 2174,
-  "source": "bnet_classic1x"
+  "source": "forever_ah"
  },
  "12010": {
   "name": "Fen Ring",
@@ -9190,6 +9204,13 @@
   "vendor_sell": null,
   "source": "forever_ah"
  },
+ "14898": {
+  "name": "Saltstone Girdle",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "14899": {
   "name": "Saltstone Helm",
   "category": "other",
@@ -9830,6 +9851,13 @@
  "15515": {
   "name": "Spiked Chain Belt",
   "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "15516": {
+  "name": "Spiked Chain Slippers",
+  "category": "consumables",
   "quality": "UNCOMMON",
   "vendor_sell": null,
   "source": "forever_ah"
@@ -10760,7 +10788,7 @@
  },
  "18333": {
   "name": "Libram of Focus",
-  "category": "recipes",
+  "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": null,
   "source": "forever_ah"
@@ -11236,6 +11264,13 @@
  },
  "19280": {
   "name": "Four of Portals",
+  "category": "other",
+  "quality": "RARE",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "19282": {
+  "name": "Six of Portals",
   "category": "other",
   "quality": "RARE",
   "vendor_sell": null,
@@ -14302,6 +14337,13 @@
  },
  "264225": {
   "name": "Schematic: EZ-Thro Shell",
+  "category": "recipes",
+  "quality": "COMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "264226": {
+  "name": "Schematic: EZ-Thro Thorium Grenade",
   "category": "recipes",
   "quality": "COMMON",
   "vendor_sell": null,
