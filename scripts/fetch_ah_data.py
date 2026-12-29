@@ -54,6 +54,10 @@ CT = ZoneInfo("America/Chicago")
 TIMEOUT_S = 15
 SLOW_TIMEOUT_S = 25  # heavy listing endpoints (bulk class pages, multi-id market rows)
 LOW_PRIORITY_TIMEOUT_S = 10  # movers/deals: known to hang; fail fast, never retry
+# /crafting?profession=..&limit=100 computes recipe costs server-side and answers in ~15-19s (measured 2026-12-29),
+# so the default 15s read timeout made every profession time out twice and fall back to the previous snapshot.
+# Still one retry; worst case per profession 2 x 40s + backoff, and tier-3 crafting must start by its deadline.
+CRAFTING_TIMEOUT_S = 40
 MAX_RETRIES = 1  # 2 attempts total
 CRITICAL_RETRIES = 2  # tracked-items market call (the run aborts without it)
 BACKOFF_BASE_S = 1.5
@@ -1324,7 +1328,7 @@ def price_by_date(history: dict, key: str) -> dict:
 
 
 def fetch_crafting(profession_id: int) -> list | None:
-    data = safe_get(f"/houses/{HOUSE_KEY}/crafting", {"profession": profession_id, "limit": 100})
+    data = safe_get(f"/houses/{HOUSE_KEY}/crafting", {"profession": profession_id, "limit": 100}, timeout=CRAFTING_TIMEOUT_S)
     if not data:
         return None
     rows = []

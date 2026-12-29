@@ -1239,6 +1239,75 @@ class TestV2SizingJsMirror(unittest.TestCase):
         self.assertEqual(out["sums"][1], "Spend ~8.8g of your 50g → about -1.2g net after the 5% cut")
         self.assertIn("(no bankroll cap)", out["sums"][2])
 
+    # Tonight's plan shaped like the 2026-12-29 snapshot: two "timing" picks with no stored sizing (one also screened
+    # overnight, with exact copper prices and depth/liquidity caps; one with its batch size only) and one trap-checked
+    # flip with a sizing record
+    PLAN_CANDS = {"overnight_candidates": {"candidates": [
+        {"item_id": 248710, "item_name": "Waylaid Crate: Expert Parts", "buy_max_copper": 2500, "relist_target_copper": 3758,
+         "suggested_qty": 11, "sizing": {"qty": 11, "unit_c": 2500, "max_g": 2.75, "pct": 1.1, "cap_pct": 22.0, "depth": 11,
+                                         "liq": 267, "cap": None, "lot": None, "bind": "depth", "bankroll_g": 250.0}}]}}
+    PLAN_FIXTURE = [
+        {"title": "Top Reset Overnight Flip", "item_name": "Waylaid Crate: Expert Parts", "category": "timing", "max_buy": "0.25g",
+         "target_sell": "0.38g", "expected_profit": "1.17g", "batch_size": "11 units", "buy_window": "10 PM-2 AM CT",
+         "sell_window": "Tue 9 AM-12 PM CT", "hold_time": "12h", "confidence": "high"},
+        {"title": "Overnight Fabric Crate", "item_name": "Waylaid Crate: Expert Fabrics", "category": "timing", "max_buy": "0.89g",
+         "target_sell": "1.18g", "expected_profit": "4.62g", "batch_size": "20 units", "buy_window": "10 PM-2 AM CT",
+         "sell_window": "Tue 9 AM-12 PM CT", "hold_time": "12h", "confidence": "medium"},
+        {"title": "Liquid Ring Flip", "item_name": "Jacinth Circle", "category": "flip", "max_buy": "0.50g", "target_sell": "0.82g",
+         "expected_profit": "4.19g", "batch_size": "15 units", "buy_window": "Now (dip)", "sell_window": "Tue 9 AM-1 AM CT",
+         "hold_time": "12h-24h", "confidence": "medium",
+         "sizing": {"qty": 9, "unit_c": 5000, "max_g": 4.5, "pct": 1.8, "cap_pct": 22.0, "depth": 9, "liq": 102, "cap": None,
+                    "lot": None, "bind": "depth", "bankroll_g": 250.0}},
+    ]
+
+    def test_plan_cards_with_and_without_sizing_record_total_the_same_in_js_and_python(self):
+        html = build_dashboard.render_plan({"top_actions": [dict(x) for x in self.PLAN_FIXTURE]}, json.loads(json.dumps(self.PLAN_CANDS)))
+        cards = re.findall(r'<article class="action.*?</article>', html, re.S)
+        self.assertEqual(len(cards), 3)
+        spans = [re.search(r'<span class="sz" data-k="size" data-short="1" data-sz="([^"]*)" data-nu="(-?\d+)">([^<]*)</span>', c)
+                 for c in cards]
+        self.assertTrue(all(spans), "every card is sized (stored record or its own batch quantity) and carries its net/unit")
+        attrs = [[None if v == "" else int(v) for v in m.group(1).split(",")] for m in spans]
+        nus = [int(m.group(2)) for m in spans]
+        self.assertEqual(attrs[0], [2500, 11, None, 11, None])  # no record, overnight-screened: its depth + batch quantity
+        self.assertEqual(attrs[1], [8900, None, None, 20, None])  # no record: buy price x batch quantity, per-item cap applies
+        self.assertEqual(attrs[2], [5000, 9, 102, None, None])  # stored record
+        self.assertEqual(nus, [1070, 2310, 2790])  # round(sell x 0.95) - buy, copper (#1 at the screener's exact 37s 58c relist)
+        self.assertIn('<dd>37<i class="cs">s</i> 58<i class="cc">c</i></dd>', cards[0])
+        for c in cards:  # one compact line: "Buy N (spend) · buy … · sell …"
+            self.assertRegex(re.sub(r"<[^>]+>", "", re.search(r'<p class="pc-when".*?</p>', c, re.S).group(0)),
+                             r"^Buy \d+ \(\d+\.\d\dg\) · buy [^·]+ · sell ")
+        pills = list(build_dashboard.BUDGET_PILLS_G)
+        want = []
+        for g in pills:
+            szs = [tf.position_size(a[0], a[1], a[2], "flips", float(g), qty_cap=a[3], lot=a[4]) for a in attrs]
+            nets = [sz["qty"] * nu for sz, nu in zip(szs, nus)]
+            want.append({"sum": build_dashboard.plan_sum_text(sum(sz["qty"] * a[0] for sz, a in zip(szs, attrs)), sum(nets), g),
+                         "size": [build_dashboard.sizing_short(sz) for sz in szs],
+                         "net": [build_dashboard.money(n, True) for n in nets],
+                         "cls": [f"{build_dashboard.tone(n)} sz-net" for n in nets]})
+        # server render (default 250g bankroll): every card's total net through the coin formatter, and a summary of ALL cards
+        at = want[pills.index(build_dashboard.DEFAULT_BUDGET_G)]
+        self.assertIn(f'<p class="plan-sum" id="plan-sum">{at["sum"]}</p>', html)
+        self.assertEqual(at["sum"], "Spend ~25g of your 250g → about +8.3g net after the 5% cut")  # 2.75 + 17.80 + 4.50g
+        for c, n, cls, sz in zip(cards, at["net"], at["cls"], at["size"]):
+            self.assertIn(f'<dd class="profit"><b class="{cls}">{n}</b>', c)
+            self.assertIn('<i class="cg">g</i>', n)
+            self.assertIn(f">{sz}</span>", c)
+        self.assertEqual(at["net"][0], '+1<i class="cg">g</i> 17<i class="cs">s</i>')  # = its Buy before bed row (1.17g)
+        setup = (f"const SP = {json.dumps([[m.group(1), m.group(2)] for m in spans])};"
+                 "global.CARDS = SP.map(x => { const nb = {innerHTML: '', className: ''}, card = {querySelector: s => s === '.sz-net' ? nb : null};"
+                 " return {nb: nb, el: {dataset: {sz: x[0], short: '1', nu: x[1]}, textContent: '', closest: s => s === '.action' ? card : null}}; });"
+                 "QSA['.sz[data-sz]'] = CARDS.map(c => c.el); ELS['plan-sum'] = {textContent: ''};")
+        out = run_page_js(setup, f"OUT.got = {json.dumps(pills)}.map(g => {{ window.__fahd.setBudget(g, false);"
+                                 " return {sum: ELS['plan-sum'].textContent, size: CARDS.map(c => c.el.textContent),"
+                                 " net: CARDS.map(c => c.nb.innerHTML), cls: CARDS.map(c => c.nb.className)}; });")
+        for g, w, got in zip(pills, want, out["got"]):
+            self.assertEqual(got, w, g)
+        self.assertIn("(no bankroll cap)", out["got"][pills.index(0)]["sum"])
+        self.assertIn("Buy 11 (2.75g)", out["got"][pills.index(50)]["size"])  # 11 x 25s fits 22% of 50g
+        self.assertIn("Buy 12 (10.68g)", out["got"][pills.index(50)]["size"])  # 20 x 89s capped at 22% of 50g = 11g
+
     def test_server_rendered_sizing_span_carries_the_mirror_inputs(self):
         sz = tf.position_size(4318, 478, 3052.15, "overnight")
         html = build_dashboard.sizing_html(sz)

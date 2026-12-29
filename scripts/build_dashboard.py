@@ -271,14 +271,24 @@ def render_pipeline(d: dict, a: dict) -> str:
 </section>"""
 
 
+def render_stale(stale: list) -> str:
+    """One short warning line for sections reused from the previous scan (full list in its title / details). Crafting is
+    never a flip input, so a crafting-only staleness is a muted expandable line; any other stale section is named plainly."""
+    if not stale:
+        return ""
+    craft = [s for s in stale if str(s).startswith("crafting.")]
+    other = [str(s) for s in stale if s not in craft]
+    full = esc("Forever AH was unavailable for these this run; reused the previous scan for: " + ", ".join(map(str, stale)))
+    if not other:
+        return (f'<details class="stale"><summary title="{full}"><span>⚠ Crafting data is from the previous scan (Forever AH '
+                f'timed out or failed) · crafting is not used for flips</span> <u>details</u></summary><p>{full}</p></details>')
+    extra = f" + {len(craft)} crafting list{'s' if len(craft) > 1 else ''} (not used for flips)" if craft else ""
+    return f'<p class="stale stale-hi" role="status" title="{full}">⚠ Previous-scan data reused for: {esc(", ".join(other))}{esc(extra)}</p>'
+
+
 def render_header(d: dict, a: dict | None = None) -> str:
     """Slim sticky top bar: brand, data freshness + next scheduled scan, Run Scan Now and the settings gear."""
-    stale = d.get("stale_sections") or []
-    stale_html = (
-        f'<p class="stale">⚠ Some endpoints were unavailable this run; reused previous data for: {esc(", ".join(stale))}</p>'
-        if stale
-        else ""
-    )
+    stale_html = render_stale(d.get("stale_sections") or [])
     return f"""
 <header class="top">
  <div class="top-in">
@@ -1215,7 +1225,7 @@ def render_overnight(d: dict, a: dict) -> str:
     </div>
     <div class="on-totals">
       <span>Total max spend: <b>{esc(_fmt_g_num(total_spend))}</b> <span class="muted small">(overnight allocation {esc(_fmt_cap_g(allocation_g))} of {esc(_fmt_cap_g(bankroll))} bankroll)</span></span>
-      <span>Total est. net profit (after 5% cut): <b class="{tone(total_net)}">{esc(_fmt_g_num(total_net, signed=True))}</b></span>
+      <span>Total est. net profit (after 5% cut): <b class="{tone(total_net)}">{money(_g_to_copper(total_net), True)}</b></span>
       <span class="budget-note muted small" data-for="overnight"></span>
     </div>"""
     else:
@@ -1289,10 +1299,25 @@ def render_flip_tracker() -> str:
 </section>"""
 
 
-def _plan_card(i: int, x: dict, q: dict, vi) -> tuple[str, int, int]:
-    """One Tonight's-plan card -> (html, spend copper, net copper) at the default bankroll: name in quality colour, the three
-    numbers that matter (Buy ≤ / Relist / net after the 5% cut, re-derived by the page JS for the active bankroll), one muted
-    size + time-window line, a tinted sparkline and the plain-words data-gate evidence. The drawer has the full math."""
+def plan_sizing(x: dict, buy_c, cand: dict | None = None) -> dict | None:
+    """A plan card's bankroll-safe size: its stored "sizing" (flip picks), else one from its buy price capped at its batch
+    quantity ("11 units") and, for an overnight-screened item, that candidate's depth / liquidity caps, so every card follows
+    the bankroll pills and the per-item cap the same way (presentation only)."""
+    if isinstance(x.get("sizing"), dict) and isinstance(x["sizing"].get("qty"), int):
+        return x["sizing"]
+    m = re.search(r"\d[\d,]*", str(x.get("batch_size") or ""))
+    csz = (cand or {}).get("sizing") if isinstance((cand or {}).get("sizing"), dict) else {}
+    caps = [v for v in (int(m.group(0).replace(",", "")) if m else None, csz.get("liq")) if isinstance(v, int) and v > 0]
+    if not isinstance(buy_c, int) or buy_c <= 0 or not caps:
+        return None
+    return trap_filters.position_size(buy_c, csz.get("depth"), None, "flips", DEFAULT_BUDGET_G, qty_cap=min(caps))
+
+
+def _plan_card(i: int, x: dict, q: dict, vi, cands: dict | None = None) -> tuple[str, int | None, int | None]:
+    """One Tonight's-plan card -> (html, spend copper, net copper; None when it cannot be sized) at the default bankroll: name
+    in quality colour, the three numbers that matter (Buy ≤ / Relist / total net after the 5% cut, always through money() and
+    re-derived by the page JS for the active bankroll), one muted "Buy N (spend) · buy … · sell …" line, a tinted sparkline
+    and the plain-words data-gate evidence. The drawer has the full math."""
     name = x.get("item_name") or x.get("title") or ""
     iid = quant_key(q, x.get("item_id"), name) or (x.get("item_id") if isinstance(x.get("item_id"), int) else None)
     conf = (x.get("confidence") or "").lower()
@@ -1306,22 +1331,27 @@ def _plan_card(i: int, x: dict, q: dict, vi) -> tuple[str, int, int]:
     cat = (x.get("category") or "flip").lower()
     buy_c = _g_to_copper(parse_gold(x.get("max_buy") or x.get("buy_target")))
     sell_c = _g_to_copper(parse_gold(x.get("target_sell") or x.get("sell_target")))
+    # the brief rounds to 2 decimals of gold: an overnight-screened item uses the screener's exact copper (same as Buy before bed)
+    c = (cands or {}).get(x.get("item_id")) or (cands or {}).get(_norm(name)) or {}
+    if isinstance(c.get("buy_max_copper"), int) and buy_c is not None and abs(c["buy_max_copper"] - buy_c) < 50:
+        buy_c = c["buy_max_copper"]
+    if isinstance(c.get("relist_target_copper"), int) and sell_c is not None and abs(c["relist_target_copper"] - sell_c) < 50:
+        sell_c = c["relist_target_copper"]
     net_u = _js_round(sell_c * 0.95) - buy_c if buy_c is not None and sell_c is not None else None
-    sz = x.get("sizing") if isinstance(x.get("sizing"), dict) else None
+    sz = plan_sizing(x, buy_c, c)
     za = sizing_attr(sz)
-    qty = sz.get("qty") if sz and isinstance(sz.get("qty"), int) else None
-    nu = f' data-nu="{net_u}"' if net_u is not None and za else ""
-    size_html = (f'<span class="sz" data-k="size" data-short="1" data-sz="{",".join("" if v is None else str(v) for v in za)}"{nu}>'
-                 f'{esc(sizing_short(sz))}</span>' if za else
-                 f'<span data-k="batch_size">{esc(x.get("batch_size") or "—")}</span>')
-    spend = net = 0
-    if net_u is not None and qty:
-        tot = net_u * qty
-        spend, net = (za[0] * qty if za and za[0] else 0), tot
-        profit = (f'<b class="{tone(tot)} sz-net">{money(tot, True)}</b>'
+    spend = net = None
+    if za and net_u is not None:
+        spend, net = sz["qty"] * za[0], sz["qty"] * net_u
+        size_html = (f'<span class="sz" data-k="size" data-short="1" data-sz="{",".join("" if v is None else str(v) for v in za)}"'
+                     f' data-nu="{net_u}">{esc(sizing_short(sz))}</span>')
+        profit = (f'<b class="{tone(net)} sz-net">{money(net, True)}</b>'
                   f'<span class="sr"> · {money(net_u, True)}/unit after the 5% cut</span>')
-    else:
-        profit = f'<b>{esc(x.get("expected_profit") or "—")}</b><span class="sr"> after the 5% cut</span>'
+    else:  # prices or quantity unknown: the brief's own figure, still through the coin formatter when it is a gold amount
+        size_html = f'<span data-k="batch_size">Buy {esc(x.get("batch_size") or "—")}</span>'
+        g = parse_gold(x.get("expected_profit")) if re.match(r"\s*[\d,.]+\s*g\b", str(x.get("expected_profit") or "")) else None
+        profit = (f'<b class="{tone(g)}">{money(_g_to_copper(g), True)}</b>' if g is not None else
+                  f'<b>{esc(x.get("expected_profit") or "—")}</b>') + '<span class="sr"> after the 5% cut</span>'
     target = money(sell_c) if sell_c is not None else esc(x.get("target_sell") or "—")
     if x.get("trap_capped") and x.get("paper_target_sell"):
         target += f'<span class="sr"> (capped from {esc(x["paper_target_sell"])})</span>'
@@ -1364,14 +1394,21 @@ def render_plan(a: dict, d: dict | None = None) -> str:
         t = trap_filters.lookup(vi, x.get("item_id"), x.get("item_name")) if vi else None
         return isinstance(t, dict) and t.get("v") in ("warn", "block")
     named.sort(key=warned)  # stable: the brief's order within clean / warned
-    built = [_plan_card(i, x, q, vi) for i, x in enumerate(named, 1)]
+    cands = {}
+    for c in (d.get("overnight_candidates") or {}).get("candidates") or []:
+        if isinstance(c, dict):
+            for k in (c.get("item_id") if isinstance(c.get("item_id"), int) else None, _norm(c.get("item_name"))):
+                if k:
+                    cands.setdefault(k, c)
+    built = [_plan_card(i, x, q, vi, cands) for i, x in enumerate(named, 1)]
     cards = [h for h, _s, _n in built]
-    spend, net = sum(b[1] for b in built), sum(b[2] for b in built)
+    sized = [b for b in built if b[1] is not None]
+    spend, net = sum(b[1] for b in sized), sum(b[2] for b in sized)
     hold = next((x for x in acts if not x.get("item_name")), None)
     body = (f'<div class="actions">{"".join(cards)}</div>' if cards else
             f'<p class="empty">{esc((hold or {}).get("title") or "No pure flip passes the data gate in this snapshot — hold gold.")}'
             f'{" " + esc(hold.get("roi_note")) if hold and hold.get("roi_note") else ""}</p>')
-    summ = (f'<p class="plan-sum" id="plan-sum">{esc(plan_sum_text(spend, net, DEFAULT_BUDGET_G))}</p>' if spend else "")
+    summ = (f'<p class="plan-sum" id="plan-sum">{esc(plan_sum_text(spend, net, DEFAULT_BUDGET_G))}</p>' if sized else "")
     pf = a.get("pure_flip") if isinstance(a.get("pure_flip"), dict) else {}
     gone = {k: v for k, v in (pf.get("removed") or {}).items()}
     hint = "".join(f'<a href="#{k}">{l}</a>' for k, l in MAIN_TABS)
@@ -2657,7 +2694,10 @@ section{margin-top:32px}
 .sec-head p{margin:0;color:var(--muted);font-size:13px;max-width:880px}
 .empty{color:var(--muted);padding:8px 0;margin:0}
 .notice{background:#2a2414;border:1px solid #5a4a1c;color:var(--gold-2);padding:8px 12px;border-radius:8px}
-.stale{grid-column:1/-1;margin:0;color:var(--warning);font-size:12px}
+.stale{grid-column:1/-1;margin:0;color:var(--warning);font-size:12px;min-width:0}
+.stale summary{display:flex;gap:6px;cursor:pointer;list-style:none}.stale summary::-webkit-details-marker{display:none}
+.stale summary span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.stale u{flex:none}
+.stale p{margin:4px 0 0}.stale-hi{font-weight:600}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 details>summary{cursor:pointer}
@@ -2754,7 +2794,7 @@ i.cg,i.cs,i.cc{font-style:normal}
 .on-lbl{margin-right:4px}.on-meta b{color:var(--ink-2);font-weight:500}
 .on-src{margin-left:auto}
 .on-totals{display:flex;flex-wrap:wrap;gap:4px 24px;margin:12px 0 0;font-size:13px;color:var(--ink-2)}
-.on-totals b{color:var(--ink)}
+.on-totals b:not(.pos):not(.neg){color:var(--ink)}
 .bb td{vertical-align:middle;white-space:nowrap}
 table.bb td.bb-item{min-width:0}
 .bb-item .badge{margin-left:6px}

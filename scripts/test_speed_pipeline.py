@@ -406,6 +406,33 @@ class TestRetryLimits(unittest.TestCase):
         self.assertTrue(all(t == fad.LOW_PRIORITY_TIMEOUT_S <= 12 for _u, t in attempts), attempts)
         self.assertEqual(self.backoffs, [], "a hanging low-priority call must not pause the other workers")
 
+    def test_crafting_gets_a_longer_read_timeout_one_retry_then_previous_snapshot(self):
+        # /crafting answers in ~15-19s: it alone gets CRAFTING_TIMEOUT_S; every other endpoint keeps its timeout
+        attempts: list[tuple[str, float]] = []
+
+        def hang(req, timeout=None):
+            attempts.append((urllib.parse.urlsplit(req.full_url).path, timeout))
+            raise socket.timeout("The read operation timed out")
+
+        with mock.patch("urllib.request.urlopen", side_effect=hang):
+            self.assertIsNone(fad.fetch_crafting(fad.CRAFTING_PROFESSIONS["enchanting"]))
+            self.assertIsNone(fad.safe_get("/houses/3/market", {"ids": "1"}))
+            self.assertIsNone(fad.fetch_movers(24))
+        craft = [t for p, t in attempts if p.endswith("/crafting")]
+        self.assertEqual(craft, [fad.CRAFTING_TIMEOUT_S] * (fad.MAX_RETRIES + 1), "single retry kept")
+        self.assertTrue(30 <= fad.CRAFTING_TIMEOUT_S <= 60)
+        self.assertEqual([t for p, t in attempts if p.endswith("/market")], [fad.TIMEOUT_S] * (fad.MAX_RETRIES + 1))
+        self.assertEqual([t for p, t in attempts if p.endswith("/movers")], [fad.LOW_PRIORITY_TIMEOUT_S])
+        self.assertEqual(fad.TIMEOUT_S, 15)
+        # bounded: a crafting task that starts at its tier deadline ends within 2 timeouts + one capped backoff
+        worst = max(fad.FAH_DEADLINES_S["v2"].values()) + 2 * fad.CRAFTING_TIMEOUT_S + fad.RETRY_AFTER_CAP_S
+        self.assertLess(worst, 15 * 60)
+        # a slow (but answered) crafting call is used, not replaced by the previous snapshot
+        row = {"recipe_id": 1, "recipe_name": "R", "profession": "enchanting", "complete": True,
+               "item": {"item_id": 7, "name": "Thing", "quality": 2}}
+        with mock.patch("urllib.request.urlopen", side_effect=lambda req, timeout=None: FakeResponse({"rows": [row]})):
+            self.assertEqual([r["item"]["name"] for r in fad.fetch_crafting(fad.CRAFTING_PROFESSIONS["enchanting"])], ["Thing"])
+
     def test_non_retryable_status_raises_immediately_and_retry_then_success(self):
         n = [0]
 

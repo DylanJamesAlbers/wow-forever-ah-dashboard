@@ -40,7 +40,10 @@ section{margin-top:32px}
 .sec-head p{margin:0;color:var(--muted);font-size:13px;max-width:880px}
 .empty{color:var(--muted);padding:8px 0;margin:0}
 .notice{background:#2a2414;border:1px solid #5a4a1c;color:var(--gold-2);padding:8px 12px;border-radius:8px}
-.stale{grid-column:1/-1;margin:0;color:var(--warning);font-size:12px}
+.stale{grid-column:1/-1;margin:0;color:var(--warning);font-size:12px;min-width:0}
+.stale summary{display:flex;gap:6px;cursor:pointer;list-style:none}.stale summary::-webkit-details-marker{display:none}
+.stale summary span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.stale u{flex:none}
+.stale p{margin:4px 0 0}.stale-hi{font-weight:600}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 details>summary{cursor:pointer}
@@ -129,7 +132,7 @@ i.cg,i.cs,i.cc{font-style:normal}
 .on-lbl{margin-right:4px}.on-meta b{color:var(--ink-2);font-weight:500}
 .on-src{margin-left:auto}
 .on-totals{display:flex;flex-wrap:wrap;gap:4px 24px;margin:12px 0 0;font-size:13px;color:var(--ink-2)}
-.on-totals b{color:var(--ink)}
+.on-totals b:not(.pos):not(.neg){color:var(--ink)}
 .bb td{vertical-align:middle;white-space:nowrap}
 table.bb td.bb-item{min-width:0}
 .bb-item .badge{margin-left:6px}
@@ -402,7 +405,7 @@ input[type=search]{max-width:none}
       <div class="scan-progress" id="scan-progress" role="progressbar" aria-label="Scan progress" aria-valuemin="0" aria-valuemax="100"><div id="scan-bar"></div></div>
     </div>
   </div>
-  <p class="stale">⚠ Some endpoints were unavailable this run; reused previous data for: crafting.alchemy, crafting.tailoring, crafting.enchanting, crafting.blacksmithing, crafting.leatherworking, crafting.cooking</p>
+  <details class="stale"><summary title="Forever AH was unavailable for these this run; reused the previous scan for: crafting.alchemy, crafting.tailoring, crafting.enchanting, crafting.blacksmithing, crafting.leatherworking, crafting.cooking"><span>⚠ Crafting data is from the previous scan (Forever AH timed out or failed) · crafting is not used for flips</span> <u>details</u></summary><p>Forever AH was unavailable for these this run; reused the previous scan for: crafting.alchemy, crafting.tailoring, crafting.enchanting, crafting.blacksmithing, crafting.leatherworking, crafting.cooking</p></details>
  </div>
 </header>
 <div class="wrap">
@@ -411,7 +414,7 @@ input[type=search]{max-width:none}
 <div class="hero">
 <section id="plays" class="plan" aria-labelledby="plays-h">
   <div class="plan-head">
-    <div><h2 id="plays-h">Tonight&#39;s plan</h2><p class="plan-sum" id="plan-sum">Spend ~4.5g of your 250g → about +2.5g net after the 5% cut</p><p class="verdict-head"><span class="badge warning">◆ Cautious</span><span>Late-night reset dips offer high-velocity flips on Waylaid Crates and rings</span></p></div>
+    <div><h2 id="plays-h">Tonight&#39;s plan</h2><p class="plan-sum" id="plan-sum">Spend ~25g of your 250g → about +8.3g net after the 5% cut</p><p class="verdict-head"><span class="badge warning">◆ Cautious</span><span>Late-night reset dips offer high-velocity flips on Waylaid Crates and rings</span></p></div>
     <div class="budget-bar" id="budget-bar">
       <span class="budget-lbl" id="budget-lbl">Bankroll</span>
       <div class="seg-toggle" role="radiogroup" aria-labelledby="budget-lbl"><button type="button" role="radio" data-budget="50" aria-checked="false">50g</button><button type="button" role="radio" data-budget="100" aria-checked="false">100g</button><button type="button" role="radio" data-budget="250" aria-checked="true" class="active">250g</button><button type="button" role="radio" data-budget="500" aria-checked="false">500g</button><button type="button" role="radio" data-budget="0" aria-checked="false">All</button></div>
@@ -420,14 +423,14 @@ input[type=search]{max-width:none}
   <div class="actions"><article class="action cat-timing" data-iid="248710" data-name="Waylaid Crate: Expert Parts">
   <div class="action-top"><span class="rank">#1</span><span class="action-badges"><span class="badge good">● High</span></span><span class="pc-act"><button type="button" class="dr-open" data-iid="248710">⤢</button></span></div>
   <h3 class="q2">Waylaid Crate: Expert Parts</h3>
-  <dl class="facts"><div><dt data-k="buy_at_or_under">Buy ≤</dt><dd>25<i class="cs">s</i></dd></div><div><dt data-k="relist_at">Relist</dt><dd>38<i class="cs">s</i></dd></div><div class="pc-net"><dt>Net after cut</dt><dd class="profit"><b>1.17g</b><span class="sr"> after the 5% cut</span></dd></div></dl>
-  <p class="pc-when" title="Buy window: 10 PM-2 AM CT · Sell window: Tue 9 AM-12 PM CT · Hold time: 12h"><span data-k="batch_size">11 units</span> · <span data-k="buy_window" data-v="10 PM-2 AM CT">buy 10 PM–2 AM</span> · <span data-k="sell_window" data-v="Tue 9 AM-12 PM CT">sell Tue 9 AM–12 PM</span><span class="sr" data-k="hold_time" data-v="12h"> · hold 12h</span></p>
-  <div class="pc-ev"><span class="spark" data-iid="248710" data-ref=3800 aria-hidden="true"></span><span class="pf-ev" title="Data gate: n25 · 8d · 1,072 sold/d · ≤ 7d med 0.45g (n7)">25 scans · 8 days · 1,072 sold/day · 7d median 0.45g</span></div>
+  <dl class="facts"><div><dt data-k="buy_at_or_under">Buy ≤</dt><dd>25<i class="cs">s</i></dd></div><div><dt data-k="relist_at">Relist</dt><dd>37<i class="cs">s</i> 58<i class="cc">c</i></dd></div><div class="pc-net"><dt>Net after cut</dt><dd class="profit"><b class="pos sz-net">+1<i class="cg">g</i> 17<i class="cs">s</i></b><span class="sr"> · +10<i class="cs">s</i> 70<i class="cc">c</i>/unit after the 5% cut</span></dd></div></dl>
+  <p class="pc-when" title="Buy window: 10 PM-2 AM CT · Sell window: Tue 9 AM-12 PM CT · Hold time: 12h"><span class="sz" data-k="size" data-short="1" data-sz="2500,11,,11," data-nu="1070">Buy 11 (2.75g)</span> · <span data-k="buy_window" data-v="10 PM-2 AM CT">buy 10 PM–2 AM</span> · <span data-k="sell_window" data-v="Tue 9 AM-12 PM CT">sell Tue 9 AM–12 PM</span><span class="sr" data-k="hold_time" data-v="12h"> · hold 12h</span></p>
+  <div class="pc-ev"><span class="spark" data-iid="248710" data-ref=3758 aria-hidden="true"></span><span class="pf-ev" title="Data gate: n25 · 8d · 1,072 sold/d · ≤ 7d med 0.45g (n7)">25 scans · 8 days · 1,072 sold/day · 7d median 0.45g</span></div>
 </article><article class="action cat-timing" data-iid="248708" data-name="Waylaid Crate: Expert Fabrics">
   <div class="action-top"><span class="rank">#2</span><span class="action-badges"><span class="badge warning">◆ Medium</span></span><span class="pc-act"><button type="button" class="dr-open" data-iid="248708">⤢</button></span></div>
   <h3 class="q2">Waylaid Crate: Expert Fabrics</h3>
-  <dl class="facts"><div><dt data-k="buy_at_or_under">Buy ≤</dt><dd>89<i class="cs">s</i></dd></div><div><dt data-k="relist_at">Relist</dt><dd>1<i class="cg">g</i> 18<i class="cs">s</i></dd></div><div class="pc-net"><dt>Net after cut</dt><dd class="profit"><b>4.62g</b><span class="sr"> after the 5% cut</span></dd></div></dl>
-  <p class="pc-when" title="Buy window: 10 PM-2 AM CT · Sell window: Tue 9 AM-12 PM CT · Hold time: 12h"><span data-k="batch_size">20 units</span> · <span data-k="buy_window" data-v="10 PM-2 AM CT">buy 10 PM–2 AM</span> · <span data-k="sell_window" data-v="Tue 9 AM-12 PM CT">sell Tue 9 AM–12 PM</span><span class="sr" data-k="hold_time" data-v="12h"> · hold 12h</span></p>
+  <dl class="facts"><div><dt data-k="buy_at_or_under">Buy ≤</dt><dd>89<i class="cs">s</i></dd></div><div><dt data-k="relist_at">Relist</dt><dd>1<i class="cg">g</i> 18<i class="cs">s</i></dd></div><div class="pc-net"><dt>Net after cut</dt><dd class="profit"><b class="pos sz-net">+4<i class="cg">g</i> 62<i class="cs">s</i></b><span class="sr"> · +23<i class="cs">s</i> 10<i class="cc">c</i>/unit after the 5% cut</span></dd></div></dl>
+  <p class="pc-when" title="Buy window: 10 PM-2 AM CT · Sell window: Tue 9 AM-12 PM CT · Hold time: 12h"><span class="sz" data-k="size" data-short="1" data-sz="8900,,,20," data-nu="2310">Buy 20 (17.80g)</span> · <span data-k="buy_window" data-v="10 PM-2 AM CT">buy 10 PM–2 AM</span> · <span data-k="sell_window" data-v="Tue 9 AM-12 PM CT">sell Tue 9 AM–12 PM</span><span class="sr" data-k="hold_time" data-v="12h"> · hold 12h</span></p>
   <div class="pc-ev"><span class="spark" data-iid="248708" data-ref=11800 aria-hidden="true"></span><span class="pf-ev" title="Data gate: n25 · 8d · 620 sold/d · ≤ 7d med 1.30g (n7)">25 scans · 8 days · 620 sold/day · 7d median 1.30g</span></div>
 </article><article class="action cat-flip" data-iid="11969" data-name="Jacinth Circle">
   <div class="action-top"><span class="rank">#3</span><span class="action-badges"><span class="badge warning">◆ Medium</span><span class="badge warning" title="Trap Shield: Target capped 1.48g → 0.82g (market value 0.83g)">⚠ inflated anchor</span></span><span class="pc-act"><button type="button" class="dr-open" data-iid="11969">⤢</button></span></div>
@@ -506,7 +509,7 @@ input[type=search]{max-width:none}
     </div>
     <div class="on-totals">
       <span>Total max spend: <b>50.95g</b> <span class="muted small">(overnight allocation 150g of 250g bankroll)</span></span>
-      <span>Total est. net profit (after 5% cut): <b class="pos">+10.69g</b></span>
+      <span>Total est. net profit (after 5% cut): <b class="pos">+10<i class="cg">g</i> 69<i class="cs">s</i></b></span>
       <span class="budget-note muted small" data-for="overnight"></span>
     </div>
   <details class="on-more"><summary>Held back by the data gate &amp; screened-out traps</summary><p class="muted small on-held">Pure flips only — screener picks held back: 2 net &lt;1g · 2 ROI &lt;10% · 2 target above observed median (Core of Earth, Waylaid Crate: Expert Fabrics, Waylaid Crate: Journeyman Fabrics, Imperfect Draenethyst Fragment, Snickerfang Jowl, Frostsaber E&#x27;ko).</p><div class="on-traps"><h4>⚠ Screened-out overnight traps</h4><ul><li><b>Waylaid Crate: Earthly Artisan Herbs</b>: Penny listing bait: buy 1c vs target 0.05g (51,295% paper ROI)</li><li><b>Waylaid Crate: Flowering Expert Herbs</b>: Penny listing bait: buy 1c vs target 0.04g (39,420% paper ROI)</li><li><b>Waylaid Crate: Journeyman Curiosities</b>: Penny listing bait: buy 19c vs target 0.06g (3,085% paper ROI)</li><li><b>High Councillor&#x27;s Cloak</b>: Illiquid BoE: sold/day unknown</li><li><b>Wild Leather Shoulders</b>: Deposit bleed: 0.02g/u net eaten by 0.06g/u expected deposit loss</li></ul></div></details>

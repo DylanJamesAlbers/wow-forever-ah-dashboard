@@ -169,13 +169,39 @@ class TestPageStructure(unittest.TestCase):
             self.assertIn('<dt data-k="relist_at">Relist</dt>', c)
             self.assertIn('class="profit"', c)
             self.assertEqual(c.count('class="pc-when"'), 1, "size + windows on one muted line")
+            # every card's net goes through the coin formatter (green "+" / red, g/s/c units), whatever its data source
+            prof = re.search(r'<dd class="profit">(<b[^>]*>)(.*?)</b>', c).group(1, 2)
+            if 'data-nu="' in c or re.search(r"\d", re.sub(r"<[^>]+>", "", prof[1])):
+                self.assertRegex(prof[0], r'^<b class="(pos|neg)( sz-net)?">$')
+                self.assertRegex(prof[1], r'^[+-]\d[\d,]*<i class="c[gsc]">')
+            self.assertRegex(re.sub(r"<[^>]+>", "", re.search(r'<p class="pc-when".*?</p>', c, re.S).group(0)), r"^Buy ")
         if 'data-nu="' in plays:
             self.assertRegex(plays, r'<p class="plan-sum" id="plan-sum">Spend ~[\d.,]+g of your \d+g → about [+-]?[\d.,]+g net after the 5% cut</p>')
         self.assertIn('<nav class="more-hint"', plays)
         # Buy before bed: rows already in the plan are tagged and listed after the others
         on = re.search(r'<section id="overnight".*?</section>', self.page, re.S).group(0)
-        tags = ["in-plan" in r for r in re.findall(r'<tr class="has-ev".*?</tr>', on, re.S)]
+        rows = re.findall(r'<tr class="has-ev".*?</tr>', on, re.S)
+        tags = ["in-plan" in r for r in rows]
         self.assertEqual(tags, sorted(tags))
+        for r in rows:  # Buy before bed net: the same coin formatter, green/red
+            self.assertRegex(r, r'class="num bb-net (pos|neg)"[^>]*><b>[+-]\d[\d,]*<i class="c[gsc]">')
+
+    def test_stale_banner_is_one_line_and_names_non_crafting_sections(self):
+        craft = ["crafting.alchemy", "crafting.tailoring", "crafting.cooking"]
+        h = bd.render_stale(craft)
+        self.assertTrue(h.startswith('<details class="stale"><summary title="'), h)
+        self.assertIn("Crafting data is from the previous scan", h)
+        self.assertIn("not used for flips", h)
+        for s in craft:  # full list kept (title + expandable details)
+            self.assertEqual(h.count(s), 2)
+        h = bd.render_stale(["deals", "crafting.alchemy"])
+        self.assertTrue(h.startswith('<p class="stale stale-hi" role="status"'), h)
+        self.assertIn("Previous-scan data reused for: deals + 1 crafting list (not used for flips)</p>", h)
+        self.assertEqual(bd.render_stale([]), "")
+        stale = self.d.get("stale_sections") or []
+        self.assertEqual('class="stale' in self.page, bool(stale))
+        for s in stale:
+            self.assertIn(s, self.page)
 
     def test_short_windows(self):
         sw = bd.short_win
