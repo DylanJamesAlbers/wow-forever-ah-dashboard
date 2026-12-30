@@ -1,5 +1,5 @@
 {
-  "status": "live",
+  "status": "cached",
   "engine": "gemini-4-helium (API)",
   "pass1_model": "gemini-4-helium (API)",
   "pass2_model": "gemini-4-helium (API)",
@@ -16,8 +16,8 @@
     "sentiment": "cautious",
     "top_play_now": "Heart of Fire overnight dip (buy<=0.79g, relist 0.96g, +8.53g est net) with cautious sizing",
     "ev": {
-      "n": 32,
-      "d": 8,
+      "n": 33,
+      "d": 9,
       "spd": 1489.2,
       "med": 11493,
       "mw": 7,
@@ -42,21 +42,21 @@
       "sell_target": "0.96g",
       "posting_window": "10:00 AM-7:00 PM CT",
       "sizing": {
-        "qty": 69,
+        "qty": 10,
         "unit_c": 7900,
-        "max_g": 54.51,
-        "pct": 21.8,
+        "max_g": 7.9,
+        "pct": 3.2,
         "cap_pct": 22.0,
-        "depth": 112,
+        "depth": 10,
         "liq": 372,
         "cap": null,
         "lot": null,
-        "bind": "bankroll",
+        "bind": "depth",
         "bankroll_g": 250.0
       },
       "ev": {
-        "n": 32,
-        "d": 8,
+        "n": 33,
+        "d": 9,
         "spd": 1489.2,
         "med": 11493,
         "mw": 7,
@@ -80,21 +80,21 @@
       "sell_target": "0.11g",
       "posting_window": "10:00 AM-7:00 PM CT",
       "sizing": {
-        "qty": 237,
+        "qty": 151,
         "unit_c": 900,
-        "max_g": 21.33,
-        "pct": 8.5,
+        "max_g": 13.59,
+        "pct": 5.4,
         "cap_pct": 22.0,
-        "depth": 237,
-        "liq": 374,
+        "depth": 151,
+        "liq": 1498,
         "cap": null,
         "lot": null,
         "bind": "depth",
         "bankroll_g": 250.0
       },
       "ev": {
-        "n": 32,
-        "d": 8,
+        "n": 33,
+        "d": 9,
         "spd": 1498.4,
         "med": 1400,
         "mw": 7,
@@ -118,48 +118,10 @@
       "sell_target": "1.45g",
       "posting_window": "10:00 AM-7:00 PM CT",
       "ev": {
-        "n": 32,
-        "d": 8,
+        "n": 33,
+        "d": 9,
         "spd": 171.7,
         "med": 15990,
-        "mw": 7,
-        "mn": 7
-      }
-    },
-    {
-      "title": "Waylaid Crate: Expert Parts",
-      "item_name": "Waylaid Crate: Expert Parts",
-      "category": "flip",
-      "max_buy": "0.28g",
-      "target_sell": "0.37g",
-      "expected_profit": "2.48g",
-      "batch_size": "39 units (10.92g)",
-      "buy_window": "10:00 PM-2:00 AM CT",
-      "sell_window": "10:00 AM-7:00 PM CT",
-      "hold_time": "12h",
-      "confidence": "low",
-      "roi_note": "now 0.28g vs med14 0.45g(n8), sold/d 1042, night -9.0%(n49/64), conf 67, +23% ROI; soft warn falling_knife",
-      "buy_target": "0.28g",
-      "sell_target": "0.37g",
-      "posting_window": "10:00 AM-7:00 PM CT",
-      "sizing": {
-        "qty": 39,
-        "unit_c": 2800,
-        "max_g": 10.92,
-        "pct": 4.4,
-        "cap_pct": 22.0,
-        "depth": 39,
-        "liq": 260,
-        "cap": null,
-        "lot": null,
-        "bind": "depth",
-        "bankroll_g": 250.0
-      },
-      "ev": {
-        "n": 32,
-        "d": 8,
-        "spd": 1041.7,
-        "med": 4500,
         "mw": 7,
         "mn": 7
       }
@@ -211,10 +173,10 @@
       {
         "bucket": "Soft-warned small flips",
         "amount_gold": "27.75g",
-        "play": "Waylaid Crate: Expert Parts (10.92g), Adventurer's Cape (17.7g, Dervish Tunic (1.68g)",
+        "play": "Adventurer's Cape (17.7g",
         "expected_return": "see the picks",
         "risk": "high",
-        "paper_play": "Waylaid Crate: Expert Parts (10.92g) + Adventurer's Cape (17.7g, cap trimmed) + Dervish Tunic (1.68g)"
+        "paper_play": "Waylaid Crate: Expert Parts (10.92g), Adventurer's Cape (17.7g, Dervish Tunic (1.68g)"
       }
     ],
     "tier_250g": "Max ~55g per overnight item, 130g+ cash reserve, unproven setups sized conservatively.",
@@ -226,7 +188,7 @@
     {
       "window": "10:00 PM-2:00 AM CT",
       "phase": "buy",
-      "targets": "Heart of Fire, Waylaid Crate: Expert Parts, Scroll of Liminal Passage",
+      "targets": "Heart of Fire, Scroll of Liminal Passage",
       "rationale": "Overnight dip window: Heart of Fire -7.0% night_vs_prime (n49/64), Expert Parts -9.0% (n49/64)."
     },
     {
@@ -273,21 +235,21 @@
       "risk": "medium",
       "note": "sold/d 1489, med14 1.12g(n8), conf 70, Trap Shield ok; unproven class",
       "sizing": {
-        "qty": 69,
+        "qty": 10,
         "unit_c": 7900,
-        "max_g": 54.51,
-        "pct": 21.8,
+        "max_g": 7.9,
+        "pct": 3.2,
         "cap_pct": 22.0,
-        "depth": 112,
+        "depth": 10,
         "liq": 372,
         "cap": null,
         "lot": null,
-        "bind": "bankroll",
+        "bind": "depth",
         "bankroll_g": 250.0
       },
       "ev": {
-        "n": 32,
-        "d": 8,
+        "n": 33,
+        "d": 9,
         "spd": 1489.2,
         "med": 11493,
         "mw": 7,
@@ -304,21 +266,21 @@
       "risk": "medium",
       "note": "sold/d 1498, med14 0.14g(n8), conf 51, Trap Shield ok; unproven class",
       "sizing": {
-        "qty": 237,
+        "qty": 151,
         "unit_c": 900,
-        "max_g": 21.33,
-        "pct": 8.5,
+        "max_g": 13.59,
+        "pct": 5.4,
         "cap_pct": 22.0,
-        "depth": 237,
-        "liq": 374,
+        "depth": 151,
+        "liq": 1498,
         "cap": null,
         "lot": null,
         "bind": "depth",
         "bankroll_g": 250.0
       },
       "ev": {
-        "n": 32,
-        "d": 8,
+        "n": 33,
+        "d": 9,
         "spd": 1498.4,
         "med": 1400,
         "mw": 7,
@@ -335,12 +297,12 @@
       "risk": "medium",
       "note": "sold/d 172, med14 1.47g(n8), conf 58, vol 63%, Trap Shield ok",
       "sizing": {
-        "qty": 13,
+        "qty": 24,
         "unit_c": 10800,
-        "max_g": 14.04,
-        "pct": 5.6,
+        "max_g": 25.92,
+        "pct": 10.4,
         "cap_pct": 22.0,
-        "depth": 13,
+        "depth": 24,
         "liq": 42,
         "cap": null,
         "lot": null,
@@ -348,41 +310,10 @@
         "bankroll_g": 250.0
       },
       "ev": {
-        "n": 32,
-        "d": 8,
+        "n": 33,
+        "d": 9,
         "spd": 171.7,
         "med": 15990,
-        "mw": 7,
-        "mn": 7
-      }
-    },
-    {
-      "item": "Waylaid Crate: Expert Parts",
-      "buy_below": "0.28g",
-      "target_sell": "0.37g",
-      "batch_size": "39 units",
-      "est_margin": "2.48g (+23% ROI)",
-      "posting_window": "10AM-7PM CT",
-      "risk": "high",
-      "note": "sold/d 1042, med14 0.45g(n8), conf 67, warn:falling_knife",
-      "sizing": {
-        "qty": 39,
-        "unit_c": 2800,
-        "max_g": 10.92,
-        "pct": 4.4,
-        "cap_pct": 22.0,
-        "depth": 39,
-        "liq": 260,
-        "cap": null,
-        "lot": null,
-        "bind": "depth",
-        "bankroll_g": 250.0
-      },
-      "ev": {
-        "n": 32,
-        "d": 8,
-        "spd": 1041.7,
-        "med": 4500,
         "mw": 7,
         "mn": 7
       }
@@ -400,35 +331,37 @@
       "item_id": 7077,
       "buy_max_g": 0.79,
       "relist_target_g": 0.96,
-      "suggested_qty": 69,
-      "max_budget_g": 54.49,
-      "est_net_profit_g": 8.53,
+      "suggested_qty": 10,
+      "max_budget_g": 7.9,
+      "est_net_profit_g": 1.21,
       "relist_duration": "12h",
       "best_sell_window_ct": "AM 10:00 AM-7:00 PM CT",
       "confidence": "high",
       "reason": "Screener ok, now 0.79g vs med14 1.12g(n8), sold/d 1489, night -7.0%(n49/64), conf 70, +16% ROI",
+      "fits_overnight_budget": true,
       "sizing": {
-        "qty": 69,
-        "unit_c": 7897,
-        "max_g": 54.49,
-        "pct": 21.8,
+        "qty": 10,
+        "unit_c": 7900,
+        "max_g": 7.9,
+        "pct": 3.2,
         "cap_pct": 22.0,
-        "depth": 112,
+        "depth": 10,
         "liq": 372,
         "cap": 69,
         "lot": null,
-        "bind": "bankroll",
+        "bind": "depth",
         "bankroll_g": 250.0
       },
-      "fits_overnight_budget": true,
+      "paper_suggested_qty": 69,
       "ev": {
-        "n": 32,
-        "d": 8,
+        "n": 33,
+        "d": 9,
         "spd": 1489.2,
         "med": 11493,
         "mw": 7,
         "mn": 7
-      }
+      },
+      "paper_est_net_profit_g": 1.24
     },
     {
       "item_name": "Blood of the Mountain",
@@ -442,23 +375,23 @@
       "best_sell_window_ct": "AM 10:00 AM-7:00 PM CT",
       "confidence": "high",
       "reason": "Screener ok, now 1.08g vs med14 1.47g(n8), sold/d 172, reset +21%(wk1), conf 58, +27% ROI",
+      "fits_overnight_budget": true,
       "sizing": {
         "qty": 13,
-        "unit_c": 10790,
-        "max_g": 14.03,
+        "unit_c": 10800,
+        "max_g": 14.04,
         "pct": 5.6,
         "cap_pct": 22.0,
-        "depth": 13,
+        "depth": 24,
         "liq": 42,
         "cap": 13,
         "lot": null,
-        "bind": "depth",
+        "bind": "pick",
         "bankroll_g": 250.0
       },
-      "fits_overnight_budget": true,
       "ev": {
-        "n": 32,
-        "d": 8,
+        "n": 33,
+        "d": 9,
         "spd": 171.7,
         "med": 15990,
         "mw": 7,
@@ -470,67 +403,33 @@
       "item_id": 213548,
       "buy_max_g": 0.09,
       "relist_target_g": 0.11,
-      "suggested_qty": 237,
-      "max_budget_g": 22.04,
-      "est_net_profit_g": 2.65,
+      "suggested_qty": 151,
+      "max_budget_g": 13.59,
+      "est_net_profit_g": 1.69,
       "relist_duration": "12h",
       "best_sell_window_ct": "AM 10:00 AM-7:00 PM CT",
       "confidence": "high",
       "reason": "Screener ok, now 0.09g vs med14 0.14g(n8), sold/d 1498, conf 51, +12% ROI",
+      "fits_overnight_budget": true,
       "sizing": {
-        "qty": 237,
-        "unit_c": 930,
-        "max_g": 22.04,
-        "pct": 8.8,
+        "qty": 151,
+        "unit_c": 900,
+        "max_g": 13.59,
+        "pct": 5.4,
         "cap_pct": 22.0,
-        "depth": 237,
-        "liq": 374,
+        "depth": 151,
+        "liq": 1498,
         "cap": 237,
         "lot": null,
         "bind": "depth",
         "bankroll_g": 250.0
       },
-      "fits_overnight_budget": true,
+      "paper_suggested_qty": 237,
       "ev": {
-        "n": 32,
-        "d": 8,
+        "n": 33,
+        "d": 9,
         "spd": 1498.4,
         "med": 1400,
-        "mw": 7,
-        "mn": 7
-      }
-    },
-    {
-      "item_name": "Waylaid Crate: Expert Parts",
-      "item_id": 248710,
-      "buy_max_g": 0.28,
-      "relist_target_g": 0.37,
-      "suggested_qty": 39,
-      "max_budget_g": 10.92,
-      "est_net_profit_g": 2.48,
-      "relist_duration": "12h",
-      "best_sell_window_ct": "AM 10:00 AM-7:00 PM CT",
-      "confidence": "medium",
-      "reason": "warn:falling_knife, now 0.28g vs med14 0.45g(n8), sold/d 1042, night -9.0%(n49/64), conf 67, +23% ROI",
-      "sizing": {
-        "qty": 39,
-        "unit_c": 2800,
-        "max_g": 10.92,
-        "pct": 4.4,
-        "cap_pct": 22.0,
-        "depth": 39,
-        "liq": 260,
-        "cap": 39,
-        "lot": null,
-        "bind": "depth",
-        "bankroll_g": 250.0
-      },
-      "fits_overnight_budget": true,
-      "ev": {
-        "n": 32,
-        "d": 8,
-        "spd": 1041.7,
-        "med": 4500,
         "mw": 7,
         "mn": 7
       }
@@ -539,36 +438,39 @@
       "item_name": "Adventurer's Cape",
       "item_id": 10258,
       "buy_max_g": 1.61,
-      "relist_target_g": 3.08,
+      "relist_target_g": 2.03,
       "suggested_qty": 11,
       "max_budget_g": 17.7,
-      "est_net_profit_g": 13.06,
+      "est_net_profit_g": 2.05,
       "relist_duration": "12h",
       "best_sell_window_ct": "AM 10:00 AM-7:00 PM CT",
       "confidence": "medium",
       "reason": "warn:illiquid, now 1.61g vs med14 4.55g(n8), sold/d 95, night -3.4%(n49/63), conf 53, +74% ROI",
+      "fits_overnight_budget": true,
+      "paper_relist_target_g": 3.08,
+      "trap_capped": true,
       "sizing": {
         "qty": 11,
-        "unit_c": 16093,
+        "unit_c": 16092,
         "max_g": 17.7,
         "pct": 7.1,
         "cap_pct": 22.0,
-        "depth": 11,
+        "depth": 12,
         "liq": 23,
         "cap": 11,
         "lot": null,
-        "bind": "depth",
+        "bind": "pick",
         "bankroll_g": 250.0
       },
-      "fits_overnight_budget": true,
       "ev": {
-        "n": 32,
-        "d": 8,
-        "spd": 95.0,
-        "med": 45598,
+        "n": 33,
+        "d": 9,
+        "spd": 93.5,
+        "med": 45500,
         "mw": 7,
         "mn": 7
-      }
+      },
+      "paper_est_net_profit_g": 3.5
     }
   ],
   "overnight_rejected_traps": [
@@ -594,10 +496,44 @@
     }
   ],
   "trap_filtered": [],
-  "trap_concentration": [],
+  "trap_concentration": [
+    {
+      "scope": "gemini",
+      "key": "cat:other",
+      "label": "other",
+      "n": 3,
+      "of": 5,
+      "alloc_g": 28.74,
+      "share_pct": 52.9,
+      "picks": [
+        "Blood of the Mountain",
+        "Scroll of Liminal Passage",
+        "Waylaid Crate: Expert Parts"
+      ],
+      "detail": "3 of 5 Gemini overnight picks (53% of 54.34g) share other"
+    }
+  ],
   "pure_flip": {
-    "removed": {},
-    "items": []
+    "removed": {
+      "net": 3
+    },
+    "items": [
+      {
+        "s": "top_actions",
+        "i": "Waylaid Crate: Expert Parts",
+        "r": "net"
+      },
+      {
+        "s": "flip_candidates",
+        "i": "Waylaid Crate: Expert Parts",
+        "r": "net"
+      },
+      {
+        "s": "overnight",
+        "i": "Waylaid Crate: Expert Parts",
+        "r": "net"
+      }
+    ]
   },
   "gemini_calls": [
     {
@@ -617,11 +553,230 @@
   ],
   "scorecard_snapshot": {
     "total_calls": 167,
-    "graded_calls": 61,
-    "hits": 2,
-    "misses": 20,
-    "open_calls": 106,
-    "win_rate_pct": 9.1,
-    "avg_net_roi_pct": -30.5
-  }
+    "graded_calls": 76,
+    "hits": 6,
+    "misses": 23,
+    "expired": 47,
+    "open_calls": 91,
+    "win_rate_pct": 20.7,
+    "avg_net_roi_pct": -16.6,
+    "recent_hits": [
+      {
+        "call_id": "a1420a109942",
+        "title": "Flip: Rumsey Rum Black Label",
+        "item_name": "Rumsey Rum Black Label",
+        "category": "flip",
+        "status": "hit",
+        "max_buy_copper": 1400,
+        "target_sell_copper": 1900,
+        "last_price_copper": 1750,
+        "theoretical_net_roi_pct": 2.9,
+        "grade_reason": "honest_fair_win",
+        "created_at_utc": "2026-12-24T12:53:21Z",
+        "graded_at_utc": "2026-12-29T23:59:59Z"
+      },
+      {
+        "call_id": "c30a3421c9af",
+        "title": "Flip: Rosecap",
+        "item_name": "Rosecap",
+        "category": "flip",
+        "status": "hit",
+        "max_buy_copper": 700,
+        "target_sell_copper": 1100,
+        "last_price_copper": 500,
+        "theoretical_net_roi_pct": 16.7,
+        "grade_reason": "honest_fair_win",
+        "created_at_utc": "2026-12-24T20:07:23Z",
+        "graded_at_utc": "2026-12-29T23:59:59Z"
+      },
+      {
+        "call_id": "9ee92dfb6865",
+        "title": "Repeat-Hit Flip: Potion of Beast Slaying",
+        "item_name": "Potion of Beast Slaying",
+        "category": "flip",
+        "status": "hit",
+        "max_buy_copper": 1100,
+        "target_sell_copper": 1800,
+        "last_price_copper": 2045,
+        "theoretical_net_roi_pct": 55.4,
+        "grade_reason": "honest_fair_win",
+        "created_at_utc": "2026-12-27T02:38:57Z",
+        "graded_at_utc": "2026-12-29T23:59:59Z"
+      },
+      {
+        "call_id": "1141ffb10f61",
+        "title": "Potion of Beast Slaying High-Turnover Flip",
+        "item_name": "Potion of Beast Slaying",
+        "category": "flip",
+        "status": "hit",
+        "max_buy_copper": 1100,
+        "target_sell_copper": 2700,
+        "last_price_copper": 2045,
+        "theoretical_net_roi_pct": 133.1,
+        "grade_reason": "honest_fair_win",
+        "created_at_utc": "2026-12-27T18:57:48Z",
+        "graded_at_utc": "2026-12-29T23:59:59Z"
+      },
+      {
+        "call_id": "cb885dbe1f33",
+        "title": "Flip: Dig Rat Stew",
+        "item_name": "Dig Rat Stew",
+        "category": "flip",
+        "status": "hit",
+        "max_buy_copper": 10000,
+        "target_sell_copper": 28100,
+        "last_price_copper": 30000,
+        "theoretical_net_roi_pct": 5.0,
+        "grade_reason": "honest_fair_win",
+        "created_at_utc": "2026-12-23T03:35:00Z",
+        "graded_at_utc": "2026-12-28T23:59:59Z"
+      }
+    ],
+    "recent_misses": [
+      {
+        "call_id": "775daf634a0b",
+        "title": "Flip: Core of Earth",
+        "item_name": "Core of Earth",
+        "category": "flip",
+        "status": "miss",
+        "max_buy_copper": 900,
+        "target_sell_copper": 1500,
+        "last_price_copper": 999,
+        "theoretical_net_roi_pct": -21.7,
+        "grade_reason": "honest_fair_loss",
+        "created_at_utc": "2026-12-24T20:07:23Z",
+        "graded_at_utc": "2026-12-29T23:59:59Z"
+      },
+      {
+        "call_id": "030d97987d2a",
+        "title": "Disciplined Dip Swing: Black Lotus",
+        "item_name": "Black Lotus",
+        "category": "timing",
+        "status": "miss",
+        "max_buy_copper": 85000,
+        "target_sell_copper": 108000,
+        "last_price_copper": 80499,
+        "theoretical_net_roi_pct": -7.5,
+        "grade_reason": "honest_fair_loss",
+        "created_at_utc": "2026-12-27T02:38:57Z",
+        "graded_at_utc": "2026-12-29T23:59:59Z"
+      },
+      {
+        "call_id": "e019a17ca161",
+        "title": "Black Dragonscale Overnight Dip Flip",
+        "item_name": "Black Dragonscale",
+        "category": "flip",
+        "status": "miss",
+        "max_buy_copper": 3700,
+        "target_sell_copper": 5000,
+        "last_price_copper": 2450,
+        "theoretical_net_roi_pct": -43.8,
+        "grade_reason": "honest_fair_loss",
+        "created_at_utc": "2026-12-27T12:12:46Z",
+        "graded_at_utc": "2026-12-29T23:59:59Z"
+      },
+      {
+        "call_id": "c53427524087",
+        "title": "Transmute: Undeath to Water",
+        "item_name": "Essence of Water",
+        "category": "shuffle",
+        "status": "expired",
+        "max_buy_copper": 5000,
+        "target_sell_copper": 43500,
+        "last_price_copper": 35097,
+        "theoretical_net_roi_pct": null,
+        "grade_reason": "never_fillable_at_buy",
+        "created_at_utc": "2026-12-22T01:33:49Z",
+        "graded_at_utc": "2026-12-29T23:59:59Z"
+      },
+      {
+        "call_id": "a7a1fa8017e9",
+        "title": "Flip: Waylaid Crate: Earthly Expert Herbs",
+        "item_name": "Waylaid Crate: Earthly Expert Herbs",
+        "category": "flip",
+        "status": "expired",
+        "max_buy_copper": 3500,
+        "target_sell_copper": 6200,
+        "last_price_copper": 3700,
+        "theoretical_net_roi_pct": null,
+        "grade_reason": "never_fillable_at_buy",
+        "created_at_utc": "2026-12-24T03:22:03Z",
+        "graded_at_utc": "2026-12-29T23:59:59Z"
+      }
+    ],
+    "median_touch_suspect_hits": 50,
+    "by_strategy": {
+      "Flips": {
+        "calls": 110,
+        "hits": 6,
+        "misses": 20,
+        "expired": 18,
+        "open": 66,
+        "graded": 44,
+        "win_rate_pct": 23.1,
+        "realized_roi_pct": -15.8,
+        "roi_n": 22,
+        "roi_excluded": 4
+      },
+      "Overnight": {
+        "calls": 26,
+        "hits": 0,
+        "misses": 3,
+        "expired": 3,
+        "open": 20,
+        "graded": 6,
+        "win_rate_pct": 0.0,
+        "realized_roi_pct": -22.6,
+        "roi_n": 3,
+        "roi_excluded": 0
+      },
+      "Cooldowns": {
+        "calls": 22,
+        "hits": 0,
+        "misses": 0,
+        "expired": 18,
+        "open": 4,
+        "graded": 18,
+        "win_rate_pct": null,
+        "realized_roi_pct": null,
+        "roi_n": 0,
+        "roi_excluded": 0
+      },
+      "Crafting": {
+        "calls": 9,
+        "hits": 0,
+        "misses": 0,
+        "expired": 8,
+        "open": 1,
+        "graded": 8,
+        "win_rate_pct": null,
+        "realized_roi_pct": null,
+        "roi_n": 0,
+        "roi_excluded": 0
+      },
+      "Other": {
+        "calls": 0,
+        "hits": 0,
+        "misses": 0,
+        "expired": 0,
+        "open": 0,
+        "graded": 0,
+        "win_rate_pct": null,
+        "realized_roi_pct": null,
+        "roi_n": 0,
+        "roi_excluded": 0
+      }
+    },
+    "grading": "honest_v1",
+    "strict_wins": 3,
+    "legacy_touch": {
+      "label": "legacy touch grade (old rule: a price observation reached the target)",
+      "hits": 71,
+      "misses": 23,
+      "win_rate_pct": 75.5
+    }
+  },
+  "cached_note": "Preserved prior Gemini brief; live charts and tables updated.",
+  "checked_at_utc": "2026-12-30T03:26:47Z",
+  "checked_at_ct": "2026-12-29 21:26 CST"
 }

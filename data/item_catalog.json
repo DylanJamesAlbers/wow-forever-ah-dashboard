@@ -1063,6 +1063,13 @@
   "vendor_sell": 375,
   "source": "forever_ah"
  },
+ "2734": {
+  "name": "Green Hills of Stranglethorn - Page 10",
+  "category": "other",
+  "quality": "COMMON",
+  "vendor_sell": 375,
+  "source": "forever_ah"
+ },
  "2735": {
   "name": "Green Hills of Stranglethorn - Page 11",
   "category": "other",
@@ -1810,6 +1817,13 @@
   "category": "recipes",
   "quality": "COMMON",
   "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "3740": {
+  "name": "Decapitating Sword",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": 2452,
   "source": "forever_ah"
  },
  "3745": {
@@ -4217,7 +4231,7 @@
   "name": "Essence of Fire",
   "category": "elementals",
   "quality": "UNCOMMON",
-  "vendor_sell": null,
+  "vendor_sell": 400,
   "source": "forever_ah_craft"
  },
  "7079": {
@@ -4687,7 +4701,7 @@
   "category": "metals",
   "quality": "UNCOMMON",
   "vendor_sell": 5952,
-  "source": "forever_ah"
+  "source": "forever_ah_craft"
  },
  "7928": {
   "name": "Ornate Mithril Shoulders",
@@ -5823,6 +5837,13 @@
   "vendor_sell": 1248,
   "source": "forever_ah"
  },
+ "9837": {
+  "name": "Banded Bracers",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": 1287,
+  "source": "forever_ah"
+ },
  "9838": {
   "name": "Banded Cloak",
   "category": "other",
@@ -6173,11 +6194,25 @@
   "vendor_sell": null,
   "source": "forever_ah"
  },
+ "10089": {
+  "name": "Gothic Sabatons",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "10094": {
   "name": "Gothic Plate Vambraces",
   "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "10134": {
+  "name": "Revenant Shoulders",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": 7664,
   "source": "forever_ah"
  },
  "10138": {
@@ -6317,6 +6352,13 @@
   "name": "Scarlet Wristguards",
   "category": "other",
   "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "10361": {
+  "name": "Brown Snake",
+  "category": "other",
+  "quality": "COMMON",
   "vendor_sell": null,
   "source": "forever_ah"
  },
@@ -7205,9 +7247,9 @@
  "12004": {
   "name": "Obsidian Band",
   "category": "other",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 9163,
-  "source": "bnet_classic1x"
+  "source": "forever_ah"
  },
  "12006": {
   "name": "Meadow Ring",
@@ -7282,9 +7324,9 @@
  "12023": {
   "name": "Tellurium Necklace",
   "category": "other",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 4971,
-  "source": "bnet_classic1x"
+  "source": "forever_ah"
  },
  "12026": {
   "name": "Quicksilver Pendant",
@@ -7305,6 +7347,13 @@
   "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": 4007,
+  "source": "forever_ah"
+ },
+ "12029": {
+  "name": "Greenstone Talisman",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": 5395,
   "source": "forever_ah"
  },
  "12030": {
@@ -7923,6 +7972,13 @@
   "vendor_sell": null,
   "source": "forever_ah"
  },
+ "12974": {
+  "name": "The Black Knight",
+  "category": "other",
+  "quality": "RARE",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "12975": {
   "name": "Prospector Axe",
   "category": "other",
@@ -7932,7 +7988,7 @@
  },
  "12977": {
   "name": "Magefist Gloves",
-  "category": "cloth_leather",
+  "category": "other",
   "quality": "RARE",
   "vendor_sell": null,
   "source": "forever_ah"
@@ -8973,6 +9029,13 @@
   "vendor_sell": null,
   "source": "forever_ah"
  },
+ "14200": {
+  "name": "Thistlefur Cap",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "14203": {
   "name": "Thistlefur Pants",
   "category": "other",
@@ -9650,6 +9713,13 @@
   "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "15166": {
+  "name": "Imposing Gloves",
+  "category": "cloth_leather",
+  "quality": "UNCOMMON",
+  "vendor_sell": 3945,
   "source": "forever_ah"
  },
  "15210": {
@@ -11631,7 +11701,7 @@
   "category": "cloth_leather",
   "quality": "COMMON",
   "vendor_sell": 7,
-  "source": "forever_ah_craft"
+  "source": "forever_ah"
  },
  "210781": {
   "name": "Phoenix Bindings",
@@ -11880,7 +11950,7 @@
  },
  "248698": {
   "name": "Waylaid Crate: Artisan Textiles",
-  "category": "consumables",
+  "category": "other",
   "quality": "COMMON",
   "vendor_sell": 0,
   "source": "forever_ah"
@@ -11901,7 +11971,7 @@
  },
  "248704": {
   "name": "Waylaid Crate: Apprentice Parts",
-  "category": "consumables",
+  "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": 0,
   "source": "forever_ah"
@@ -11923,9 +11993,9 @@
  "248707": {
   "name": "Waylaid Crate: Journeyman Parts",
   "category": "consumables",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 0,
-  "source": "bnet_forever"
+  "source": "forever_ah"
  },
  "248708": {
   "name": "Waylaid Crate: Expert Fabrics",
@@ -12050,7 +12120,7 @@
   "name": "Stranglevine",
   "category": "herbs",
   "quality": "UNCOMMON",
-  "vendor_sell": null,
+  "vendor_sell": 250,
   "source": "forever_ah"
  },
  "249391": {
@@ -12190,7 +12260,7 @@
   "name": "Triage Tea",
   "category": "consumables",
   "quality": "COMMON",
-  "vendor_sell": null,
+  "vendor_sell": 1,
   "source": "forever_ah_craft"
  },
  "249869": {
@@ -13105,6 +13175,13 @@
  },
  "252815": {
   "name": "Pattern: Trapper's Leather Helm",
+  "category": "recipes",
+  "quality": "RARE",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "252826": {
+  "name": "Pattern: Prowler's Leather Belt",
   "category": "recipes",
   "quality": "RARE",
   "vendor_sell": null,
