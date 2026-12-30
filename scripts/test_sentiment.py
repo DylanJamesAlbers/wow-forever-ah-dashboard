@@ -500,6 +500,37 @@ class TestFeedsRoute(Base):
         self.assertEqual(out["route"], "news_feeds")
 
 
+class TestBuyAheadHonesty(unittest.TestCase):
+    def test_same_read_claim_and_catalyst_count_once(self):
+        mkt = S.market_index({}, {})
+        claim = {"item": "Black Lotus", "item_id": None, "direction": "up", "strength": "medium", "reason": "dip",
+                 "catalyst": "weekly cycle", "catalyst_date": None, "date_confidence": "unknown",
+                 "sources": [{"url": FEED_URLS["wm"], "title": "a"}], "origin": "feeds"}
+        cat = {"id": "feeds-1", "title": "Mid-week dip", "date": None, "date_confidence": "unknown", "summary": "",
+               "sources": [{"url": FEED_URLS["fdb"], "title": "b"}], "origin": "feeds", "history_check": None, "past": False,
+               "items": [{"item_id": None, "name": "Black Lotus", "expected": "up", "why": "dip"}]}
+        buy, _ = S.build_buy_ahead([claim], [cat], mkt)
+        b = next(x for x in buy if x["name"] == "Black Lotus")
+        self.assertEqual(b["signals"], 1)
+        self.assertEqual(b["origins"], ["feeds"])
+        self.assertEqual(len(b["sources"]), 2)  # sources from both are still listed
+
+    def test_community_only_never_high_and_conflict_is_low(self):
+        mkt = S.market_index({}, {})
+        def claim(item, direction, origin="feeds"):
+            return {"item": item, "item_id": None, "direction": direction, "strength": "high", "reason": "r",
+                    "catalyst": "c", "catalyst_date": "2027-01-04", "date_confidence": "confirmed",
+                    "sources": [{"url": FEED_URLS["wm"], "title": "a"}, {"url": FEED_URLS["fdb"], "title": "b"},
+                                {"url": FEED_URLS["blue"], "title": "c"}], "origin": origin}
+        buy, _ = S.build_buy_ahead([claim("Three of Warlords", "up"), claim("Three of Warlords", "up", "gemini")], [], mkt)
+        self.assertNotEqual(buy[0]["confidence"], "high")
+        buy, _ = S.build_buy_ahead([claim("Green Winter Clothes", "up"), claim("Green Winter Clothes", "up", "gemini"),
+                                    claim("Green Winter Clothes", "down", "curated")], [], mkt)
+        g = next(x for x in buy if x["name"] == "Green Winter Clothes")
+        self.assertTrue(g["conflict"])
+        self.assertEqual(g["confidence"], "low")
+
+
 class TestCuratedCleanup(unittest.TestCase):
     def test_curated_buy_ahead_is_honest(self):
         cat = json.loads((ROOT / "data" / "catalysts.json").read_text(encoding="utf-8"))

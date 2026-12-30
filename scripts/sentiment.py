@@ -837,17 +837,26 @@ def build_buy_ahead(claims: list[dict], catalysts: list[dict], mkt: dict) -> tup
                 s["sources"].append(x)
                 have.add(x["url"])
 
+    claimed: dict[str, set] = {}  # slot key -> origins that already made a claim about the item
     for c in claims:
         s = slot(c.get("item_id"), c["item"])
-        s[c["direction"]].append({"origin": "gemini", "strength": c["strength"], "why": c["reason"],
+        o = c.get("origin") or "gemini"
+        s[c["direction"]].append({"origin": o, "strength": c["strength"], "why": c["reason"],
                                   "catalyst": c.get("catalyst"), "date": c.get("catalyst_date"),
                                   "date_confidence": c.get("date_confidence")})
+        claimed.setdefault(f"id:{c.get('item_id')}" if c.get("item_id") else "nm:" + norm_name(c["item"]), set()).add(o)
         add_src(s, c["sources"])
     for cat in catalysts:
         if cat.get("past"):
             continue
         for it in cat["items"]:
             s = slot(it.get("item_id"), it["name"])
+            skey = f"id:{it.get('item_id')}" if it.get("item_id") else "nm:" + norm_name(it["name"])
+            if cat["origin"] != "curated" and cat["origin"] in claimed.get(skey, set()):
+                # the same daily read already made a claim about this item: its catalyst repeats it, so it is not a
+                # second, independent signal (it would double the score and fake an agreement between origins)
+                add_src(s, cat["sources"])
+                continue
             s[it["expected"]].append({"origin": cat["origin"],
                                       "strength": "medium" if cat["date_confidence"] != "unknown" else "low",
                                       "why": it.get("why"), "catalyst": cat["title"], "date": cat.get("date"),
@@ -888,6 +897,11 @@ def build_buy_ahead(claims: list[dict], catalysts: list[dict], mkt: dict) -> tup
                 conf = "low"
             if any(u.get("confidence") == "low" for u in ups):
                 conf = "low"  # curated cap
+            if s["down"]:
+                conf = "low"  # sources disagree on the direction
+            origins = {u["origin"] for u in ups}
+            if "curated" not in origins and conf == "high":
+                conf = "medium"  # community/news signals alone are not backtested: never "high"
             notes = list(dict.fromkeys(_txt(u.get("note"), 240) for u in ups + s["down"] if u.get("note")))
             if notes:
                 base["note"] = " ".join(notes)[:300]

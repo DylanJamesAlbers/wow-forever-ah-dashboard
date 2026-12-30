@@ -1,8 +1,8 @@
 {
  "schema": 1,
  "label": "Not backtested: community and news signals",
- "generated_at_utc": "2026-12-30T18:45:35Z",
- "generated_at_ct": "2026-12-30 12:45 CST",
+ "generated_at_utc": "2026-12-30T18:50:51Z",
+ "generated_at_ct": "2026-12-30 12:50 CST",
  "gemini_ok_at_utc": "2026-12-30T18:45:35Z",
  "gemini_ok_at_ct": "2026-12-30 12:45 CST",
  "gemini_attempt_at_utc": "2026-12-30T18:45:35Z",
@@ -2162,334 +2162,6 @@
  },
  "buy_ahead": [
   {
-   "item_id": 13468,
-   "name": "Black Lotus",
-   "sources": [
-    {
-     "url": "https://warcraftmaps.com/news/auction-house-december-30-europe-raid-reset-consumables-cheaper",
-     "title": "Auction house, 30 December: potions cheaper for Europe's raid reset, Black Lotus falls"
-    },
-    {
-     "url": "https://warcraftmaps.com/news/auction-house-december-28-monday-price-rise-buy-later-in-week",
-     "title": "Auction house, 28 December: a fourth dear Monday, and Thursday has been the cheaper day"
-    },
-    {
-     "url": "https://warcraftmaps.com/news/raids-three-weeks-how-many-guilds-cleared-hyjal-barrow-onyxia",
-     "title": "Three weeks of raiding: three in four Hyjal guilds are done, and Onyxia dies in 3:24"
-    }
-   ],
-   "now_c": 79000,
-   "typical_c": 101190,
-   "typical_src": "long-run median",
-   "sold_per_day": 1964.5,
-   "listed_qty": 489,
-   "hi_c": 184764,
-   "pctl": 13.5,
-   "trend": "down",
-   "c7_pct": -13.3,
-   "c30_pct": -17.3,
-   "vs_typical_pct": -21.9,
-   "room_pct": 28.1,
-   "room_to_high_pct": 133.9,
-   "confidence": "high",
-   "score": 10,
-   "why": "After dropping 22% below its typical price following a sharp single-day drop, it has room to rebound after the mid-week Thursday dip as more guilds raid Hyjal Summit and Barrow Deeps.; Already 22% below typical after a sharp single-day drop, giving room for post-Thursday recovery.",
-   "catalyst": "Weekly consumable price cycle and growing raid clears",
-   "catalyst_date": null,
-   "date_confidence": "confirmed",
-   "signals": 2,
-   "origins": [
-    "feeds",
-    "gemini"
-   ],
-   "history_check": null,
-   "conflict": false
-  },
-  {
-   "item_id": 13511,
-   "name": "Flask of Distilled Wisdom",
-   "sources": [
-    {
-     "url": "https://warcraftmaps.com/news/auction-house-december-30-europe-raid-reset-consumables-cheaper",
-     "title": "Auction house, 30 December: potions cheaper for Europe's raid reset, Black Lotus falls"
-    },
-    {
-     "url": "https://warcraftmaps.com/news/auction-house-december-28-monday-price-rise-buy-later-in-week",
-     "title": "Auction house, 28 December: a fourth dear Monday, and Thursday has been the cheaper day"
-    },
-    {
-     "url": "https://warcraftmaps.com/news/raids-three-weeks-how-many-guilds-cleared-hyjal-barrow-onyxia",
-     "title": "Three weeks of raiding: three in four Hyjal guilds are done, and Onyxia dies in 3:24"
-    }
-   ],
-   "now_c": 170019,
-   "typical_c": 246516,
-   "typical_src": "long-run median",
-   "sold_per_day": 712.3,
-   "listed_qty": 323,
-   "hi_c": 387764,
-   "pctl": 6.0,
-   "trend": "down",
-   "c7_pct": -11.3,
-   "c30_pct": -18.8,
-   "vs_typical_pct": -31.0,
-   "room_pct": 45.0,
-   "room_to_high_pct": 128.1,
-   "confidence": "high",
-   "score": 10,
-   "why": "Down 31% against its typical price in the mid-week lull, it has ample room to recover once post-Thursday raid restocking resumes.; 31% below typical price and poised to rebound into next week's resets.",
-   "catalyst": "Weekly consumable price cycle and growing raid clears",
-   "catalyst_date": null,
-   "date_confidence": "confirmed",
-   "signals": 2,
-   "origins": [
-    "feeds",
-    "gemini"
-   ],
-   "history_check": null,
-   "conflict": false
-  },
-  {
-   "item_id": 248698,
-   "name": "Waylaid Crate: Artisan Textiles",
-   "sources": [
-    {
-     "url": "https://foreverdb.net/article/rav-tinkerer-gnome-priest-engineering-twink",
-     "title": "Rav's \"new class\" in WoW Forever is a Gnome Priest with Engineering: what checks out"
-    },
-    {
-     "url": "https://foreverdb.net/article/wille-alt-leveling-tips-checked",
-     "title": "WillE's alt leveling tips for WoW Forever, checked against the game files"
-    },
-    {
-     "url": "https://foreverdb.net/article/ragegamingvideos-fast-alt-leveling-guide-checked",
-     "title": "RageGamingVideos' fast alt leveling guide, checked against the Forever client"
-    }
-   ],
-   "now_c": 99,
-   "typical_c": 400,
-   "typical_src": "long-run median",
-   "sold_per_day": 2120.1,
-   "listed_qty": 3018,
-   "hi_c": 400,
-   "pctl": 50.0,
-   "trend": "thin",
-   "vs_typical_pct": -75.2,
-   "room_pct": 304.0,
-   "room_to_high_pct": 304.0,
-   "confidence": "high",
-   "score": 9,
-   "why": "Deeply discounted at 75% below typical, alt and twink gearing trends give it room to bounce.; 75% below typical price, leaving substantial room for demand recovery.",
-   "catalyst": "Creator alt-leveling and twink guides",
-   "catalyst_date": null,
-   "date_confidence": "confirmed",
-   "signals": 2,
-   "origins": [
-    "feeds",
-    "gemini"
-   ],
-   "history_check": null,
-   "conflict": false
-  },
-  {
-   "item_id": 9224,
-   "name": "Potion of Demon Slaying",
-   "sources": [
-    {
-     "url": "https://warcraftmaps.com/news/raids-three-weeks-how-many-guilds-cleared-hyjal-barrow-onyxia",
-     "title": "Three weeks of raiding: three in four Hyjal guilds are done, and Onyxia dies in 3:24"
-    },
-    {
-     "url": "https://foreverdb.net/article/umbrinoth-secret-barrow-deeps-boss-quelshalla-glaive-quest",
-     "title": "Umbrinoth, the secret Barrow Deeps boss: how to open the fight, what he does, and the Quel'Shalla glaive quest"
-    },
-    {
-     "url": "https://foreverdb.net/article/december-23-unposted-changes-pets-share-creature-type-bonuses-volley-blizzard",
-     "title": "December 23 changes Blizzard didn't post: pets now share your bonuses against creature types"
-    }
-   ],
-   "now_c": 6999,
-   "typical_c": 7963,
-   "typical_src": "long-run median",
-   "sold_per_day": 632.7,
-   "hi_c": 16223,
-   "pctl": 35.1,
-   "trend": "up",
-   "c7_pct": -0.7,
-   "c30_pct": 20.6,
-   "vs_typical_pct": -12.1,
-   "room_pct": 13.8,
-   "room_to_high_pct": 131.8,
-   "confidence": "high",
-   "score": 9,
-   "why": "Currently 12% below typical, demand could strengthen as guilds advance past Sonya Darkhallow to the unnerfed demon boss Umbrinoth and pets now share creature-type bonuses.; 12% below typical price with demon-boss progression and pet bonus synergy.",
-   "catalyst": "Barrow Deeps progression onto demon boss Umbrinoth and pet bonus hotfix",
-   "catalyst_date": null,
-   "date_confidence": "confirmed",
-   "signals": 2,
-   "origins": [
-    "feeds",
-    "gemini"
-   ],
-   "history_check": null,
-   "conflict": false
-  },
-  {
-   "item_id": 248705,
-   "name": "Waylaid Crate: Journeyman Fabrics",
-   "sources": [
-    {
-     "url": "https://foreverdb.net/article/rav-tinkerer-gnome-priest-engineering-twink",
-     "title": "Rav's \"new class\" in WoW Forever is a Gnome Priest with Engineering: what checks out"
-    },
-    {
-     "url": "https://foreverdb.net/article/wille-alt-leveling-tips-checked",
-     "title": "WillE's alt leveling tips for WoW Forever, checked against the game files"
-    },
-    {
-     "url": "https://foreverdb.net/article/ragegamingvideos-fast-alt-leveling-guide-checked",
-     "title": "RageGamingVideos' fast alt leveling guide, checked against the Forever client"
-    }
-   ],
-   "now_c": 6809,
-   "typical_c": 8726,
-   "typical_src": "long-run median",
-   "sold_per_day": 500.4,
-   "listed_qty": 482,
-   "hi_c": 9600,
-   "pctl": 25.0,
-   "trend": "thin",
-   "vs_typical_pct": -22.0,
-   "room_pct": 28.2,
-   "room_to_high_pct": 41.0,
-   "confidence": "high",
-   "score": 9,
-   "why": "At 22% below its typical price, early-gear crates could see extra demand from players following alt-leveling guides and Rav's Warsong Gulch twink build.; 22% below typical price with increased interest in early crate gear.",
-   "catalyst": "Creator alt-leveling and twink guides",
-   "catalyst_date": null,
-   "date_confidence": "confirmed",
-   "signals": 2,
-   "origins": [
-    "feeds",
-    "gemini"
-   ],
-   "history_check": null,
-   "conflict": false
-  },
-  {
-   "item_id": 19260,
-   "name": "Three of Warlords",
-   "sources": [
-    {
-     "url": "https://warcraftmaps.com/news/this-week-december-30-january-5-winter-veil-ends-darkmoon-bag-price",
-     "title": "This week: Winter Veil ends Saturday, and the Darkmoon bag is cheap to prepare"
-    },
-    {
-     "url": "https://foreverdb.net/article/nohitjerome-winter-veil-gifts-blueprint-farming-checked",
-     "title": "Winter Veil gifts, blueprint farming and Darkmoon decks: NOHITJEROME's gold tips checked"
-    }
-   ],
-   "now_c": 60000,
-   "typical_c": 105601,
-   "typical_src": "scan median",
-   "sold_per_day": 40.1,
-   "listed_qty": 1,
-   "vs_typical_pct": -43.2,
-   "room_pct": 76.0,
-   "confidence": "high",
-   "score": 9,
-   "why": "At 43% below its typical price, Darkmoon card demand has room to rise ahead of the Darkmoon Faire opening on January 4.; Discounted 43% below typical price ahead of Faire turn-ins.",
-   "catalyst": "Darkmoon Faire opens",
-   "catalyst_date": "2027-01-04",
-   "date_confidence": "confirmed",
-   "signals": 2,
-   "origins": [
-    "feeds",
-    "gemini"
-   ],
-   "history_check": null,
-   "conflict": false
-  },
-  {
-   "item_id": 19282,
-   "name": "Six of Portals",
-   "sources": [
-    {
-     "url": "https://warcraftmaps.com/news/this-week-december-30-january-5-winter-veil-ends-darkmoon-bag-price",
-     "title": "This week: Winter Veil ends Saturday, and the Darkmoon bag is cheap to prepare"
-    },
-    {
-     "url": "https://foreverdb.net/article/nohitjerome-winter-veil-gifts-blueprint-farming-checked",
-     "title": "Winter Veil gifts, blueprint farming and Darkmoon decks: NOHITJEROME's gold tips checked"
-    }
-   ],
-   "now_c": 38575,
-   "typical_c": 38575,
-   "typical_src": "scan median",
-   "sold_per_day": 42.1,
-   "listed_qty": 16,
-   "vs_typical_pct": 0.0,
-   "room_pct": 0.0,
-   "confidence": "high",
-   "score": 8,
-   "why": "Sitting right at its typical price, it could see modest turn-in demand as the Darkmoon Faire opens on January 4.; At typical price with upcoming Faire turn-in demand.",
-   "catalyst": "Darkmoon Faire opens",
-   "catalyst_date": "2027-01-04",
-   "date_confidence": "confirmed",
-   "signals": 2,
-   "origins": [
-    "feeds",
-    "gemini"
-   ],
-   "history_check": null,
-   "conflict": false
-  },
-  {
-   "item_id": 34087,
-   "name": "Green Winter Clothes",
-   "sources": [
-    {
-     "url": "https://warcraftmaps.com/news/this-week-december-30-january-5-winter-veil-ends-darkmoon-bag-price",
-     "title": "This week: Winter Veil ends Saturday, and the Darkmoon bag is cheap to prepare"
-    },
-    {
-     "url": "https://warcraftmaps.com/news/feast-of-winter-veil-live-december-15-january-2",
-     "title": ""
-    },
-    {
-     "url": "https://foreverdb.net/events",
-     "title": "ForeverDB world events calendar"
-    }
-   ],
-   "now_c": 28497,
-   "typical_c": 37759,
-   "typical_src": "long-run median",
-   "sold_per_day": 204.2,
-   "hi_c": 129712,
-   "pctl": 23.3,
-   "trend": "down",
-   "c7_pct": 33.0,
-   "vs_typical_pct": -24.5,
-   "room_pct": 32.5,
-   "room_to_high_pct": 355.2,
-   "confidence": "medium",
-   "score": 7,
-   "why": "Trading 24% below its typical price, supply of this seasonal item will stop once Winter Veil ends on January 2.",
-   "catalyst": "Winter Veil ends",
-   "catalyst_date": "2027-01-02",
-   "date_confidence": "confirmed",
-   "signals": 1,
-   "origins": [
-    "gemini"
-   ],
-   "history_check": {
-    "analog": "Winter Veil start Dec 15 and presents Dec 25",
-    "result": "Holiday goods are worth coppers to a few gold. Red Winter Clothes median went from ~3.9g on Dec 24 to ~5.6g on Dec 25, then ~2.4g by Dec 30. Too small for meaningful gold profit.",
-    "moved_pct": 44.0
-   },
-   "conflict": true
-  },
-  {
    "item_id": 19228,
    "name": "Beasts Deck",
    "sources": [
@@ -2530,6 +2202,249 @@
    "conflict": false
   },
   {
+   "item_id": 13468,
+   "name": "Black Lotus",
+   "sources": [
+    {
+     "url": "https://warcraftmaps.com/news/auction-house-december-30-europe-raid-reset-consumables-cheaper",
+     "title": "Auction house, 30 December: potions cheaper for Europe's raid reset, Black Lotus falls"
+    },
+    {
+     "url": "https://warcraftmaps.com/news/auction-house-december-28-monday-price-rise-buy-later-in-week",
+     "title": "Auction house, 28 December: a fourth dear Monday, and Thursday has been the cheaper day"
+    },
+    {
+     "url": "https://warcraftmaps.com/news/raids-three-weeks-how-many-guilds-cleared-hyjal-barrow-onyxia",
+     "title": "Three weeks of raiding: three in four Hyjal guilds are done, and Onyxia dies in 3:24"
+    }
+   ],
+   "now_c": 79000,
+   "typical_c": 101190,
+   "typical_src": "long-run median",
+   "sold_per_day": 1964.5,
+   "listed_qty": 489,
+   "hi_c": 184764,
+   "pctl": 13.5,
+   "trend": "down",
+   "c7_pct": -13.3,
+   "c30_pct": -17.3,
+   "vs_typical_pct": -21.9,
+   "room_pct": 28.1,
+   "room_to_high_pct": 133.9,
+   "confidence": "medium",
+   "score": 6,
+   "why": "After dropping 22% below its typical price following a sharp single-day drop, it has room to rebound after the mid-week Thursday dip as more guilds raid Hyjal Summit and Barrow Deeps.",
+   "catalyst": "Weekly consumable price cycle and growing raid clears",
+   "catalyst_date": null,
+   "date_confidence": "confirmed",
+   "signals": 1,
+   "origins": [
+    "feeds"
+   ],
+   "history_check": null,
+   "conflict": false
+  },
+  {
+   "item_id": 13511,
+   "name": "Flask of Distilled Wisdom",
+   "sources": [
+    {
+     "url": "https://warcraftmaps.com/news/auction-house-december-30-europe-raid-reset-consumables-cheaper",
+     "title": "Auction house, 30 December: potions cheaper for Europe's raid reset, Black Lotus falls"
+    },
+    {
+     "url": "https://warcraftmaps.com/news/auction-house-december-28-monday-price-rise-buy-later-in-week",
+     "title": "Auction house, 28 December: a fourth dear Monday, and Thursday has been the cheaper day"
+    },
+    {
+     "url": "https://warcraftmaps.com/news/raids-three-weeks-how-many-guilds-cleared-hyjal-barrow-onyxia",
+     "title": "Three weeks of raiding: three in four Hyjal guilds are done, and Onyxia dies in 3:24"
+    }
+   ],
+   "now_c": 170019,
+   "typical_c": 246516,
+   "typical_src": "long-run median",
+   "sold_per_day": 712.3,
+   "listed_qty": 323,
+   "hi_c": 387764,
+   "pctl": 6.0,
+   "trend": "down",
+   "c7_pct": -11.3,
+   "c30_pct": -18.8,
+   "vs_typical_pct": -31.0,
+   "room_pct": 45.0,
+   "room_to_high_pct": 128.1,
+   "confidence": "medium",
+   "score": 6,
+   "why": "Down 31% against its typical price in the mid-week lull, it has ample room to recover once post-Thursday raid restocking resumes.",
+   "catalyst": "Weekly consumable price cycle and growing raid clears",
+   "catalyst_date": null,
+   "date_confidence": "confirmed",
+   "signals": 1,
+   "origins": [
+    "feeds"
+   ],
+   "history_check": null,
+   "conflict": false
+  },
+  {
+   "item_id": 248698,
+   "name": "Waylaid Crate: Artisan Textiles",
+   "sources": [
+    {
+     "url": "https://foreverdb.net/article/rav-tinkerer-gnome-priest-engineering-twink",
+     "title": "Rav's \"new class\" in WoW Forever is a Gnome Priest with Engineering: what checks out"
+    },
+    {
+     "url": "https://foreverdb.net/article/wille-alt-leveling-tips-checked",
+     "title": "WillE's alt leveling tips for WoW Forever, checked against the game files"
+    },
+    {
+     "url": "https://foreverdb.net/article/ragegamingvideos-fast-alt-leveling-guide-checked",
+     "title": "RageGamingVideos' fast alt leveling guide, checked against the Forever client"
+    }
+   ],
+   "now_c": 99,
+   "typical_c": 400,
+   "typical_src": "long-run median",
+   "sold_per_day": 2120.1,
+   "listed_qty": 3018,
+   "hi_c": 400,
+   "pctl": 50.0,
+   "trend": "thin",
+   "vs_typical_pct": -75.2,
+   "room_pct": 304.0,
+   "room_to_high_pct": 304.0,
+   "confidence": "medium",
+   "score": 5,
+   "why": "Deeply discounted at 75% below typical, alt and twink gearing trends give it room to bounce.",
+   "catalyst": "Creator alt-leveling and twink guides",
+   "catalyst_date": null,
+   "date_confidence": "confirmed",
+   "signals": 1,
+   "origins": [
+    "feeds"
+   ],
+   "history_check": null,
+   "conflict": false
+  },
+  {
+   "item_id": 9224,
+   "name": "Potion of Demon Slaying",
+   "sources": [
+    {
+     "url": "https://warcraftmaps.com/news/raids-three-weeks-how-many-guilds-cleared-hyjal-barrow-onyxia",
+     "title": "Three weeks of raiding: three in four Hyjal guilds are done, and Onyxia dies in 3:24"
+    },
+    {
+     "url": "https://foreverdb.net/article/umbrinoth-secret-barrow-deeps-boss-quelshalla-glaive-quest",
+     "title": "Umbrinoth, the secret Barrow Deeps boss: how to open the fight, what he does, and the Quel'Shalla glaive quest"
+    },
+    {
+     "url": "https://foreverdb.net/article/december-23-unposted-changes-pets-share-creature-type-bonuses-volley-blizzard",
+     "title": "December 23 changes Blizzard didn't post: pets now share your bonuses against creature types"
+    }
+   ],
+   "now_c": 6999,
+   "typical_c": 7963,
+   "typical_src": "long-run median",
+   "sold_per_day": 632.7,
+   "hi_c": 16223,
+   "pctl": 35.1,
+   "trend": "up",
+   "c7_pct": -0.7,
+   "c30_pct": 20.6,
+   "vs_typical_pct": -12.1,
+   "room_pct": 13.8,
+   "room_to_high_pct": 131.8,
+   "confidence": "medium",
+   "score": 5,
+   "why": "Currently 12% below typical, demand could strengthen as guilds advance past Sonya Darkhallow to the unnerfed demon boss Umbrinoth and pets now share creature-type bonuses.",
+   "catalyst": "Barrow Deeps progression onto demon boss Umbrinoth and pet bonus hotfix",
+   "catalyst_date": null,
+   "date_confidence": "confirmed",
+   "signals": 1,
+   "origins": [
+    "feeds"
+   ],
+   "history_check": null,
+   "conflict": false
+  },
+  {
+   "item_id": 248705,
+   "name": "Waylaid Crate: Journeyman Fabrics",
+   "sources": [
+    {
+     "url": "https://foreverdb.net/article/rav-tinkerer-gnome-priest-engineering-twink",
+     "title": "Rav's \"new class\" in WoW Forever is a Gnome Priest with Engineering: what checks out"
+    },
+    {
+     "url": "https://foreverdb.net/article/wille-alt-leveling-tips-checked",
+     "title": "WillE's alt leveling tips for WoW Forever, checked against the game files"
+    },
+    {
+     "url": "https://foreverdb.net/article/ragegamingvideos-fast-alt-leveling-guide-checked",
+     "title": "RageGamingVideos' fast alt leveling guide, checked against the Forever client"
+    }
+   ],
+   "now_c": 6809,
+   "typical_c": 8726,
+   "typical_src": "long-run median",
+   "sold_per_day": 500.4,
+   "listed_qty": 482,
+   "hi_c": 9600,
+   "pctl": 25.0,
+   "trend": "thin",
+   "vs_typical_pct": -22.0,
+   "room_pct": 28.2,
+   "room_to_high_pct": 41.0,
+   "confidence": "medium",
+   "score": 5,
+   "why": "At 22% below its typical price, early-gear crates could see extra demand from players following alt-leveling guides and Rav's Warsong Gulch twink build.",
+   "catalyst": "Creator alt-leveling and twink guides",
+   "catalyst_date": null,
+   "date_confidence": "confirmed",
+   "signals": 1,
+   "origins": [
+    "feeds"
+   ],
+   "history_check": null,
+   "conflict": false
+  },
+  {
+   "item_id": 19260,
+   "name": "Three of Warlords",
+   "sources": [
+    {
+     "url": "https://warcraftmaps.com/news/this-week-december-30-january-5-winter-veil-ends-darkmoon-bag-price",
+     "title": "This week: Winter Veil ends Saturday, and the Darkmoon bag is cheap to prepare"
+    },
+    {
+     "url": "https://foreverdb.net/article/nohitjerome-winter-veil-gifts-blueprint-farming-checked",
+     "title": "Winter Veil gifts, blueprint farming and Darkmoon decks: NOHITJEROME's gold tips checked"
+    }
+   ],
+   "now_c": 60000,
+   "typical_c": 105601,
+   "typical_src": "scan median",
+   "sold_per_day": 40.1,
+   "listed_qty": 1,
+   "vs_typical_pct": -43.2,
+   "room_pct": 76.0,
+   "confidence": "medium",
+   "score": 5,
+   "why": "At 43% below its typical price, Darkmoon card demand has room to rise ahead of the Darkmoon Faire opening on January 4.",
+   "catalyst": "Darkmoon Faire opens",
+   "catalyst_date": "2027-01-04",
+   "date_confidence": "confirmed",
+   "signals": 1,
+   "origins": [
+    "feeds"
+   ],
+   "history_check": null,
+   "conflict": false
+  },
+  {
    "item_id": 21301,
    "name": "Green Helper Box",
    "sources": [
@@ -2557,7 +2472,40 @@
    "date_confidence": "confirmed",
    "signals": 1,
    "origins": [
-    "gemini"
+    "feeds"
+   ],
+   "history_check": null,
+   "conflict": false
+  },
+  {
+   "item_id": 19282,
+   "name": "Six of Portals",
+   "sources": [
+    {
+     "url": "https://warcraftmaps.com/news/this-week-december-30-january-5-winter-veil-ends-darkmoon-bag-price",
+     "title": "This week: Winter Veil ends Saturday, and the Darkmoon bag is cheap to prepare"
+    },
+    {
+     "url": "https://foreverdb.net/article/nohitjerome-winter-veil-gifts-blueprint-farming-checked",
+     "title": "Winter Veil gifts, blueprint farming and Darkmoon decks: NOHITJEROME's gold tips checked"
+    }
+   ],
+   "now_c": 38575,
+   "typical_c": 38575,
+   "typical_src": "scan median",
+   "sold_per_day": 42.1,
+   "listed_qty": 16,
+   "vs_typical_pct": 0.0,
+   "room_pct": 0.0,
+   "confidence": "medium",
+   "score": 4,
+   "why": "Sitting right at its typical price, it could see modest turn-in demand as the Darkmoon Faire opens on January 4.",
+   "catalyst": "Darkmoon Faire opens",
+   "catalyst_date": "2027-01-04",
+   "date_confidence": "confirmed",
+   "signals": 1,
+   "origins": [
+    "feeds"
    ],
    "history_check": null,
    "conflict": false
@@ -2602,16 +2550,15 @@
    "room_to_high_pct": 254.7,
    "note": "Low confidence: tied to an undated reveal (after mid-February 2027), and the history edge came from buying a week or more before an announced raid opening, not from a reveal with no date.",
    "confidence": "low",
-   "score": 11,
-   "why": "Trading 29% below its typical price during the mid-week consumable dip, it is positioned to recover toward Monday raid reset demand.; Same raid-release analog; flasks rose ~50-68% in the week before Dec 9.; 29% below typical price with ongoing raid progression demand.",
+   "score": 9,
+   "why": "Trading 29% below its typical price during the mid-week consumable dip, it is positioned to recover toward Monday raid reset demand.; Same raid-release analog; flasks rose ~50-68% in the week before Dec 9.",
    "catalyst": "Reveal of the next major Forever update, after mid-February 2027",
    "catalyst_date": null,
    "date_confidence": "unknown",
-   "signals": 3,
+   "signals": 2,
    "origins": [
     "curated",
-    "feeds",
-    "gemini"
+    "feeds"
    ],
    "history_check": {
     "analog": "Dec 9 2026 raid opening (Barrow Deeps, Hyjal Summit, Onyxia)",
@@ -2619,6 +2566,51 @@
     "moved_pct": 85.5
    },
    "conflict": false
+  },
+  {
+   "item_id": 34087,
+   "name": "Green Winter Clothes",
+   "sources": [
+    {
+     "url": "https://warcraftmaps.com/news/this-week-december-30-january-5-winter-veil-ends-darkmoon-bag-price",
+     "title": "This week: Winter Veil ends Saturday, and the Darkmoon bag is cheap to prepare"
+    },
+    {
+     "url": "https://warcraftmaps.com/news/feast-of-winter-veil-live-december-15-january-2",
+     "title": ""
+    },
+    {
+     "url": "https://foreverdb.net/events",
+     "title": "ForeverDB world events calendar"
+    }
+   ],
+   "now_c": 28497,
+   "typical_c": 37759,
+   "typical_src": "long-run median",
+   "sold_per_day": 204.2,
+   "hi_c": 129712,
+   "pctl": 23.3,
+   "trend": "down",
+   "c7_pct": 33.0,
+   "vs_typical_pct": -24.5,
+   "room_pct": 32.5,
+   "room_to_high_pct": 355.2,
+   "confidence": "low",
+   "score": 7,
+   "why": "Trading 24% below its typical price, supply of this seasonal item will stop once Winter Veil ends on January 2.",
+   "catalyst": "Winter Veil ends",
+   "catalyst_date": "2027-01-02",
+   "date_confidence": "confirmed",
+   "signals": 1,
+   "origins": [
+    "feeds"
+   ],
+   "history_check": {
+    "analog": "Winter Veil start Dec 15 and presents Dec 25",
+    "result": "Holiday goods are worth coppers to a few gold. Red Winter Clothes median went from ~3.9g on Dec 24 to ~5.6g on Dec 25, then ~2.4g by Dec 30. Too small for meaningful gold profit.",
+    "moved_pct": 44.0
+   },
+   "conflict": true
   },
   {
    "item_id": 279264,
@@ -2648,7 +2640,7 @@
    "date_confidence": "confirmed",
    "signals": 1,
    "origins": [
-    "gemini"
+    "feeds"
    ],
    "history_check": null,
    "conflict": false
@@ -2685,7 +2677,7 @@
    "vs_typical_pct": 4.8,
    "room_pct": -4.6,
    "room_to_high_pct": 98.1,
-   "why": "Still 5% above its typical price despite losing spell power scaling in recent changes, leaving room for further decline as caster demand fades.; Still 5% above typical despite losing caster spell-power scaling.",
+   "why": "Still 5% above its typical price despite losing spell power scaling in recent changes, leaving room for further decline as caster demand fades.",
    "catalyst": "Spell power scaling removed from item effects",
    "catalyst_date": null,
    "history_check": null
@@ -2720,7 +2712,7 @@
    "vs_typical_pct": -16.1,
    "room_pct": 19.2,
    "room_to_high_pct": 260.5,
-   "why": "Already 16% below typical, losing spell power scaling removes caster demand and keeps downward pressure on the price.; Reduced caster utility keeps downward pressure on demand.",
+   "why": "Already 16% below typical, losing spell power scaling removes caster demand and keeps downward pressure on the price.",
    "catalyst": "Spell power scaling removed from item effects",
    "catalyst_date": null,
    "history_check": null
@@ -2755,7 +2747,7 @@
    "vs_typical_pct": 314.0,
    "room_pct": -75.8,
    "room_to_high_pct": 224.4,
-   "why": "Already 314% above its typical price after Arcanum of Rapidity gained spell haste, leaving little room to rise as farm guides clarify its Dire Maul West drop location.; Up 314% above typical price, leaving room to pull back as players target Dire Maul West.",
+   "why": "Already 314% above its typical price after Arcanum of Rapidity gained spell haste, leaving little room to rise as farm guides clarify its Dire Maul West drop location.",
    "catalyst": "Dire Maul West drop location highlighted after haste change",
    "catalyst_date": null,
    "history_check": null
@@ -2899,6 +2891,6 @@
  "note": "Community and news signals only. Not backtested and not part of Tonight's plan or the proven-setup gate. Buying advice only; every purchase is your own click.",
  "status": "ok",
  "stale": false,
- "age_h": 0.0,
+ "age_h": 0.1,
  "last_error": null
 }
