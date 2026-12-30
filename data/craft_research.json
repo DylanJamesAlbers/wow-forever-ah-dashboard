@@ -1,0 +1,9779 @@
+{
+ "version": 1,
+ "generated": "2026-12-30T23:00Z",
+ "data_through": "2026-12-29",
+ "house": "us-111",
+ "skill": {
+  "Alchemy": 300,
+  "Tailoring": 238
+ },
+ "recipes_source": "addon capture 2026-12-20",
+ "split": {
+  "train": [
+   "2026-12-12",
+   "2026-12-20"
+  ],
+  "validate": [
+   "2026-12-21",
+   "2026-12-29"
+  ]
+ },
+ "method": {
+  "cost": "ladder: <=10% of listed units at p10, <=50% at median, vendor reagents at vendor price, own bolts at craft cost",
+  "sale": "next day's lowest - 1c (capped by median) x 0.95",
+  "deposit": "one lost 24h deposit (60% of vendor sell) per unit",
+  "sold_per_day": "turnover estimate (Forever AH removals/day minus units listed, x listed units), never below the units-decline floor"
+ },
+ "recipes": [
+  {
+   "prof": "Tailoring",
+   "spell": 18560,
+   "item_id": 14342,
+   "name": "Mooncloth",
+   "cooldown": true,
+   "yield": 1.0,
+   "reagents": [
+    [
+     14256,
+     2,
+     "Felcloth",
+     "ah"
+    ]
+   ],
+   "sold_per_day": 692.3,
+   "sold_per_day_train": 641.3,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 28
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 18,
+    "median_net_c": 332445
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 12,
+    "median_net_c": 310955
+   },
+   "train": {
+    "days": 9,
+    "pos": 9,
+    "median_roi": 24.788,
+    "pass": true
+   },
+   "validate": {
+    "days": 8,
+    "pos": 8,
+    "mean_net_c": 307761,
+    "gold_per_day": 615.52,
+    "total_g": 4924.18
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 28712,
+    "sale_c": 357999,
+    "net_c": 308987,
+    "roi": 10.762
+   },
+   "gap_run_days": 18
+  },
+  {
+   "prof": "Alchemy",
+   "spell": 17187,
+   "item_id": 12360,
+   "name": "Arcanite Bar",
+   "cooldown": true,
+   "yield": 1.0,
+   "reagents": [
+    [
+     12359,
+     1,
+     "Thorium Bar",
+     "ah"
+    ],
+    [
+     12363,
+     1,
+     "Arcane Crystal",
+     "ah"
+    ]
+   ],
+   "sold_per_day": 1286.9,
+   "sold_per_day_train": 1349.0,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 28
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 18,
+    "median_net_c": 94938
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 12,
+    "median_net_c": 75957
+   },
+   "train": {
+    "days": 9,
+    "pos": 9,
+    "median_roi": 0.962,
+    "pass": true
+   },
+   "validate": {
+    "days": 8,
+    "pos": 8,
+    "mean_net_c": 77094,
+    "gold_per_day": 154.19,
+    "total_g": 1233.52
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 157903,
+    "sale_c": 242998,
+    "net_c": 69945,
+    "roi": 0.443
+   },
+   "gap_run_days": 18
+  },
+  {
+   "prof": "Alchemy",
+   "spell": 17560,
+   "item_id": 7076,
+   "name": "Essence of Earth",
+   "cooldown": true,
+   "yield": 1.0,
+   "reagents": [
+    [
+     7078,
+     1,
+     "Essence of Fire",
+     "ah"
+    ]
+   ],
+   "sold_per_day": 317.5,
+   "sold_per_day_train": 233.6,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 28
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 18,
+    "median_net_c": 7126
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 12,
+    "median_net_c": 7065
+   },
+   "train": {
+    "days": 9,
+    "pos": 9,
+    "median_roi": 1.487,
+    "pass": true
+   },
+   "validate": {
+    "days": 8,
+    "pos": 8,
+    "mean_net_c": 6882,
+    "gold_per_day": 13.77,
+    "total_g": 110.12
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 9571,
+    "sale_c": 17566,
+    "net_c": 6876,
+    "roi": 0.718
+   },
+   "gap_run_days": 18
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 12045,
+   "item_id": 10046,
+   "name": "Simple Linen Boots",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2996,
+     2,
+     "Bolt of Linen Cloth",
+     "craft"
+    ],
+    [
+     2318,
+     1,
+     "Light Leather",
+     "ah"
+    ],
+    [
+     2320,
+     1,
+     "Coarse Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 8.3,
+   "sold_per_day_train": 15.1,
+   "crafts_per_day": 15,
+   "pre_cut": {
+    "days": 28,
+    "pos": 5
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 7,
+    "median_net_c": -40
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 7,
+    "median_net_c": 20
+   },
+   "train": {
+    "days": 9,
+    "pos": 2,
+    "median_roi": -0.351,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 6,
+    "mean_net_c": 3350,
+    "gold_per_day": 5.03,
+    "total_g": 40.21
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 138,
+    "sale_c": 28344,
+    "net_c": 26788,
+    "roi": 194.122
+   },
+   "gap_run_days": 1
+  },
+  {
+   "prof": "Alchemy",
+   "spell": 11479,
+   "item_id": 3577,
+   "name": "Gold Bar",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     3575,
+     1,
+     "Iron Bar",
+     "ah"
+    ]
+   ],
+   "sold_per_day": 7140.8,
+   "sold_per_day_train": 8127.1,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 26
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 18,
+    "median_net_c": 240
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 12,
+    "median_net_c": 273
+   },
+   "train": {
+    "days": 9,
+    "pos": 9,
+    "median_roi": 0.533,
+    "pass": true
+   },
+   "validate": {
+    "days": 8,
+    "pos": 8,
+    "mean_net_c": 251,
+    "gold_per_day": 0.5,
+    "total_g": 4.02
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 387,
+    "sale_c": 1199,
+    "net_c": 392,
+    "roi": 1.013
+   },
+   "gap_run_days": 18
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 3914,
+   "item_id": 4343,
+   "name": "Brown Linen Pants",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2996,
+     2,
+     "Bolt of Linen Cloth",
+     "craft"
+    ],
+    [
+     2320,
+     1,
+     "Coarse Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 20.6,
+   "sold_per_day_train": 28.8,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 22
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 18,
+    "median_net_c": 55
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 12,
+    "median_net_c": 59
+   },
+   "train": {
+    "days": 9,
+    "pos": 9,
+    "median_roi": 0.46,
+    "pass": true
+   },
+   "validate": {
+    "days": 8,
+    "pos": 8,
+    "mean_net_c": 77,
+    "gold_per_day": 0.15,
+    "total_g": 1.24
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 98,
+    "sale_c": 286,
+    "net_c": 173,
+    "roi": 1.772
+   },
+   "gap_run_days": 18
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 7633,
+   "item_id": 6242,
+   "name": "Blue Linen Robe",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2996,
+     4,
+     "Bolt of Linen Cloth",
+     "craft"
+    ],
+    [
+     2320,
+     2,
+     "Coarse Thread",
+     "vendor"
+    ],
+    [
+     6260,
+     2,
+     "Blue Dye",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 52.2,
+   "sold_per_day_train": 48.7,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 10
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 14,
+    "median_net_c": 74
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 11,
+    "median_net_c": 76
+   },
+   "train": {
+    "days": 9,
+    "pos": 6,
+    "median_roi": 0.229,
+    "pass": true
+   },
+   "validate": {
+    "days": 8,
+    "pos": 7,
+    "mean_net_c": 60,
+    "gold_per_day": 0.12,
+    "total_g": 0.97
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 296,
+    "sale_c": 459,
+    "net_c": 140,
+    "roi": 0.473
+   },
+   "gap_run_days": 2
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 7624,
+   "item_id": 6241,
+   "name": "White Linen Robe",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2996,
+     3,
+     "Bolt of Linen Cloth",
+     "craft"
+    ],
+    [
+     2320,
+     1,
+     "Coarse Thread",
+     "vendor"
+    ],
+    [
+     2324,
+     1,
+     "Bleach",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 16.2,
+   "sold_per_day_train": 15.9,
+   "crafts_per_day": 16,
+   "pre_cut": {
+    "days": 28,
+    "pos": 4
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 14,
+    "median_net_c": 31
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 9,
+    "median_net_c": 47
+   },
+   "train": {
+    "days": 9,
+    "pos": 7,
+    "median_roi": 0.149,
+    "pass": true
+   },
+   "validate": {
+    "days": 8,
+    "pos": 7,
+    "mean_net_c": 61,
+    "gold_per_day": 0.1,
+    "total_g": 0.78
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 167,
+    "sale_c": 349,
+    "net_c": 164,
+    "roi": 0.985
+   },
+   "gap_run_days": 3
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 3840,
+   "item_id": 4307,
+   "name": "Heavy Linen Gloves",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2996,
+     2,
+     "Bolt of Linen Cloth",
+     "craft"
+    ],
+    [
+     2320,
+     1,
+     "Coarse Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 57.2,
+   "sold_per_day_train": 60.8,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 12
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 18,
+    "median_net_c": 36
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 12,
+    "median_net_c": 36
+   },
+   "train": {
+    "days": 9,
+    "pos": 9,
+    "median_roi": 0.287,
+    "pass": true
+   },
+   "validate": {
+    "days": 8,
+    "pos": 8,
+    "mean_net_c": 45,
+    "gold_per_day": 0.09,
+    "total_g": 0.73
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 98,
+    "sale_c": 172,
+    "net_c": 65,
+    "roi": 0.667
+   },
+   "gap_run_days": 6
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 2386,
+   "item_id": 2569,
+   "name": "Linen Boots",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2996,
+     3,
+     "Bolt of Linen Cloth",
+     "craft"
+    ],
+    [
+     2320,
+     1,
+     "Coarse Thread",
+     "vendor"
+    ],
+    [
+     2318,
+     1,
+     "Light Leather",
+     "ah"
+    ]
+   ],
+   "sold_per_day": 11.1,
+   "sold_per_day_train": 15.5,
+   "crafts_per_day": 16,
+   "pre_cut": {
+    "days": 28,
+    "pos": 2
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 9,
+    "median_net_c": -2
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 6,
+    "median_net_c": -2
+   },
+   "train": {
+    "days": 9,
+    "pos": 3,
+    "median_roi": -0.128,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 4,
+    "mean_net_c": 38,
+    "gold_per_day": 0.06,
+    "total_g": 0.48
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 182,
+    "sale_c": 263,
+    "net_c": 67,
+    "roi": 0.373
+   },
+   "gap_run_days": 2
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 18401,
+   "item_id": 14048,
+   "name": "Bolt of Runecloth",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     14047,
+     5,
+     "Runecloth",
+     "ah"
+    ]
+   ],
+   "sold_per_day": 5395.2,
+   "sold_per_day_train": 4671.3,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 7
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 10,
+    "median_net_c": 3
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 8,
+    "median_net_c": 13
+   },
+   "train": {
+    "days": 9,
+    "pos": 4,
+    "median_roi": -0.002,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 4,
+    "mean_net_c": 5,
+    "gold_per_day": 0.01,
+    "total_g": 0.08
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 2545,
+    "sale_c": 2724,
+    "net_c": 42,
+    "roi": 0.017
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 7623,
+   "item_id": 6238,
+   "name": "Brown Linen Robe",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2996,
+     3,
+     "Bolt of Linen Cloth",
+     "craft"
+    ],
+    [
+     2320,
+     1,
+     "Coarse Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 21.5,
+   "sold_per_day_train": 36.4,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 6,
+    "median_net_c": -9
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 6,
+    "median_net_c": 2
+   },
+   "train": {
+    "days": 9,
+    "pos": 2,
+    "median_roi": -0.079,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 3,
+    "mean_net_c": 3,
+    "gold_per_day": 0.01,
+    "total_g": 0.06
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 142,
+    "sale_c": 215,
+    "net_c": 62,
+    "roi": 0.438
+   },
+   "gap_run_days": 1
+  },
+  {
+   "prof": "Alchemy",
+   "spell": 11451,
+   "item_id": 8956,
+   "name": "Oil of Immolation",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     4625,
+     1,
+     "Firebloom",
+     "ah"
+    ],
+    [
+     3821,
+     1,
+     "Goldthorn",
+     "ah"
+    ],
+    [
+     8925,
+     1,
+     "Crystal Vial",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 1020.5,
+   "sold_per_day_train": 962.8,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 0,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 1,
+    "pos": 0,
+    "median_net_c": -1899
+   },
+   "post_herb": {
+    "days": 1,
+    "pos": 0,
+    "median_net_c": -1899
+   },
+   "train": {
+    "days": 0,
+    "pos": 0,
+    "median_roi": null,
+    "pass": false
+   },
+   "validate": {
+    "days": 0,
+    "pos": 0,
+    "mean_net_c": null,
+    "gold_per_day": 0.0,
+    "total_g": 0.0
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 3508,
+    "sale_c": 1693,
+    "net_c": -1899,
+    "roi": -0.542
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Alchemy",
+   "spell": 1245250,
+   "item_id": 247755,
+   "name": "Elixir of Minor Force",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     765,
+     1,
+     "Silverleaf",
+     "ah"
+    ],
+    [
+     3371,
+     1,
+     "Empty Vial",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 1795.6,
+   "sold_per_day_train": 1850.2,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 1,
+    "median_net_c": -8
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 1,
+    "median_net_c": -6
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.275,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 1,
+    "mean_net_c": -3,
+    "gold_per_day": -0.01,
+    "total_g": -0.06
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 32,
+    "sale_c": 56,
+    "net_c": 21,
+    "roi": 0.662
+   },
+   "gap_run_days": 1
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 1263425,
+   "item_id": 279973,
+   "name": "Faction Banner",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2996,
+     1,
+     "Bolt of Linen Cloth",
+     "craft"
+    ],
+    [
+     2320,
+     1,
+     "Coarse Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 104.4,
+   "sold_per_day_train": 79.6,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 4
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 5,
+    "median_net_c": -10
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 2,
+    "median_net_c": -10
+   },
+   "train": {
+    "days": 9,
+    "pos": 3,
+    "median_roi": -0.197,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 2,
+    "mean_net_c": -7,
+    "gold_per_day": -0.01,
+    "total_g": -0.11
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 54,
+    "sale_c": 87,
+    "net_c": 28,
+    "roi": 0.531
+   },
+   "gap_run_days": 1
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 8465,
+   "item_id": 6786,
+   "name": "Simple Dress",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2996,
+     2,
+     "Bolt of Linen Cloth",
+     "craft"
+    ],
+    [
+     2320,
+     1,
+     "Coarse Thread",
+     "vendor"
+    ],
+    [
+     6260,
+     1,
+     "Blue Dye",
+     "vendor"
+    ],
+    [
+     2324,
+     1,
+     "Bleach",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 11.4,
+   "sold_per_day_train": 8.8,
+   "crafts_per_day": 9,
+   "pre_cut": {
+    "days": 28,
+    "pos": 3
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 6,
+    "median_net_c": -18
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 5,
+    "median_net_c": -12
+   },
+   "train": {
+    "days": 9,
+    "pos": 1,
+    "median_roi": -0.48,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 4,
+    "mean_net_c": -9,
+    "gold_per_day": -0.01,
+    "total_g": -0.06
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 173,
+    "sale_c": 174,
+    "net_c": -7,
+    "roi": -0.045
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 2395,
+   "item_id": 2578,
+   "name": "Barbaric Linen Vest",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2996,
+     4,
+     "Bolt of Linen Cloth",
+     "craft"
+    ],
+    [
+     2318,
+     1,
+     "Light Leather",
+     "ah"
+    ],
+    [
+     2321,
+     1,
+     "Fine Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 9.0,
+   "sold_per_day_train": 9.4,
+   "crafts_per_day": 9,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 1,
+    "median_net_c": -111
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 1,
+    "median_net_c": -94
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.368,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 1,
+    "mean_net_c": -12,
+    "gold_per_day": -0.01,
+    "total_g": -0.09
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 316,
+    "sale_c": 886,
+    "net_c": 525,
+    "roi": 1.664
+   },
+   "gap_run_days": 1
+  },
+  {
+   "prof": "Alchemy",
+   "spell": 1230564,
+   "item_id": 279956,
+   "name": "Mana Well",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2447,
+     1,
+     "Peacebloom",
+     "ah"
+    ],
+    [
+     3371,
+     1,
+     "Empty Vial",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 223.6,
+   "sold_per_day_train": 149.4,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 3
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 4,
+    "median_net_c": -7
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 3,
+    "median_net_c": -5
+   },
+   "train": {
+    "days": 9,
+    "pos": 3,
+    "median_roi": -0.083,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 1,
+    "mean_net_c": -8,
+    "gold_per_day": -0.02,
+    "total_g": -0.14
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 31,
+    "sale_c": 29,
+    "net_c": -3,
+    "roi": -0.111
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Alchemy",
+   "spell": 1245246,
+   "item_id": 247754,
+   "name": "Minor Arcane Elixir",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2447,
+     1,
+     "Peacebloom",
+     "ah"
+    ],
+    [
+     3371,
+     1,
+     "Empty Vial",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 713.9,
+   "sold_per_day_train": 568.4,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 1,
+    "median_net_c": -15
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 1,
+    "median_net_c": -15
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.249,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 1,
+    "mean_net_c": -12,
+    "gold_per_day": -0.03,
+    "total_g": -0.21
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 31,
+    "sale_c": 51,
+    "net_c": 17,
+    "roi": 0.563
+   },
+   "gap_run_days": 1
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 2393,
+   "item_id": 2576,
+   "name": "White Linen Shirt",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2996,
+     1,
+     "Bolt of Linen Cloth",
+     "craft"
+    ],
+    [
+     2320,
+     1,
+     "Coarse Thread",
+     "vendor"
+    ],
+    [
+     2324,
+     1,
+     "Bleach",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 15.5,
+   "sold_per_day_train": 10.0,
+   "crafts_per_day": 10,
+   "pre_cut": {
+    "days": 28,
+    "pos": 1
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 1,
+    "median_net_c": -35
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 1,
+    "median_net_c": -34
+   },
+   "train": {
+    "days": 9,
+    "pos": 1,
+    "median_roi": -0.445,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -34,
+    "gold_per_day": -0.03,
+    "total_g": -0.28
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 79,
+    "sale_c": 94,
+    "net_c": -34,
+    "roi": -0.439
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 2394,
+   "item_id": 2577,
+   "name": "Blue Linen Shirt",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2996,
+     2,
+     "Bolt of Linen Cloth",
+     "craft"
+    ],
+    [
+     2320,
+     1,
+     "Coarse Thread",
+     "vendor"
+    ],
+    [
+     6260,
+     1,
+     "Blue Dye",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 3.4,
+   "sold_per_day_train": 9.8,
+   "crafts_per_day": 10,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 2,
+    "median_net_c": -57
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 2,
+    "median_net_c": -48
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.397,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 1,
+    "mean_net_c": -32,
+    "gold_per_day": -0.03,
+    "total_g": -0.25
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 148,
+    "sale_c": 204,
+    "net_c": 0,
+    "roi": 0.005
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Alchemy",
+   "spell": 7836,
+   "item_id": 6370,
+   "name": "Blackmouth Oil",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     6358,
+     2,
+     "Oily Blackmouth",
+     "ah"
+    ],
+    [
+     3371,
+     1,
+     "Empty Vial",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 4303.9,
+   "sold_per_day_train": 5695.1,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 4,
+    "median_net_c": -18
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 4,
+    "median_net_c": -29
+   },
+   "train": {
+    "days": 9,
+    "pos": 1,
+    "median_roi": -0.082,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 5,
+    "mean_net_c": -19,
+    "gold_per_day": -0.04,
+    "total_g": -0.31
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 430,
+    "sale_c": 478,
+    "net_c": 24,
+    "roi": 0.056
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 3841,
+   "item_id": 4308,
+   "name": "Green Linen Bracers",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2996,
+     3,
+     "Bolt of Linen Cloth",
+     "craft"
+    ],
+    [
+     2320,
+     2,
+     "Coarse Thread",
+     "vendor"
+    ],
+    [
+     2605,
+     1,
+     "Green Dye",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 16.6,
+   "sold_per_day_train": 15.2,
+   "crafts_per_day": 15,
+   "pre_cut": {
+    "days": 28,
+    "pos": 2
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 3,
+    "median_net_c": -36
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 3,
+    "median_net_c": -36
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.241,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 2,
+    "mean_net_c": -28,
+    "gold_per_day": -0.04,
+    "total_g": -0.34
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 252,
+    "sale_c": 299,
+    "net_c": 5,
+    "roi": 0.02
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 2385,
+   "item_id": 2568,
+   "name": "Brown Linen Vest",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2996,
+     1,
+     "Bolt of Linen Cloth",
+     "craft"
+    ],
+    [
+     2320,
+     1,
+     "Coarse Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 21.0,
+   "sold_per_day_train": 17.7,
+   "crafts_per_day": 18,
+   "pre_cut": {
+    "days": 28,
+    "pos": 7
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 1,
+    "median_net_c": -37
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 1,
+    "median_net_c": -30
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.693,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 1,
+    "mean_net_c": -24,
+    "gold_per_day": -0.04,
+    "total_g": -0.35
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 54,
+    "sale_c": 39,
+    "net_c": -35,
+    "roi": -0.658
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Alchemy",
+   "spell": 11480,
+   "item_id": 6037,
+   "name": "Truesilver Bar",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     3860,
+     1,
+     "Mithril Bar",
+     "ah"
+    ]
+   ],
+   "sold_per_day": 3678.2,
+   "sold_per_day_train": 4133.0,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 1
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 3,
+    "median_net_c": -88
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 3,
+    "median_net_c": -123
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.071,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 4,
+    "mean_net_c": -19,
+    "gold_per_day": -0.04,
+    "total_g": -0.31
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 1277,
+    "sale_c": 2239,
+    "net_c": 100,
+    "roi": 0.078
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Alchemy",
+   "spell": 2329,
+   "item_id": 2454,
+   "name": "Elixir of Minor Strength",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2449,
+     1,
+     "Earthroot",
+     "ah"
+    ],
+    [
+     765,
+     1,
+     "Silverleaf",
+     "ah"
+    ],
+    [
+     3371,
+     1,
+     "Empty Vial",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 1796.8,
+   "sold_per_day_train": 1744.9,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -32
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -29
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.573,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -26,
+    "gold_per_day": -0.05,
+    "total_g": -0.43
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 56,
+    "sale_c": 54,
+    "net_c": -16,
+    "roi": -0.298
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 2387,
+   "item_id": 2570,
+   "name": "Linen Cloak",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2996,
+     1,
+     "Bolt of Linen Cloth",
+     "craft"
+    ],
+    [
+     2320,
+     1,
+     "Coarse Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 24.9,
+   "sold_per_day_train": 11.2,
+   "crafts_per_day": 11,
+   "pre_cut": {
+    "days": 28,
+    "pos": 8
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -49
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -48
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.868,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -45,
+    "gold_per_day": -0.05,
+    "total_g": -0.4
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 54,
+    "sale_c": 27,
+    "net_c": -34,
+    "roi": -0.647
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 12044,
+   "item_id": 10045,
+   "name": "Simple Linen Pants",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2996,
+     1,
+     "Bolt of Linen Cloth",
+     "craft"
+    ],
+    [
+     2320,
+     1,
+     "Coarse Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 11.2,
+   "sold_per_day_train": 10.4,
+   "crafts_per_day": 10,
+   "pre_cut": {
+    "days": 28,
+    "pos": 7
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -50
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -49
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.882,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -49,
+    "gold_per_day": -0.05,
+    "total_g": -0.39
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 54,
+    "sale_c": 29,
+    "net_c": -40,
+    "roi": -0.745
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 2963,
+   "item_id": 2996,
+   "name": "Bolt of Linen Cloth",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2589,
+     2,
+     "Linen Cloth",
+     "ah"
+    ]
+   ],
+   "sold_per_day": 475.4,
+   "sold_per_day_train": 326.5,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -32
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -31
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.682,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -32,
+    "gold_per_day": -0.06,
+    "total_g": -0.51
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 44,
+    "sale_c": 44,
+    "net_c": -26,
+    "roi": -0.595
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 2397,
+   "item_id": 2580,
+   "name": "Reinforced Linen Cape",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2996,
+     2,
+     "Bolt of Linen Cloth",
+     "craft"
+    ],
+    [
+     2320,
+     3,
+     "Coarse Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 25.6,
+   "sold_per_day_train": 20.9,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -38
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -30
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.35,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -30,
+    "gold_per_day": -0.06,
+    "total_g": -0.49
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 118,
+    "sale_c": 148,
+    "net_c": -17,
+    "roi": -0.149
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Alchemy",
+   "spell": 7837,
+   "item_id": 6371,
+   "name": "Fire Oil",
+   "cooldown": false,
+   "yield": 2.0,
+   "reagents": [
+    [
+     6359,
+     2,
+     "Firefin Snapper",
+     "ah"
+    ],
+    [
+     3371,
+     1,
+     "Empty Vial",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 9127.4,
+   "sold_per_day_train": 10973.8,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -36
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -34
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.56,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 1,
+    "mean_net_c": -41,
+    "gold_per_day": -0.08,
+    "total_g": -0.66
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 188,
+    "sale_c": 57,
+    "net_c": -79,
+    "roi": -0.424
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 3915,
+   "item_id": 4344,
+   "name": "Brown Linen Shirt",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2996,
+     1,
+     "Bolt of Linen Cloth",
+     "craft"
+    ],
+    [
+     2320,
+     1,
+     "Coarse Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 9.5,
+   "sold_per_day_train": 19.8,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 7
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -46
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -46
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.841,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -42,
+    "gold_per_day": -0.08,
+    "total_g": -0.67
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 54,
+    "sale_c": 23,
+    "net_c": -38,
+    "roi": -0.718
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Alchemy",
+   "spell": 7183,
+   "item_id": 5997,
+   "name": "Elixir of Minor Defense",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     765,
+     1,
+     "Silverleaf",
+     "ah"
+    ],
+    [
+     2447,
+     1,
+     "Peacebloom",
+     "ah"
+    ],
+    [
+     3371,
+     1,
+     "Empty Vial",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 332.9,
+   "sold_per_day_train": 175.8,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -48
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -45
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.953,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -45,
+    "gold_per_day": -0.09,
+    "total_g": -0.72
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 43,
+    "sale_c": 4,
+    "net_c": -39,
+    "roi": -0.912
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 2396,
+   "item_id": 2579,
+   "name": "Green Linen Shirt",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2996,
+     3,
+     "Bolt of Linen Cloth",
+     "craft"
+    ],
+    [
+     2321,
+     1,
+     "Fine Thread",
+     "vendor"
+    ],
+    [
+     2605,
+     1,
+     "Green Dye",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 5.4,
+   "sold_per_day_train": 3.1,
+   "crafts_per_day": 3,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -310
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -305
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.884,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -315,
+    "gold_per_day": -0.09,
+    "total_g": -0.76
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 332,
+    "sale_c": 50,
+    "net_c": -306,
+    "roi": -0.924
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 8776,
+   "item_id": 7026,
+   "name": "Linen Belt",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2996,
+     1,
+     "Bolt of Linen Cloth",
+     "craft"
+    ],
+    [
+     2320,
+     1,
+     "Coarse Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 42.8,
+   "sold_per_day_train": 57.2,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 7
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -52
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -51
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.891,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -50,
+    "gold_per_day": -0.1,
+    "total_g": -0.82
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 54,
+    "sale_c": 21,
+    "net_c": -47,
+    "roi": -0.875
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Alchemy",
+   "spell": 3170,
+   "item_id": 3382,
+   "name": "Minor Troll's Blood Elixir",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2447,
+     1,
+     "Peacebloom",
+     "ah"
+    ],
+    [
+     2449,
+     2,
+     "Earthroot",
+     "ah"
+    ],
+    [
+     3371,
+     1,
+     "Empty Vial",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 159.7,
+   "sold_per_day_train": 140.3,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -65
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -54
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.732,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -49,
+    "gold_per_day": -0.1,
+    "total_g": -0.8
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 79,
+    "sale_c": 74,
+    "net_c": -8,
+    "roi": -0.11
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 1257013,
+   "item_id": 253664,
+   "name": "Linen Reagent Bag",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2996,
+     6,
+     "Bolt of Linen Cloth",
+     "craft"
+    ],
+    [
+     2320,
+     6,
+     "Coarse Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 24.8,
+   "sold_per_day_train": 38.0,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -65
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -67
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.232,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 1,
+    "mean_net_c": -56,
+    "gold_per_day": -0.11,
+    "total_g": -0.9
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 324,
+    "sale_c": 409,
+    "net_c": -55,
+    "roi": -0.171
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Alchemy",
+   "spell": 2331,
+   "item_id": 2455,
+   "name": "Minor Mana Potion",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     785,
+     1,
+     "Mageroyal",
+     "ah"
+    ],
+    [
+     2447,
+     1,
+     "Peacebloom",
+     "ah"
+    ],
+    [
+     3371,
+     1,
+     "Empty Vial",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 3079.5,
+   "sold_per_day_train": 3824.2,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -62
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -58
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.976,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -58,
+    "gold_per_day": -0.12,
+    "total_g": -0.93
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 53,
+    "sale_c": 9,
+    "net_c": -50,
+    "roi": -0.952
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Alchemy",
+   "spell": 3171,
+   "item_id": 3383,
+   "name": "Elixir of Wisdom",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     785,
+     1,
+     "Mageroyal",
+     "ah"
+    ],
+    [
+     2450,
+     2,
+     "Briarthorn",
+     "ah"
+    ],
+    [
+     3371,
+     1,
+     "Empty Vial",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 1258.7,
+   "sold_per_day_train": 1258.7,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -90
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -68
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.717,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -70,
+    "gold_per_day": -0.14,
+    "total_g": -1.13
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 142,
+    "sale_c": 98,
+    "net_c": -48,
+    "roi": -0.344
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 12070,
+   "item_id": 10021,
+   "name": "Dreamweave Vest",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     4339,
+     6,
+     "Bolt of Mageweave",
+     "craft"
+    ],
+    [
+     8153,
+     6,
+     "Wildvine",
+     "ah"
+    ],
+    [
+     10286,
+     2,
+     "Heart of the Wild",
+     "ah"
+    ],
+    [
+     8343,
+     2,
+     "Heavy Silken Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 16.6,
+   "sold_per_day_train": 16.6,
+   "crafts_per_day": 17,
+   "pre_cut": {
+    "days": 28,
+    "pos": 10
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 10,
+    "median_net_c": 394
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 8,
+    "median_net_c": 602
+   },
+   "train": {
+    "days": 9,
+    "pos": 5,
+    "median_roi": 0.03,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 3,
+    "mean_net_c": -90,
+    "gold_per_day": -0.15,
+    "total_g": -1.2
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 22482,
+    "sale_c": 24999,
+    "net_c": 1267,
+    "roi": 0.056
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Alchemy",
+   "spell": 2334,
+   "item_id": 2458,
+   "name": "Elixir of Minor Fortitude",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2449,
+     2,
+     "Earthroot",
+     "ah"
+    ],
+    [
+     2447,
+     1,
+     "Peacebloom",
+     "ah"
+    ],
+    [
+     3371,
+     1,
+     "Empty Vial",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 6373.7,
+   "sold_per_day_train": 4290.9,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -77
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -76
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.67,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -77,
+    "gold_per_day": -0.15,
+    "total_g": -1.24
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 79,
+    "sale_c": 26,
+    "net_c": -63,
+    "roi": -0.801
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Alchemy",
+   "spell": 2332,
+   "item_id": 2456,
+   "name": "Minor Rejuvenation Potion",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     785,
+     2,
+     "Mageroyal",
+     "ah"
+    ],
+    [
+     2447,
+     1,
+     "Peacebloom",
+     "ah"
+    ],
+    [
+     3371,
+     1,
+     "Empty Vial",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 83.5,
+   "sold_per_day_train": 136.6,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -89
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -83
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.977,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -82,
+    "gold_per_day": -0.16,
+    "total_g": -1.31
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 75,
+    "sale_c": 14,
+    "net_c": -70,
+    "roi": -0.943
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 2964,
+   "item_id": 2997,
+   "name": "Bolt of Woolen Cloth",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2592,
+     3,
+     "Wool Cloth",
+     "ah"
+    ]
+   ],
+   "sold_per_day": 7254.9,
+   "sold_per_day_train": 7351.5,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -93
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -95
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.258,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -99,
+    "gold_per_day": -0.2,
+    "total_g": -1.6
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 342,
+    "sale_c": 357,
+    "net_c": -62,
+    "roi": -0.184
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 2392,
+   "item_id": 2575,
+   "name": "Red Linen Shirt",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2996,
+     2,
+     "Bolt of Linen Cloth",
+     "craft"
+    ],
+    [
+     2320,
+     1,
+     "Coarse Thread",
+     "vendor"
+    ],
+    [
+     2604,
+     1,
+     "Red Dye",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 6.4,
+   "sold_per_day_train": 14.4,
+   "crafts_per_day": 14,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -147
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -144
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.951,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -144,
+    "gold_per_day": -0.2,
+    "total_g": -1.62
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 148,
+    "sale_c": 24,
+    "net_c": -140,
+    "roi": -0.947
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 3755,
+   "item_id": 4238,
+   "name": "Linen Bag",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2996,
+     3,
+     "Bolt of Linen Cloth",
+     "craft"
+    ],
+    [
+     2320,
+     3,
+     "Coarse Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 25.1,
+   "sold_per_day_train": 50.1,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -119
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -114
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.674,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -121,
+    "gold_per_day": -0.24,
+    "total_g": -1.94
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 162,
+    "sale_c": 187,
+    "net_c": -104,
+    "roi": -0.644
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Alchemy",
+   "spell": 17551,
+   "item_id": 13423,
+   "name": "Stonescale Oil",
+   "cooldown": false,
+   "yield": 2.0,
+   "reagents": [
+    [
+     13422,
+     1,
+     "Stonescale Eel",
+     "ah"
+    ],
+    [
+     3372,
+     1,
+     "Leaded Vial",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 12697.9,
+   "sold_per_day_train": 13436.0,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 1
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -129
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -123
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.348,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -123,
+    "gold_per_day": -0.25,
+    "total_g": -1.97
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 382,
+    "sale_c": 143,
+    "net_c": -110,
+    "roi": -0.289
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Alchemy",
+   "spell": 3450,
+   "item_id": 3825,
+   "name": "Elixir of Lesser Fortitude",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     3355,
+     1,
+     "Wild Steelbloom",
+     "ah"
+    ],
+    [
+     3821,
+     1,
+     "Goldthorn",
+     "ah"
+    ],
+    [
+     3372,
+     1,
+     "Leaded Vial",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 552.4,
+   "sold_per_day_train": 806.3,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -184
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -155
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.308,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -122,
+    "gold_per_day": -0.25,
+    "total_g": -1.96
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 576,
+    "sale_c": 547,
+    "net_c": -56,
+    "roi": -0.098
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 3845,
+   "item_id": 4312,
+   "name": "Soft-soled Linen Boots",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2996,
+     5,
+     "Bolt of Linen Cloth",
+     "craft"
+    ],
+    [
+     2318,
+     2,
+     "Light Leather",
+     "ah"
+    ],
+    [
+     2321,
+     1,
+     "Fine Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 21.0,
+   "sold_per_day_train": 11.4,
+   "crafts_per_day": 11,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -264
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -259
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.645,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -257,
+    "gold_per_day": -0.28,
+    "total_g": -2.27
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 400,
+    "sale_c": 299,
+    "net_c": -258,
+    "roi": -0.645
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Alchemy",
+   "spell": 3177,
+   "item_id": 3389,
+   "name": "Elixir of Lesser Defense",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     3355,
+     1,
+     "Wild Steelbloom",
+     "ah"
+    ],
+    [
+     3820,
+     1,
+     "Stranglekelp",
+     "ah"
+    ],
+    [
+     3372,
+     1,
+     "Leaded Vial",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 691.8,
+   "sold_per_day_train": 563.8,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -159
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -144
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.359,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -164,
+    "gold_per_day": -0.33,
+    "total_g": -2.63
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 382,
+    "sale_c": 268,
+    "net_c": -127,
+    "roi": -0.334
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Alchemy",
+   "spell": 3173,
+   "item_id": 3385,
+   "name": "Lesser Mana Potion",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     785,
+     1,
+     "Mageroyal",
+     "ah"
+    ],
+    [
+     3820,
+     1,
+     "Stranglekelp",
+     "ah"
+    ],
+    [
+     3371,
+     1,
+     "Empty Vial",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 889.8,
+   "sold_per_day_train": 740.2,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -183
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -161
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.96,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -164,
+    "gold_per_day": -0.33,
+    "total_g": -2.64
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 157,
+    "sale_c": 29,
+    "net_c": -147,
+    "roi": -0.939
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 8467,
+   "item_id": 6787,
+   "name": "White Woolen Dress",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2997,
+     3,
+     "Bolt of Woolen Cloth",
+     "craft"
+    ],
+    [
+     2324,
+     4,
+     "Bleach",
+     "vendor"
+    ],
+    [
+     2321,
+     1,
+     "Fine Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 5.9,
+   "sold_per_day_train": 3.6,
+   "crafts_per_day": 4,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -1000
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -983
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.812,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -960,
+    "gold_per_day": -0.35,
+    "total_g": -2.78
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 1226,
+    "sale_c": 592,
+    "net_c": -943,
+    "roi": -0.769
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Alchemy",
+   "spell": 7259,
+   "item_id": 6052,
+   "name": "Nature Protection Potion",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     3357,
+     1,
+     "Liferoot",
+     "ah"
+    ],
+    [
+     3820,
+     1,
+     "Stranglekelp",
+     "ah"
+    ],
+    [
+     3372,
+     1,
+     "Leaded Vial",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 574.3,
+   "sold_per_day_train": 638.5,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -219
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -196
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.646,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -189,
+    "gold_per_day": -0.38,
+    "total_g": -3.03
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 498,
+    "sale_c": 298,
+    "net_c": -214,
+    "roi": -0.432
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Alchemy",
+   "spell": 3448,
+   "item_id": 3823,
+   "name": "Lesser Invisibility Potion",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     3818,
+     1,
+     "Fadeleaf",
+     "ah"
+    ],
+    [
+     3355,
+     1,
+     "Wild Steelbloom",
+     "ah"
+    ],
+    [
+     3372,
+     1,
+     "Leaded Vial",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 2304.5,
+   "sold_per_day_train": 2980.4,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -257
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -234
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.435,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -216,
+    "gold_per_day": -0.43,
+    "total_g": -3.47
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 503,
+    "sale_c": 385,
+    "net_c": -137,
+    "roi": -0.273
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 12046,
+   "item_id": 10047,
+   "name": "Simple Kilt",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2996,
+     4,
+     "Bolt of Linen Cloth",
+     "craft"
+    ],
+    [
+     2321,
+     1,
+     "Fine Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 25.9,
+   "sold_per_day_train": 21.6,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -232
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -225
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.798,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -224,
+    "gold_per_day": -0.45,
+    "total_g": -3.59
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 276,
+    "sale_c": 179,
+    "net_c": -204,
+    "roi": -0.74
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Alchemy",
+   "spell": 11450,
+   "item_id": 8951,
+   "name": "Elixir of Defense",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     3355,
+     1,
+     "Wild Steelbloom",
+     "ah"
+    ],
+    [
+     3821,
+     1,
+     "Goldthorn",
+     "ah"
+    ],
+    [
+     3372,
+     1,
+     "Leaded Vial",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 209.3,
+   "sold_per_day_train": 285.1,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -314
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -289
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.535,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -240,
+    "gold_per_day": -0.48,
+    "total_g": -3.85
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 576,
+    "sale_c": 459,
+    "net_c": -139,
+    "roi": -0.243
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 3849,
+   "item_id": 4315,
+   "name": "Reinforced Woolen Shoulders",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2997,
+     6,
+     "Bolt of Woolen Cloth",
+     "craft"
+    ],
+    [
+     2319,
+     2,
+     "Medium Leather",
+     "ah"
+    ],
+    [
+     2321,
+     2,
+     "Fine Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 16.9,
+   "sold_per_day_train": 11.0,
+   "crafts_per_day": 11,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 2,
+    "median_net_c": -395
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -399
+   },
+   "train": {
+    "days": 9,
+    "pos": 2,
+    "median_roi": -0.078,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -440,
+    "gold_per_day": -0.48,
+    "total_g": -3.88
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 2430,
+    "sale_c": 2493,
+    "net_c": -316,
+    "roi": -0.13
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 3842,
+   "item_id": 4309,
+   "name": "Handstitched Linen Britches",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2996,
+     4,
+     "Bolt of Linen Cloth",
+     "craft"
+    ],
+    [
+     2321,
+     2,
+     "Fine Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 16.5,
+   "sold_per_day_train": 17.6,
+   "crafts_per_day": 18,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -303
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -300
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.779,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -296,
+    "gold_per_day": -0.52,
+    "total_g": -4.17
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 376,
+    "sale_c": 229,
+    "net_c": -294,
+    "roi": -0.782
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Alchemy",
+   "spell": 3176,
+   "item_id": 3388,
+   "name": "Lesser Troll's Blood Elixir",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2453,
+     2,
+     "Bruiseweed",
+     "ah"
+    ],
+    [
+     2450,
+     2,
+     "Briarthorn",
+     "ah"
+    ],
+    [
+     3372,
+     1,
+     "Leaded Vial",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 1307.3,
+   "sold_per_day_train": 906.3,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -302
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -284
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.709,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -267,
+    "gold_per_day": -0.53,
+    "total_g": -4.28
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 376,
+    "sale_c": 199,
+    "net_c": -186,
+    "roi": -0.497
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Alchemy",
+   "spell": 11449,
+   "item_id": 8949,
+   "name": "Elixir of Agility",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     3820,
+     1,
+     "Stranglekelp",
+     "ah"
+    ],
+    [
+     3821,
+     1,
+     "Goldthorn",
+     "ah"
+    ],
+    [
+     3372,
+     1,
+     "Leaded Vial",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 146.5,
+   "sold_per_day_train": 106.5,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -302
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -300
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.376,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -277,
+    "gold_per_day": -0.56,
+    "total_g": -4.44
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 624,
+    "sale_c": 544,
+    "net_c": -227,
+    "roi": -0.364
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Alchemy",
+   "spell": 3452,
+   "item_id": 3827,
+   "name": "Mana Potion",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     3820,
+     1,
+     "Stranglekelp",
+     "ah"
+    ],
+    [
+     3356,
+     1,
+     "Kingsblood",
+     "ah"
+    ],
+    [
+     3372,
+     1,
+     "Leaded Vial",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 181.2,
+   "sold_per_day_train": 295.9,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -332
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -281
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.799,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -280,
+    "gold_per_day": -0.56,
+    "total_g": -4.5
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 377,
+    "sale_c": 141,
+    "net_c": -243,
+    "roi": -0.645
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 12077,
+   "item_id": 10053,
+   "name": "Simple Black Dress",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     4339,
+     3,
+     "Bolt of Mageweave",
+     "craft"
+    ],
+    [
+     2325,
+     1,
+     "Black Dye",
+     "ah"
+    ],
+    [
+     8343,
+     1,
+     "Heavy Silken Thread",
+     "vendor"
+    ],
+    [
+     2324,
+     1,
+     "Bleach",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 4.4,
+   "sold_per_day_train": 4.0,
+   "crafts_per_day": 4,
+   "pre_cut": {
+    "days": 25,
+    "pos": 7
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 6,
+    "median_net_c": -2137
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 4,
+    "median_net_c": -1834
+   },
+   "train": {
+    "days": 9,
+    "pos": 4,
+    "median_roi": -0.161,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 2,
+    "mean_net_c": -1402,
+    "gold_per_day": -0.56,
+    "total_g": -4.49
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 11305,
+    "sale_c": 15091,
+    "net_c": 3031,
+    "roi": 0.268
+   },
+   "gap_run_days": 2
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 2406,
+   "item_id": 2587,
+   "name": "Gray Woolen Shirt",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2997,
+     2,
+     "Bolt of Woolen Cloth",
+     "craft"
+    ],
+    [
+     2321,
+     1,
+     "Fine Thread",
+     "vendor"
+    ],
+    [
+     4340,
+     1,
+     "Gray Dye",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 7.1,
+   "sold_per_day_train": 6.4,
+   "crafts_per_day": 6,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -1006
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -994
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.861,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -955,
+    "gold_per_day": -0.57,
+    "total_g": -4.59
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 1134,
+    "sale_c": 369,
+    "net_c": -903,
+    "roi": -0.797
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 2402,
+   "item_id": 2584,
+   "name": "Woolen Cape",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2997,
+     1,
+     "Bolt of Woolen Cloth",
+     "craft"
+    ],
+    [
+     2321,
+     1,
+     "Fine Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 33.6,
+   "sold_per_day_train": 58.2,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -294
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -279
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.634,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -289,
+    "gold_per_day": -0.58,
+    "total_g": -4.62
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 442,
+    "sale_c": 265,
+    "net_c": -275,
+    "roi": -0.623
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Alchemy",
+   "spell": 1249633,
+   "item_id": 249410,
+   "name": "Sulfuric Acid",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     249391,
+     2,
+     "Pyrite",
+     "ah"
+    ],
+    [
+     3371,
+     1,
+     "Empty Vial",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 3129.1,
+   "sold_per_day_train": 3007.6,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -159
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -166
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.172,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 1,
+    "mean_net_c": -297,
+    "gold_per_day": -0.59,
+    "total_g": -4.76
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 1020,
+    "sale_c": 979,
+    "net_c": -164,
+    "roi": -0.162
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 3844,
+   "item_id": 4311,
+   "name": "Heavy Woolen Cloak",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2997,
+     3,
+     "Bolt of Woolen Cloth",
+     "craft"
+    ],
+    [
+     2321,
+     2,
+     "Fine Thread",
+     "vendor"
+    ],
+    [
+     5498,
+     2,
+     "Small Lustrous Pearl",
+     "ah"
+    ]
+   ],
+   "sold_per_day": 19.8,
+   "sold_per_day_train": 17.0,
+   "crafts_per_day": 17,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 2,
+    "median_net_c": -401
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 2,
+    "median_net_c": -333
+   },
+   "train": {
+    "days": 9,
+    "pos": 1,
+    "median_roi": -0.235,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 1,
+    "mean_net_c": -377,
+    "gold_per_day": -0.64,
+    "total_g": -5.13
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 1716,
+    "sale_c": 1744,
+    "net_c": -344,
+    "roi": -0.201
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 12067,
+   "item_id": 10019,
+   "name": "Dreamweave Gloves",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     4339,
+     4,
+     "Bolt of Mageweave",
+     "craft"
+    ],
+    [
+     8153,
+     4,
+     "Wildvine",
+     "ah"
+    ],
+    [
+     10286,
+     2,
+     "Heart of the Wild",
+     "ah"
+    ],
+    [
+     8343,
+     2,
+     "Heavy Silken Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 13.0,
+   "sold_per_day_train": 15.5,
+   "crafts_per_day": 16,
+   "pre_cut": {
+    "days": 28,
+    "pos": 8
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 8,
+    "median_net_c": -595
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 7,
+    "median_net_c": 851
+   },
+   "train": {
+    "days": 9,
+    "pos": 3,
+    "median_roi": -0.066,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 4,
+    "mean_net_c": -421,
+    "gold_per_day": -0.65,
+    "total_g": -5.22
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 16588,
+    "sale_c": 19549,
+    "net_c": 1983,
+    "roi": 0.12
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Alchemy",
+   "spell": 1249631,
+   "item_id": 249430,
+   "name": "Magenta Dye",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     249424,
+     2,
+     "Rosecap",
+     "ah"
+    ],
+    [
+     3372,
+     1,
+     "Leaded Vial",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 3631.6,
+   "sold_per_day_train": 3294.6,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -280
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -314
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.162,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 1,
+    "mean_net_c": -340,
+    "gold_per_day": -0.68,
+    "total_g": -5.45
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 4468,
+    "sale_c": 1499,
+    "net_c": -3043,
+    "roi": -0.681
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Alchemy",
+   "spell": 7845,
+   "item_id": 6373,
+   "name": "Elixir of Fire Power",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     6371,
+     2,
+     "Fire Oil",
+     "ah"
+    ],
+    [
+     3356,
+     1,
+     "Kingsblood",
+     "ah"
+    ],
+    [
+     3372,
+     1,
+     "Leaded Vial",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 261.4,
+   "sold_per_day_train": 261.2,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -383
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -366
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.942,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -344,
+    "gold_per_day": -0.69,
+    "total_g": -5.52
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 412,
+    "sale_c": 88,
+    "net_c": -349,
+    "roi": -0.848
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Alchemy",
+   "spell": 6624,
+   "item_id": 5634,
+   "name": "Free Action Potion",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     6370,
+     2,
+     "Blackmouth Oil",
+     "craft"
+    ],
+    [
+     3820,
+     1,
+     "Stranglekelp",
+     "ah"
+    ],
+    [
+     3372,
+     1,
+     "Leaded Vial",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 239.1,
+   "sold_per_day_train": 235.9,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -452
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -423
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.584,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -365,
+    "gold_per_day": -0.73,
+    "total_g": -5.84
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 1175,
+    "sale_c": 918,
+    "net_c": -347,
+    "roi": -0.296
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Alchemy",
+   "spell": 7179,
+   "item_id": 5996,
+   "name": "Draught of Water Breathing",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     3820,
+     1,
+     "Stranglekelp",
+     "ah"
+    ],
+    [
+     6370,
+     2,
+     "Blackmouth Oil",
+     "craft"
+    ],
+    [
+     3371,
+     1,
+     "Empty Vial",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 118.9,
+   "sold_per_day_train": 108.1,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -304
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -401
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.39,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -400,
+    "gold_per_day": -0.8,
+    "total_g": -6.41
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 995,
+    "sale_c": 599,
+    "net_c": -482,
+    "roi": -0.485
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 3839,
+   "item_id": 4305,
+   "name": "Bolt of Silk Cloth",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     4306,
+     4,
+     "Silk Cloth",
+     "ah"
+    ]
+   ],
+   "sold_per_day": 8064.2,
+   "sold_per_day_train": 7596.3,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -410
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -400
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.519,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -399,
+    "gold_per_day": -0.8,
+    "total_g": -6.38
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 808,
+    "sale_c": 799,
+    "net_c": -408,
+    "roi": -0.506
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Alchemy",
+   "spell": 7841,
+   "item_id": 6372,
+   "name": "Swim Speed Potion",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2452,
+     1,
+     "Swiftthistle",
+     "ah"
+    ],
+    [
+     6370,
+     1,
+     "Blackmouth Oil",
+     "craft"
+    ],
+    [
+     3371,
+     1,
+     "Empty Vial",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 208.6,
+   "sold_per_day_train": 144.6,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -546
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -537
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.949,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -492,
+    "gold_per_day": -0.99,
+    "total_g": -7.88
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 582,
+    "sale_c": 69,
+    "net_c": -537,
+    "roi": -0.923
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 2401,
+   "item_id": 2583,
+   "name": "Woolen Boots",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2997,
+     4,
+     "Bolt of Woolen Cloth",
+     "craft"
+    ],
+    [
+     2321,
+     2,
+     "Fine Thread",
+     "vendor"
+    ],
+    [
+     2318,
+     2,
+     "Light Leather",
+     "ah"
+    ]
+   ],
+   "sold_per_day": 21.5,
+   "sold_per_day_train": 8.0,
+   "crafts_per_day": 8,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -1363
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -1385
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.748,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -1321,
+    "gold_per_day": -1.06,
+    "total_g": -8.46
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 1648,
+    "sale_c": 632,
+    "net_c": -1263,
+    "roi": -0.766
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 3850,
+   "item_id": 4316,
+   "name": "Heavy Woolen Pants",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2997,
+     5,
+     "Bolt of Woolen Cloth",
+     "craft"
+    ],
+    [
+     2321,
+     4,
+     "Fine Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 10.9,
+   "sold_per_day_train": 6.9,
+   "crafts_per_day": 7,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -1842
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -1826
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.856,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -1710,
+    "gold_per_day": -1.18,
+    "total_g": -9.41
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 2110,
+    "sale_c": 1597,
+    "net_c": -1038,
+    "roi": -0.492
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Alchemy",
+   "spell": 11448,
+   "item_id": 6149,
+   "name": "Greater Mana Potion",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     3358,
+     1,
+     "Khadgar's Whisker",
+     "ah"
+    ],
+    [
+     3821,
+     1,
+     "Goldthorn",
+     "ah"
+    ],
+    [
+     3372,
+     1,
+     "Leaded Vial",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 200.0,
+   "sold_per_day_train": 212.9,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -627
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -610
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.747,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -606,
+    "gold_per_day": -1.21,
+    "total_g": -9.71
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 706,
+    "sale_c": 193,
+    "net_c": -594,
+    "roi": -0.842
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Alchemy",
+   "spell": 12609,
+   "item_id": 10592,
+   "name": "Catseye Draught",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     3821,
+     1,
+     "Goldthorn",
+     "ah"
+    ],
+    [
+     3818,
+     1,
+     "Fadeleaf",
+     "ah"
+    ],
+    [
+     3372,
+     1,
+     "Leaded Vial",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 154.9,
+   "sold_per_day_train": 79.8,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -662
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -606
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.867,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -617,
+    "gold_per_day": -1.24,
+    "total_g": -9.88
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 745,
+    "sale_c": 199,
+    "net_c": -645,
+    "roi": -0.867
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 2399,
+   "item_id": 2582,
+   "name": "Green Woolen Vest",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2997,
+     2,
+     "Bolt of Woolen Cloth",
+     "craft"
+    ],
+    [
+     2321,
+     2,
+     "Fine Thread",
+     "vendor"
+    ],
+    [
+     2605,
+     1,
+     "Green Dye",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 15.3,
+   "sold_per_day_train": 19.9,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -715
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -690
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.704,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -623,
+    "gold_per_day": -1.24,
+    "total_g": -9.92
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 984,
+    "sale_c": 698,
+    "net_c": -450,
+    "roi": -0.458
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 8483,
+   "item_id": 6795,
+   "name": "White Swashbuckler's Shirt",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     4305,
+     3,
+     "Bolt of Silk Cloth",
+     "craft"
+    ],
+    [
+     2324,
+     2,
+     "Bleach",
+     "vendor"
+    ],
+    [
+     4291,
+     1,
+     "Silken Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 8.9,
+   "sold_per_day_train": 11.0,
+   "crafts_per_day": 11,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 1,
+    "median_net_c": -1446
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 1,
+    "median_net_c": -1394
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.473,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 1,
+    "mean_net_c": -1221,
+    "gold_per_day": -1.34,
+    "total_g": -10.75
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 2974,
+    "sale_c": 2097,
+    "net_c": -1281,
+    "roi": -0.431
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 3852,
+   "item_id": 4318,
+   "name": "Gloves of Meditation",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2997,
+     4,
+     "Bolt of Woolen Cloth",
+     "craft"
+    ],
+    [
+     2321,
+     3,
+     "Fine Thread",
+     "vendor"
+    ],
+    [
+     3383,
+     1,
+     "Elixir of Wisdom",
+     "ah"
+    ]
+   ],
+   "sold_per_day": 21.0,
+   "sold_per_day_train": 15.0,
+   "crafts_per_day": 15,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -1088
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -1028
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.628,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -1024,
+    "gold_per_day": -1.54,
+    "total_g": -12.3
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 1768,
+    "sale_c": 1198,
+    "net_c": -995,
+    "roi": -0.563
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 3843,
+   "item_id": 4310,
+   "name": "Heavy Woolen Gloves",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2997,
+     3,
+     "Bolt of Woolen Cloth",
+     "craft"
+    ],
+    [
+     2321,
+     1,
+     "Fine Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 16.6,
+   "sold_per_day_train": 19.4,
+   "crafts_per_day": 19,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -889
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -881
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.813,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -836,
+    "gold_per_day": -1.59,
+    "total_g": -12.71
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 1126,
+    "sale_c": 699,
+    "net_c": -569,
+    "roi": -0.506
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 3863,
+   "item_id": 4328,
+   "name": "Spider Belt",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     4305,
+     4,
+     "Bolt of Silk Cloth",
+     "craft"
+    ],
+    [
+     4337,
+     2,
+     "Thick Spider's Silk",
+     "ah"
+    ],
+    [
+     7071,
+     1,
+     "Iron Buckle",
+     "ah"
+    ]
+   ],
+   "sold_per_day": 5.8,
+   "sold_per_day_train": 4.6,
+   "crafts_per_day": 5,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -3335
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -3487
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.536,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -3505,
+    "gold_per_day": -1.62,
+    "total_g": -12.97
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 5099,
+    "sale_c": 2699,
+    "net_c": -3449,
+    "roi": -0.676
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 3871,
+   "item_id": 4334,
+   "name": "Formal White Shirt",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     4305,
+     3,
+     "Bolt of Silk Cloth",
+     "craft"
+    ],
+    [
+     2324,
+     2,
+     "Bleach",
+     "vendor"
+    ],
+    [
+     2321,
+     1,
+     "Fine Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 9.5,
+   "sold_per_day_train": 8.2,
+   "crafts_per_day": 8,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -2451
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -2447
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.929,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -2425,
+    "gold_per_day": -1.94,
+    "total_g": -15.52
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 2574,
+    "sale_c": 549,
+    "net_c": -2382,
+    "roi": -0.926
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 3848,
+   "item_id": 4314,
+   "name": "Double-Stitched Woolen Shoulders",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2997,
+     3,
+     "Bolt of Woolen Cloth",
+     "craft"
+    ],
+    [
+     2321,
+     2,
+     "Fine Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 26.4,
+   "sold_per_day_train": 31.0,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -1011
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -975
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.801,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -994,
+    "gold_per_day": -1.99,
+    "total_g": -15.91
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 1226,
+    "sale_c": 499,
+    "net_c": -950,
+    "roi": -0.775
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 3865,
+   "item_id": 4339,
+   "name": "Bolt of Mageweave",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     4338,
+     5,
+     "Mageweave Cloth",
+     "ah"
+    ]
+   ],
+   "sold_per_day": 176.4,
+   "sold_per_day_train": 148.6,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -1009
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -1009
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.368,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -1009,
+    "gold_per_day": -2.02,
+    "total_g": -16.16
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 2750,
+    "sale_c": 2696,
+    "net_c": -938,
+    "roi": -0.341
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 3757,
+   "item_id": 4240,
+   "name": "Woolen Bag",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2997,
+     3,
+     "Bolt of Woolen Cloth",
+     "craft"
+    ],
+    [
+     2321,
+     1,
+     "Fine Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 24.8,
+   "sold_per_day_train": 33.6,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -1048
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -1034
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.91,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -1030,
+    "gold_per_day": -2.06,
+    "total_g": -16.49
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 1126,
+    "sale_c": 319,
+    "net_c": -1002,
+    "roi": -0.891
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 3855,
+   "item_id": 4320,
+   "name": "Spidersilk Boots",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     4305,
+     2,
+     "Bolt of Silk Cloth",
+     "craft"
+    ],
+    [
+     2319,
+     4,
+     "Medium Leather",
+     "ah"
+    ],
+    [
+     3182,
+     4,
+     "Spider's Silk",
+     "ah"
+    ],
+    [
+     5500,
+     1,
+     "Iridescent Pearl",
+     "ah"
+    ]
+   ],
+   "sold_per_day": 7.7,
+   "sold_per_day_train": 11.1,
+   "crafts_per_day": 11,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -1932
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -1830
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.23,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -2028,
+    "gold_per_day": -2.23,
+    "total_g": -17.85
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 7699,
+    "sale_c": 7498,
+    "net_c": -1163,
+    "roi": -0.151
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 8760,
+   "item_id": 7048,
+   "name": "Azure Silk Hood",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     4305,
+     2,
+     "Bolt of Silk Cloth",
+     "craft"
+    ],
+    [
+     6260,
+     2,
+     "Blue Dye",
+     "vendor"
+    ],
+    [
+     2321,
+     1,
+     "Fine Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 49.4,
+   "sold_per_day_train": 38.9,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -1244
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -1223
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.695,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -1186,
+    "gold_per_day": -2.37,
+    "total_g": -18.98
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 1816,
+    "sale_c": 1199,
+    "net_c": -1123,
+    "roi": -0.619
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 6521,
+   "item_id": 5542,
+   "name": "Pearl-clasped Cloak",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2997,
+     3,
+     "Bolt of Woolen Cloth",
+     "craft"
+    ],
+    [
+     2321,
+     2,
+     "Fine Thread",
+     "vendor"
+    ],
+    [
+     5498,
+     1,
+     "Small Lustrous Pearl",
+     "ah"
+    ]
+   ],
+   "sold_per_day": 18.7,
+   "sold_per_day_train": 32.6,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -1282
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -1246
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.862,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -1200,
+    "gold_per_day": -2.4,
+    "total_g": -19.2
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 1471,
+    "sale_c": 718,
+    "net_c": -1010,
+    "roi": -0.687
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 8772,
+   "item_id": 7055,
+   "name": "Crimson Silk Belt",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     4305,
+     4,
+     "Bolt of Silk Cloth",
+     "craft"
+    ],
+    [
+     7071,
+     1,
+     "Iron Buckle",
+     "ah"
+    ],
+    [
+     2604,
+     2,
+     "Red Dye",
+     "vendor"
+    ],
+    [
+     4291,
+     1,
+     "Silken Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 9.5,
+   "sold_per_day_train": 7.6,
+   "crafts_per_day": 8,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -3198
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -3203
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.765,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -3231,
+    "gold_per_day": -2.46,
+    "total_g": -19.71
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 4195,
+    "sale_c": 1848,
+    "net_c": -3341,
+    "roi": -0.796
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Alchemy",
+   "spell": 1249630,
+   "item_id": 249409,
+   "name": "Cerulean Dye",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     249399,
+     2,
+     "Frilled Lichen",
+     "ah"
+    ],
+    [
+     3371,
+     1,
+     "Empty Vial",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 853.2,
+   "sold_per_day_train": 812.6,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 1,
+    "median_net_c": -600
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -958
+   },
+   "train": {
+    "days": 9,
+    "pos": 1,
+    "median_roi": -0.032,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -1250,
+    "gold_per_day": -2.5,
+    "total_g": -20.01
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 10554,
+    "sale_c": 10092,
+    "net_c": -966,
+    "roi": -0.092
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 8489,
+   "item_id": 6796,
+   "name": "Red Swashbuckler's Shirt",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     4305,
+     3,
+     "Bolt of Silk Cloth",
+     "craft"
+    ],
+    [
+     2604,
+     2,
+     "Red Dye",
+     "vendor"
+    ],
+    [
+     4291,
+     1,
+     "Silken Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 10.4,
+   "sold_per_day_train": 9.8,
+   "crafts_per_day": 10,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -2800
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -2773
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.911,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -2776,
+    "gold_per_day": -2.71,
+    "total_g": -21.66
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 3024,
+    "sale_c": 748,
+    "net_c": -2763,
+    "roi": -0.914
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 3861,
+   "item_id": 4326,
+   "name": "Long Silken Cloak",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     4305,
+     4,
+     "Bolt of Silk Cloth",
+     "craft"
+    ],
+    [
+     3827,
+     1,
+     "Mana Potion",
+     "ah"
+    ],
+    [
+     4291,
+     1,
+     "Silken Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 17.3,
+   "sold_per_day_train": 9.9,
+   "crafts_per_day": 10,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -3121
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -3094
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.785,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -3096,
+    "gold_per_day": -3.06,
+    "total_g": -24.46
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 3890,
+    "sale_c": 2493,
+    "net_c": -3019,
+    "roi": -0.776
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 8758,
+   "item_id": 7046,
+   "name": "Azure Silk Pants",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     4305,
+     4,
+     "Bolt of Silk Cloth",
+     "craft"
+    ],
+    [
+     6260,
+     2,
+     "Blue Dye",
+     "vendor"
+    ],
+    [
+     2321,
+     3,
+     "Fine Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 16.0,
+   "sold_per_day_train": 10.6,
+   "crafts_per_day": 11,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -3195
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -3171
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.861,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -3166,
+    "gold_per_day": -3.36,
+    "total_g": -26.92
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 3632,
+    "sale_c": 1489,
+    "net_c": -3113,
+    "roi": -0.857
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 8766,
+   "item_id": 7052,
+   "name": "Azure Silk Belt",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     4305,
+     4,
+     "Bolt of Silk Cloth",
+     "craft"
+    ],
+    [
+     7070,
+     1,
+     "Elemental Water",
+     "ah"
+    ],
+    [
+     6260,
+     2,
+     "Blue Dye",
+     "vendor"
+    ],
+    [
+     2321,
+     2,
+     "Fine Thread",
+     "vendor"
+    ],
+    [
+     7071,
+     1,
+     "Iron Buckle",
+     "ah"
+    ]
+   ],
+   "sold_per_day": 6.8,
+   "sold_per_day_train": 9.6,
+   "crafts_per_day": 10,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -3782
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -3584
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.791,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -3541,
+    "gold_per_day": -3.41,
+    "total_g": -27.27
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 5008,
+    "sale_c": 2699,
+    "net_c": -3336,
+    "roi": -0.666
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 1257017,
+   "item_id": 253667,
+   "name": "Woolen Reagent Bag",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2997,
+     3,
+     "Bolt of Woolen Cloth",
+     "craft"
+    ],
+    [
+     2321,
+     1,
+     "Fine Thread",
+     "vendor"
+    ],
+    [
+     249409,
+     1,
+     "Cerulean Dye",
+     "craft"
+    ]
+   ],
+   "sold_per_day": 16.8,
+   "sold_per_day_train": 13.9,
+   "crafts_per_day": 14,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 1,
+    "median_net_c": -1078
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -2207
+   },
+   "train": {
+    "days": 9,
+    "pos": 1,
+    "median_roi": -0.057,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -2568,
+    "gold_per_day": -3.56,
+    "total_g": -28.51
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 11680,
+    "sale_c": 11198,
+    "net_c": -1791,
+    "roi": -0.153
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 8762,
+   "item_id": 7050,
+   "name": "Silk Headband",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     4305,
+     3,
+     "Bolt of Silk Cloth",
+     "craft"
+    ],
+    [
+     2321,
+     2,
+     "Fine Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 22.6,
+   "sold_per_day_train": 23.9,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -1978
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -1960
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.75,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -1938,
+    "gold_per_day": -3.88,
+    "total_g": -31.02
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 2624,
+    "sale_c": 1299,
+    "net_c": -1989,
+    "roi": -0.758
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Alchemy",
+   "spell": 1249632,
+   "item_id": 249431,
+   "name": "Viridian Dye",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     249274,
+     2,
+     "Stranglevine",
+     "ah"
+    ],
+    [
+     8925,
+     1,
+     "Crystal Vial",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 5621.1,
+   "sold_per_day_train": 6715.4,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -1939
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -1916
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.54,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -1943,
+    "gold_per_day": -3.89,
+    "total_g": -31.09
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 4250,
+    "sale_c": 2549,
+    "net_c": -1828,
+    "roi": -0.43
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 12069,
+   "item_id": 10042,
+   "name": "Cindercloth Robe",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     4339,
+     5,
+     "Bolt of Mageweave",
+     "craft"
+    ],
+    [
+     7077,
+     2,
+     "Heart of Fire",
+     "ah"
+    ],
+    [
+     8343,
+     2,
+     "Heavy Silken Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 7.9,
+   "sold_per_day_train": 7.8,
+   "crafts_per_day": 8,
+   "pre_cut": {
+    "days": 28,
+    "pos": 4
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 4,
+    "median_net_c": -4140
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 4,
+    "median_net_c": -2670
+   },
+   "train": {
+    "days": 9,
+    "pos": 1,
+    "median_roi": -0.11,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 2,
+    "mean_net_c": -5131,
+    "gold_per_day": -3.98,
+    "total_g": -31.82
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 33550,
+    "sale_c": 42094,
+    "net_c": 6439,
+    "roi": 0.192
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 21945,
+   "item_id": 17723,
+   "name": "Green Holiday Shirt",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     4305,
+     5,
+     "Bolt of Silk Cloth",
+     "craft"
+    ],
+    [
+     2605,
+     4,
+     "Green Dye",
+     "vendor"
+    ],
+    [
+     4291,
+     1,
+     "Silken Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 14.5,
+   "sold_per_day_train": 29.8,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 0,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 15,
+    "pos": 1,
+    "median_net_c": -2760
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 1,
+    "median_net_c": -2885
+   },
+   "train": {
+    "days": 6,
+    "pos": 0,
+    "median_roi": -0.581,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 1,
+    "mean_net_c": -2146,
+    "gold_per_day": -4.29,
+    "total_g": -34.35
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 4940,
+    "sale_c": 999,
+    "net_c": -4440,
+    "roi": -0.899
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Alchemy",
+   "spell": 11461,
+   "item_id": 9155,
+   "name": "Arcane Elixir",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     8839,
+     1,
+     "Blindweed",
+     "ah"
+    ],
+    [
+     3821,
+     1,
+     "Goldthorn",
+     "ah"
+    ],
+    [
+     8925,
+     1,
+     "Crystal Vial",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 1897.2,
+   "sold_per_day_train": 1897.2,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -2298
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -2285
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.349,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -2176,
+    "gold_per_day": -4.35,
+    "total_g": -34.83
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 5256,
+    "sale_c": 3389,
+    "net_c": -2036,
+    "roi": -0.387
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 12079,
+   "item_id": 10051,
+   "name": "Red Mageweave Bag",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     4339,
+     5,
+     "Bolt of Mageweave",
+     "craft"
+    ],
+    [
+     2604,
+     2,
+     "Red Dye",
+     "vendor"
+    ],
+    [
+     8343,
+     2,
+     "Heavy Silken Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 44.3,
+   "sold_per_day_train": 64.6,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -1911
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -2138
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.092,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -2231,
+    "gold_per_day": -4.46,
+    "total_g": -35.7
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 17850,
+    "sale_c": 18792,
+    "net_c": -1497,
+    "roi": -0.084
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Alchemy",
+   "spell": 11467,
+   "item_id": 9187,
+   "name": "Elixir of Greater Agility",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     8838,
+     1,
+     "Sungrass",
+     "ah"
+    ],
+    [
+     3821,
+     1,
+     "Goldthorn",
+     "ah"
+    ],
+    [
+     8925,
+     1,
+     "Crystal Vial",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 2251.3,
+   "sold_per_day_train": 2387.2,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -2397
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -2268
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.533,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -2326,
+    "gold_per_day": -4.65,
+    "total_g": -37.23
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 3610,
+    "sale_c": 1438,
+    "net_c": -2243,
+    "roi": -0.622
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Alchemy",
+   "spell": 11476,
+   "item_id": 9264,
+   "name": "Elixir of Shadow Power",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     8845,
+     2,
+     "Ghost Mushroom",
+     "ah"
+    ],
+    [
+     8925,
+     1,
+     "Crystal Vial",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 106.1,
+   "sold_per_day_train": 90.6,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 16
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -2391
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -2312
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.237,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -2516,
+    "gold_per_day": -5.03,
+    "total_g": -40.27
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 7932,
+    "sale_c": 5871,
+    "net_c": -2354,
+    "roi": -0.297
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 3813,
+   "item_id": 4245,
+   "name": "Small Silk Pack",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     4305,
+     3,
+     "Bolt of Silk Cloth",
+     "craft"
+    ],
+    [
+     4234,
+     2,
+     "Heavy Leather",
+     "ah"
+    ],
+    [
+     2321,
+     3,
+     "Fine Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 45.9,
+   "sold_per_day_train": 38.6,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -2658
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -2658
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.791,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -2679,
+    "gold_per_day": -5.36,
+    "total_g": -42.88
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 3314,
+    "sale_c": 1979,
+    "net_c": -2633,
+    "roi": -0.795
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 12061,
+   "item_id": 10056,
+   "name": "Orange Mageweave Shirt",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     4339,
+     1,
+     "Bolt of Mageweave",
+     "craft"
+    ],
+    [
+     6261,
+     1,
+     "Orange Dye",
+     "vendor"
+    ],
+    [
+     8343,
+     1,
+     "Heavy Silken Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 15.2,
+   "sold_per_day_train": 10.8,
+   "crafts_per_day": 11,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -5218
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -5196
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.911,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -5212,
+    "gold_per_day": -5.6,
+    "total_g": -44.83
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 5750,
+    "sale_c": 1499,
+    "net_c": -5225,
+    "roi": -0.909
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Alchemy",
+   "spell": 22808,
+   "item_id": 18294,
+   "name": "Draught of Greater Water Breathing",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     7972,
+     1,
+     "Ichor of Undeath",
+     "ah"
+    ],
+    [
+     8831,
+     2,
+     "Purple Lotus",
+     "ah"
+    ],
+    [
+     8925,
+     1,
+     "Crystal Vial",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 76.7,
+   "sold_per_day_train": 80.2,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -2928
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -2836
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.79,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -2825,
+    "gold_per_day": -5.65,
+    "total_g": -45.2
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 3573,
+    "sale_c": 1168,
+    "net_c": -2613,
+    "roi": -0.731
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 8791,
+   "item_id": 7058,
+   "name": "Crimson Silk Vest",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     4305,
+     4,
+     "Bolt of Silk Cloth",
+     "craft"
+    ],
+    [
+     2604,
+     2,
+     "Red Dye",
+     "vendor"
+    ],
+    [
+     2321,
+     2,
+     "Fine Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 43.2,
+   "sold_per_day_train": 31.2,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -2903
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -2875
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.805,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -2869,
+    "gold_per_day": -5.74,
+    "total_g": -45.91
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 3532,
+    "sale_c": 2071,
+    "net_c": -2795,
+    "roi": -0.792
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Alchemy",
+   "spell": 17553,
+   "item_id": 13443,
+   "name": "Superior Mana Potion",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     8838,
+     1,
+     "Sungrass",
+     "ah"
+    ],
+    [
+     8839,
+     1,
+     "Blindweed",
+     "ah"
+    ],
+    [
+     8925,
+     1,
+     "Crystal Vial",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 302.4,
+   "sold_per_day_train": 419.8,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -2984
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -2971
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.358,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -2915,
+    "gold_per_day": -5.83,
+    "total_g": -46.65
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 5748,
+    "sale_c": 3499,
+    "net_c": -2663,
+    "roi": -0.463
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Alchemy",
+   "spell": 1263078,
+   "item_id": 279990,
+   "name": "Alchemy Laboratory",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     273125,
+     1,
+     "Lich's Index Finger",
+     "ah"
+    ],
+    [
+     8925,
+     1,
+     "Crystal Vial",
+     "vendor"
+    ],
+    [
+     13463,
+     2,
+     "Dreamfoil",
+     "ah"
+    ]
+   ],
+   "sold_per_day": 47.4,
+   "sold_per_day_train": 33.0,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 24,
+    "pos": 8
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -2907
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -3026
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.125,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -2941,
+    "gold_per_day": -5.88,
+    "total_g": -47.07
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 16006,
+    "sale_c": 12498,
+    "net_c": -4132,
+    "roi": -0.258
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 12050,
+   "item_id": 10001,
+   "name": "Black Mageweave Robe",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     4339,
+     3,
+     "Bolt of Mageweave",
+     "craft"
+    ],
+    [
+     8343,
+     1,
+     "Heavy Silken Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 5.1,
+   "sold_per_day_train": 7.0,
+   "crafts_per_day": 7,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -8387
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -8325
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.827,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -8455,
+    "gold_per_day": -5.92,
+    "total_g": -47.35
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 10250,
+    "sale_c": 5297,
+    "net_c": -8372,
+    "roi": -0.817
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Alchemy",
+   "spell": 11465,
+   "item_id": 9179,
+   "name": "Elixir of Greater Intellect",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     8839,
+     1,
+     "Blindweed",
+     "ah"
+    ],
+    [
+     3358,
+     1,
+     "Khadgar's Whisker",
+     "ah"
+    ],
+    [
+     8925,
+     1,
+     "Crystal Vial",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 180.2,
+   "sold_per_day_train": 149.4,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -3553
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -3152
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.673,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -3160,
+    "gold_per_day": -6.32,
+    "total_g": -50.57
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 5144,
+    "sale_c": 2473,
+    "net_c": -3394,
+    "roi": -0.66
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 12074,
+   "item_id": 10027,
+   "name": "Black Mageweave Shoulders",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     4339,
+     3,
+     "Bolt of Mageweave",
+     "craft"
+    ],
+    [
+     8343,
+     2,
+     "Heavy Silken Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 9.7,
+   "sold_per_day_train": 9.9,
+   "crafts_per_day": 10,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -7173
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -6771
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.579,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -6740,
+    "gold_per_day": -6.66,
+    "total_g": -53.25
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 12250,
+    "sale_c": 9299,
+    "net_c": -6703,
+    "roi": -0.547
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 3859,
+   "item_id": 4324,
+   "name": "Azure Silk Vest",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     4305,
+     5,
+     "Bolt of Silk Cloth",
+     "craft"
+    ],
+    [
+     6260,
+     4,
+     "Blue Dye",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 18.9,
+   "sold_per_day_train": 18.6,
+   "crafts_per_day": 19,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -3692
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -3678
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.853,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -3663,
+    "gold_per_day": -6.82,
+    "total_g": -54.59
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 4240,
+    "sale_c": 1870,
+    "net_c": -3587,
+    "roi": -0.846
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 8799,
+   "item_id": 7062,
+   "name": "Crimson Silk Pantaloons",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     4305,
+     4,
+     "Bolt of Silk Cloth",
+     "craft"
+    ],
+    [
+     2604,
+     2,
+     "Red Dye",
+     "vendor"
+    ],
+    [
+     4291,
+     2,
+     "Silken Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 24.9,
+   "sold_per_day_train": 26.5,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -3570
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -3535
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.81,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -3537,
+    "gold_per_day": -7.07,
+    "total_g": -56.6
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 4332,
+    "sale_c": 2426,
+    "net_c": -3485,
+    "roi": -0.805
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Alchemy",
+   "spell": 15833,
+   "item_id": 12190,
+   "name": "Dreamless Sleep Potion",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     8831,
+     3,
+     "Purple Lotus",
+     "ah"
+    ],
+    [
+     8925,
+     1,
+     "Crystal Vial",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 69.9,
+   "sold_per_day_train": 44.8,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -3625
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -3522
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.974,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -3544,
+    "gold_per_day": -7.09,
+    "total_g": -56.71
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 3508,
+    "sale_c": 248,
+    "net_c": -3422,
+    "roi": -0.976
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 8774,
+   "item_id": 7057,
+   "name": "Green Silken Shoulders",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     4305,
+     5,
+     "Bolt of Silk Cloth",
+     "craft"
+    ],
+    [
+     4291,
+     2,
+     "Silken Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 40.8,
+   "sold_per_day_train": 17.2,
+   "crafts_per_day": 17,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -4304
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -4266
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.843,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -4266,
+    "gold_per_day": -7.25,
+    "total_g": -58.03
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 5040,
+    "sale_c": 2322,
+    "net_c": -4227,
+    "roi": -0.839
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 6690,
+   "item_id": 5766,
+   "name": "Lesser Wizard's Robe",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     4305,
+     2,
+     "Bolt of Silk Cloth",
+     "craft"
+    ],
+    [
+     2321,
+     2,
+     "Fine Thread",
+     "vendor"
+    ],
+    [
+     3182,
+     2,
+     "Spider's Silk",
+     "ah"
+    ]
+   ],
+   "sold_per_day": 32.5,
+   "sold_per_day_train": 39.6,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -4271
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -4100
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.887,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -4071,
+    "gold_per_day": -8.14,
+    "total_g": -65.15
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 4208,
+    "sale_c": 1429,
+    "net_c": -3653,
+    "roi": -0.868
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 12072,
+   "item_id": 10024,
+   "name": "Black Mageweave Headband",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     4339,
+     3,
+     "Bolt of Mageweave",
+     "craft"
+    ],
+    [
+     8343,
+     2,
+     "Heavy Silken Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 9.8,
+   "sold_per_day_train": 13.6,
+   "crafts_per_day": 14,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -6601
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -6374
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.542,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -6372,
+    "gold_per_day": -8.68,
+    "total_g": -69.46
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 12250,
+    "sale_c": 9598,
+    "net_c": -6384,
+    "roi": -0.521
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 8764,
+   "item_id": 7051,
+   "name": "Earthen Vest",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     4305,
+     3,
+     "Bolt of Silk Cloth",
+     "craft"
+    ],
+    [
+     7067,
+     1,
+     "Elemental Earth",
+     "ah"
+    ],
+    [
+     2321,
+     2,
+     "Fine Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 12.6,
+   "sold_per_day_train": 8.6,
+   "crafts_per_day": 9,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -9228
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -10838
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.898,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -11599,
+    "gold_per_day": -10.0,
+    "total_g": -80.04
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 16807,
+    "sale_c": 2806,
+    "net_c": -15758,
+    "roi": -0.938
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 12048,
+   "item_id": 9998,
+   "name": "Black Mageweave Vest",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     4339,
+     2,
+     "Bolt of Mageweave",
+     "craft"
+    ],
+    [
+     4291,
+     3,
+     "Silken Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 30.5,
+   "sold_per_day_train": 25.8,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -5309
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -5189
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.746,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -5272,
+    "gold_per_day": -10.55,
+    "total_g": -84.37
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 7000,
+    "sale_c": 4889,
+    "net_c": -5244,
+    "roi": -0.749
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 12049,
+   "item_id": 9999,
+   "name": "Black Mageweave Leggings",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     4339,
+     2,
+     "Bolt of Mageweave",
+     "craft"
+    ],
+    [
+     4291,
+     3,
+     "Silken Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 15.1,
+   "sold_per_day_train": 27.0,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -5385
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -5280
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.765,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -5326,
+    "gold_per_day": -10.65,
+    "total_g": -85.22
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 7000,
+    "sale_c": 4829,
+    "net_c": -5311,
+    "roi": -0.759
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 18402,
+   "item_id": 13856,
+   "name": "Runecloth Belt",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     14048,
+     3,
+     "Bolt of Runecloth",
+     "craft"
+    ],
+    [
+     14341,
+     1,
+     "Rune Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 31.2,
+   "sold_per_day_train": 23.6,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -6523
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -6428
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.517,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -6420,
+    "gold_per_day": -12.84,
+    "total_g": -102.72
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 12635,
+    "sale_c": 9998,
+    "net_c": -6204,
+    "roi": -0.491
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 12053,
+   "item_id": 10003,
+   "name": "Black Mageweave Gloves",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     4339,
+     2,
+     "Bolt of Mageweave",
+     "craft"
+    ],
+    [
+     8343,
+     2,
+     "Heavy Silken Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 22.1,
+   "sold_per_day_train": 40.8,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -7837
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -7625
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.806,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -7681,
+    "gold_per_day": -15.36,
+    "total_g": -122.9
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 9500,
+    "sale_c": 3699,
+    "net_c": -7701,
+    "roi": -0.811
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 12065,
+   "item_id": 10050,
+   "name": "Mageweave Bag",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     4339,
+     4,
+     "Bolt of Mageweave",
+     "craft"
+    ],
+    [
+     4291,
+     2,
+     "Silken Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 25.0,
+   "sold_per_day_train": 29.0,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -8233
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -8031
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.679,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -8066,
+    "gold_per_day": -16.13,
+    "total_g": -129.06
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 12000,
+    "sale_c": 4999,
+    "net_c": -8750,
+    "roi": -0.729
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Alchemy",
+   "spell": 17636,
+   "item_id": 13511,
+   "name": "Flask of Distilled Wisdom",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     13463,
+     20,
+     "Dreamfoil",
+     "ah"
+    ],
+    [
+     13467,
+     6,
+     "Icecap",
+     "ah"
+    ],
+    [
+     13468,
+     1,
+     "Black Lotus",
+     "ah"
+    ],
+    [
+     8925,
+     1,
+     "Crystal Vial",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 583.4,
+   "sold_per_day_train": 378.5,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 22,
+    "pos": 21
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 2,
+    "median_net_c": -6181
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 2,
+    "median_net_c": -5374
+   },
+   "train": {
+    "days": 9,
+    "pos": 1,
+    "median_roi": -0.054,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 3,
+    "mean_net_c": -8130,
+    "gold_per_day": -16.26,
+    "total_g": -130.09
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 166085,
+    "sale_c": 171942,
+    "net_c": -5740,
+    "roi": -0.035
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Alchemy",
+   "spell": 11478,
+   "item_id": 9233,
+   "name": "Draught of Detect Demon",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     8846,
+     2,
+     "Gromsblood",
+     "ah"
+    ],
+    [
+     8925,
+     1,
+     "Crystal Vial",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 34.1,
+   "sold_per_day_train": 20.8,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 0
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 0,
+    "median_net_c": -8926
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 0,
+    "median_net_c": -8846
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.954,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 0,
+    "mean_net_c": -8599,
+    "gold_per_day": -17.2,
+    "total_g": -137.6
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 9014,
+    "sale_c": 497,
+    "net_c": -8841,
+    "roi": -0.981
+   },
+   "gap_run_days": 0
+  },
+  {
+   "prof": "Alchemy",
+   "spell": 17637,
+   "item_id": 13512,
+   "name": "Flask of Supreme Power",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     13463,
+     20,
+     "Dreamfoil",
+     "ah"
+    ],
+    [
+     13465,
+     6,
+     "Mountain Silversage",
+     "ah"
+    ],
+    [
+     13468,
+     1,
+     "Black Lotus",
+     "ah"
+    ],
+    [
+     8925,
+     1,
+     "Crystal Vial",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 423.3,
+   "sold_per_day_train": 316.9,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 26,
+    "pos": 25
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 1,
+    "median_net_c": -6840
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 1,
+    "median_net_c": -5302
+   },
+   "train": {
+    "days": 9,
+    "pos": 0,
+    "median_roi": -0.033,
+    "pass": false
+   },
+   "validate": {
+    "days": 8,
+    "pos": 3,
+    "mean_net_c": -9907,
+    "gold_per_day": -19.82,
+    "total_g": -158.53
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 163667,
+    "sale_c": 159999,
+    "net_c": -14667,
+    "roi": -0.09
+   },
+   "gap_run_days": 0
+  }
+ ],
+ "survivors": [
+  {
+   "prof": "Alchemy",
+   "spell": 11479,
+   "item_id": 3577,
+   "name": "Gold Bar",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     3575,
+     1,
+     "Iron Bar",
+     "ah"
+    ]
+   ],
+   "sold_per_day": 7140.8,
+   "sold_per_day_train": 8127.1,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 26
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 18,
+    "median_net_c": 240
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 12,
+    "median_net_c": 273
+   },
+   "train": {
+    "days": 9,
+    "pos": 9,
+    "median_roi": 0.533,
+    "pass": true
+   },
+   "validate": {
+    "days": 8,
+    "pos": 8,
+    "mean_net_c": 251,
+    "gold_per_day": 0.5,
+    "total_g": 4.02
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 387,
+    "sale_c": 1199,
+    "net_c": 392,
+    "roi": 1.013
+   },
+   "gap_run_days": 18
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 3914,
+   "item_id": 4343,
+   "name": "Brown Linen Pants",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2996,
+     2,
+     "Bolt of Linen Cloth",
+     "craft"
+    ],
+    [
+     2320,
+     1,
+     "Coarse Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 20.6,
+   "sold_per_day_train": 28.8,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 22
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 18,
+    "median_net_c": 55
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 12,
+    "median_net_c": 59
+   },
+   "train": {
+    "days": 9,
+    "pos": 9,
+    "median_roi": 0.46,
+    "pass": true
+   },
+   "validate": {
+    "days": 8,
+    "pos": 8,
+    "mean_net_c": 77,
+    "gold_per_day": 0.15,
+    "total_g": 1.24
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 98,
+    "sale_c": 286,
+    "net_c": 173,
+    "roi": 1.772
+   },
+   "gap_run_days": 18
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 7633,
+   "item_id": 6242,
+   "name": "Blue Linen Robe",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2996,
+     4,
+     "Bolt of Linen Cloth",
+     "craft"
+    ],
+    [
+     2320,
+     2,
+     "Coarse Thread",
+     "vendor"
+    ],
+    [
+     6260,
+     2,
+     "Blue Dye",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 52.2,
+   "sold_per_day_train": 48.7,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 10
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 14,
+    "median_net_c": 74
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 11,
+    "median_net_c": 76
+   },
+   "train": {
+    "days": 9,
+    "pos": 6,
+    "median_roi": 0.229,
+    "pass": true
+   },
+   "validate": {
+    "days": 8,
+    "pos": 7,
+    "mean_net_c": 60,
+    "gold_per_day": 0.12,
+    "total_g": 0.97
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 296,
+    "sale_c": 459,
+    "net_c": 140,
+    "roi": 0.473
+   },
+   "gap_run_days": 2
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 7624,
+   "item_id": 6241,
+   "name": "White Linen Robe",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2996,
+     3,
+     "Bolt of Linen Cloth",
+     "craft"
+    ],
+    [
+     2320,
+     1,
+     "Coarse Thread",
+     "vendor"
+    ],
+    [
+     2324,
+     1,
+     "Bleach",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 16.2,
+   "sold_per_day_train": 15.9,
+   "crafts_per_day": 16,
+   "pre_cut": {
+    "days": 28,
+    "pos": 4
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 14,
+    "median_net_c": 31
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 9,
+    "median_net_c": 47
+   },
+   "train": {
+    "days": 9,
+    "pos": 7,
+    "median_roi": 0.149,
+    "pass": true
+   },
+   "validate": {
+    "days": 8,
+    "pos": 7,
+    "mean_net_c": 61,
+    "gold_per_day": 0.1,
+    "total_g": 0.78
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 167,
+    "sale_c": 349,
+    "net_c": 164,
+    "roi": 0.985
+   },
+   "gap_run_days": 3
+  },
+  {
+   "prof": "Tailoring",
+   "spell": 3840,
+   "item_id": 4307,
+   "name": "Heavy Linen Gloves",
+   "cooldown": false,
+   "yield": 1.0,
+   "reagents": [
+    [
+     2996,
+     2,
+     "Bolt of Linen Cloth",
+     "craft"
+    ],
+    [
+     2320,
+     1,
+     "Coarse Thread",
+     "vendor"
+    ]
+   ],
+   "sold_per_day": 57.2,
+   "sold_per_day_train": 60.8,
+   "crafts_per_day": 20,
+   "pre_cut": {
+    "days": 28,
+    "pos": 12
+   },
+   "post_cut": {
+    "days": 18,
+    "pos": 18,
+    "median_net_c": 36
+   },
+   "post_herb": {
+    "days": 12,
+    "pos": 12,
+    "median_net_c": 36
+   },
+   "train": {
+    "days": 9,
+    "pos": 9,
+    "median_roi": 0.287,
+    "pass": true
+   },
+   "validate": {
+    "days": 8,
+    "pos": 8,
+    "mean_net_c": 45,
+    "gold_per_day": 0.09,
+    "total_g": 0.73
+   },
+   "now": {
+    "day": "2026-12-29",
+    "cost_c": 98,
+    "sale_c": 172,
+    "net_c": 65,
+    "roi": 0.667
+   },
+   "gap_run_days": 6
+  }
+ ],
+ "persistent_gaps": [
+  {
+   "name": "Gold Bar",
+   "item_id": 3577,
+   "days": 18,
+   "roi": 1.013,
+   "sold_per_day": 7140.8
+  },
+  {
+   "name": "Brown Linen Pants",
+   "item_id": 4343,
+   "days": 18,
+   "roi": 1.772,
+   "sold_per_day": 20.6
+  },
+  {
+   "name": "Heavy Linen Gloves",
+   "item_id": 4307,
+   "days": 6,
+   "roi": 0.667,
+   "sold_per_day": 57.2
+  }
+ ],
+ "recovery": {
+  "herb_crash": {
+   "event": "Dec 17 double herbs",
+   "ref": "median listing Dec 10-16",
+   "instances": 1,
+   "summary": {
+    "items": 18,
+    "median_fall_pct": -65.1,
+    "median_now_vs_base_pct": -51.4,
+    "median_rebound_pct": 34.8,
+    "median_days_to_low": 8.0,
+    "recovered_to_base": 0
+   },
+   "items": [
+    {
+     "item_id": 3356,
+     "name": "Kingsblood",
+     "base_c": 405,
+     "low_c": 60,
+     "low_day": "2026-12-26",
+     "now_c": 78,
+     "fall_pct": -85.2,
+     "now_vs_base_pct": -80.7,
+     "rebound_from_low_pct": 30.0,
+     "days_to_low": 9
+    },
+    {
+     "item_id": 13465,
+     "name": "Mountain Silversage",
+     "base_c": 1587,
+     "low_c": 394,
+     "low_day": "2026-12-26",
+     "now_c": 430,
+     "fall_pct": -75.2,
+     "now_vs_base_pct": -72.9,
+     "rebound_from_low_pct": 9.1,
+     "days_to_low": 9
+    },
+    {
+     "item_id": 8838,
+     "name": "Sungrass",
+     "base_c": 2347,
+     "low_c": 589,
+     "low_day": "2026-12-26",
+     "now_c": 886,
+     "fall_pct": -74.9,
+     "now_vs_base_pct": -62.2,
+     "rebound_from_low_pct": 50.4,
+     "days_to_low": 9
+    },
+    {
+     "item_id": 3357,
+     "name": "Liferoot",
+     "base_c": 554,
+     "low_c": 141,
+     "low_day": "2026-12-25",
+     "now_c": 221,
+     "fall_pct": -74.5,
+     "now_vs_base_pct": -60.1,
+     "rebound_from_low_pct": 56.7,
+     "days_to_low": 8
+    },
+    {
+     "item_id": 3818,
+     "name": "Fadeleaf",
+     "base_c": 783,
+     "low_c": 229,
+     "low_day": "2026-12-25",
+     "now_c": 299,
+     "fall_pct": -70.8,
+     "now_vs_base_pct": -61.8,
+     "rebound_from_low_pct": 30.6,
+     "days_to_low": 8
+    },
+    {
+     "item_id": 8845,
+     "name": "Ghost Mushroom",
+     "base_c": 6454,
+     "low_c": 1975,
+     "low_day": "2026-12-24",
+     "now_c": 2882,
+     "fall_pct": -69.4,
+     "now_vs_base_pct": -55.3,
+     "rebound_from_low_pct": 45.9,
+     "days_to_low": 7
+    },
+    {
+     "item_id": 13467,
+     "name": "Icecap",
+     "base_c": 1895,
+     "low_c": 626,
+     "low_day": "2026-12-25",
+     "now_c": 916,
+     "fall_pct": -67.0,
+     "now_vs_base_pct": -51.7,
+     "rebound_from_low_pct": 46.3,
+     "days_to_low": 8
+    },
+    {
+     "item_id": 8839,
+     "name": "Blindweed",
+     "base_c": 4907,
+     "low_c": 1633,
+     "low_day": "2026-12-26",
+     "now_c": 2405,
+     "fall_pct": -66.7,
+     "now_vs_base_pct": -51.0,
+     "rebound_from_low_pct": 47.3,
+     "days_to_low": 9
+    },
+    {
+     "item_id": 3358,
+     "name": "Khadgar's Whisker",
+     "base_c": 569,
+     "low_c": 194,
+     "low_day": "2026-12-25",
+     "now_c": 226,
+     "fall_pct": -65.9,
+     "now_vs_base_pct": -60.3,
+     "rebound_from_low_pct": 16.5,
+     "days_to_low": 8
+    },
+    {
+     "item_id": 8831,
+     "name": "Purple Lotus",
+     "base_c": 965,
+     "low_c": 345,
+     "low_day": "2026-12-26",
+     "now_c": 478,
+     "fall_pct": -64.2,
+     "now_vs_base_pct": -50.5,
+     "rebound_from_low_pct": 38.6,
+     "days_to_low": 9
+    },
+    {
+     "item_id": 13466,
+     "name": "Plaguebloom",
+     "base_c": 2400,
+     "low_c": 880,
+     "low_day": "2026-12-25",
+     "now_c": 1254,
+     "fall_pct": -63.3,
+     "now_vs_base_pct": -47.8,
+     "rebound_from_low_pct": 42.5,
+     "days_to_low": 8
+    },
+    {
+     "item_id": 13464,
+     "name": "Golden Sansam",
+     "base_c": 2463,
+     "low_c": 906,
+     "low_day": "2026-12-25",
+     "now_c": 1283,
+     "fall_pct": -63.2,
+     "now_vs_base_pct": -47.9,
+     "rebound_from_low_pct": 41.6,
+     "days_to_low": 8
+    },
+    {
+     "item_id": 8846,
+     "name": "Gromsblood",
+     "base_c": 7099,
+     "low_c": 2730,
+     "low_day": "2026-12-26",
+     "now_c": 3573,
+     "fall_pct": -61.5,
+     "now_vs_base_pct": -49.7,
+     "rebound_from_low_pct": 30.9,
+     "days_to_low": 9
+    },
+    {
+     "item_id": 3355,
+     "name": "Wild Steelbloom",
+     "base_c": 203,
+     "low_c": 79,
+     "low_day": "2026-12-23",
+     "now_c": 82,
+     "fall_pct": -61.1,
+     "now_vs_base_pct": -59.6,
+     "rebound_from_low_pct": 3.8,
+     "days_to_low": 6
+    },
+    {
+     "item_id": 3819,
+     "name": "Wintersbite",
+     "base_c": 2861,
+     "low_c": 1122,
+     "low_day": "2026-12-26",
+     "now_c": 1695,
+     "fall_pct": -60.8,
+     "now_vs_base_pct": -40.8,
+     "rebound_from_low_pct": 51.1,
+     "days_to_low": 9
+    },
+    {
+     "item_id": 13463,
+     "name": "Dreamfoil",
+     "base_c": 7265,
+     "low_c": 3037,
+     "low_day": "2026-12-25",
+     "now_c": 3858,
+     "fall_pct": -58.2,
+     "now_vs_base_pct": -46.9,
+     "rebound_from_low_pct": 27.0,
+     "days_to_low": 8
+    },
+    {
+     "item_id": 3821,
+     "name": "Goldthorn",
+     "base_c": 631,
+     "low_c": 271,
+     "low_day": "2026-12-21",
+     "now_c": 333,
+     "fall_pct": -57.1,
+     "now_vs_base_pct": -47.2,
+     "rebound_from_low_pct": 22.9,
+     "days_to_low": 4
+    },
+    {
+     "item_id": 13468,
+     "name": "Black Lotus",
+     "base_c": 150795,
+     "low_c": 73053,
+     "low_day": "2026-12-25",
+     "now_c": 86224,
+     "fall_pct": -51.6,
+     "now_vs_base_pct": -42.8,
+     "rebound_from_low_pct": 18.0,
+     "days_to_low": 8
+    }
+   ],
+   "buy_after": [
+    {
+     "x": 1,
+     "h": 5,
+     "n": 18,
+     "wins": 0,
+     "mean_net_pct": -57.0,
+     "median_net_pct": -60.5
+    },
+    {
+     "x": 1,
+     "h": 10,
+     "n": 18,
+     "wins": 0,
+     "mean_net_pct": -53.4,
+     "median_net_pct": -52.2
+    },
+    {
+     "x": 3,
+     "h": 5,
+     "n": 18,
+     "wins": 0,
+     "mean_net_pct": -53.9,
+     "median_net_pct": -51.9
+    },
+    {
+     "x": 5,
+     "h": 5,
+     "n": 18,
+     "wins": 0,
+     "mean_net_pct": -50.4,
+     "median_net_pct": -46.6
+    },
+    {
+     "x": 7,
+     "h": 5,
+     "n": 18,
+     "wins": 2,
+     "mean_net_pct": -37.2,
+     "median_net_pct": -39.0
+    }
+   ]
+  },
+  "darkmoon_after": {
+   "event": "December faire ended Dec 13",
+   "ref": "median listing Dec 7-13",
+   "instances": 1,
+   "summary": {
+    "items": 32,
+    "median_fall_pct": -45.2,
+    "median_now_vs_base_pct": 32.2,
+    "median_rebound_pct": 124.1,
+    "median_days_to_low": 4.0,
+    "recovered_to_base": 21
+   },
+   "items": [
+    {
+     "item_id": 19283,
+     "name": "Seven of Portals",
+     "base_c": 70229,
+     "low_c": 21718,
+     "low_day": "2026-12-20",
+     "now_c": 56872,
+     "fall_pct": -69.1,
+     "now_vs_base_pct": -19.0,
+     "rebound_from_low_pct": 161.9,
+     "days_to_low": 6
+    },
+    {
+     "item_id": 19232,
+     "name": "Four of Beasts",
+     "base_c": 130200,
+     "low_c": 41163,
+     "low_day": "2026-12-16",
+     "now_c": 139788,
+     "fall_pct": -68.4,
+     "now_vs_base_pct": 7.4,
+     "rebound_from_low_pct": 239.6,
+     "days_to_low": 2
+    },
+    {
+     "item_id": 19276,
+     "name": "Ace of Portals",
+     "base_c": 43843,
+     "low_c": 14152,
+     "low_day": "2026-12-19",
+     "now_c": 28643,
+     "fall_pct": -67.7,
+     "now_vs_base_pct": -34.7,
+     "rebound_from_low_pct": 102.4,
+     "days_to_low": 5
+    },
+    {
+     "item_id": 19279,
+     "name": "Three of Portals",
+     "base_c": 55356,
+     "low_c": 18776,
+     "low_day": "2026-12-20",
+     "now_c": 25855,
+     "fall_pct": -66.1,
+     "now_vs_base_pct": -53.3,
+     "rebound_from_low_pct": 37.7,
+     "days_to_low": 6
+    },
+    {
+     "item_id": 19278,
+     "name": "Two of Portals",
+     "base_c": 51605,
+     "low_c": 20460,
+     "low_day": "2026-12-20",
+     "now_c": 33874,
+     "fall_pct": -60.4,
+     "now_vs_base_pct": -34.4,
+     "rebound_from_low_pct": 65.6,
+     "days_to_low": 6
+    },
+    {
+     "item_id": 19281,
+     "name": "Five of Portals",
+     "base_c": 49692,
+     "low_c": 20144,
+     "low_day": "2026-12-20",
+     "now_c": 31640,
+     "fall_pct": -59.5,
+     "now_vs_base_pct": -36.3,
+     "rebound_from_low_pct": 57.1,
+     "days_to_low": 6
+    },
+    {
+     "item_id": 19282,
+     "name": "Six of Portals",
+     "base_c": 48847,
+     "low_c": 19942,
+     "low_day": "2026-12-23",
+     "now_c": 33122,
+     "fall_pct": -59.2,
+     "now_vs_base_pct": -32.2,
+     "rebound_from_low_pct": 66.1,
+     "days_to_low": 9
+    },
+    {
+     "item_id": 19233,
+     "name": "Five of Beasts",
+     "base_c": 169630,
+     "low_c": 71954,
+     "low_day": "2026-12-24",
+     "now_c": 132108,
+     "fall_pct": -57.6,
+     "now_vs_base_pct": -22.1,
+     "rebound_from_low_pct": 83.6,
+     "days_to_low": 10
+    },
+    {
+     "item_id": 19227,
+     "name": "Ace of Beasts",
+     "base_c": 109929,
+     "low_c": 47247,
+     "low_day": "2026-12-16",
+     "now_c": 145513,
+     "fall_pct": -57.0,
+     "now_vs_base_pct": 32.4,
+     "rebound_from_low_pct": 208.0,
+     "days_to_low": 2
+    },
+    {
+     "item_id": 19280,
+     "name": "Four of Portals",
+     "base_c": 45209,
+     "low_c": 20779,
+     "low_day": "2026-12-23",
+     "now_c": 38441,
+     "fall_pct": -54.0,
+     "now_vs_base_pct": -15.0,
+     "rebound_from_low_pct": 85.0,
+     "days_to_low": 9
+    },
+    {
+     "item_id": 19284,
+     "name": "Eight of Portals",
+     "base_c": 49520,
+     "low_c": 23329,
+     "low_day": "2026-12-21",
+     "now_c": 36539,
+     "fall_pct": -52.9,
+     "now_vs_base_pct": -26.2,
+     "rebound_from_low_pct": 56.6,
+     "days_to_low": 7
+    },
+    {
+     "item_id": 19263,
+     "name": "Six of Warlords",
+     "base_c": 88657,
+     "low_c": 41826,
+     "low_day": "2026-12-14",
+     "now_c": 141603,
+     "fall_pct": -52.8,
+     "now_vs_base_pct": 59.7,
+     "rebound_from_low_pct": 238.6,
+     "days_to_low": 0
+    },
+    {
+     "item_id": 19268,
+     "name": "Ace of Elementals",
+     "base_c": 796420,
+     "low_c": 417741,
+     "low_day": "2026-12-16",
+     "now_c": 833134,
+     "fall_pct": -47.5,
+     "now_vs_base_pct": 4.6,
+     "rebound_from_low_pct": 99.4,
+     "days_to_low": 2
+    },
+    {
+     "item_id": 19270,
+     "name": "Three of Elementals",
+     "base_c": 108498,
+     "low_c": 57244,
+     "low_day": "2026-12-17",
+     "now_c": 223743,
+     "fall_pct": -47.2,
+     "now_vs_base_pct": 106.2,
+     "rebound_from_low_pct": 290.9,
+     "days_to_low": 3
+    },
+    {
+     "item_id": 19265,
+     "name": "Eight of Warlords",
+     "base_c": 116595,
+     "low_c": 61642,
+     "low_day": "2026-12-17",
+     "now_c": 108670,
+     "fall_pct": -47.1,
+     "now_vs_base_pct": -6.8,
+     "rebound_from_low_pct": 76.3,
+     "days_to_low": 3
+    },
+    {
+     "item_id": 19234,
+     "name": "Six of Beasts",
+     "base_c": 148791,
+     "low_c": 80680,
+     "low_day": "2026-12-21",
+     "now_c": 132250,
+     "fall_pct": -45.8,
+     "now_vs_base_pct": -11.1,
+     "rebound_from_low_pct": 63.9,
+     "days_to_low": 7
+    },
+    {
+     "item_id": 19231,
+     "name": "Three of Beasts",
+     "base_c": 99140,
+     "low_c": 54868,
+     "low_day": "2026-12-16",
+     "now_c": 139003,
+     "fall_pct": -44.7,
+     "now_vs_base_pct": 40.2,
+     "rebound_from_low_pct": 153.3,
+     "days_to_low": 2
+    },
+    {
+     "item_id": 19259,
+     "name": "Two of Warlords",
+     "base_c": 62373,
+     "low_c": 35881,
+     "low_day": "2026-12-14",
+     "now_c": 127628,
+     "fall_pct": -42.5,
+     "now_vs_base_pct": 104.6,
+     "rebound_from_low_pct": 255.7,
+     "days_to_low": 0
+    },
+    {
+     "item_id": 19235,
+     "name": "Seven of Beasts",
+     "base_c": 128341,
+     "low_c": 75684,
+     "low_day": "2026-12-16",
+     "now_c": 169514,
+     "fall_pct": -41.0,
+     "now_vs_base_pct": 32.1,
+     "rebound_from_low_pct": 124.0,
+     "days_to_low": 2
+    },
+    {
+     "item_id": 19269,
+     "name": "Two of Elementals",
+     "base_c": 104240,
+     "low_c": 62719,
+     "low_day": "2026-12-17",
+     "now_c": 278632,
+     "fall_pct": -39.8,
+     "now_vs_base_pct": 167.3,
+     "rebound_from_low_pct": 344.3,
+     "days_to_low": 3
+    },
+    {
+     "item_id": 19273,
+     "name": "Six of Elementals",
+     "base_c": 106194,
+     "low_c": 65505,
+     "low_day": "2026-12-14",
+     "now_c": 241944,
+     "fall_pct": -38.3,
+     "now_vs_base_pct": 127.8,
+     "rebound_from_low_pct": 269.4,
+     "days_to_low": 0
+    },
+    {
+     "item_id": 19262,
+     "name": "Five of Warlords",
+     "base_c": 77717,
+     "low_c": 49865,
+     "low_day": "2026-12-19",
+     "now_c": 105875,
+     "fall_pct": -35.8,
+     "now_vs_base_pct": 36.2,
+     "rebound_from_low_pct": 112.3,
+     "days_to_low": 5
+    },
+    {
+     "item_id": 19236,
+     "name": "Eight of Beasts",
+     "base_c": 127994,
+     "low_c": 83763,
+     "low_day": "2026-12-21",
+     "now_c": 189119,
+     "fall_pct": -34.6,
+     "now_vs_base_pct": 47.8,
+     "rebound_from_low_pct": 125.8,
+     "days_to_low": 7
+    },
+    {
+     "item_id": 19230,
+     "name": "Two of Beasts",
+     "base_c": 62880,
+     "low_c": 42387,
+     "low_day": "2026-12-15",
+     "now_c": 156963,
+     "fall_pct": -32.6,
+     "now_vs_base_pct": 149.6,
+     "rebound_from_low_pct": 270.3,
+     "days_to_low": 1
+    },
+    {
+     "item_id": 19260,
+     "name": "Three of Warlords",
+     "base_c": 96064,
+     "low_c": 65817,
+     "low_day": "2026-12-23",
+     "now_c": 123187,
+     "fall_pct": -31.5,
+     "now_vs_base_pct": 28.2,
+     "rebound_from_low_pct": 87.2,
+     "days_to_low": 9
+    },
+    {
+     "item_id": 19261,
+     "name": "Four of Warlords",
+     "base_c": 65447,
+     "low_c": 45868,
+     "low_day": "2026-12-16",
+     "now_c": 102846,
+     "fall_pct": -29.9,
+     "now_vs_base_pct": 57.1,
+     "rebound_from_low_pct": 124.2,
+     "days_to_low": 2
+    },
+    {
+     "item_id": 19271,
+     "name": "Four of Elementals",
+     "base_c": 79575,
+     "low_c": 56248,
+     "low_day": "2026-12-15",
+     "now_c": 241984,
+     "fall_pct": -29.3,
+     "now_vs_base_pct": 204.1,
+     "rebound_from_low_pct": 330.2,
+     "days_to_low": 1
+    },
+    {
+     "item_id": 19275,
+     "name": "Eight of Elementals",
+     "base_c": 142421,
+     "low_c": 103910,
+     "low_day": "2026-12-15",
+     "now_c": 320533,
+     "fall_pct": -27.0,
+     "now_vs_base_pct": 125.1,
+     "rebound_from_low_pct": 208.5,
+     "days_to_low": 1
+    },
+    {
+     "item_id": 19264,
+     "name": "Seven of Warlords",
+     "base_c": 79707,
+     "low_c": 62774,
+     "low_day": "2026-12-20",
+     "now_c": 95566,
+     "fall_pct": -21.2,
+     "now_vs_base_pct": 19.9,
+     "rebound_from_low_pct": 52.2,
+     "days_to_low": 6
+    },
+    {
+     "item_id": 19274,
+     "name": "Seven of Elementals",
+     "base_c": 145188,
+     "low_c": 115534,
+     "low_day": "2026-12-15",
+     "now_c": 341747,
+     "fall_pct": -20.4,
+     "now_vs_base_pct": 135.4,
+     "rebound_from_low_pct": 195.8,
+     "days_to_low": 1
+    },
+    {
+     "item_id": 19272,
+     "name": "Five of Elementals",
+     "base_c": 119952,
+     "low_c": 116809,
+     "low_day": "2026-12-19",
+     "now_c": 289882,
+     "fall_pct": -2.6,
+     "now_vs_base_pct": 141.7,
+     "rebound_from_low_pct": 148.2,
+     "days_to_low": 5
+    },
+    {
+     "item_id": 19258,
+     "name": "Ace of Warlords",
+     "base_c": 596203,
+     "low_c": 776524,
+     "low_day": "2026-12-20",
+     "now_c": 1559642,
+     "fall_pct": 30.2,
+     "now_vs_base_pct": 161.6,
+     "rebound_from_low_pct": 100.8,
+     "days_to_low": 6
+    }
+   ],
+   "buy_after": [
+    {
+     "x": 1,
+     "h": 5,
+     "n": 32,
+     "wins": 3,
+     "mean_net_pct": -47.0,
+     "median_net_pct": -55.6
+    },
+    {
+     "x": 1,
+     "h": 10,
+     "n": 32,
+     "wins": 7,
+     "mean_net_pct": -28.3,
+     "median_net_pct": -45.5
+    },
+    {
+     "x": 3,
+     "h": 5,
+     "n": 32,
+     "wins": 8,
+     "mean_net_pct": -21.8,
+     "median_net_pct": -30.7
+    },
+    {
+     "x": 3,
+     "h": 10,
+     "n": 32,
+     "wins": 13,
+     "mean_net_pct": -5.9,
+     "median_net_pct": -9.8
+    },
+    {
+     "x": 5,
+     "h": 5,
+     "n": 32,
+     "wins": 6,
+     "mean_net_pct": -33.4,
+     "median_net_pct": -44.7
+    },
+    {
+     "x": 5,
+     "h": 10,
+     "n": 32,
+     "wins": 12,
+     "mean_net_pct": -9.2,
+     "median_net_pct": -9.4
+    },
+    {
+     "x": 7,
+     "h": 5,
+     "n": 32,
+     "wins": 4,
+     "mean_net_pct": -30.2,
+     "median_net_pct": -35.1
+    }
+   ],
+   "hold_to_last": [
+    {
+     "x": 1,
+     "h": 15,
+     "n": 32,
+     "wins": 14,
+     "mean_net_pct": 11.6,
+     "median_net_pct": -7.9
+    },
+    {
+     "x": 3,
+     "h": 13,
+     "n": 32,
+     "wins": 19,
+     "mean_net_pct": 28.4,
+     "median_net_pct": 19.1
+    },
+    {
+     "x": 5,
+     "h": 11,
+     "n": 32,
+     "wins": 17,
+     "mean_net_pct": 10.2,
+     "median_net_pct": 3.9
+    },
+    {
+     "x": 7,
+     "h": 9,
+     "n": 32,
+     "wins": 17,
+     "mean_net_pct": 1.1,
+     "median_net_pct": 0.4
+    }
+   ]
+  },
+  "raid_peak": {
+   "event": "raid-opening peak Dec 9-11",
+   "ref": "median listing Dec 9-11",
+   "instances": 1,
+   "summary": {
+    "items": 40,
+    "median_fall_pct": -55.7,
+    "median_now_vs_base_pct": -42.2,
+    "median_rebound_pct": 35.5,
+    "median_days_to_low": 10.0,
+    "recovered_to_base": 9
+   },
+   "items": [
+    {
+     "item_id": 9233,
+     "name": "Draught of Detect Demon",
+     "base_c": 4859,
+     "low_c": 551,
+     "low_day": "2026-12-25",
+     "now_c": 1446,
+     "fall_pct": -88.7,
+     "now_vs_base_pct": -70.2,
+     "rebound_from_low_pct": 162.4,
+     "days_to_low": 13
+    },
+    {
+     "item_id": 2458,
+     "name": "Elixir of Minor Fortitude",
+     "base_c": 260,
+     "low_c": 32,
+     "low_day": "2026-12-27",
+     "now_c": 57,
+     "fall_pct": -87.7,
+     "now_vs_base_pct": -78.1,
+     "rebound_from_low_pct": 78.1,
+     "days_to_low": 15
+    },
+    {
+     "item_id": 6373,
+     "name": "Elixir of Fire Power",
+     "base_c": 555,
+     "low_c": 69,
+     "low_day": "2026-12-25",
+     "now_c": 120,
+     "fall_pct": -87.6,
+     "now_vs_base_pct": -78.4,
+     "rebound_from_low_pct": 73.9,
+     "days_to_low": 13
+    },
+    {
+     "item_id": 6371,
+     "name": "Fire Oil",
+     "base_c": 168,
+     "low_c": 22,
+     "low_day": "2026-12-13",
+     "now_c": 85,
+     "fall_pct": -86.9,
+     "now_vs_base_pct": -49.4,
+     "rebound_from_low_pct": 286.4,
+     "days_to_low": 1
+    },
+    {
+     "item_id": 6149,
+     "name": "Greater Mana Potion",
+     "base_c": 1569,
+     "low_c": 232,
+     "low_day": "2026-12-25",
+     "now_c": 297,
+     "fall_pct": -85.2,
+     "now_vs_base_pct": -81.1,
+     "rebound_from_low_pct": 28.0,
+     "days_to_low": 13
+    },
+    {
+     "item_id": 6372,
+     "name": "Swim Speed Potion",
+     "base_c": 528,
+     "low_c": 88,
+     "low_day": "2026-12-18",
+     "now_c": 231,
+     "fall_pct": -83.3,
+     "now_vs_base_pct": -56.2,
+     "rebound_from_low_pct": 162.5,
+     "days_to_low": 6
+    },
+    {
+     "item_id": 9264,
+     "name": "Elixir of Shadow Power",
+     "base_c": 27283,
+     "low_c": 5054,
+     "low_day": "2026-12-24",
+     "now_c": 6555,
+     "fall_pct": -81.5,
+     "now_vs_base_pct": -76.0,
+     "rebound_from_low_pct": 29.7,
+     "days_to_low": 12
+    },
+    {
+     "item_id": 13443,
+     "name": "Superior Mana Potion",
+     "base_c": 15334,
+     "low_c": 3102,
+     "low_day": "2026-12-25",
+     "now_c": 4280,
+     "fall_pct": -79.8,
+     "now_vs_base_pct": -72.1,
+     "rebound_from_low_pct": 38.0,
+     "days_to_low": 13
+    },
+    {
+     "item_id": 247754,
+     "name": "Minor Arcane Elixir",
+     "base_c": 134,
+     "low_c": 28,
+     "low_day": "2026-12-22",
+     "now_c": 60,
+     "fall_pct": -79.1,
+     "now_vs_base_pct": -55.2,
+     "rebound_from_low_pct": 114.3,
+     "days_to_low": 10
+    },
+    {
+     "item_id": 3823,
+     "name": "Lesser Invisibility Potion",
+     "base_c": 1411,
+     "low_c": 361,
+     "low_day": "2026-12-25",
+     "now_c": 376,
+     "fall_pct": -74.4,
+     "now_vs_base_pct": -73.4,
+     "rebound_from_low_pct": 4.2,
+     "days_to_low": 13
+    },
+    {
+     "item_id": 9187,
+     "name": "Elixir of Greater Agility",
+     "base_c": 4540,
+     "low_c": 1418,
+     "low_day": "2026-12-25",
+     "now_c": 1795,
+     "fall_pct": -68.8,
+     "now_vs_base_pct": -60.5,
+     "rebound_from_low_pct": 26.6,
+     "days_to_low": 13
+    },
+    {
+     "item_id": 8951,
+     "name": "Elixir of Defense",
+     "base_c": 1067,
+     "low_c": 345,
+     "low_day": "2026-12-21",
+     "now_c": 563,
+     "fall_pct": -67.7,
+     "now_vs_base_pct": -47.2,
+     "rebound_from_low_pct": 63.2,
+     "days_to_low": 9
+    },
+    {
+     "item_id": 8949,
+     "name": "Elixir of Agility",
+     "base_c": 1545,
+     "low_c": 505,
+     "low_day": "2026-12-21",
+     "now_c": 603,
+     "fall_pct": -67.3,
+     "now_vs_base_pct": -61.0,
+     "rebound_from_low_pct": 19.4,
+     "days_to_low": 9
+    },
+    {
+     "item_id": 3388,
+     "name": "Lesser Troll's Blood Elixir",
+     "base_c": 462,
+     "low_c": 168,
+     "low_day": "2026-12-22",
+     "now_c": 247,
+     "fall_pct": -63.6,
+     "now_vs_base_pct": -46.5,
+     "rebound_from_low_pct": 47.0,
+     "days_to_low": 10
+    },
+    {
+     "item_id": 9155,
+     "name": "Arcane Elixir",
+     "base_c": 7269,
+     "low_c": 2687,
+     "low_day": "2026-12-26",
+     "now_c": 3920,
+     "fall_pct": -63.0,
+     "now_vs_base_pct": -46.1,
+     "rebound_from_low_pct": 45.9,
+     "days_to_low": 14
+    },
+    {
+     "item_id": 3825,
+     "name": "Elixir of Lesser Fortitude",
+     "base_c": 1276,
+     "low_c": 504,
+     "low_day": "2026-12-25",
+     "now_c": 606,
+     "fall_pct": -60.5,
+     "now_vs_base_pct": -52.5,
+     "rebound_from_low_pct": 20.2,
+     "days_to_low": 13
+    },
+    {
+     "item_id": 13511,
+     "name": "Flask of Distilled Wisdom",
+     "base_c": 395092,
+     "low_c": 161626,
+     "low_day": "2026-12-25",
+     "now_c": 186729,
+     "fall_pct": -59.1,
+     "now_vs_base_pct": -52.7,
+     "rebound_from_low_pct": 15.5,
+     "days_to_low": 13
+    },
+    {
+     "item_id": 10592,
+     "name": "Catseye Draught",
+     "base_c": 665,
+     "low_c": 279,
+     "low_day": "2026-12-19",
+     "now_c": 603,
+     "fall_pct": -58.0,
+     "now_vs_base_pct": -9.3,
+     "rebound_from_low_pct": 116.1,
+     "days_to_low": 7
+    },
+    {
+     "item_id": 13512,
+     "name": "Flask of Supreme Power",
+     "base_c": 365680,
+     "low_c": 153884,
+     "low_day": "2026-12-25",
+     "now_c": 180125,
+     "fall_pct": -57.9,
+     "now_vs_base_pct": -50.7,
+     "rebound_from_low_pct": 17.1,
+     "days_to_low": 13
+    },
+    {
+     "item_id": 12190,
+     "name": "Dreamless Sleep Potion",
+     "base_c": 599,
+     "low_c": 253,
+     "low_day": "2026-12-23",
+     "now_c": 322,
+     "fall_pct": -57.8,
+     "now_vs_base_pct": -46.2,
+     "rebound_from_low_pct": 27.3,
+     "days_to_low": 11
+    },
+    {
+     "item_id": 8956,
+     "name": "Oil of Immolation",
+     "base_c": 3113,
+     "low_c": 1443,
+     "low_day": "2026-12-25",
+     "now_c": 1923,
+     "fall_pct": -53.6,
+     "now_vs_base_pct": -38.2,
+     "rebound_from_low_pct": 33.3,
+     "days_to_low": 13
+    },
+    {
+     "item_id": 6052,
+     "name": "Nature Protection Potion",
+     "base_c": 612,
+     "low_c": 300,
+     "low_day": "2026-12-20",
+     "now_c": 300,
+     "fall_pct": -51.0,
+     "now_vs_base_pct": -51.0,
+     "rebound_from_low_pct": 0.0,
+     "days_to_low": 8
+    },
+    {
+     "item_id": 3382,
+     "name": "Minor Troll's Blood Elixir",
+     "base_c": 122,
+     "low_c": 60,
+     "low_day": "2026-12-19",
+     "now_c": 104,
+     "fall_pct": -50.8,
+     "now_vs_base_pct": -14.8,
+     "rebound_from_low_pct": 73.3,
+     "days_to_low": 7
+    },
+    {
+     "item_id": 3827,
+     "name": "Mana Potion",
+     "base_c": 296,
+     "low_c": 160,
+     "low_day": "2026-12-20",
+     "now_c": 189,
+     "fall_pct": -45.9,
+     "now_vs_base_pct": -36.1,
+     "rebound_from_low_pct": 18.1,
+     "days_to_low": 8
+    },
+    {
+     "item_id": 2455,
+     "name": "Minor Mana Potion",
+     "base_c": 21,
+     "low_c": 12,
+     "low_day": "2026-12-21",
+     "now_c": 24,
+     "fall_pct": -42.9,
+     "now_vs_base_pct": 14.3,
+     "rebound_from_low_pct": 100.0,
+     "days_to_low": 9
+    },
+    {
+     "item_id": 18294,
+     "name": "Draught of Greater Water Breathing",
+     "base_c": 2052,
+     "low_c": 1196,
+     "low_day": "2026-12-19",
+     "now_c": 1514,
+     "fall_pct": -41.7,
+     "now_vs_base_pct": -26.2,
+     "rebound_from_low_pct": 26.6,
+     "days_to_low": 7
+    },
+    {
+     "item_id": 13423,
+     "name": "Stonescale Oil",
+     "base_c": 236,
+     "low_c": 141,
+     "low_day": "2026-12-16",
+     "now_c": 194,
+     "fall_pct": -40.3,
+     "now_vs_base_pct": -17.8,
+     "rebound_from_low_pct": 37.6,
+     "days_to_low": 4
+    },
+    {
+     "item_id": 3389,
+     "name": "Elixir of Lesser Defense",
+     "base_c": 511,
+     "low_c": 307,
+     "low_day": "2026-12-26",
+     "now_c": 339,
+     "fall_pct": -39.9,
+     "now_vs_base_pct": -33.7,
+     "rebound_from_low_pct": 10.4,
+     "days_to_low": 14
+    },
+    {
+     "item_id": 279990,
+     "name": "Alchemy Laboratory",
+     "base_c": 21481,
+     "low_c": 13017,
+     "low_day": "2026-12-26",
+     "now_c": 16675,
+     "fall_pct": -39.4,
+     "now_vs_base_pct": -22.4,
+     "rebound_from_low_pct": 28.1,
+     "days_to_low": 14
+    },
+    {
+     "item_id": 5634,
+     "name": "Free Action Potion",
+     "base_c": 898,
+     "low_c": 557,
+     "low_day": "2026-12-18",
+     "now_c": 1196,
+     "fall_pct": -38.0,
+     "now_vs_base_pct": 33.2,
+     "rebound_from_low_pct": 114.7,
+     "days_to_low": 6
+    },
+    {
+     "item_id": 9179,
+     "name": "Elixir of Greater Intellect",
+     "base_c": 3684,
+     "low_c": 2354,
+     "low_day": "2026-12-26",
+     "now_c": 3454,
+     "fall_pct": -36.1,
+     "now_vs_base_pct": -6.2,
+     "rebound_from_low_pct": 46.7,
+     "days_to_low": 14
+    },
+    {
+     "item_id": 5996,
+     "name": "Draught of Water Breathing",
+     "base_c": 813,
+     "low_c": 539,
+     "low_day": "2026-12-15",
+     "now_c": 970,
+     "fall_pct": -33.7,
+     "now_vs_base_pct": 19.3,
+     "rebound_from_low_pct": 80.0,
+     "days_to_low": 3
+    },
+    {
+     "item_id": 6370,
+     "name": "Blackmouth Oil",
+     "base_c": 344,
+     "low_c": 228,
+     "low_day": "2026-12-14",
+     "now_c": 534,
+     "fall_pct": -33.7,
+     "now_vs_base_pct": 55.2,
+     "rebound_from_low_pct": 134.2,
+     "days_to_low": 2
+    },
+    {
+     "item_id": 247755,
+     "name": "Elixir of Minor Force",
+     "base_c": 60,
+     "low_c": 41,
+     "low_day": "2026-12-14",
+     "now_c": 61,
+     "fall_pct": -31.7,
+     "now_vs_base_pct": 1.7,
+     "rebound_from_low_pct": 48.8,
+     "days_to_low": 2
+    },
+    {
+     "item_id": 2454,
+     "name": "Elixir of Minor Strength",
+     "base_c": 85,
+     "low_c": 60,
+     "low_day": "2026-12-27",
+     "now_c": 75,
+     "fall_pct": -29.4,
+     "now_vs_base_pct": -11.8,
+     "rebound_from_low_pct": 25.0,
+     "days_to_low": 15
+    },
+    {
+     "item_id": 3385,
+     "name": "Lesser Mana Potion",
+     "base_c": 44,
+     "low_c": 33,
+     "low_day": "2026-12-25",
+     "now_c": 48,
+     "fall_pct": -25.0,
+     "now_vs_base_pct": 9.1,
+     "rebound_from_low_pct": 45.5,
+     "days_to_low": 13
+    },
+    {
+     "item_id": 2456,
+     "name": "Minor Rejuvenation Potion",
+     "base_c": 17,
+     "low_c": 15,
+     "low_day": "2026-12-16",
+     "now_c": 15,
+     "fall_pct": -11.8,
+     "now_vs_base_pct": -11.8,
+     "rebound_from_low_pct": 0.0,
+     "days_to_low": 4
+    },
+    {
+     "item_id": 3383,
+     "name": "Elixir of Wisdom",
+     "base_c": 104,
+     "low_c": 100,
+     "low_day": "2026-12-19",
+     "now_c": 100,
+     "fall_pct": -3.8,
+     "now_vs_base_pct": -3.8,
+     "rebound_from_low_pct": 0.0,
+     "days_to_low": 7
+    },
+    {
+     "item_id": 5997,
+     "name": "Elixir of Minor Defense",
+     "base_c": 5,
+     "low_c": 5,
+     "low_day": "2026-12-16",
+     "now_c": 5,
+     "fall_pct": 0.0,
+     "now_vs_base_pct": 0.0,
+     "rebound_from_low_pct": 0.0,
+     "days_to_low": 4
+    },
+    {
+     "item_id": 9154,
+     "name": "Draught of Detect Undead",
+     "base_c": 300,
+     "low_c": 300,
+     "low_day": "2026-12-14",
+     "now_c": 300,
+     "fall_pct": 0.0,
+     "now_vs_base_pct": 0.0,
+     "rebound_from_low_pct": 0.0,
+     "days_to_low": 2
+    }
+   ],
+   "buy_after": [
+    {
+     "x": 1,
+     "h": 5,
+     "n": 40,
+     "wins": 6,
+     "mean_net_pct": -23.3,
+     "median_net_pct": -25.1
+    },
+    {
+     "x": 1,
+     "h": 10,
+     "n": 40,
+     "wins": 2,
+     "mean_net_pct": -52.9,
+     "median_net_pct": -57.9
+    },
+    {
+     "x": 3,
+     "h": 5,
+     "n": 40,
+     "wins": 2,
+     "mean_net_pct": -55.6,
+     "median_net_pct": -63.0
+    },
+    {
+     "x": 3,
+     "h": 10,
+     "n": 40,
+     "wins": 2,
+     "mean_net_pct": -53.4,
+     "median_net_pct": -57.6
+    },
+    {
+     "x": 5,
+     "h": 5,
+     "n": 40,
+     "wins": 0,
+     "mean_net_pct": -51.6,
+     "median_net_pct": -56.3
+    },
+    {
+     "x": 5,
+     "h": 10,
+     "n": 40,
+     "wins": 2,
+     "mean_net_pct": -55.1,
+     "median_net_pct": -63.2
+    },
+    {
+     "x": 7,
+     "h": 5,
+     "n": 40,
+     "wins": 2,
+     "mean_net_pct": -48.3,
+     "median_net_pct": -51.9
+    },
+    {
+     "x": 7,
+     "h": 10,
+     "n": 40,
+     "wins": 2,
+     "mean_net_pct": -47.1,
+     "median_net_pct": -46.3
+    }
+   ]
+  }
+ },
+ "verdicts": [
+  {
+   "title": "Craft-to-sell (buy mats, craft, list next day)",
+   "edge": "yes, small: 5 recipes",
+   "text": "5 of 124 known cooldown-free recipes picked on Dec 12-20 also paid on 12-21\u219212-29 (next-day sale, fees, one lost deposit per unit), about 0.96g/day in total when capped by the sold/day estimate."
+  },
+  {
+   "title": "Herbs after the Dec 17 crash",
+   "edge": "no",
+   "text": "18 items: low -65.1% vs before, about 8 days after; now -51.4% vs before (0 back within 5%). Best fixed rule: buy day +7, sell 5 days later: 2/18 won, mean -37.2% net. One event only, so not a trusted rule."
+  },
+  {
+   "title": "Darkmoon cards after the faire",
+   "edge": "paid once if held, unproven",
+   "text": "32 items: low -45.2% vs before, about 4 days after; now 32.2% vs before (21 back within 5%). Best fixed rule: buy day +3, sell 10 days later: 13/32 won, mean -5.9% net. Held to 12-29: buy day +3, 19/32 won, median 19.1%, mean 28.4% net. One event only, so not a trusted rule."
+  },
+  {
+   "title": "Raid consumables after the Dec 9-11 peak",
+   "edge": "no",
+   "text": "40 items: low -55.7% vs before, about 10 days after; now -42.2% vs before (9 back within 5%). Best fixed rule: buy day +1, sell 5 days later: 6/40 won, mean -23.3% net. One event only, so not a trusted rule."
+  }
+ ]
+}
