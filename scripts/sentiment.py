@@ -730,7 +730,7 @@ def set_freshness(out: dict, now: datetime, error: str | None) -> None:
     out["status"] = status
     out["stale"] = status != "ok"
     out["age_h"] = round(age_h, 1) if age_h is not None else None
-    out["last_error"] = sanitize(error, 240) if error else None
+    out["last_error"] = sanitize(error, 900) if error else None
 
 
 def run_step(force: bool = False, post=http_post, now: datetime | None = None, out_path: Path = OUT_PATH,
@@ -752,7 +752,7 @@ def run_step(force: bool = False, post=http_post, now: datetime | None = None, o
         resp, model, errs = call_grounded(build_prompt(latest, now.astimezone(CT)), key, post=post)
         attempt = iso(now)
         if resp is None:
-            error = "Gemini call failed: " + " | ".join(errs[-3:])
+            error = "Gemini call failed: " + " | ".join(errs)
         else:
             grounded = grounding_sources(resp)
             parsed = extract_json(response_text(resp))
