@@ -66,6 +66,70 @@ PAYLOAD = {
 }
 
 
+def no_feeds(url, timeout):
+    raise OSError("feed unavailable in tests")
+
+
+FEED_URLS = {
+    "wm": "https://warcraftmaps.com/news/auction-house-30-december-potions-cheaper",
+    "blue": "https://warcraftmaps.com/news/blue-darkmoon-decks-turn-in",
+    "fdb": "https://foreverdb.net/article/whats-selling-wow-forever-auction-house-2026-12-29",
+}
+
+
+def rss(items):
+    body = "".join(
+        f"<item><title>{t}</title><link>{u}</link><guid>{u}</guid><pubDate>{d}</pubDate>"
+        f"<description>&lt;p&gt;{desc}&lt;/p&gt;</description></item>" for t, u, d, desc in items)
+    return ('<?xml version="1.0"?><rss version="2.0"><channel><title>Feed</title>' + body + "</channel></rss>").encode()
+
+
+FEEDS_XML = {
+    "https://warcraftmaps.com/news/feed": rss([
+        ("Auction house, 30 December: potions cheaper", FEED_URLS["wm"], "Wed, 30 Dec 2026 12:06:00 +0000", "Potions cheaper &amp; Black Lotus falls."),
+        ("Old story", "https://warcraftmaps.com/news/old-story", "Mon, 01 Dec 2026 12:00:00 +0000", "Too old."),
+    ]),
+    "https://warcraftmaps.com/news/blue-posts/feed": rss([
+        ("Darkmoon decks can be turned in", FEED_URLS["blue"], "Sat, 26 Dec 2026 19:39:00 +0000", "Blue post."),
+    ]),
+    "https://foreverdb.net/feed/news.xml": rss([
+        ("What's selling on the auction house: December 29", FEED_URLS["fdb"], "Tue, 29 Dec 2026 23:04:23 +0000", "Best sellers."),
+    ]),
+}
+
+
+def feeds_fetch(fail=()):
+    def fetch(url, timeout):
+        if url in fail:
+            raise TimeoutError("feed timed out")
+        return FEEDS_XML[url]
+    return fetch
+
+
+FEED_PAYLOAD = {
+    "summary": "News points to cheaper potions and the January Darkmoon Faire.",
+    "claims": [
+        {"item": "Black Lotus", "direction": "down", "strength": "medium", "reason": "Black Lotus falls",
+         "source_urls": [FEED_URLS["wm"]]},
+        {"item": "Beasts Deck", "direction": "up", "strength": "medium", "reason": "decks turned in",
+         "source_urls": [FEED_URLS["blue"] + "/"]},
+        {"item": "Invented Item", "direction": "up", "strength": "high", "reason": "made up",
+         "source_urls": ["https://warcraftmaps.com/news/not-in-the-feed"]},
+        {"item": "Other Site", "direction": "up", "strength": "low", "reason": "x", "source_urls": ["https://reddit.com/r/x"]},
+        {"item": "No Source", "direction": "up", "strength": "low", "reason": "x", "source_urls": []},
+    ],
+    "catalysts": [
+        {"title": "Darkmoon Faire turn-ins", "date": "2027-01-04", "date_confidence": "confirmed", "summary": "s",
+         "source_urls": [FEED_URLS["blue"]], "items": [{"name": "Beasts Deck", "expected": "up", "why": "x"}]},
+        {"title": "Invented event", "date": None, "source_urls": ["https://foreverdb.net/article/made-up"], "items": []},
+    ],
+}
+
+
+def plain_response(payload):
+    return {"candidates": [{"content": {"parts": [{"text": json.dumps(payload)}]}}]}
+
+
 class Base(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="sentiment-test-"))
@@ -78,9 +142,10 @@ class Base(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.tmp, ignore_errors=True)
 
-    def run_step(self, post, now=NOW, key=FAKE_KEY, force=False):
+    def run_step(self, post, now=NOW, key=FAKE_KEY, force=False, fetch=None):
+        # default: every feed fails, so the grounded fallback path is exercised without network access
         return S.run_step(force=force, post=post, now=now, out_path=self.out, catalysts_path=self.cat,
-                          latest_path=self.latest, trends_path=self.trends, key=key)
+                          latest_path=self.latest, trends_path=self.trends, key=key, fetch=fetch or no_feeds)
 
     def ok_post(self, url, body, key, timeout):
         self.calls.append((url, body, key))
@@ -206,7 +271,7 @@ class TestPipeline(Base):
             self.calls.append(url)
             raise urllib.error.HTTPError(url + "?key=" + key, 400, "bad " + key, {}, io.BytesIO(b"{}"))
         out = self.run_step(post)
-        self.assertGreater(len(self.calls), 1)
+        self.assertEqual(len(self.calls), 1)  # grounding is tried at most once per attempt
         text = self.out.read_text()
         self.assertNotIn(FAKE_KEY, text)
         self.assertNotIn(FAKE_KEY, out.get("last_error") or "")
@@ -295,13 +360,158 @@ console.log(JSON.stringify(out));
         self.assertIn("Not backtested", o["ok"])
         self.assertIn("Flask of Supreme Power", o["ok"])
         self.assertIn("Jan 14, 2027", o["ok"])
-        self.assertIn("Community search updated", o["ok"])
+        self.assertIn("Community read updated", o["ok"])
         self.assertIn("Stale", o["stale"])
         self.assertIn("No sourced buy-ahead ideas", o["empty"])
         self.assertNotIn("<img", o["xss"])
         self.assertNotIn("javascript:", o["xss"])
         self.assertIn("https://example.com/a", o["xss"])
 
+    def test_route_label_and_cited_feed_items_render(self):
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node missing")
+        script = r'''
+const S = require(process.argv[1]);
+const d = JSON.parse(process.argv[2]);
+console.log(JSON.stringify({ok: S.render(d)}));
+'''
+        d = {"status": "ok", "gemini_ok_at_ct": "2026-12-30 13:00 CST", "route": "news_feeds",
+             "route_label": "Forever news feeds (WarcraftMaps, ForeverDB) read by Gemini without Google Search",
+             "feed_items": [{"feed": "WarcraftMaps news", "title": "Cited story", "url": FEED_URLS["wm"], "date": "2026-12-30", "cited": True},
+                            {"feed": "ForeverDB news", "title": "Uncited story", "url": FEED_URLS["fdb"], "date": "2026-12-29", "cited": False},
+                            {"feed": "x", "title": "<i>bad</i>", "url": "javascript:alert(1)", "cited": True}],
+             "buy_ahead": [{"name": "Beasts Deck", "confidence": "medium", "note": "Bankroll: most of ~250g", "sources": []}],
+             "avoid": [{"name": "Vibrant Plume", "why": "fell"}], "catalysts": []}
+        r = subprocess.run([node, "-e", script, str(ROOT / "sentiment.js"), json.dumps(d)], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        h = json.loads(r.stdout)["ok"]
+        self.assertIn("source: Forever news feeds", h)
+        self.assertIn("Cited story", h)
+        self.assertNotIn("Uncited story", h)
+        self.assertNotIn("javascript:", h)
+        self.assertIn("Bankroll: most of ~250g", h)
+
+
+class TestFeedsRoute(Base):
+    def plain_post(self, url, body, key, timeout):
+        self.calls.append((url, body, key))
+        return plain_response(FEED_PAYLOAD)
+
+    def test_rss_parsing_rss_and_atom(self):
+        items = S.parse_feed(FEEDS_XML["https://warcraftmaps.com/news/feed"], "WM")
+        self.assertEqual(len(items), 2)
+        self.assertEqual(items[0]["url"], FEED_URLS["wm"])
+        self.assertEqual(items[0]["summary"], "Potions cheaper & Black Lotus falls.")
+        self.assertEqual(items[0]["published"].year, 2026)
+        atom = ('<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Atom story</title>'
+                '<link rel="alternate" href="https://example.com/atom-1"/><updated>2026-12-29T10:00:00Z</updated>'
+                '<summary>Hello</summary></entry></feed>')
+        a = S.parse_feed(atom, "Atom")
+        self.assertEqual([(x["title"], x["url"]) for x in a], [("Atom story", "https://example.com/atom-1")])
+        self.assertEqual(S.parse_feed(b"<rss><broken", "x"), [])
+        self.assertEqual(S.parse_feed(b"", "x"), [])
+
+    def test_collect_recent_skips_old_and_failed_feeds(self):
+        items, status = S.collect_feed_items(NOW, fetch=feeds_fetch(fail={"https://foreverdb.net/feed/news.xml"}))
+        urls = [i["url"] for i in items]
+        self.assertIn(FEED_URLS["wm"], urls)
+        self.assertIn(FEED_URLS["blue"], urls)
+        self.assertNotIn("https://warcraftmaps.com/news/old-story", urls)  # older than ~10 days
+        self.assertNotIn(FEED_URLS["fdb"], urls)
+        bad = next(s for s in status if s["feed"] == "ForeverDB news")
+        self.assertFalse(bad["ok"])
+        self.assertIn("TimeoutError", bad["error"])
+
+    def test_citation_filter_exact_feed_urls_only(self):
+        items, _ = S.collect_feed_items(NOW, fetch=feeds_fetch())
+        mkt = S.market_index({}, {})
+        claims, dropped = S.clean_claims(FEED_PAYLOAD, items, mkt, matcher=S.match_feed_sources, origin="feeds")
+        self.assertEqual([c["item"] for c in claims], ["Black Lotus", "Beasts Deck"])
+        self.assertEqual(dropped, 3)  # invented URL on the same site, other site, no source
+        self.assertEqual(claims[1]["sources"][0]["url"], FEED_URLS["blue"])  # trailing slash normalized
+        cats = S.clean_gemini_catalysts(FEED_PAYLOAD, items, mkt, matcher=S.match_feed_sources, origin="feeds")
+        self.assertEqual([c["title"] for c in cats], ["Darkmoon Faire turn-ins"])
+
+    def test_feeds_route_first_without_grounding(self):
+        out = self.run_step(self.plain_post, fetch=feeds_fetch())
+        self.assertEqual(out["status"], "ok")
+        self.assertEqual(out["route"], "news_feeds")
+        self.assertEqual(len(self.calls), 1)
+        url, body, key = self.calls[0]
+        self.assertIn("gemini-4-helium", url)
+        self.assertNotIn("tools", body)  # plain call, no Google Search
+        self.assertIn(FEED_URLS["wm"], body["contents"][0]["parts"][0]["text"])
+        self.assertEqual([c["item"] for c in out["claims"]], ["Black Lotus", "Beasts Deck"])
+        allowed = {i["url"] for i in out["feed_items"]}
+        for c in out["claims"]:
+            self.assertTrue(all(x["url"] in allowed for x in c["sources"]))
+        self.assertTrue(any(i["cited"] for i in out["feed_items"]))
+        self.assertEqual(out["dropped_unsourced"], 3)
+
+    def test_feeds_failure_falls_back_to_one_grounded_call(self):
+        def post(url, body, key, timeout):
+            self.calls.append((url, body, key))
+            if "tools" in body:
+                return gem_response(PAYLOAD)
+            raise urllib.error.HTTPError(url, 429, "quota", {}, io.BytesIO(b"{}"))
+        out = self.run_step(post, fetch=feeds_fetch())
+        self.assertEqual(out["status"], "ok")
+        self.assertEqual(out["route"], "grounded_search")
+        grounded = [c for c in self.calls if "tools" in c[1]]
+        self.assertEqual(len(grounded), 1)
+
+    def test_no_feeds_and_grounding_429_once(self):
+        def post(url, body, key, timeout):
+            self.calls.append((url, body, key))
+            raise urllib.error.HTTPError(url, 429, "quota", {}, io.BytesIO(b"{}"))
+        out = self.run_step(post)  # feeds fail
+        self.assertEqual(out["status"], "unavailable")
+        grounded = [c for c in self.calls if "tools" in c[1]]
+        plain = [c for c in self.calls if "tools" not in c[1]]
+        self.assertEqual(len(grounded), 1)
+        self.assertEqual(plain, [])
+        self.assertIn("no recent news feed items", out["last_error"])
+
+    def test_plain_models_fail_over_in_brief_order(self):
+        def post(url, body, key, timeout):
+            self.calls.append(url)
+            if "gemini-4-helium:" in url:
+                raise urllib.error.HTTPError(url, 503, "busy", {}, io.BytesIO(b"{}"))
+            return plain_response(FEED_PAYLOAD)
+        out = self.run_step(post, fetch=feeds_fetch())
+        self.assertEqual(out["model"], "gemini-helium")
+        self.assertEqual(S.PLAIN_MODELS[:2], ("gemini-4-helium", "gemini-helium"))
+
+    def test_feeds_result_cached_for_a_day_and_route_kept_on_merge(self):
+        self.run_step(self.plain_post, fetch=feeds_fetch())
+        self.run_step(self.plain_post, now=NOW + timedelta(hours=9), fetch=feeds_fetch())
+        self.assertEqual(len(self.calls), 1)
+        out = S.refresh_merge(out_path=self.out, catalysts_path=self.cat, latest_path=self.latest, trends_path=self.trends,
+                              now=NOW + timedelta(hours=1))
+        self.assertEqual(out["route"], "news_feeds")
+        self.assertTrue(out["feed_items"])
+
+    def test_feeds_failure_keeps_last_good(self):
+        good = self.run_step(self.plain_post, fetch=feeds_fetch())
+        out = self.run_step(self.fail_post, now=NOW + timedelta(hours=24), fetch=feeds_fetch())
+        self.assertEqual(out["status"], "stale")
+        self.assertEqual(out["claims"], good["claims"])
+        self.assertEqual(out["route"], "news_feeds")
+
+
+class TestCuratedCleanup(unittest.TestCase):
+    def test_curated_buy_ahead_is_honest(self):
+        cat = json.loads((ROOT / "data" / "catalysts.json").read_text(encoding="utf-8"))
+        items = {it["name"]: it for c in cat["catalysts"] for it in c.get("items", []) if not str(c["id"]).startswith("past-")}
+        self.assertNotIn("Major Mana Potion", items)
+        self.assertEqual(items["Vibrant Plume"]["expected"], "down")
+        self.assertEqual(items["Flask of Supreme Power"].get("confidence"), "low")
+        self.assertIn("bankroll", items["Beasts Deck"].get("note", "").lower())
+        self.assertIn("few are listed", items["Beasts Deck"].get("note", ""))
+
+
+class TestPageMore(unittest.TestCase):
     def test_ask_ai_includes_sentiment(self):
         js = (ROOT / "ask_ai.js").read_text(encoding="utf-8")
         self.assertIn("ctx.community_sentiment = cs", js)

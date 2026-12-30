@@ -1,5 +1,6 @@
 /* Forever AH dashboard: "Community" tab, the "Community & what's coming" section.
-   Reads data/sentiment.json (scripts/sentiment.py: Gemini + Google Search grounding, once a day, merged with curated
+   Reads data/sentiment.json (scripts/sentiment.py: once a day, recent Forever news feed items read by Gemini, with Google
+   Search grounding only as a fallback; merged with curated
    catalysts from data/catalysts.json). Community and news signals only: NOT backtested, and never part of Tonight's
    plan or the proven-setup gate. Display / buying advice only: nothing here buys, posts or bids. */
 (function (root) {
@@ -96,7 +97,7 @@
       var hc = c.history_check;
       return '<li class="' + (c.past ? "past" : "") + '"><div class="cs-when">' + fmtDate(c.date) +
         '<span class="cs-conf ' + esc(conf) + '">' + esc(conf) + "</span>" + (c.past ? ' <span class="muted small">past</span>' : "") + "</div>" +
-        "<div><b>" + esc(c.title) + "</b>" + (c.origin === "curated" ? ' <span class="muted small">· curated</span>' : ' <span class="muted small">· community search</span>') +
+        "<div><b>" + esc(c.title) + "</b>" + (c.origin === "curated" ? ' <span class="muted small">· curated</span>' : ' <span class="muted small">· community news</span>') +
         (c.summary ? '<div class="small">' + esc(c.summary) + "</div>" : "") +
         (items ? '<div class="small">Items: ' + items + "</div>" : "") +
         (hc ? '<div class="cs-hist">History check: ' + esc(hc.analog || "") + (hc.result ? " — " + esc(hc.result) : "") +
@@ -119,6 +120,7 @@
       '<div class="small muted">' + (b.catalyst ? "Catalyst: " + esc(b.catalyst) : "Community sentiment") +
       (b.catalyst_date ? " · " + fmtDate(b.catalyst_date) + " (" + esc(b.date_confidence || "unknown") + ")" : "") +
       (b.conflict ? " · ⚠ some sources expect a drop" : "") + "</div>" +
+      (b.note ? '<div class="cs-hist">Note: ' + esc(b.note) + "</div>" : "") +
       '<div class="cs-kv">' + kv("Now (lowest)", gold(b.now_c)) +
       kv("Typical", gold(b.typical_c)) +
       kv("Vs typical", pct(vs, true), typeof vs === "number" ? (vs < 0 ? "up" : vs > 10 ? "down" : "") : "") +
@@ -133,12 +135,13 @@
   function render(d) {
     if (!d || typeof d !== "object") return '<p class="muted">Community sentiment is not available yet.</p>';
     var status = d.status || "unavailable";
-    var fresh = d.gemini_ok_at_ct ? "Community search updated " + esc(d.gemini_ok_at_ct) : "Community search has not produced a result yet";
+    var fresh = d.gemini_ok_at_ct ? "Community read updated " + esc(d.gemini_ok_at_ct) : "The daily community read has not produced a result yet";
+    if (d.gemini_ok_at_ct && d.route_label) fresh += " · source: " + esc(d.route_label);
     if (d.generated_at_ct) fresh += " · prices from the scan built " + esc(d.generated_at_ct);
     var banner = "";
-    if (status === "stale") banner = '<div class="cs-banner">⚠ Stale: showing the last good community search' +
+    if (status === "stale") banner = '<div class="cs-banner">⚠ Stale: showing the last good community read' +
       (typeof d.age_h === "number" ? " from " + Math.round(d.age_h) + "h ago" : "") + ". A newer search failed or is overdue.</div>";
-    if (status === "unavailable") banner = '<div class="cs-banner">The daily community search has no result yet' +
+    if (status === "unavailable") banner = '<div class="cs-banner">The daily community read has no result yet' +
       (d.curated && d.curated.present ? "; curated upcoming events are shown below." : ".") + "</div>";
     var buy = d.buy_ahead || [];
     var avoid = d.avoid || [];
@@ -150,6 +153,15 @@
       '<p class="small muted">What the WoW: Forever community expects to rise, and upcoming raids, phase unlocks, patches and holidays that could raise demand. ' +
       "Kept separate from Tonight's plan: these ideas are not backtested. Check prices in game; every purchase is your own click.</p>" +
       (d.summary ? '<p class="small"><b>Community mood:</b> ' + esc(d.summary) + "</p>" : "") +
+      (function () {
+        var fi = (d.feed_items || []).filter(function (f) { return f && f.cited && safeUrl(f.url); });
+        if (!fi.length) return "";
+        return '<details class="cs-past" open><summary class="small">News items behind the community read (' + fi.length + ')</summary><ul class="small">' +
+          fi.map(function (f) {
+            return '<li><a href="' + esc(f.url) + '" target="_blank" rel="noopener noreferrer nofollow">' + esc(f.title || hostOf(f.url)) + "</a>" +
+              ' <span class="muted">' + esc(f.feed || "") + (f.date ? " · " + fmtDate(f.date) : "") + "</span></li>";
+          }).join("") + "</ul></details>";
+      })() +
       '<h3 class="card-h">Upcoming catalysts</h3>' + timeline((d.catalysts || []).filter(function (c) { return !c.past; })) +
       (function () {
         var past = (d.catalysts || []).filter(function (c) { return c.past; });
@@ -165,6 +177,7 @@
           return "<li><b>" + esc(a.name) + "</b>" + (a.why ? " — " + esc(a.why) : "") +
             (typeof a.now_c === "number" ? ' <span class="muted">now ' + gold(a.now_c) + "</span>" : "") +
             (a.catalyst ? ' <span class="muted">(' + esc(a.catalyst) + (a.catalyst_date ? ", " + fmtDate(a.catalyst_date) : "") + ")</span>" : "") +
+            (a.note ? '<div class="cs-hist">Note: ' + esc(a.note) + "</div>" : "") +
             (hc && hc.result ? '<div class="cs-hist">History check: ' + esc(hc.result) + "</div>" : "") + "</li>";
         }).join("") + "</ul>" : "") +
       "</section>";

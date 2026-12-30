@@ -2,7 +2,10 @@
 """Community & future sentiment: what the WoW: Forever community expects to rise, and upcoming catalysts.
 
 Runs inside the Gemini step of the scan (scripts/analyze_with_gemini.py calls run_step(); the workflow is not
-edited). At most once a day (a good result younger than MIN_AGE_H hours is reused; a failed attempt is retried
+edited). Main route ("news_feeds"): recent items from Forever news RSS feeds (WarcraftMaps news and blue posts,
+ForeverDB news) are sent with the tracked items' prices to a plain Gemini call (no Google Search), and only claims
+citing one of those feed items' URLs are kept. If that fails, Gemini with Google Search grounding is tried once
+(route "grounded_search"). At most once a day (a good result younger than MIN_AGE_H hours is reused; a failed attempt is retried
 after RETRY_H hours), it asks Gemini with Google Search grounding what the community is saying and what is
 coming (raids, phase unlocks, patches, holidays), focused on the items the dashboard tracks. Only claims whose
 source URLs come from the grounding metadata are kept. Curated catalysts from data/catalysts.json (written by
@@ -18,6 +21,7 @@ Pure Python standard library.
 from __future__ import annotations
 
 import gzip
+import html
 import json
 import os
 import re
@@ -27,6 +31,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -53,6 +58,27 @@ CALL_TIMEOUT_S = 60.0  # one grounded call
 MAX_CLAIMS = 25
 MAX_BUY = 15
 STALE_AFTER_H = 48.0
+# No-grounding route: the key has no Google Search grounding quota (every grounded call returns HTTP 429), so the
+# daily community read uses recent items from Forever news RSS feeds and a plain (ungrounded) Gemini call.
+FEEDS = (
+    ("WarcraftMaps news", "https://warcraftmaps.com/news/feed"),
+    ("WarcraftMaps blue posts", "https://warcraftmaps.com/news/blue-posts/feed"),
+    ("ForeverDB news", "https://foreverdb.net/feed/news.xml"),
+)
+FEED_UA = "wow-forever-ah-dashboard/1.0 (+https://github.com/DylanJamesAlbers/wow-forever-ah-dashboard)"
+FEED_TIMEOUT_S = 12.0
+FEED_MAX_BYTES = 3_000_000
+FEED_DAYS = 10  # keep feed items from the last ~10 days
+FEED_MAX_ITEMS = 100  # newest items sent to Gemini (all feeds together)
+FEED_SUMMARY_CHARS = 320
+PLAIN_MODELS = ("gemini-4-helium", "gemini-helium", "gemini-4-neon", "gemini-4-carbon", "gemini-4-hydrogen",
+                "gemini-pro-latest", "gemini-3.1-pro-preview", "gemini-3.8-flash", "gemini-3.7-flash")  # brief's PRIORITY_MODELS order
+PLAIN_BUDGET_S = 240.0
+PLAIN_CALL_TIMEOUT_S = 90.0
+GROUNDING_MODELS = ("gemini-4-helium",)  # grounding is tried at most once per attempt (no multi-model loop of 429s)
+GROUNDING_FIRST = False  # feeds first: grounding has no quota on this key
+ROUTE_FEEDS = "news_feeds"
+ROUTE_GROUNDED = "grounded_search"
 FENCE = chr(96) * 3
 
 
@@ -367,6 +393,239 @@ def match_sources(cited, grounded: list[dict]) -> list[dict]:
     return out
 
 
+def norm_url(u) -> str:
+    """Comparable form of a URL: lower-case host without www., path without trailing slash, no fragment."""
+    if not isinstance(u, str):
+        return ""
+    u = html.unescape(u.strip())
+    try:
+        p = urllib.parse.urlparse(u)
+    except ValueError:
+        return ""
+    if p.scheme.lower() not in ("http", "https") or not p.hostname:
+        return ""
+    host = p.hostname.lower()
+    host = host[4:] if host.startswith("www.") else host
+    path = urllib.parse.unquote(p.path or "").rstrip("/")
+    q = ("?" + p.query) if p.query else ""
+    return host + path + q
+
+
+def match_feed_sources(cited, feed_items: list[dict]) -> list[dict]:
+    """Cited URLs that are exactly one of the given feed items (after URL normalization). No host-level matching:
+    an invented URL on the same site is dropped. Returns [{url, title}] using the feed item's own URL and title."""
+    if not isinstance(cited, list) or not feed_items:
+        return []
+    by_url: dict[str, dict] = {}
+    for f in feed_items:
+        for k in (f.get("url"), f.get("guid")):
+            n = norm_url(k)
+            if n:
+                by_url.setdefault(n, f)
+    out, seen = [], set()
+    for c in cited:
+        if isinstance(c, dict):
+            c = c.get("url")
+        f = by_url.get(norm_url(c)) if isinstance(c, str) else None
+        if f and f["url"] not in seen:
+            seen.add(f["url"])
+            out.append({"url": f["url"], "title": f.get("title") or ""})
+    return out
+
+
+# --------------------------------------------------------------------------- news feeds (no-grounding route)
+
+
+def http_get(url: str, timeout: float = FEED_TIMEOUT_S) -> bytes:
+    req = urllib.request.Request(url, headers={"User-Agent": FEED_UA, "Accept": "application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.5"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return resp.read(FEED_MAX_BYTES)
+
+
+def _strip_html(s: str) -> str:
+    s = html.unescape(s or "")
+    s = re.sub(r"(?is)<(script|style)[^>]*>.*?</\1>", " ", s)
+    s = re.sub(r"<[^>]+>", " ", s)
+    return re.sub(r"\s+", " ", html.unescape(s)).strip()
+
+
+def _feed_date(s) -> datetime | None:
+    if not isinstance(s, str) or not s.strip():
+        return None
+    s = s.strip()
+    try:
+        from email.utils import parsedate_to_datetime
+        dt = parsedate_to_datetime(s)
+        if dt is not None:
+            return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+    except (TypeError, ValueError, IndexError):
+        pass
+    return parse_iso(s)
+
+
+def parse_feed(raw, feed_name: str = "") -> list[dict]:
+    """Items from an RSS 2.0 or Atom feed: [{feed, title, url, guid, published (datetime|None), summary}].
+    Broken XML returns []."""
+    if isinstance(raw, bytes):
+        raw = raw.decode("utf-8", "replace")
+    if not isinstance(raw, str) or not raw.strip():
+        return []
+    try:
+        root = ET.fromstring(raw.strip())
+    except ET.ParseError:
+        return []
+    atom = "{http://www.w3.org/2005/Atom}"
+
+    def text(el, *tags):
+        for t in tags:
+            c = el.find(t)
+            if c is not None:
+                if c.text and c.text.strip():
+                    return c.text.strip()
+                inner = "".join(ET.tostring(x, encoding="unicode") for x in c)
+                if inner.strip():
+                    return inner.strip()
+        return ""
+
+    out = []
+    nodes = root.findall(".//item") or root.findall(f".//{atom}entry") or root.findall(".//entry")
+    for it in nodes:
+        title = _strip_html(text(it, "title", f"{atom}title"))
+        link = text(it, "link")
+        if not link:
+            for ln in list(it.findall(f"{atom}link")) + list(it.findall("link")):
+                href = ln.get("href")
+                if href and ln.get("rel", "alternate") == "alternate":
+                    link = href.strip()
+                    break
+        guid = text(it, "guid", f"{atom}id")
+        if not link and guid.startswith("http"):
+            link = guid
+        link = html.unescape(link.strip())
+        if not title or not link.startswith("http"):
+            continue
+        pub = _feed_date(text(it, "pubDate", "{http://purl.org/dc/elements/1.1/}date", f"{atom}published", f"{atom}updated",
+                              "published", "updated"))
+        summary = _strip_html(text(it, "description", f"{atom}summary", f"{atom}content",
+                                   "{http://purl.org/rss/1.0/modules/content/}encoded"))
+        out.append({"feed": feed_name, "title": title[:200], "url": link, "guid": guid if guid.startswith("http") else "",
+                    "published": pub, "summary": summary[:FEED_SUMMARY_CHARS]})
+    return out
+
+
+def collect_feed_items(now: datetime, fetch=http_get, days: float = FEED_DAYS, limit: int = FEED_MAX_ITEMS) -> tuple[list[dict], list[dict]]:
+    """(recent items newest first, per-feed status). A feed that fails or does not parse is skipped."""
+    items, status, seen = [], [], set()
+    cutoff = now - timedelta(days=days)
+    for name, url in FEEDS:
+        try:
+            parsed = parse_feed(fetch(url, FEED_TIMEOUT_S), name)
+        except Exception as e:  # noqa: BLE001
+            status.append({"feed": name, "url": url, "ok": False, "error": sanitize(f"{type(e).__name__}: {e}", 160), "items": 0})
+            continue
+        kept = 0
+        for it in parsed:
+            pub = it["published"]
+            if pub is None or pub < cutoff or pub > now + timedelta(days=1):
+                continue
+            n = norm_url(it["url"])
+            if not n or n in seen:
+                continue
+            seen.add(n)
+            items.append(it)
+            kept += 1
+        status.append({"feed": name, "url": url, "ok": bool(parsed), "items": kept,
+                       **({} if parsed else {"error": "no items parsed"})})
+    items.sort(key=lambda x: x["published"], reverse=True)
+    return items[:limit], status
+
+
+def price_lines(latest: dict | None, mkt: dict, limit: int = 220) -> list[str]:
+    latest = latest if isinstance(latest, dict) else {}
+    ids: list[int] = []
+    for row in list(latest.get("tracked_items") or []) + list(latest.get("expanded_market") or []):
+        if isinstance(row, dict) and isinstance(row.get("item_id"), int) and row["item_id"] not in ids:
+            ids.append(row["item_id"])
+    lines = []
+    for iid in ids[:limit]:
+        r = mkt["by_id"].get(iid) or {}
+        name = r.get("name")
+        if not name:
+            continue
+        pc = price_context(iid, mkt)
+        parts = [name]
+        if _num(pc.get("now_c")):
+            parts.append(f"now {pc['now_c'] / 10000:.2f}g")
+        if _num(pc.get("typical_c")):
+            parts.append(f"typical {pc['typical_c'] / 10000:.2f}g")
+        if _num(pc.get("vs_typical_pct")) is not None:
+            parts.append(f"{pc['vs_typical_pct']:+.0f}% vs typical")
+        if _num(pc.get("c7_pct")) is not None:
+            parts.append(f"7d {pc['c7_pct']:+.0f}%")
+        lines.append(" | ".join(parts))
+    return lines
+
+
+def build_feed_prompt(items: list[dict], latest: dict | None, mkt: dict, today: datetime) -> str:
+    feed_lines = []
+    for i, it in enumerate(items, 1):
+        d = it["published"].astimezone(CT).strftime("%Y-%m-%d") if it.get("published") else "undated"
+        feed_lines.append(f"[{i}] {d} | {it['feed']} | {it['title']}\n    URL: {it['url']}\n    {it['summary']}")
+    return (
+        "You analyze the auction house economy of World of Warcraft: Forever (Blizzard's WoW Forever servers, launched "
+        "early November 2026). Today is " + today.strftime("%Y-%m-%d") + ". Below are recent news items from WoW: Forever "
+        "news feeds (fan news sites that cover blue posts, hotfixes, datamining, community discussions and daily auction "
+        "house reports). Use ONLY these news items as evidence: you have no web search.\n\n"
+        "Find (a) what the community is saying or doing that could move item demand or supply, and (b) what is COMING "
+        "(raid or dungeon releases, phase unlocks, patches, hotfixes, profession or economy changes, holidays / world "
+        "events) and which tracked items that could push up or down. Compare with the price context: an item already "
+        "well above its typical price has less room to rise.\n\n"
+        "Rules:\n"
+        "- Every claim and every catalyst MUST cite in source_urls the exact URL of one or more of the news items below, "
+        "copied exactly. Claims citing any other URL are discarded.\n"
+        "- Only say what the cited news item supports. Do not invent dates, events or items. If a date is not stated, use null.\n"
+        "- Prefer items the dashboard tracks. If the news supports few claims, return fewer claims.\n"
+        "- direction/expected is about the likely price from now on, not a past move.\n\n"
+        "NEWS ITEMS:\n" + "\n".join(feed_lines) + "\n\n"
+        "TRACKED ITEMS (current lowest price vs typical price):\n" + "\n".join(price_lines(latest, mkt)) + "\n\n"
+        "Answer with ONLY a JSON object (no markdown fence) of this shape:\n"
+        '{"summary": "2-3 sentences on overall community mood and what is coming", '
+        '"claims": [{"item": "exact item name", "direction": "up" or "down", "strength": "low" or "medium" or "high", '
+        '"reason": "why, one sentence", "catalyst": "event or community driver, or null", '
+        '"catalyst_date": "YYYY-MM-DD or null", "date_confidence": "confirmed" or "rumored" or "unknown", '
+        '"source_urls": ["URL of a news item above"]}], '
+        '"catalysts": [{"title": "...", "date": "YYYY-MM-DD or null", "date_confidence": "confirmed|rumored|unknown", '
+        '"summary": "...", "source_urls": ["URL of a news item above"], "items": [{"name": "...", "expected": "up|down", "why": "..."}]}]}'
+    )
+
+
+def call_plain(prompt: str, key: str, budget_s: float = PLAIN_BUDGET_S, models=PLAIN_MODELS, post=http_post):
+    """Plain (no tools / no grounding) Gemini call, models in the brief's order. Returns (response, model, errors)."""
+    t0 = time.monotonic()
+    errs: list[str] = []
+    for m in models:
+        left = budget_s - (time.monotonic() - t0)
+        if left < 20:
+            errs.append("budget exhausted")
+            break
+        url = f"{GEMINI_API_BASE}/models/{urllib.parse.quote(m, safe='.-_')}:generateContent"
+        body = {"contents": [{"role": "user", "parts": [{"text": prompt}]}],
+                "generationConfig": {"responseMimeType": "application/json"}}
+        try:
+            return post(url, body, key, min(PLAIN_CALL_TIMEOUT_S, left)), m, errs
+        except urllib.error.HTTPError as e:
+            try:
+                detail = e.read().decode("utf-8", "replace")[:200]
+            except Exception:  # noqa: BLE001
+                detail = ""
+            errs.append(f"{m}: HTTP {e.code} {detail}")
+            if e.code in (401, 403):
+                break
+        except Exception as e:  # noqa: BLE001
+            errs.append(f"{m}: {type(e).__name__}: {e}")
+    return None, "", errs
+
+
 def _dir(v):
     s = str(v or "").strip().lower()
     if s in ("up", "rise", "rising", "increase", "bullish", "higher"):
@@ -408,8 +667,10 @@ def _strength(v) -> str:
     return "low"
 
 
-def clean_claims(parsed, grounded: list[dict], mkt: dict) -> tuple[list[dict], int]:
-    """Validated sentiment claims; returns (claims, dropped_without_sources)."""
+def clean_claims(parsed, grounded: list[dict], mkt: dict, matcher=None, origin: str = "gemini") -> tuple[list[dict], int]:
+    """Validated sentiment claims; returns (claims, dropped_without_sources). matcher defaults to the grounding
+    matcher; the feeds route passes match_feed_sources (exact feed-item URLs only)."""
+    matcher = matcher or match_sources
     claims, dropped = [], 0
     raw = parsed.get("claims") if isinstance(parsed, dict) else None
     for c in raw if isinstance(raw, list) else []:
@@ -419,7 +680,7 @@ def clean_claims(parsed, grounded: list[dict], mkt: dict) -> tuple[list[dict], i
         direction = _dir(c.get("direction"))
         if not item or not direction:
             continue
-        srcs = match_sources(c.get("source_urls") or c.get("sources"), grounded)
+        srcs = matcher(c.get("source_urls") or c.get("sources"), grounded)
         if not srcs:
             dropped += 1
             continue
@@ -428,20 +689,21 @@ def clean_claims(parsed, grounded: list[dict], mkt: dict) -> tuple[list[dict], i
             "item": nm or item, "item_id": iid, "direction": direction, "strength": _strength(c.get("strength")),
             "reason": _txt(c.get("reason"), 280), "catalyst": _txt(c.get("catalyst"), 120) or None,
             "catalyst_date": _date(c.get("catalyst_date") or c.get("date")),
-            "date_confidence": _conf(c.get("date_confidence")), "sources": srcs[:4], "origin": "gemini",
+            "date_confidence": _conf(c.get("date_confidence")), "sources": srcs[:4], "origin": origin,
         })
         if len(claims) >= MAX_CLAIMS:
             break
     return claims, dropped
 
 
-def clean_gemini_catalysts(parsed, grounded: list[dict], mkt: dict) -> list[dict]:
+def clean_gemini_catalysts(parsed, grounded: list[dict], mkt: dict, matcher=None, origin: str = "gemini") -> list[dict]:
+    matcher = matcher or match_sources
     out = []
     raw = parsed.get("catalysts") if isinstance(parsed, dict) else None
     for i, c in enumerate(raw if isinstance(raw, list) else []):
         if not isinstance(c, dict) or not _txt(c.get("title"), 120):
             continue
-        srcs = match_sources(c.get("source_urls"), grounded)
+        srcs = matcher(c.get("source_urls"), grounded)
         if not srcs:
             continue
         items = []
@@ -455,7 +717,7 @@ def clean_gemini_catalysts(parsed, grounded: list[dict], mkt: dict) -> list[dict
             items.append({"item_id": iid, "name": nm or _txt(it.get("name"), 80), "expected": exp, "why": _txt(it.get("why"), 240)})
         out.append({"id": f"gemini-{i + 1}", "title": _txt(c.get("title"), 120), "date": _date(c.get("date")),
                     "date_confidence": _conf(c.get("date_confidence")), "summary": _txt(c.get("summary"), 400),
-                    "sources": srcs[:4], "items": items[:12], "history_check": None, "origin": "gemini"})
+                    "sources": srcs[:4], "items": items[:12], "history_check": None, "origin": origin})
     return out[:12]
 
 
@@ -518,7 +780,12 @@ def load_curated(path: Path, mkt: dict) -> tuple[list[dict], dict, str]:
             if not isinstance(it, dict) or not it.get("name") or it.get("expected") not in ("up", "down"):
                 continue
             iid, nm = resolve_item(it.get("item_id"), it.get("name"), mkt)
-            items.append({"item_id": iid, "name": nm or _txt(it.get("name"), 80), "expected": it["expected"], "why": _txt(it.get("why"), 240)})
+            row = {"item_id": iid, "name": nm or _txt(it.get("name"), 80), "expected": it["expected"], "why": _txt(it.get("why"), 240)}
+            if it.get("confidence") in ("low", "medium", "high"):
+                row["confidence"] = it["confidence"]  # curated confidence cap (e.g. undated catalyst)
+            if _txt(it.get("note"), 240):
+                row["note"] = _txt(it.get("note"), 240)
+            items.append(row)
         hc = c.get("history_check") if isinstance(c.get("history_check"), dict) else None
         if hc:
             hc = {"analog": _txt(hc.get("analog"), 200), "result": _txt(hc.get("result"), 300), "moved_pct": _num(hc.get("moved_pct"))}
@@ -584,7 +851,8 @@ def build_buy_ahead(claims: list[dict], catalysts: list[dict], mkt: dict) -> tup
             s[it["expected"]].append({"origin": cat["origin"],
                                       "strength": "medium" if cat["date_confidence"] != "unknown" else "low",
                                       "why": it.get("why"), "catalyst": cat["title"], "date": cat.get("date"),
-                                      "date_confidence": cat["date_confidence"]})
+                                      "date_confidence": cat["date_confidence"], "confidence": it.get("confidence"),
+                                      "note": it.get("note")})
             s["catalysts"].append(cat)
             s[it["expected"]][-1]["history_check"] = cat.get("history_check")
             add_src(s, cat["sources"])
@@ -618,6 +886,11 @@ def build_buy_ahead(claims: list[dict], catalysts: list[dict], mkt: dict) -> tup
             conf = "high" if score >= 8 else "medium" if score >= 4 else "low"
             if not s["sources"]:
                 conf = "low"
+            if any(u.get("confidence") == "low" for u in ups):
+                conf = "low"  # curated cap
+            notes = list(dict.fromkeys(_txt(u.get("note"), 240) for u in ups + s["down"] if u.get("note")))
+            if notes:
+                base["note"] = " ".join(notes)[:300]
             buy.append({**base, "confidence": conf, "score": score,
                         "why": "; ".join(dict.fromkeys(_txt(u["why"], 200) for u in ups if u.get("why")))[:360],
                         "catalyst": pick.get("catalyst"), "catalyst_date": pick.get("date"),
@@ -625,6 +898,9 @@ def build_buy_ahead(claims: list[dict], catalysts: list[dict], mkt: dict) -> tup
                         "signals": len(ups), "origins": sorted(origins), "history_check": hc,
                         "conflict": bool(s["down"])})
         elif s["down"]:
+            notes = list(dict.fromkeys(_txt(u.get("note"), 240) for u in s["down"] if u.get("note")))
+            if notes:
+                base["note"] = " ".join(notes)[:300]
             avoid.append({**base, "why": "; ".join(dict.fromkeys(_txt(u["why"], 200) for u in s["down"] if u.get("why")))[:300],
                           "catalyst": s["down"][0].get("catalyst"), "catalyst_date": s["down"][0].get("date"),
                           "history_check": s["down"][0].get("history_check")})
@@ -636,7 +912,7 @@ def build_buy_ahead(claims: list[dict], catalysts: list[dict], mkt: dict) -> tup
 # --------------------------------------------------------------------------- orchestration
 
 GEM_KEYS = ("gemini_ok_at_utc", "gemini_attempt_at_utc", "model", "summary", "claims", "gemini_catalysts",
-            "grounded_sources", "dropped_unsourced", "search_queries")
+            "grounded_sources", "dropped_unsourced", "search_queries", "route", "feed_items", "feeds")
 
 
 def due(prev: dict | None, now: datetime, force: bool = False) -> tuple[bool, str]:
@@ -653,7 +929,7 @@ def due(prev: dict | None, now: datetime, force: bool = False) -> tuple[bool, st
     return True, "due"
 
 
-def call_grounded(prompt: str, key: str, budget_s: float = STEP_BUDGET_S, models=MODELS, post=http_post):
+def call_grounded(prompt: str, key: str, budget_s: float = STEP_BUDGET_S, models=GROUNDING_MODELS, post=http_post):
     """Try models in order inside the budget. Returns (response, model, errors)."""
     t0 = time.monotonic()
     errs: list[str] = []
@@ -708,6 +984,11 @@ def assemble(prev: dict | None, gem: dict | None, mkt: dict, catalysts_path: Pat
         "grounded_sources": g.get("grounded_sources") or [],
         "search_queries": g.get("search_queries") or [],
         "dropped_unsourced": g.get("dropped_unsourced") or 0,
+        "route": g.get("route"),
+        "route_label": {ROUTE_FEEDS: "Forever news feeds (WarcraftMaps, ForeverDB) read by Gemini without Google Search",
+                        ROUTE_GROUNDED: "Gemini with Google Search"}.get(g.get("route")),
+        "feed_items": g.get("feed_items") or [],
+        "feeds": g.get("feeds") or [],
         "catalysts": cats,
         "curated": {"present": catalysts_path.exists(), "generated": meta.get("generated"),
                     "history_findings": meta.get("history_findings"), "note": note or None},
@@ -733,10 +1014,58 @@ def set_freshness(out: dict, now: datetime, error: str | None) -> None:
     out["last_error"] = sanitize(error, 900) if error else None
 
 
+def _grounded_result(resp: dict, model: str, mkt: dict, now: datetime, attempt: str):
+    """(gem, error) from a grounded response."""
+    grounded = grounding_sources(resp)
+    parsed = extract_json(response_text(resp))
+    if not isinstance(parsed, dict):
+        return None, f"{model}: response was not JSON"
+    if not grounded:
+        return None, f"{model}: no grounding sources returned"
+    claims, dropped = clean_claims(parsed, grounded, mkt)
+    gcats = clean_gemini_catalysts(parsed, grounded, mkt)
+    queries: list[str] = []
+    for cand in resp.get("candidates") or []:
+        queries += [q for q in ((cand or {}).get("groundingMetadata") or {}).get("webSearchQueries") or [] if isinstance(q, str)]
+    gem = {"gemini_ok_at_utc": iso(now), "gemini_attempt_at_utc": attempt, "model": model,
+           "summary": _txt(parsed.get("summary"), 600), "claims": claims, "gemini_catalysts": gcats,
+           "grounded_sources": grounded[:30], "dropped_unsourced": dropped, "search_queries": queries[:12],
+           "route": ROUTE_GROUNDED, "feed_items": [], "feeds": []}
+    log(f"{model} (grounded): {len(claims)} sourced claims ({dropped} dropped without sources), {len(gcats)} catalysts, "
+        f"{len(grounded)} grounding sources")
+    return gem, None
+
+
+def _feeds_result(items: list[dict], feeds: list[dict], latest: dict, mkt: dict, key: str, post, now: datetime, attempt: str):
+    """(gem, error) from the news-feeds route: plain Gemini over the feed items, exact feed-URL citations only."""
+    resp, model, errs = call_plain(build_feed_prompt(items, latest, mkt, now.astimezone(CT)), key, post=post)
+    if resp is None:
+        return None, "plain Gemini call failed: " + " | ".join(errs)
+    parsed = extract_json(response_text(resp))
+    if not isinstance(parsed, dict):
+        return None, f"{model}: response was not JSON"
+    claims, dropped = clean_claims(parsed, items, mkt, matcher=match_feed_sources, origin="feeds")
+    gcats = clean_gemini_catalysts(parsed, items, mkt, matcher=match_feed_sources, origin="feeds")
+    cited = {x["url"] for c in claims for x in c["sources"]} | {x["url"] for c in gcats for x in c["sources"]}
+    gem = {"gemini_ok_at_utc": iso(now), "gemini_attempt_at_utc": attempt, "model": model,
+           "summary": _txt(parsed.get("summary"), 600), "claims": claims, "gemini_catalysts": gcats,
+           # every feed item given to Gemini counts as an allowed source (claims cite a subset)
+           "grounded_sources": [{"url": it["url"], "title": it["title"]} for it in items],
+           "dropped_unsourced": dropped, "search_queries": [], "route": ROUTE_FEEDS,
+           "feed_items": [{"feed": it["feed"], "title": it["title"], "url": it["url"],
+                           "date": it["published"].astimezone(CT).strftime("%Y-%m-%d") if it.get("published") else None,
+                           "cited": it["url"] in cited} for it in items],
+           "feeds": feeds}
+    log(f"{model} (news feeds, {len(items)} items): {len(claims)} cited claims ({dropped} dropped without a feed URL), "
+        f"{len(gcats)} catalysts")
+    return gem, None
+
+
 def run_step(force: bool = False, post=http_post, now: datetime | None = None, out_path: Path = OUT_PATH,
              catalysts_path: Path = CATALYSTS_PATH, latest_path: Path = LATEST_PATH, trends_path: Path = TRENDS_PATH,
-             key: str | None = None) -> dict:
+             key: str | None = None, fetch=None) -> dict:
     now = now or now_utc()
+    fetch = fetch or http_get
     prev = load_json(out_path, None)
     latest = load_json(latest_path, {})
     mkt = market_index(latest, load_json(trends_path, {}), load_full_history(), load_json(CATALOG_PATH, {}))
@@ -748,30 +1077,34 @@ def run_step(force: bool = False, post=http_post, now: datetime | None = None, o
     if is_due and not key:
         is_due, error = False, "GEMINI_API_KEY not set"
     if is_due:
-        log(f"grounded Gemini call ({why})")
-        resp, model, errs = call_grounded(build_prompt(latest, now.astimezone(CT)), key, post=post)
         attempt = iso(now)
-        if resp is None:
-            error = "Gemini call failed: " + " | ".join(errs)
-        else:
-            grounded = grounding_sources(resp)
-            parsed = extract_json(response_text(resp))
-            if not isinstance(parsed, dict):
-                error = f"{model}: response was not JSON"
-            elif not grounded:
-                error = f"{model}: no grounding sources returned"
-            else:
-                claims, dropped = clean_claims(parsed, grounded, mkt)
-                gcats = clean_gemini_catalysts(parsed, grounded, mkt)
-                queries: list[str] = []
-                for cand in resp.get("candidates") or []:
-                    queries += [q for q in ((cand or {}).get("groundingMetadata") or {}).get("webSearchQueries") or [] if isinstance(q, str)]
-                gem = {"gemini_ok_at_utc": iso(now), "gemini_attempt_at_utc": attempt, "model": model,
-                       "summary": _txt(parsed.get("summary"), 600), "claims": claims, "gemini_catalysts": gcats,
-                       "grounded_sources": grounded[:30], "dropped_unsourced": dropped, "search_queries": queries[:12]}
-                log(f"{model}: {len(claims)} sourced claims ({dropped} dropped without sources), {len(gcats)} catalysts, "
-                    f"{len(grounded)} grounding sources")
-        if error:
+        errors: list[str] = []
+
+        def feeds_route():
+            items, feeds = collect_feed_items(now, fetch=fetch)
+            ok_feeds = [f["feed"] for f in feeds if f.get("ok")]
+            log(f"news feeds ({why}): {len(items)} recent items from {', '.join(ok_feeds) or 'no feed'}")
+            if not items:
+                return None, "no recent news feed items (" + "; ".join(
+                    f"{f['feed']}: {f.get('error') or 'none recent'}" for f in feeds) + ")"
+            return _feeds_result(items, feeds, latest, mkt, key, post, now, attempt)
+
+        def grounded_route():
+            log(f"grounded Gemini call, one model ({why})")
+            resp, model, errs = call_grounded(build_prompt(latest, now.astimezone(CT)), key, post=post)
+            if resp is None:
+                return None, "grounded Gemini call failed: " + " | ".join(errs)
+            return _grounded_result(resp, model, mkt, now, attempt)
+
+        routes = [grounded_route, feeds_route] if GROUNDING_FIRST else [feeds_route, grounded_route]
+        for route in routes:
+            gem, err = route()
+            if gem is not None:
+                break
+            errors.append(err)
+            gem = None
+        if gem is None:
+            error = "Gemini call failed: " + " | ".join(errors)
             gem = {k: (prev or {}).get(k) for k in GEM_KEYS}
             gem["gemini_attempt_at_utc"] = attempt
     else:
@@ -783,7 +1116,8 @@ def run_step(force: bool = False, post=http_post, now: datetime | None = None, o
     if key and key in json.dumps(out, ensure_ascii=False):
         raise RuntimeError("refusing to write output containing the API key")
     write_json(out_path, out)
-    log(f"wrote {out_path.name}: status={out['status']} buy_ahead={len(out['buy_ahead'])} catalysts={len(out['catalysts'])}")
+    log(f"wrote {out_path.name}: status={out['status']} route={out.get('route')} claims={len(out['claims'])} "
+        f"buy_ahead={len(out['buy_ahead'])} catalysts={len(out['catalysts'])}")
     return out
 
 

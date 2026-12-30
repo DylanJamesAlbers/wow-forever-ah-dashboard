@@ -1,11 +1,11 @@
 {
  "schema": 1,
  "label": "Not backtested: community and news signals",
- "generated_at_utc": "2026-12-30T18:35:36Z",
- "generated_at_ct": "2026-12-30 12:35 CST",
+ "generated_at_utc": "2026-12-30T18:42:44Z",
+ "generated_at_ct": "2026-12-30 12:42 CST",
  "gemini_ok_at_utc": null,
  "gemini_ok_at_ct": null,
- "gemini_attempt_at_utc": "2026-12-30T18:35:36Z",
+ "gemini_attempt_at_utc": null,
  "model": null,
  "summary": "",
  "claims": [],
@@ -13,6 +13,10 @@
  "grounded_sources": [],
  "search_queries": [],
  "dropped_unsourced": 0,
+ "route": null,
+ "route_label": null,
+ "feed_items": [],
+ "feeds": [],
  "catalysts": [
   {
    "id": "past-raid-opening-dec-9",
@@ -233,13 +237,14 @@
      "item_id": 19228,
      "name": "Beasts Deck",
      "expected": "up",
-     "why": "Decks rose when turn-ins went live on Dec 9 and again in the last days of December ahead of the Jan 4 faire; thin market (a handful listed)."
+     "why": "Decks rose when turn-ins went live on Dec 9 and again in the last days of December ahead of the Jan 4 faire; thin market (a handful listed).",
+     "note": "Bankroll: one Beasts Deck costs about 155g, most of a ~250g bankroll, and only a few are listed, so one deck ties up most of your gold and may be slow to resell."
     },
     {
      "item_id": 5117,
      "name": "Vibrant Plume",
-     "expected": "up",
-     "why": "Darkmoon ticket turn-in good; already up ~87% on us-111 from Dec 21-27 to Dec 28-30, but in December it peaked before the faire and fell while it was open. Small silver margins."
+     "expected": "down",
+     "why": "Darkmoon ticket turn-in good. In the December faire, turn-in goods fell while the faire was open (Vibrant Plume median -36% from the week before to the faire week), so expect it lower around the Jan 4-10 faire rather than higher. It is alre"
     }
    ],
    "history_check": {
@@ -398,16 +403,12 @@
    ],
    "items": [
     {
-     "item_id": 13444,
-     "name": "Major Mana Potion",
-     "expected": "up",
-     "why": "Raid consumables rose ahead of the Dec 9 raid opening; a newly announced raid would be the closest analog. Only once a date is announced."
-    },
-    {
      "item_id": 13512,
      "name": "Flask of Supreme Power",
      "expected": "up",
-     "why": "Same raid-release analog; flasks rose ~50-68% in the week before Dec 9."
+     "why": "Same raid-release analog; flasks rose ~50-68% in the week before Dec 9.",
+     "confidence": "low",
+     "note": "Low confidence: tied to an undated reveal (after mid-February 2027), and the history edge came from buying a week or more before an announced raid opening, not from a reveal with no date."
     }
    ],
    "history_check": {
@@ -448,48 +449,10 @@
    "typical_src": "9-day median (full AH)",
    "vs_typical_pct": -29.5,
    "room_pct": 41.9,
+   "note": "Bankroll: one Beasts Deck costs about 155g, most of a ~250g bankroll, and only a few are listed, so one deck ties up most of your gold and may be slow to resell.",
    "confidence": "medium",
    "score": 7,
    "why": "Decks rose when turn-ins went live on Dec 9 and again in the last days of December ahead of the Jan 4 faire; thin market (a handful listed).",
-   "catalyst": "Darkmoon Faire, Elwynn Forest, Jan 4-10 2027",
-   "catalyst_date": "2027-01-04",
-   "date_confidence": "confirmed",
-   "signals": 1,
-   "origins": [
-    "curated"
-   ],
-   "history_check": {
-    "analog": "December Darkmoon Faire (Dec 7-13) and deck turn-ins going live Dec 9",
-    "result": "Turn-in goods did not rise: Vibrant Plume median fell 36% and Soft Bushy Tail 11% from the week before to the faire week. Beasts Deck rose from ~69g to ~125g median once deck turn-ins went live on Dec 9 (+72% median to median, before the 5% cut). Decks are 50g+ each, a big share of a 250g bankroll.",
-    "moved_pct": 67.0
-   },
-   "conflict": false
-  },
-  {
-   "item_id": 5117,
-   "name": "Vibrant Plume",
-   "sources": [
-    {
-     "url": "https://warcraftmaps.com/news/this-week-december-30-january-5-winter-veil-ends-darkmoon-bag-price",
-     "title": ""
-    },
-    {
-     "url": "https://theforeverera.com/en/darkmoon-faire/",
-     "title": "The Forever Era Darkmoon calendar"
-    },
-    {
-     "url": "https://warcraftmaps.com/news/darkmoon-decks-open-before-raids-december-9",
-     "title": ""
-    }
-   ],
-   "now_c": 1088,
-   "typical_c": 1779,
-   "typical_src": "9-day median (full AH)",
-   "vs_typical_pct": -38.8,
-   "room_pct": 63.5,
-   "confidence": "medium",
-   "score": 7,
-   "why": "Darkmoon ticket turn-in good; already up ~87% on us-111 from Dec 21-27 to Dec 28-30, but in December it peaked before the faire and fell while it was open. Small silver margins.",
    "catalyst": "Darkmoon Faire, Elwynn Forest, Jan 4-10 2027",
    "catalyst_date": "2027-01-04",
    "date_confidence": "confirmed",
@@ -534,54 +497,10 @@
    "vs_typical_pct": -29.4,
    "room_pct": 41.7,
    "room_to_high_pct": 254.7,
-   "confidence": "medium",
+   "note": "Low confidence: tied to an undated reveal (after mid-February 2027), and the history edge came from buying a week or more before an announced raid opening, not from a reveal with no date.",
+   "confidence": "low",
    "score": 5,
    "why": "Same raid-release analog; flasks rose ~50-68% in the week before Dec 9.",
-   "catalyst": "Reveal of the next major Forever update, after mid-February 2027",
-   "catalyst_date": null,
-   "date_confidence": "unknown",
-   "signals": 1,
-   "origins": [
-    "curated"
-   ],
-   "history_check": {
-    "analog": "Dec 9 2026 raid opening (Barrow Deeps, Hyjal Summit, Onyxia)",
-    "result": "Raid consumables basket on us-111: +53% by Dec 7-8 and +86% on Dec 9-11 versus Nov 27-Dec 1. Buying at the median Nov 27-Dec 1 and selling at the median Dec 9-11 gave a median +76% net after the 5% cut (18 of 20 items profitable). Buying on the eve (Dec 7-8) gave only +15%. Then the Dec 11 recipe cu",
-    "moved_pct": 85.5
-   },
-   "conflict": false
-  },
-  {
-   "item_id": 13444,
-   "name": "Major Mana Potion",
-   "sources": [
-    {
-     "url": "https://warcraftmaps.com/news/major-forever-update-reveal-after-eclipse-february",
-     "title": ""
-    },
-    {
-     "url": "https://warcraftmaps.com/roadmap",
-     "title": "WarcraftMaps roadmap"
-    },
-    {
-     "url": "https://warcraftmaps.com/news/new-level-60-outdoor-zone-druid-shaman-patch",
-     "title": ""
-    }
-   ],
-   "now_c": 9875,
-   "typical_c": 9520,
-   "typical_src": "long-run median",
-   "hi_c": 24083,
-   "pctl": 54.3,
-   "trend": "flat",
-   "c7_pct": -4.1,
-   "c30_pct": 0.4,
-   "vs_typical_pct": 3.7,
-   "room_pct": -3.6,
-   "room_to_high_pct": 143.9,
-   "confidence": "medium",
-   "score": 5,
-   "why": "Raid consumables rose ahead of the Dec 9 raid opening; a newly announced raid would be the closest analog. Only once a date is announced.",
    "catalyst": "Reveal of the next major Forever update, after mid-February 2027",
    "catalyst_date": null,
    "date_confidence": "unknown",
@@ -671,6 +590,37 @@
    }
   },
   {
+   "item_id": 5117,
+   "name": "Vibrant Plume",
+   "sources": [
+    {
+     "url": "https://warcraftmaps.com/news/this-week-december-30-january-5-winter-veil-ends-darkmoon-bag-price",
+     "title": ""
+    },
+    {
+     "url": "https://theforeverera.com/en/darkmoon-faire/",
+     "title": "The Forever Era Darkmoon calendar"
+    },
+    {
+     "url": "https://warcraftmaps.com/news/darkmoon-decks-open-before-raids-december-9",
+     "title": ""
+    }
+   ],
+   "now_c": 1088,
+   "typical_c": 1779,
+   "typical_src": "9-day median (full AH)",
+   "vs_typical_pct": -38.8,
+   "room_pct": 63.5,
+   "why": "Darkmoon ticket turn-in good. In the December faire, turn-in goods fell while the faire was open (Vibrant Plume median -36% from the week before to the faire week), so expect it lower around the Jan 4",
+   "catalyst": "Darkmoon Faire, Elwynn Forest, Jan 4-10 2027",
+   "catalyst_date": "2027-01-04",
+   "history_check": {
+    "analog": "December Darkmoon Faire (Dec 7-13) and deck turn-ins going live Dec 9",
+    "result": "Turn-in goods did not rise: Vibrant Plume median fell 36% and Soft Bushy Tail 11% from the week before to the faire week. Beasts Deck rose from ~69g to ~125g median once deck turn-ins went live on Dec 9 (+72% median to median, before the 5% cut). Decks are 50g+ each, a big share of a 250g bankroll.",
+    "moved_pct": 67.0
+   }
+  },
+  {
    "item_id": 14342,
    "name": "Mooncloth",
    "sources": [
@@ -744,5 +694,5 @@
  "status": "unavailable",
  "stale": true,
  "age_h": null,
- "last_error": "Gemini call failed: gemini-4-helium: HTTP 429 {   \"error\": {     \"code\": 429,     \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/do | gemini-helium: HTTP 429 {   \"error\": {     \"code\": 429,     \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/do | gemini-3.8-flash: HTTP 429 {   \"error\": {     \"code\": 429,     \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/do | gemini-2.5-flash: HTTP 404 {   \"error\": {     \"code\": 404,     \"message\": \"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3."
+ "last_error": "Gemini call failed: plain Gemini call failed: gemini-4-helium: HTTP 400 {   \"error\": {     \"code\": 400,     \"message\": \"API key not valid. Please pass a valid API key.\",     \"status\": \"INVALID_ARGUMENT\",     \"details\": [       {         \"@type\": \"type.googleapis.com/googl | gemini-helium: HTTP 400 {   \"error\": {     \"code\": 400,     \"message\": \"API key not valid. Please pass a valid API key.\",     \"status\": \"INVALID_ARGUMENT\",     \"details\": [       {         \"@type\": \"type.googleapis.com/googl | gemini-4-neon: HTTP 400 {   \"error\": {     \"code\": 400,     \"message\": \"API key not valid. Please pass a valid API key.\",     \"status\": \"INVALID_ARGUMENT\",     \"details\": [       {         \"@type\": \"type.googleapis.com/googl | gemini-4-carbon: HTTP 400 {   \"error\": {     \"code\": 400,     \"message\": \"API key not valid. Please pass a valid API key.\",     \"status\": \"INVALID_ARGUMENT\",     \"details\""
 }
