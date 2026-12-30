@@ -34,6 +34,13 @@
   "vendor_sell": null,
   "source": "forever_ah_mover"
  },
+ "720": {
+  "name": "Brawler Gloves",
+  "category": "other",
+  "quality": "RARE",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "723": {
   "name": "Goretusk Liver",
   "category": "other",
@@ -2918,6 +2925,13 @@
   "vendor_sell": null,
   "source": "forever_ah"
  },
+ "5002": {
+  "name": "Glowing Green Talisman",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "5042": {
   "name": "Red Ribboned Wrapping Paper",
   "category": "consumables",
@@ -2973,6 +2987,13 @@
   "quality": "COMMON",
   "vendor_sell": null,
   "source": "forever_ah"
+ },
+ "5140": {
+  "name": "Flash Powder",
+  "category": "other",
+  "quality": "COMMON",
+  "vendor_sell": null,
+  "source": "forever_ah_deal"
  },
  "5165": {
   "name": "Sunscale Feather",
@@ -5748,7 +5769,7 @@
  },
  "9780": {
   "name": "Bandit Gloves",
-  "category": "other",
+  "category": "cloth_leather",
   "quality": "UNCOMMON",
   "vendor_sell": 369,
   "source": "forever_ah"
@@ -6014,7 +6035,7 @@
  },
  "9920": {
   "name": "Tracker's Gloves",
-  "category": "cloth_leather",
+  "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": 3721,
   "source": "forever_ah"
@@ -6840,10 +6861,10 @@
  },
  "11144": {
   "name": "Truesilver Rod",
-  "category": "metals",
+  "category": "enchanting",
   "quality": "COMMON",
-  "vendor_sell": null,
-  "source": "forever_ah_craft"
+  "vendor_sell": 1000,
+  "source": "forever_ah"
  },
  "11150": {
   "name": "Formula: Enchant Gloves - Mining",
@@ -8571,7 +8592,7 @@
   "name": "Superior Mana Potion",
   "category": "consumables",
   "quality": "COMMON",
-  "vendor_sell": null,
+  "vendor_sell": 400,
   "source": "forever_ah"
  },
  "13444": {
@@ -9270,9 +9291,9 @@
  "14512": {
   "name": "Pattern: Truefaith Vestments",
   "category": "recipes",
-  "quality": "Epic",
+  "quality": "EPIC",
   "vendor_sell": 15000,
-  "source": "bnet_forever"
+  "source": "forever_ah"
  },
  "14551": {
   "name": "Edgemaster's Handguards",
@@ -9346,6 +9367,13 @@
  },
  "14658": {
   "name": "Scorpashi Skullcap",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "14747": {
+  "name": "Hulking Gauntlets",
   "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": null,
@@ -11745,6 +11773,13 @@
   "vendor_sell": null,
   "source": "forever_ah"
  },
+ "21177": {
+  "name": "Symbol of Kings",
+  "category": "other",
+  "quality": "COMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "21213": {
   "name": "Preserved Holly",
   "category": "other",
@@ -13655,6 +13690,13 @@
   "quality": "COMMON",
   "vendor_sell": null,
   "source": "forever_ah"
+ },
+ "255717": {
+  "name": "Clever Poultice",
+  "category": "other",
+  "quality": "COMMON",
+  "vendor_sell": null,
+  "source": "forever_ah_deal"
  },
  "255723": {
   "name": "Manual: Greater Healing Potion",
@@ -15822,9 +15864,9 @@
  "281016": {
   "name": "Scroll: FORGOT HOOF THUD",
   "category": "consumables",
-  "quality": "Common",
+  "quality": "COMMON",
   "vendor_sell": 15,
-  "source": "bnet_forever"
+  "source": "forever_ah"
  },
  "286152": {
   "name": "Plated Armorfish",
