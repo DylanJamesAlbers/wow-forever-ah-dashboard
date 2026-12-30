@@ -25,7 +25,7 @@ Taxonomy (code -> HARD-BLOCK / SOFT-WARN):
   illiquid             sold/day < 5 -> block (< 20 warn); BoE gear / recipes below the section's gear minimum
                        (30/day for flips & deals, 10/day for crafts) -> block, below 100/day -> warn; BoE gear
                        with unknown sold/day -> block in overnight picks (warn elsewhere).
-  deposit_bleed        deposit = vendor sell x 2.5%/listing-hour (the screener's 12h 30% / 24h 60% rates);
+  deposit_bleed        deposit = vendor sell x 2.5%/listing-hour (Forever's 2h 5% / 8h 20% / 24h 60% rates);
                        refunded on sale, lost on every expiry. Expected expiries come from a queue model
                        (wall + own qty) / sold-per-day vs the listing duration. block when net after the 5% cut
                        and the expected deposit loss <= 0; warn when deposits eat > 25% of the net.
@@ -128,7 +128,7 @@ CYCLE_MIN_SAMPLES = 6
 CYCLE_STALE_H = 24.0
 VOL_WARN_PCT = 60.0
 STALE_DEAL_TOL = 0.03
-DEPOSIT_RATE_PER_HOUR = 0.025  # 12h -> 30%, 24h -> 60% of vendor sell (bnet_ah.OVERNIGHT_DEPOSIT_RATE_*)
+DEPOSIT_RATE_PER_HOUR = 0.025  # Forever faction house: 2h -> 5%, 8h -> 20%, 24h -> 60% of vendor sell (exactly linear)
 DEPOSIT_EXPIRE_FLOOR = {"gear": 0.35, "other": 0.10}
 DEPOSIT_MAX_RELISTS = 6.0
 DEPOSIT_WARN_SHARE = 0.25
@@ -169,7 +169,7 @@ CRAFT_GEAR_CATEGORIES = frozenset({
     "bracers", "dressed for the occasion", "chest", "legs", "feet", "hands", "head", "shoulder", "shoulders",
     "waist", "wrist", "back",
 })
-DURATION_H = {"12h": 12, "24h": 24, "48h": 48}
+DURATION_H = {"2h": 2, "8h": 8, "24h": 24, "12h": 12, "48h": 48}  # Forever lists 2h / 8h / 24h; 12h / 48h = legacy labels
 
 TRAP_LABEL = {
     "supply_wall": "supply wall",
@@ -593,7 +593,7 @@ def evaluate_flip(
     target,
     qty=1,
     section: str = "flips",
-    duration: str = "12h",
+    duration: str = "8h",
     bankroll_g: float = BANKROLL_G,
     budget_copper=None,
     gear_block_spd: float = GEAR_BLOCK_SPD,
@@ -610,15 +610,17 @@ def evaluate_flip(
     book = real_book or est_book
     est = real_book is None
 
-    # Effective entry cost (walk the real book; the quoted buy otherwise)
+    # Effective entry cost: walk the ladder cheapest-first (the real book, else the estimated one); never the cheapest
+    # listing's price for every unit. Units past the end of the ladder are priced at its top level (a floor: the
+    # unseen rest of a truncated book is at least that expensive).
     avg_buy = buy_c
     eb_total = buy_c * qty_i
-    if real_book:
-        eb = effective_buy_cost(real_book, qty_i)
+    if book:
+        eb = effective_buy_cost(book, qty_i)
         if eb["filled"]:
-            avg_buy = max(buy_c, eb["avg"]) if eb["filled"] == qty_i else buy_c
             eb_total = eb["total"] + (qty_i - eb["filled"]) * (eb["max_price"] or buy_c)
-        if eb["short"] and f.get("book_complete", True):
+            avg_buy = max(buy_c, int(round(eb_total / qty_i)))
+        if eb["short"] and real_book and f.get("book_complete", True):
             _flag(flags, "thin_market", "warn", f"Only {eb['filled']} of {qty_i} units on the book")
 
     # Inflated anchor -> realistic target
@@ -1326,7 +1328,7 @@ def _overnight_eval(c: dict, f: dict, bankroll_g: float, paper=None) -> dict:
         f["spd"] = _num(c.get("sold_per_day"))
     paper = paper if paper is not None else (c.get("paper_target_copper") or c.get("relist_target_copper"))
     res = evaluate_flip(f, c.get("buy_max_copper"), paper, c.get("suggested_qty") or 1, section="overnight",
-                        duration=c.get("relist_duration") or "12h", bankroll_g=bankroll_g,
+                        duration=c.get("relist_duration") or "8h", bankroll_g=bankroll_g,
                         budget_copper=bankroll_g * PER_ITEM_BUDGET_PCT * 10000)
     return apply_screen_minimums(f, res, paper)
 
@@ -1650,7 +1652,7 @@ def _readmit_candidate(e: dict, f: dict, oc: dict, bankroll_g: float) -> tuple[d
          "paper_target_copper": paper, "paper_net_profit_g": e.get("paper_profit_g"),
          "buy_max_g": round(buy / 10000.0, 2), "relist_target_g": round(target / 10000.0, 2), "suggested_qty": qty,
          "max_budget_g": round(qty * buy / 10000.0, 2), "est_net_profit_g": e.get("paper_profit_g"),
-         "relist_duration": "12h", "best_sell_window_ct": oc.get("sell_window_ct"),
+         "relist_duration": "8h", "best_sell_window_ct": oc.get("sell_window_ct"),
          "sold_per_day": round(spd, 1) if spd is not None else None, "total_qty": tot or None,
          "auction_count": int(_num(f.get("auctions")) or 0) or None, "confidence": "medium", "score": 0.0}
     res = _overnight_eval(c, f, bankroll_g, paper=target)

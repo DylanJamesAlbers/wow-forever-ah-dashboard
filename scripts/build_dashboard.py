@@ -1232,7 +1232,7 @@ def render_overnight(d: dict, a: dict) -> str:
             net_val = r.get("est_net_profit_g")
             roi_val = r.get("est_net_roi_pct")
             roi_sub = f'<span class="sr"> · {fmt_pct(roi_val)} ROI</span>' if isinstance(roi_val, (int, float)) else ""
-            dur = str(r.get("relist_duration") or "12h")
+            dur = str(r.get("relist_duration") or "8h")
             swin = r.get("best_sell_window_ct") or sell_win
             reason = plain_reason(r.get("reason")) or "—"
             dr_id = quant_key(q_on, iid, name) or (iid if isinstance(iid, int) else None)
@@ -1553,7 +1553,7 @@ def track_html(ev: dict | None) -> str:
     if not isinstance(ev, dict):
         return ""
     st = ev.get("st") or {}
-    tip = (f"Setup class {ev.get('key')}: n {st.get('n')}, Wilson 95% low {st.get('lb', 0) * 100:.0f}%, breakeven "
+    tip = (f"Setup class {ev.get('key')}: n {st.get('n')}, Wilson low {st.get('lb_adj', st.get('lb', 0)) * 100:.0f}% (corrected for {honest_grade.PROVEN_FAMILY} classes), breakeven "
            f"{'' if st.get('breakeven') is None else f'{st['breakeven'] * 100:.0f}%'} (fair backtest grade)" if st else
            f"Setup class {ev.get('key') or 'unknown'}: no resolved replay picks yet")
     return f'<span class="trk" title="{esc(tip)}">{esc(ev.get("track"))}</span>'
@@ -1565,7 +1565,7 @@ def _class_badge(ev: dict | None) -> str:
     if c not in CONF_META:
         return ""
     ci, ccls = CONF_META[c]
-    return f'<span class="badge {ccls}" title="From the setup class track record (proven, Wilson 95% low ≥ breakeven)">{ci} {esc(c.title())}</span>'
+    return f'<span class="badge {ccls}" title="From the setup class track record (proven: multiple-testing corrected Wilson low ≥ breakeven)">{ci} {esc(c.title())}</span>'
 
 
 def _why_not(gate: dict, plan: list[dict], cands_n: int) -> list[str]:
@@ -2406,7 +2406,7 @@ def render_flip_backtest(fb: dict | None, se: dict | None = None) -> str:
               f'<tr><td>Final rules · TRAIN {esc(sp.get("train_first") or "")} → {esc(sp.get("train_last") or "")}</td><td class="num">{_fb_sc(ftv.get("train"))}</td><td class="num">gated: {_fb_sc(gtv.get("train"))}</td></tr>'
               f'<tr><td>Final rules · VALIDATE {esc(sp.get("validate_first") or "")} → {esc(sp.get("validate_last") or "")}</td><td class="num">{_fb_sc(ftv.get("validate"))}</td><td class="num">gated: {_fb_sc(gtv.get("validate"))}</td></tr>'
               f'</tbody></table></div><p class="muted small">Rules tuned on TRAIN days only ({tun.get("configs_searched", 0)} coarse configs) and kept only when they also '
-              f'raised VALIDATE gold per pick. A class is proven with n ≥ {honest_grade.PROVEN_MIN_N}, mean net &gt; 0 and a Wilson 95% low above its breakeven win rate.</p>')
+              f'raised VALIDATE gold per pick. A class is proven with n ≥ {honest_grade.PROVEN_MIN_N}, mean net &gt; 0 (also without its single best pick) and a Wilson low, corrected for testing {honest_grade.PROVEN_FAMILY} classes at once, above its breakeven win rate.</p>')
     sens = (fb.get("sensitivity") or {}).get("fah_snapshot_low_no_deposits", {}).get("walk_forward", {}).get("dedup") or {}
     sens_txt = (f' Sensitivity: with the scan-equivalent low and no deposits the strict replay wins '
                 f'{sens.get("win_rate_pct", 0):.0f}% at {_fb_g(sens.get("mean_net_g"))}/pick.' if sens.get("filled") else "")

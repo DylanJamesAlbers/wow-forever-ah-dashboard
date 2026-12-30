@@ -49,9 +49,12 @@ WIN      net > 0 for the filled quantity, after deposits and mark-to-market. OLD
          window observation (lowest or median, any scan) reached the relist price. entry >= relist is never a win.
 
 SETUP CLASSES (`class_stats`, `is_proven`): a pick's coarse setup key (see scripts/flip_backtest.py) with n resolved,
-wins, the Wilson 95% lower bound and mean fair net; PROVEN = n >= PROVEN_MIN_N, mean net > 0 and Wilson LB > the
-breakeven win rate implied by the class's own average win / loss sizes (avg loss / (avg win + avg loss)), never below
-PROVEN_MIN_LB (50%) when the class has no losses to size it.
+wins, the Wilson 95% lower bound and mean fair net; PROVEN = n >= PROVEN_MIN_N, mean net > 0, mean net still > 0 with
+the single best pick removed (one lucky outlier cannot carry a class), and the MULTIPLE-TESTING-CORRECTED Wilson lower
+bound ("lb_adj": z for a Bonferroni family of PROVEN_FAMILY classes, the 15 possible setup classes, at the same 2.5%
+one-sided level as the plain 95% bound) > the breakeven win rate implied by the class's own average win / loss sizes
+(avg loss / (avg win + avg loss)), never below PROVEN_MIN_LB (50%) when the class has no losses to size it. Without the
+correction ~15 classes tested at 95% each give a ~1-in-3 chance that some losing class passes by luck; with it ~2.5%.
 """
 
 from __future__ import annotations
@@ -63,7 +66,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from trap_filters import DEPOSIT_RATE_PER_HOUR  # noqa: E402  (12h listing 30%, 24h 60% of the vendor price)
+from trap_filters import DEPOSIT_RATE_PER_HOUR  # noqa: E402  (Forever: 2h 5%, 8h 20%, 24h 60% of the vendor price)
 
 AH_KEEP = 0.95
 LISTING_HOURS = 24
@@ -73,6 +76,8 @@ MAX_FILL_FRAC = 0.50  # above the median the book is unknown: never assume more 
 DECLINE_DAYS = 14
 PROVEN_MIN_N = 8  # resolved (filled) picks a setup class needs before it can be PROVEN
 PROVEN_MIN_LB = 0.50  # Wilson LB floor when the class's own breakeven win rate cannot be computed (no losses yet)
+PROVEN_FAMILY = 15  # setup classes the gate tests (5 category groups x deep / shallow / unknown dip): Bonferroni family
+PROVEN_Z = statistics.NormalDist().inv_cdf(1 - 0.025 / PROVEN_FAMILY)  # ~2.94 (plain 95% Wilson: 1.96)
 TRACK_MIN_N = 3  # below this a track-record line says "no track record yet"
 
 
@@ -266,20 +271,27 @@ def class_stats(nets_c: list) -> dict:
     avg_w = statistics.mean(w) if w else None
     avg_l = statistics.mean(lo) if lo else None
     be = avg_l / (avg_w + avg_l) if avg_w and avg_l is not None and avg_w + avg_l > 0 else None
+    ex_best = sorted(nets)[:-1]
     return {"n": n, "wins": wins, "wr": round(wins / n, 3) if n else None, "lb": round(wilson_lower(wins, n), 3),
+            "lb_adj": round(wilson_lower(wins, n, PROVEN_Z), 3),
             "mean_g": round(statistics.mean(nets) / 10000, 2) if n else None,
+            "mean_ex_best_g": round(statistics.mean(ex_best) / 10000, 2) if ex_best else None,
             "avg_win_g": round(avg_w / 10000, 2) if avg_w is not None else None,
             "avg_loss_g": round(avg_l / 10000, 2) if avg_l is not None else None,
             "breakeven": round(be, 3) if be is not None else None}
 
 
 def is_proven(st: dict | None) -> bool:
-    """PROVEN: n >= PROVEN_MIN_N, mean fair net > 0 and the Wilson LB above the breakeven win rate implied by the
-    class's own average win / loss (PROVEN_MIN_LB when it cannot be computed: no losses observed)."""
+    """PROVEN: n >= PROVEN_MIN_N, mean fair net > 0 (also without the class's best pick) and the multiple-testing
+    corrected Wilson LB ("lb_adj") above the breakeven win rate implied by the class's own average win / loss
+    (PROVEN_MIN_LB when it cannot be computed: no losses observed). A record without "lb_adj" / "mean_ex_best_g"
+    (written before the correction) is never proven: re-run scripts/flip_backtest.py."""
     if not isinstance(st, dict) or (st.get("n") or 0) < PROVEN_MIN_N or not ((st.get("mean_g") or 0) > 0):
         return False
+    if not ((st.get("mean_ex_best_g") or 0) > 0) or not isinstance(st.get("lb_adj"), (int, float)):
+        return False
     be = st.get("breakeven")
-    return (st.get("lb") or 0) > (be if isinstance(be, (int, float)) else PROVEN_MIN_LB)
+    return st["lb_adj"] > (be if isinstance(be, (int, float)) else PROVEN_MIN_LB)
 
 
 def track_text(st: dict | None) -> str:

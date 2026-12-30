@@ -379,7 +379,7 @@ def flip_actions(latest: dict, limit: int = MAX_ACTIONS) -> list[dict]:
             continue
         seen.add(c.get("item_id"))
         out.append(_action(c.get("item_name"), c.get("item_id"), buy, sell, qty, net_u, ev, "10 PM–2 AM CT", sell_win,
-                           c.get("relist_duration") or "12h", c.get("confidence") or "medium", c.get("sizing")))
+                           c.get("relist_duration") or "8h", c.get("confidence") or "medium", c.get("sizing")))
     quant = []
     for iid, rec in look.by_id.items():
         tg = rec.get("targets") or {}

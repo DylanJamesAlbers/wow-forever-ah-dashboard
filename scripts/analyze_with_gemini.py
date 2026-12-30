@@ -177,7 +177,7 @@ SENTIMENTS = {"bullish", "neutral", "cautious", "bearish"}
 CATEGORIES = {"cooldown", "craft", "flip", "shuffle", "timing", "farm"}
 CONFIDENCES = {"high", "medium", "low"}
 OVERNIGHT_CONFIDENCES = {"high", "medium"}
-OVERNIGHT_DURATIONS = {"12h", "24h"}
+OVERNIGHT_DURATIONS = {"2h", "8h", "24h"}  # Forever / Classic-era listing lengths
 PATTERNS = {"dip_rebound", "steady_floor", "falling_knife", "breakout", "range_bound"}
 RISKS = {"low", "medium", "high"}
 
@@ -452,7 +452,7 @@ def format_overnight_digest(oc: dict | None, limit: int = 12) -> list[str]:
         rows.append([
             _cell(r.get("item_name"), 36), r.get("item_id"), r.get("category"),
             r.get("buy_max_g"), r.get("relist_target_g"), r.get("suggested_qty"), r.get("max_budget_g"),
-            r.get("est_net_profit_g"), pv(r.get("est_net_roi_pct")), r.get("relist_duration") or "12h",
+            r.get("est_net_profit_g"), pv(r.get("est_net_roi_pct")), r.get("relist_duration") or "8h",
             _abbr_window(r.get("best_sell_window_ct")), r.get("confidence") or "medium",
             nv(r.get("sold_per_day")), pv(r.get("discount_vs_baseline_pct"), False),
             "14d" if r.get("baseline_source") == "14d_median" else "snap",
@@ -781,7 +781,7 @@ GROUNDING_RULES = """DATA GROUNDING (mandatory)
 
 
 OVERNIGHT_ITEM_SCHEMA = """{{"item_name": str, "item_id": int|null, "buy_max_g": number, "relist_target_g": number,
-      "suggested_qty": int, "max_budget_g": number, "est_net_profit_g": number, "relist_duration": "12h"|"24h",
+      "suggested_qty": int, "max_budget_g": number, "est_net_profit_g": number, "relist_duration": "8h"|"24h",
       "best_sell_window_ct": str, "confidence": "high"|"medium", "reason": str}}"""
 
 
@@ -1096,7 +1096,7 @@ def _normalize_overnight_list(raw, max_items: int = 8) -> list[dict]:
             iid_parsed = _parse_int_num(iid) if isinstance(iid, str) and iid.strip().isdigit() else None
             iid = iid_parsed if (iid_parsed and iid_parsed > 0) else None
         dur_raw = _s(row.get("relist_duration")).lower()
-        dur = "24h" if "24" in dur_raw else "12h"
+        dur = "24h" if "24" in dur_raw else ("2h" if dur_raw.strip() == "2h" else "8h")  # no 12h listing in Forever
         conf_raw = _s(row.get("confidence")).lower()
         conf = "high" if conf_raw == "high" else "medium"
         sell_win = _s(row.get("best_sell_window_ct") or row.get("best_sell_window"))[:80] or "Morning/Prime 10 AM–7 PM CT"

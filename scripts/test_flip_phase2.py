@@ -191,10 +191,30 @@ class TestSetupClasses(unittest.TestCase):
         self.assertGreater(st["mean_g"], 0)
         self.assertLess(st["lb"], st["breakeven"])
         self.assertFalse(hg.is_proven(st))
-        # no losses (no breakeven to compute): the LB must beat 50%; 8/8 wins has LB 0.68
+        # no losses (no breakeven to compute): the multiple-testing corrected LB must beat 50%; 8/8 wins has a plain
+        # LB of 0.68 but a corrected one of 0.48 (z 2.94 for 15 classes), 9/9 clears it (0.51)
         self.assertIsNone(hg.class_stats([1_000] * 8)["breakeven"])
-        self.assertTrue(hg.is_proven(hg.class_stats([1_000] * 8)))
+        self.assertGreater(hg.class_stats([1_000] * 8)["lb"], 0.5)
+        self.assertFalse(hg.is_proven(hg.class_stats([1_000] * 8)))
+        self.assertTrue(hg.is_proven(hg.class_stats([1_000] * 9)))
         self.assertFalse(hg.is_proven(hg.class_stats([1_000] * 7)))
+
+    def test_proven_needs_multiple_testing_correction_and_no_single_outlier(self):
+        # regression (logic audit): 12 wins of 20 at 2g / -1g clears the plain 95% LB vs its breakeven (0.387 > 0.333)
+        # but not the Bonferroni-corrected one (0.299), so a lucky class among the 15 tested no longer passes
+        st = hg.class_stats([20_000] * 12 + [-10_000] * 8)
+        self.assertGreater(st["lb"], st["breakeven"])
+        self.assertLess(st["lb_adj"], st["breakeven"])
+        self.assertFalse(hg.is_proven(st))
+        self.assertAlmostEqual(hg.PROVEN_Z, 2.935, places=2)
+        # one huge win carrying an otherwise losing class: mean > 0 but not without its best pick
+        st = hg.class_stats([2_000_000] + [500] * 19 + [-30_000] * 4)
+        self.assertGreater(st["mean_g"], 0)
+        self.assertLessEqual(st["mean_ex_best_g"], 0)
+        self.assertFalse(hg.is_proven(st))
+        # a record written before the correction (no lb_adj) is never proven
+        old = {k: v for k, v in hg.class_stats([1_000] * 30).items() if k not in ("lb_adj", "mean_ex_best_g")}
+        self.assertFalse(hg.is_proven(old))
 
     def test_gate_replay_uses_only_closed_picks(self):
         picks = []
@@ -203,9 +223,10 @@ class TestSetupClasses(unittest.TestCase):
             picks.append({"t": t, "t_close": f"2026-12-{i + 3:02d}T00:00:00Z", "key": "herbs · deep dip (≥10%)",
                           "fair": {"status": "graded", "net_c": 20_000, "win": True}})
         passed = fb.gate_replay(picks)
-        # the first proven decision needs 8 picks whose windows closed before it: pick #10 (index 9) at the earliest
-        self.assertEqual(passed[0]["t"], picks[9]["t"])
-        self.assertEqual(len(passed), 3)
+        # the first proven decision needs 9 straight wins (corrected LB > 50%) whose windows closed before it: pick #11
+        # (index 10) at the earliest
+        self.assertEqual(passed[0]["t"], picks[10]["t"])
+        self.assertEqual(len(passed), 2)
 
     def test_track_text(self):
         self.assertEqual(hg.track_text(None), "similar setups: no track record yet")

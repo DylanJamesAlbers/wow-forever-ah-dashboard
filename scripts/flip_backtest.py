@@ -845,7 +845,8 @@ def recalibration(ctx: dict, wf: list[dict], wf_days: list[str]) -> dict:
         "classes": table,
         "class_def": "category group (consumables / herbs / elementals / metals & ore / other) x discount band vs the item's "
                      "14-day snapshot-low median (deep dip >= 10% / shallow < 10%)",
-        "proven_rule": f"n >= {hg.PROVEN_MIN_N} filled picks, mean fair net > 0 and Wilson 95% LB > the breakeven win rate "
+        "proven_rule": f"n >= {hg.PROVEN_MIN_N} filled picks, mean fair net > 0 (also without the best pick) and the Wilson LB "
+                       f"corrected for {hg.PROVEN_FAMILY} classes (z {hg.PROVEN_Z:.2f}) > the breakeven win rate "
                        f"avg loss / (avg win + avg loss) of the class ({hg.PROVEN_MIN_LB:.0%} when it has no losses)",
     }
 

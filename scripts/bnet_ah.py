@@ -95,8 +95,12 @@ OVERNIGHT_ALLOCATION_PCT = 0.60  # total overnight spend <= 60% of bankroll (~15
 OVERNIGHT_MIN_TOTAL_PROFIT_G = 0.50  # drop noise picks netting < 0.50g total
 OVERNIGHT_MAX_DAILY_SHARE = 0.25  # <= 25% of daily sell-through
 OVERNIGHT_RELIST_UNDERCUT = 0.98  # 2% undercut below conservative target
-OVERNIGHT_DEPOSIT_RATE_12H = 0.30  # ~30% of vendor sell for 12h listing
-OVERNIGHT_DEPOSIT_RATE_24H = 0.60  # ~60% of vendor sell for 24h listing
+# Classic-era / Forever listing lengths are 2h / 8h / 24h; the faction-house deposit is 5% / 20% / 60% of the vendor
+# sell price (Neutral x5), refunded on a sale and lost on expiry or cancel (minimum 1 copper since Nov 17, 2026).
+# There is no 12h listing in Forever: "12h" survives only as a legacy label read from old briefs.
+OVERNIGHT_DEPOSIT_RATE_8H = 0.20  # 20% of vendor sell for an 8h listing
+OVERNIGHT_DEPOSIT_RATE_12H = 0.30  # legacy (no 12h listing in Forever)
+OVERNIGHT_DEPOSIT_RATE_24H = 0.60  # 60% of vendor sell for a 24h listing
 OVERNIGHT_MAX_REJECTED = 5
 OVERNIGHT_WRIT_PREFIX = "craftsman's writ:"
 
@@ -1756,16 +1760,16 @@ def _pick_overnight_sell_window(
 
     is_reset_eve = _is_reset_eve_ct(now_ct)
     if is_reset_eve and (reset_boost_pct is None or reset_boost_pct >= 0.0):
-        return OVERNIGHT_SELL_WINDOW_RESET_CT, "12h", overnight_dip_pct, reset_boost_pct
+        return OVERNIGHT_SELL_WINDOW_RESET_CT, "8h", overnight_dip_pct, reset_boost_pct
     if now_ct.weekday() == 6 and reset_boost_pct is not None and reset_boost_pct >= 4.0:
         return OVERNIGHT_SELL_WINDOW_RESET_CT, "24h", overnight_dip_pct, reset_boost_pct
     if peak_prem_pct is not None and peak_prem_pct >= 4.0 and (overnight_dip_pct is None or peak_prem_pct >= abs(overnight_dip_pct)):
         return OVERNIGHT_SELL_WINDOW_PEAK_CT, "24h", overnight_dip_pct, reset_boost_pct
     if overnight_dip_pct is not None and overnight_dip_pct <= -2.0:
-        return OVERNIGHT_SELL_WINDOW_DEFAULT_CT, "12h", overnight_dip_pct, reset_boost_pct
+        return OVERNIGHT_SELL_WINDOW_DEFAULT_CT, "8h", overnight_dip_pct, reset_boost_pct
     if dow_note == "Tue" and now_ct.weekday() in (0, 1):
-        return OVERNIGHT_SELL_WINDOW_RESET_CT, "12h", overnight_dip_pct, reset_boost_pct
-    dur = "24h" if (spd is not None and spd < 120.0) else "12h"
+        return OVERNIGHT_SELL_WINDOW_RESET_CT, "8h", overnight_dip_pct, reset_boost_pct
+    dur = "24h" if (spd is not None and spd < 120.0) else "8h"
     return OVERNIGHT_SELL_WINDOW_DEFAULT_CT, dur, overnight_dip_pct, reset_boost_pct
 
 
@@ -2023,7 +2027,7 @@ def screen_overnight_candidates(
         best_sell_win, relist_duration, overnight_dip_pct, reset_boost_pct = _pick_overnight_sell_window(
             ct_now, cm, spd
         )
-        dep_rate = OVERNIGHT_DEPOSIT_RATE_24H if relist_duration == "24h" else OVERNIGHT_DEPOSIT_RATE_12H
+        dep_rate = {"24h": OVERNIGHT_DEPOSIT_RATE_24H, "8h": OVERNIGHT_DEPOSIT_RATE_8H}.get(relist_duration, OVERNIGHT_DEPOSIT_RATE_12H)
         est_deposit_unit = (vendor_sell * dep_rate) if (vendor_sell and vendor_sell > 0) else 0.0
         if est_deposit_unit > 0 and est_deposit_unit > net_unit_profit * 0.50:
             _reject(
