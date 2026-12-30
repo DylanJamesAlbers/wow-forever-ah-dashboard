@@ -181,6 +181,13 @@
   "vendor_sell": null,
   "source": "forever_ah"
  },
+ "942": {
+  "name": "Freezing Band",
+  "category": "other",
+  "quality": "EPIC",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "943": {
   "name": "Warden Staff",
   "category": "other",
@@ -884,6 +891,13 @@
  "2592": {
   "name": "Wool Cloth",
   "category": "cloth_leather",
+  "quality": "COMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "2594": {
+  "name": "Flagon of Dwarven Honeymead",
+  "category": "other",
   "quality": "COMMON",
   "vendor_sell": null,
   "source": "forever_ah"
@@ -2137,9 +2151,9 @@
  "4246": {
   "name": "Fine Leather Belt",
   "category": "cloth_leather",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 125,
-  "source": "bnet_forever"
+  "source": "forever_ah"
  },
  "4252": {
   "name": "Dark Leather Shoulders",
@@ -3564,7 +3578,7 @@
  },
  "6269": {
   "name": "Pioneer Trousers",
-  "category": "cloth_leather",
+  "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": 193,
   "source": "forever_ah"
@@ -4791,8 +4805,8 @@
   "name": "Ornate Mithril Boots",
   "category": "metals",
   "quality": "UNCOMMON",
-  "vendor_sell": null,
-  "source": "forever_ah_craft"
+  "vendor_sell": 6739,
+  "source": "forever_ah"
  },
  "7937": {
   "name": "Ornate Mithril Helm",
@@ -6334,6 +6348,13 @@
   "vendor_sell": 12576,
   "source": "bnet_classic1x"
  },
+ "10246": {
+  "name": "Master's Vest",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "10248": {
   "name": "Master's Bracers",
   "category": "cloth_leather",
@@ -6640,6 +6661,13 @@
   "category": "metals",
   "quality": "COMMON",
   "vendor_sell": 1000,
+  "source": "forever_ah"
+ },
+ "10562": {
+  "name": "Hi-Explosive Bomb",
+  "category": "other",
+  "quality": "COMMON",
+  "vendor_sell": null,
   "source": "forever_ah"
  },
  "10576": {
@@ -8332,6 +8360,13 @@
  "13070": {
   "name": "Sapphiron's Scale Boots",
   "category": "cloth_leather",
+  "quality": "RARE",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "13071": {
+  "name": "Plated Fist of Hakoo",
+  "category": "other",
   "quality": "RARE",
   "vendor_sell": null,
   "source": "forever_ah"
@@ -10105,7 +10140,7 @@
   "category": "cloth_leather",
   "quality": null,
   "vendor_sell": null,
-  "source": "forever_ah_reagent"
+  "source": "forever_ah"
  },
  "15419": {
   "name": "Warbear Leather",
@@ -10126,7 +10161,7 @@
   "category": "cloth_leather",
   "quality": null,
   "vendor_sell": null,
-  "source": "forever_ah_reagent"
+  "source": "forever_ah"
  },
  "15423": {
   "name": "Chimera Leather",
@@ -10331,6 +10366,13 @@
   "vendor_sell": null,
   "source": "forever_ah"
  },
+ "15760": {
+  "name": "Pattern: Ironfeather Breastplate",
+  "category": "recipes",
+  "quality": "RARE",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "15763": {
   "name": "Pattern: Blue Dragonscale Shoulders",
   "category": "recipes",
@@ -10442,6 +10484,13 @@
   "quality": "COMMON",
   "vendor_sell": null,
   "source": "forever_ah"
+ },
+ "16004": {
+  "name": "Dark Iron Rifle",
+  "category": "metals",
+  "quality": "RARE",
+  "vendor_sell": null,
+  "source": "forever_ah_craft"
  },
  "16005": {
   "name": "Dark Iron Bomb",
@@ -11167,9 +11216,9 @@
  "18364": {
   "name": "The Emerald Dream",
   "category": "other",
-  "quality": "Rare",
+  "quality": "RARE",
   "vendor_sell": 0,
-  "source": "bnet_forever"
+  "source": "forever_ah"
  },
  "18405": {
   "name": "Belt of the Archmage",
@@ -11748,6 +11797,13 @@
  "20755": {
   "name": "Formula: Wizard Oil",
   "category": "recipes",
+  "quality": "COMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "20769": {
+  "name": "Disgusting Oozeling",
+  "category": "other",
   "quality": "COMMON",
   "vendor_sell": null,
   "source": "forever_ah"
@@ -13157,7 +13213,7 @@
   "category": "consumables",
   "quality": "COMMON",
   "vendor_sell": null,
-  "source": "forever_ah_craft"
+  "source": "forever_ah"
  },
  "250947": {
   "name": "Greater Mender's Potion",
@@ -14865,7 +14921,7 @@
   "category": "elementals",
   "quality": null,
   "vendor_sell": null,
-  "source": "forever_ah_reagent"
+  "source": "forever_ah"
  },
  "273131": {
   "name": "Bottled Screams",
