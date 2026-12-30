@@ -395,7 +395,7 @@
   "name": "Jade",
   "category": "other",
   "quality": "UNCOMMON",
-  "vendor_sell": null,
+  "vendor_sell": 700,
   "source": "forever_ah"
  },
  "1602": {
@@ -3398,7 +3398,7 @@
   "name": "Truesilver Bar",
   "category": "metals",
   "quality": "UNCOMMON",
-  "vendor_sell": null,
+  "vendor_sell": 1250,
   "source": "forever_ah_craft"
  },
  "6038": {
@@ -6861,7 +6861,7 @@
  },
  "11144": {
   "name": "Truesilver Rod",
-  "category": "enchanting",
+  "category": "metals",
   "quality": "COMMON",
   "vendor_sell": 1000,
   "source": "forever_ah"
@@ -7214,6 +7214,13 @@
   "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": 3971,
+  "source": "forever_ah"
+ },
+ "11974": {
+  "name": "Aquamarine Ring",
+  "category": "metals",
+  "quality": "UNCOMMON",
+  "vendor_sell": 4971,
   "source": "forever_ah"
  },
  "11978": {
@@ -10125,7 +10132,7 @@
   "name": "Chimera Leather",
   "category": "cloth_leather",
   "quality": "COMMON",
-  "vendor_sell": null,
+  "vendor_sell": 500,
   "source": "forever_ah"
  },
  "15508": {
@@ -10251,7 +10258,7 @@
   "name": "Steadfast Shoulders",
   "category": "consumables",
   "quality": "UNCOMMON",
-  "vendor_sell": null,
+  "vendor_sell": 5642,
   "source": "forever_ah"
  },
  "15612": {
@@ -12055,7 +12062,7 @@
  },
  "248682": {
   "name": "Waylaid Crate: Apprentice Herbs",
-  "category": "consumables",
+  "category": "other",
   "quality": "COMMON",
   "vendor_sell": 0,
   "source": "forever_ah"
@@ -12069,7 +12076,7 @@
  },
  "248684": {
   "name": "Waylaid Crate: Apprentice Textiles",
-  "category": "other",
+  "category": "consumables",
   "quality": "COMMON",
   "vendor_sell": 0,
   "source": "forever_ah"
@@ -12182,9 +12189,9 @@
  "248703": {
   "name": "Waylaid Crate: Apprentice Ingots",
   "category": "consumables",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 0,
-  "source": "bnet_forever"
+  "source": "forever_ah"
  },
  "248704": {
   "name": "Waylaid Crate: Apprentice Parts",
