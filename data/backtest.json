@@ -351,7 +351,7 @@
    "first_call_utc": "2026-12-21T21:29:07Z",
    "last_call_utc": "2026-12-30T18:32:40Z",
    "last_graded_utc": "2026-12-29T23:59:59Z",
-   "scorecard_updated_at_utc": "2026-12-30T18:55:15Z"
+   "scorecard_updated_at_utc": "2026-12-30T19:09:55Z"
   }
  },
  "snapshot_replay": {
@@ -510,13 +510,13 @@
    "daily_closes": 9,
    "daily_first": "2026-12-22",
    "daily_last": "2026-12-30",
-   "history_updated_at_utc": "2026-12-30T18:53:39Z",
+   "history_updated_at_utc": "2026-12-30T19:08:53Z",
    "items_with_daily_history": 7866,
    "late_night_runs": 5,
    "prime_time_runs": 8,
-   "runs": 33,
+   "runs": 34,
    "runs_first_utc": "2026-12-28T00:50:14Z",
-   "runs_last_utc": "2026-12-30T18:53:39Z"
+   "runs_last_utc": "2026-12-30T19:08:53Z"
   }
  },
  "version": 1

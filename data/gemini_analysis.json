@@ -1,5 +1,5 @@
 {
-  "status": "live",
+  "status": "cached",
   "engine": "gemini-4-helium (API)",
   "pass1_model": "gemini-4-helium (API)",
   "pass2_model": "gemini-4-helium (API)",
@@ -15,9 +15,8 @@
     "summary": "Live snapshot shows high-velocity dips on Thick Leather, Rugged Leather, and Elixir of Greater Intellect. Honest backtest won 27.8% (avg -0.89g), so keep sizes small and confidence low.",
     "sentiment": "cautious",
     "top_play_now": "Elixir of Greater Intellect dip flip: 3.00g",
-    "paper_top_play_now": "Thick Leather dip flip (buy<=0.03g -> sell 0.05g, conf 79, sold/d 29761)",
     "ev": {
-      "n": 39,
+      "n": 40,
       "d": 9,
       "spd": 1488.3,
       "med": 2728,
@@ -56,7 +55,7 @@
         "bankroll_g": 250.0
       },
       "ev": {
-        "n": 39,
+        "n": 40,
         "d": 9,
         "spd": 1488.3,
         "med": 2728,
@@ -81,7 +80,7 @@
       "sell_target": "0.11g",
       "posting_window": "Morning/Prime 10 AM-7 PM CT",
       "ev": {
-        "n": 39,
+        "n": 40,
         "d": 9,
         "spd": 1443.2,
         "med": 1400,
@@ -131,8 +130,7 @@
         "amount_gold": "85g",
         "play": "Elixir of Greater Intellect",
         "expected_return": "see the picks",
-        "risk": "medium",
-        "paper_play": "Thick Leather, Rugged Leather, Elixir of Greater Intellect, Elemental Fire"
+        "risk": "medium"
       },
       {
         "bucket": "Overnight buy-before-bed",
@@ -178,15 +176,13 @@
       "item": "Thick Leather",
       "pattern": "dip_rebound",
       "signal": "now 0.03g vs med14 0.05g(n9), z -8.24, vol 8.5%, sold/d 29761",
-      "action": "Not a pick: held back by the data gate (net <1g).",
-      "paper_action": "Buy <=0.03g, relist 0.05g"
+      "action": "Not a pick: held back by the data gate (net <1g)."
     },
     {
       "item": "Rugged Leather",
       "pattern": "dip_rebound",
       "signal": "now 0.07g vs med14 0.12g(n9), z -4.27, sold/d 27588",
-      "action": "Not a pick: held back by the data gate (net <1g).",
-      "paper_action": "Buy <=0.07g, relist 0.11g"
+      "action": "Not a pick: held back by the data gate (net <1g)."
     },
     {
       "item": "Elixir of Greater Intellect",
@@ -225,7 +221,7 @@
         "bankroll_g": 250.0
       },
       "ev": {
-        "n": 39,
+        "n": 40,
         "d": 9,
         "spd": 1488.3,
         "med": 2728,
@@ -250,10 +246,11 @@
       "suggested_qty": 73,
       "max_budget_g": 5.75,
       "est_net_profit_g": 1.59,
-      "relist_duration": "12h",
+      "relist_duration": "8h",
       "best_sell_window_ct": "Morning/Prime 10 AM-7 PM CT",
       "confidence": "medium",
       "reason": "Screener clean (trap=ok). now 0.08g vs med14 0.14g(n9), sold/d 1443, +28% screener ROI (+35% quant), conf 51.",
+      "fits_overnight_budget": true,
       "sizing": {
         "qty": 73,
         "unit_c": 788,
@@ -267,9 +264,8 @@
         "bind": "depth",
         "bankroll_g": 250.0
       },
-      "fits_overnight_budget": true,
       "ev": {
-        "n": 39,
+        "n": 40,
         "d": 9,
         "spd": 1443.2,
         "med": 1400,
@@ -285,10 +281,11 @@
       "suggested_qty": 200,
       "max_budget_g": 26.0,
       "est_net_profit_g": 6.0,
-      "relist_duration": "12h",
+      "relist_duration": "8h",
       "best_sell_window_ct": "Morning/Prime 10 AM-7 PM CT",
       "confidence": "medium",
       "reason": "Sized down for soft warn (inflated_anchor, cycle_noise). now 0.13g vs med14 0.26g(n9), sold/d 4019, +23% ROI at 0.17g target.",
+      "fits_overnight_budget": true,
       "sizing": {
         "qty": 200,
         "unit_c": 1297,
@@ -302,9 +299,8 @@
         "bind": "pick",
         "bankroll_g": 250.0
       },
-      "fits_overnight_budget": true,
       "ev": {
-        "n": 39,
+        "n": 40,
         "d": 9,
         "spd": 4019.4,
         "med": 3080,
@@ -400,8 +396,227 @@
     "graded_calls": 76,
     "hits": 6,
     "misses": 23,
+    "expired": 47,
     "open_calls": 97,
     "win_rate_pct": 20.7,
-    "avg_net_roi_pct": -16.6
-  }
+    "avg_net_roi_pct": -16.6,
+    "recent_hits": [
+      {
+        "call_id": "a1420a109942",
+        "title": "Flip: Rumsey Rum Black Label",
+        "item_name": "Rumsey Rum Black Label",
+        "category": "flip",
+        "status": "hit",
+        "max_buy_copper": 1400,
+        "target_sell_copper": 1900,
+        "last_price_copper": 1750,
+        "theoretical_net_roi_pct": 2.9,
+        "grade_reason": "honest_fair_win",
+        "created_at_utc": "2026-12-24T12:53:21Z",
+        "graded_at_utc": "2026-12-29T23:59:59Z"
+      },
+      {
+        "call_id": "c30a3421c9af",
+        "title": "Flip: Rosecap",
+        "item_name": "Rosecap",
+        "category": "flip",
+        "status": "hit",
+        "max_buy_copper": 700,
+        "target_sell_copper": 1100,
+        "last_price_copper": 500,
+        "theoretical_net_roi_pct": 16.7,
+        "grade_reason": "honest_fair_win",
+        "created_at_utc": "2026-12-24T20:07:23Z",
+        "graded_at_utc": "2026-12-29T23:59:59Z"
+      },
+      {
+        "call_id": "9ee92dfb6865",
+        "title": "Repeat-Hit Flip: Potion of Beast Slaying",
+        "item_name": "Potion of Beast Slaying",
+        "category": "flip",
+        "status": "hit",
+        "max_buy_copper": 1100,
+        "target_sell_copper": 1800,
+        "last_price_copper": 2045,
+        "theoretical_net_roi_pct": 55.4,
+        "grade_reason": "honest_fair_win",
+        "created_at_utc": "2026-12-27T02:38:57Z",
+        "graded_at_utc": "2026-12-29T23:59:59Z"
+      },
+      {
+        "call_id": "1141ffb10f61",
+        "title": "Potion of Beast Slaying High-Turnover Flip",
+        "item_name": "Potion of Beast Slaying",
+        "category": "flip",
+        "status": "hit",
+        "max_buy_copper": 1100,
+        "target_sell_copper": 2700,
+        "last_price_copper": 2045,
+        "theoretical_net_roi_pct": 133.1,
+        "grade_reason": "honest_fair_win",
+        "created_at_utc": "2026-12-27T18:57:48Z",
+        "graded_at_utc": "2026-12-29T23:59:59Z"
+      },
+      {
+        "call_id": "cb885dbe1f33",
+        "title": "Flip: Dig Rat Stew",
+        "item_name": "Dig Rat Stew",
+        "category": "flip",
+        "status": "hit",
+        "max_buy_copper": 10000,
+        "target_sell_copper": 28100,
+        "last_price_copper": 30000,
+        "theoretical_net_roi_pct": 5.0,
+        "grade_reason": "honest_fair_win",
+        "created_at_utc": "2026-12-23T03:35:00Z",
+        "graded_at_utc": "2026-12-28T23:59:59Z"
+      }
+    ],
+    "recent_misses": [
+      {
+        "call_id": "775daf634a0b",
+        "title": "Flip: Core of Earth",
+        "item_name": "Core of Earth",
+        "category": "flip",
+        "status": "miss",
+        "max_buy_copper": 900,
+        "target_sell_copper": 1500,
+        "last_price_copper": 999,
+        "theoretical_net_roi_pct": -21.7,
+        "grade_reason": "honest_fair_loss",
+        "created_at_utc": "2026-12-24T20:07:23Z",
+        "graded_at_utc": "2026-12-29T23:59:59Z"
+      },
+      {
+        "call_id": "030d97987d2a",
+        "title": "Disciplined Dip Swing: Black Lotus",
+        "item_name": "Black Lotus",
+        "category": "timing",
+        "status": "miss",
+        "max_buy_copper": 85000,
+        "target_sell_copper": 108000,
+        "last_price_copper": 80499,
+        "theoretical_net_roi_pct": -7.5,
+        "grade_reason": "honest_fair_loss",
+        "created_at_utc": "2026-12-27T02:38:57Z",
+        "graded_at_utc": "2026-12-29T23:59:59Z"
+      },
+      {
+        "call_id": "e019a17ca161",
+        "title": "Black Dragonscale Overnight Dip Flip",
+        "item_name": "Black Dragonscale",
+        "category": "flip",
+        "status": "miss",
+        "max_buy_copper": 3700,
+        "target_sell_copper": 5000,
+        "last_price_copper": 2450,
+        "theoretical_net_roi_pct": -43.8,
+        "grade_reason": "honest_fair_loss",
+        "created_at_utc": "2026-12-27T12:12:46Z",
+        "graded_at_utc": "2026-12-29T23:59:59Z"
+      },
+      {
+        "call_id": "c53427524087",
+        "title": "Transmute: Undeath to Water",
+        "item_name": "Essence of Water",
+        "category": "shuffle",
+        "status": "expired",
+        "max_buy_copper": 5000,
+        "target_sell_copper": 43500,
+        "last_price_copper": 35097,
+        "theoretical_net_roi_pct": null,
+        "grade_reason": "never_fillable_at_buy",
+        "created_at_utc": "2026-12-22T01:33:49Z",
+        "graded_at_utc": "2026-12-29T23:59:59Z"
+      },
+      {
+        "call_id": "a7a1fa8017e9",
+        "title": "Flip: Waylaid Crate: Earthly Expert Herbs",
+        "item_name": "Waylaid Crate: Earthly Expert Herbs",
+        "category": "flip",
+        "status": "expired",
+        "max_buy_copper": 3500,
+        "target_sell_copper": 6200,
+        "last_price_copper": 3700,
+        "theoretical_net_roi_pct": null,
+        "grade_reason": "never_fillable_at_buy",
+        "created_at_utc": "2026-12-24T03:22:03Z",
+        "graded_at_utc": "2026-12-29T23:59:59Z"
+      }
+    ],
+    "median_touch_suspect_hits": 50,
+    "by_strategy": {
+      "Flips": {
+        "calls": 112,
+        "hits": 6,
+        "misses": 20,
+        "expired": 18,
+        "open": 68,
+        "graded": 44,
+        "win_rate_pct": 23.1,
+        "realized_roi_pct": -15.8,
+        "roi_n": 22,
+        "roi_excluded": 4
+      },
+      "Overnight": {
+        "calls": 30,
+        "hits": 0,
+        "misses": 3,
+        "expired": 3,
+        "open": 24,
+        "graded": 6,
+        "win_rate_pct": 0.0,
+        "realized_roi_pct": -22.6,
+        "roi_n": 3,
+        "roi_excluded": 0
+      },
+      "Cooldowns": {
+        "calls": 22,
+        "hits": 0,
+        "misses": 0,
+        "expired": 18,
+        "open": 4,
+        "graded": 18,
+        "win_rate_pct": null,
+        "realized_roi_pct": null,
+        "roi_n": 0,
+        "roi_excluded": 0
+      },
+      "Crafting": {
+        "calls": 9,
+        "hits": 0,
+        "misses": 0,
+        "expired": 8,
+        "open": 1,
+        "graded": 8,
+        "win_rate_pct": null,
+        "realized_roi_pct": null,
+        "roi_n": 0,
+        "roi_excluded": 0
+      },
+      "Other": {
+        "calls": 0,
+        "hits": 0,
+        "misses": 0,
+        "expired": 0,
+        "open": 0,
+        "graded": 0,
+        "win_rate_pct": null,
+        "realized_roi_pct": null,
+        "roi_n": 0,
+        "roi_excluded": 0
+      }
+    },
+    "grading": "honest_v1",
+    "strict_wins": 3,
+    "legacy_touch": {
+      "label": "legacy touch grade (old rule: a price observation reached the target)",
+      "hits": 71,
+      "misses": 23,
+      "win_rate_pct": 75.5
+    }
+  },
+  "cached_note": "Preserved prior Gemini brief; live charts and tables updated.",
+  "checked_at_utc": "2026-12-30T19:12:03Z",
+  "checked_at_ct": "2026-12-30 13:12 CST"
 }
