@@ -66,7 +66,7 @@ class TestNeutralDeposit(unittest.TestCase):
         self.assertTrue(home)
         self.assertTrue(any(p.get("sell_side_sold_strict") is not None for p in home))
         text = ne.get("verdict_text") or ""
-        self.assertIn("Sold/day is the stricter estimate", text)
+        self.assertIn("Sold/day (est.) on the selling house", text)
         self.assertNotIn("/day sold)", text)  # no bare Forever AH count left in the neutral verdict
 
 

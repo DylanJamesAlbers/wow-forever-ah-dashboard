@@ -160,14 +160,14 @@ def load_full_history(path: Path = FULL_HIST_PATH) -> dict:
         return {}
 
 
-def strict_sold_rates(full_hist: dict | None) -> dict[int, tuple[float, str]]:
-    """Units-decline sold/day per item (honest_grade.strict_sold_rates): Forever AH daily listed quantity, else the
-    Battle.net full-AH scans. Forever AH's own sold/day runs about 13x this, so the Community cards show this."""
+def strict_sold_rates(full_hist: dict | None, latest: dict | None = None) -> dict[int, tuple[float, str]]:
+    """Sold/day estimate per item (honest_grade.strict_sold_rates): the turnover rate (Forever AH removals minus units
+    listed), never below the units-decline floor. Forever AH's own count includes expiries, so the cards show this."""
     try:
         import fah_history  # noqa: PLC0415
         import honest_grade  # noqa: PLC0415
         store = fah_history.load(DATA / fah_history.HISTORY_NAME)
-        return honest_grade.strict_sold_rates(store, full_hist)
+        return honest_grade.strict_sold_rates(store, full_hist, latest)
     except Exception:  # noqa: BLE001
         return {}
 
@@ -231,7 +231,7 @@ def market_index(latest: dict | None, trends: dict | None, full_hist: dict | Non
             if isinstance(v, dict) and (_num(v.get("vendor_sell")) or 0) > 0:
                 by_id.setdefault(iid, {"item_id": iid}).setdefault("vendor_c", v["vendor_sell"])
     names = {norm_name(r["name"]): iid for iid, r in by_id.items() if r.get("name")}
-    for iid, (rate, src) in strict_sold_rates(full_hist).items():
+    for iid, (rate, src) in strict_sold_rates(full_hist, latest).items():
         cur = by_id.setdefault(iid, {"item_id": iid})
         cur["sold_strict"], cur["sold_strict_src"] = rate, src
     return {"by_id": by_id, "names": names}
@@ -258,7 +258,7 @@ def price_context(iid: int | None, mkt: dict) -> dict:
         "typical_c": typical,
         "typical_src": tsrc,
         "sold_per_day": round(r["sold_per_day"], 1) if _num(r.get("sold_per_day")) is not None else None,
-        # stricter sold/day (units-decline rate, as in the honest backtest); see strict_sold_rates()
+        # sold/day estimate (turnover, floored by the units decline, as in the honest backtest); see strict_sold_rates()
         "sold_strict": round(r["sold_strict"], 1) if _num(r.get("sold_strict")) is not None else None,
         "sold_strict_src": r.get("sold_strict_src"),
         "listed_qty": r.get("quantity"),
@@ -267,7 +267,12 @@ def price_context(iid: int | None, mkt: dict) -> dict:
         "trend": t.get("trend"),
         "c7_pct": _num(t.get("c7")),
         "c30_pct": _num(t.get("c30")),
+        # long-run trap check (scripts/fah_trends.py): "downtrend" = crashed and has not recovered
+        "trend_flag": t.get("flag") if isinstance(t.get("flag"), str) else None,
     }
+    cr = t.get("crash") if isinstance(t.get("crash"), dict) else None
+    if cr and not cr.get("rec") and _num(cr.get("pct")) is not None:
+        out["crash_pct"], out["crash_date"] = round(cr["pct"]), cr.get("d")
     if now and typical:
         out["vs_typical_pct"] = round((now / typical - 1) * 100, 1)
         out["room_pct"] = round((typical / now - 1) * 100, 1)  # rise needed to get back to the typical price
@@ -934,9 +939,20 @@ def build_buy_ahead(claims: list[dict], catalysts: list[dict], mkt: dict, today:
             if "curated" not in origins and conf == "high":
                 conf = "medium"  # community/news signals alone are not backtested: never "high"
             notes = list(dict.fromkeys(_txt(u.get("note"), 240) for u in ups + s["down"] if u.get("note")))
+            trap = pc.get("trend_flag") == "downtrend"
+            if trap:
+                # 2026-12-30 audit: the flip pages treat a long-run downtrend (a crash with no recovery, e.g. Black Lotus
+                # and the flasks after the Dec 19 herb hotfix) as a trap, and the "typical" price still includes the
+                # pre-crash prices, so the room to rise is overstated. A buy-ahead card must not say "buy" at medium/high
+                # for an item the Traps tab blocks.
+                conf = "low"
+                crash = (f" (fell {abs(pc['crash_pct'])}% from {pc['crash_date']} and has not recovered)"
+                         if pc.get("crash_pct") is not None and pc.get("crash_date") else "")
+                notes.insert(0, "Trap check: long-run downtrend" + crash + "; its typical price still includes pre-crash "
+                                "prices, so the room to rise is overstated.")
             if notes:
                 base["note"] = " ".join(notes)[:300]
-            buy.append({**base, "confidence": conf, "score": score,
+            buy.append({**base, "confidence": conf, "score": score, "trap": trap,
                         "why": "; ".join(dict.fromkeys(_txt(u["why"], 200) for u in ups if u.get("why")))[:360],
                         "catalyst": pick.get("catalyst"), "catalyst_date": pick.get("date"),
                         "date_confidence": pick.get("date_confidence") or "unknown",
@@ -1010,8 +1026,9 @@ def darkmoon_block(mkt: dict, today: str, path: Path = DARKMOON_PATH) -> dict | 
         "notes": [
             "Net % = last faire week's price x 0.95 (5% AH cut), minus one 24h deposit (60% of the vendor price: 0.75g per card, 6g per deck), divided by today's lowest listing, minus 1. The deposit comes back if the listing sells; it is lost if the listing expires.",
             "'Last faire low' is the median across Dec 7-13 of each day's lowest listing; 'last faire median' is the same for each day's median listing. A new listing has to beat the cheapest one, so the low column is the realistic sale price and the median column is optimistic.",
-            "Sold/day (est.) is the stricter estimate the honest backtest uses: the average daily drop in listed units "
-            "over the last two weeks of Battle.net full-AH scans. Relists and new supply hide some sales, so it is a floor. "
+            "Sold/day (est.) is the estimate the honest backtest uses: units that left the AH per day (Forever AH's count, "
+            "which includes expired listings) minus the units listed (the most that can expire in a day), never below the "
+            "average daily drop in listed units. It is rough: cancels push it up, quick resales between scans push it down. "
             "Listed/day is units listed during the faire week, not units sold.",
             "Card prices have already risen since Dec 28 (daily history): the median card's daily lowest listing went "
             + (f"{rise_info['dec28_to_dec30_pct']:+.0f}% from Dec 28 to Dec 30 ({rise_info['dec28_to_dec30_up']} of {rise_info['cards']} cards up)"

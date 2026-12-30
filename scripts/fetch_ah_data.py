@@ -1325,6 +1325,45 @@ def price_by_date(history: dict, key: str) -> dict:
     return {p["date"]: p["price"] for p in history.get(key, {}).get("points", []) if p.get("price")}
 
 
+# --------------------------------------------------------------------------- late retry pass
+
+# 2026-12-30 audit: crafting.* kept showing up in stale_sections (10 of the last 40 data commits).
+# Run logs show why: Forever AH answers 503 / {"error": "server busy"} in a burst while the batch starts with 5
+# requests in flight; a crafting call gets one fast retry (2s later, still inside the burst) and gives up, and the
+# section falls back to the previous snapshot. When the batch is done the server is idle again, so each failed
+# crafting task is retried once more, one at a time after a pause, within a time budget. Deals and movers are not:
+# they are known to hang (fail fast, never retry) and are low priority.
+LATE_RETRY_PREFIXES = ("crafting:",)
+LATE_RETRY_PAUSE_S = 4.0
+LATE_RETRY_BUDGET_S = 75.0
+
+
+def late_retry_pass(res: dict, task_fns: dict, prefixes: tuple = LATE_RETRY_PREFIXES, pause_s: float = LATE_RETRY_PAUSE_S,
+                    budget_s: float = LATE_RETRY_BUDGET_S, clock=time.monotonic, sleep=time.sleep) -> list[str]:
+    """Retry (sequentially, after pause_s) every task in task_fns whose key starts with one of prefixes and whose
+    result in res is None (failed, or skipped by its deadline). Successful results are written into res. Stops
+    starting new retries once budget_s has passed. Returns the keys recovered."""
+    keys = sorted(k for k in task_fns if k.startswith(prefixes) and res.get(k) is None)
+    recovered: list[str] = []
+    t0 = clock()
+    for k in keys:
+        if clock() - t0 > budget_s:
+            log(f"late retry: budget spent, {k} stays on the previous snapshot")
+            break
+        sleep(pause_s)
+        try:
+            v = task_fns[k]()
+        except Exception as e:  # noqa: BLE001
+            log(f"late retry {k} failed ({e})")
+            v = None
+        if v is not None:
+            res[k] = v
+            recovered.append(k)
+    if keys:
+        log(f"late retry pass: {len(recovered)}/{len(keys)} recovered ({', '.join(recovered) or 'none'})")
+    return recovered
+
+
 # --------------------------------------------------------------------------- crafting
 
 
@@ -2441,6 +2480,12 @@ def main() -> int:
             f"| batch wall {time.monotonic() - fah_start:.1f}s incl. overlap, {GATE.backoffs} backoffs"
             + (f", in-flight capped at {GATE.max_in_flight} after 429" if GATE.max_in_flight else "")
         )
+
+    try:
+        res = dict(res)
+        late_retry_pass(res, task_fns)
+    except Exception as e:  # noqa: BLE001  (never breaks the run; the previous snapshots stay)
+        log(f"WARN late retry pass failed ({e})")
 
     tracked_items, market_raw = res.get("market:tracked") or ([], {})
     if not tracked_items:

@@ -755,11 +755,14 @@ def daily_qty(pts: list) -> list[float]:
     return [statistics.median(by[d]) for d in sorted(by)]
 
 
-def strict_sell_rate(hist: dict, house_key, iid: int) -> float | None:
-    """Stricter sold/day on the house where the gap is sold: the units-decline rate (honest_grade.units_decline_rate,
-    the honest backtest's sold/day) of that house's daily listed quantity. None without enough history."""
+def strict_sell_rate(hist: dict, house_key, iid: int, spd=None) -> float | None:
+    """Sold/day estimate on the house where the gap is sold, as the honest backtest computes it: the turnover rate
+    (honest_grade.turnover_sold_rate: that house's Forever AH sold/day `spd` minus its units listed now), never below
+    the units-decline rate of that house's daily listed quantity. None without enough data."""
     import honest_grade  # noqa: PLC0415
-    return honest_grade.units_decline_rate(daily_qty(hist.get(f"{house_key}:{iid}") or []))
+    q = daily_qty(hist.get(f"{house_key}:{iid}") or [])
+    fl = honest_grade.units_decline_rate(q)
+    return honest_grade.sold_estimate(fl, honest_grade.turnover_sold_rate(spd, q[-1]) if q else None)
 
 
 def gear_ids(latest: dict, cache: dict) -> set[int]:
@@ -792,7 +795,7 @@ def neutral_analysis(cache: dict, names: dict, gear: set[int] | None = None) -> 
         if not res:
             continue
         sell_key = HOUSE_KEY if t["dir"] == "neutral->111" else t["house_key"]
-        strict = strict_sell_rate(hist, sell_key, t["iid"])
+        strict = strict_sell_rate(hist, sell_key, t["iid"], t.get("sell_side_spd"))
         persist.append({"iid": t["iid"], "name": names.get(t["iid"]), "house_key": t["house_key"], "house_id": t["house_id"], "dir": t["dir"],
                         **res, "sell_side_spd": t.get("sell_side_spd"),
                         "sell_side_sold_strict": round(strict, 1) if strict is not None else None, "gear": t["iid"] in gear})
@@ -1170,7 +1173,7 @@ def add_neutral_net(p: dict, vend: dict) -> None:
 def neutral_gap_text(p: dict) -> str:
     strict = p.get("sell_side_sold_strict")
     spd = (f"~{_f(strict)}/day sold (est.)" if strict is not None
-           else f"~{_f(p.get('sell_side_spd'))}/day sold (Forever AH count, likely overstated)")
+           else f"~{_f(p.get('sell_side_spd'))}/day sold (Forever AH count, includes expired listings)")
     net = p.get("net_after_deposit_c")
     dep = p.get("deposit_c")
     tail = (f", net ~{_g(net)}g/unit after the cut and the ~{_g(dep)}g 24h deposit" if net is not None
@@ -1295,8 +1298,9 @@ def analyze(cache: dict) -> dict:
                                + (": " + ", ".join(neutral_gap_text(p) for p in home_rank[:5]) if home else "")
                                + ". Gaps: buy at the median listing here, sell just under the cheapest listing there (what a new listing "
                                  "has to beat to sell), after the 15% neutral cut; gear with random suffixes is left out"
-                               + "; the deposit comes back only if it sells. Sold/day is the stricter estimate (average daily drop in "
-                                 "listed units on the selling house), not Forever AH's sold/day count, which runs about 13x higher. "
+                               + "; the deposit comes back only if it sells. Sold/day (est.) on the selling house = Forever AH's count of units "
+                                 "leaving the AH (it includes expired listings) minus the units listed there, never below the average "
+                                 "daily drop in listed units; it is rough on a thin house. "
                                  "The volume is thin, so carry a few at a time"
                                + (f". Persistent gaps on other rulesets' neutral houses ({', '.join(str(x) for x in other)}) can't be used from Normal." if other else "."))
         neu["persistent"] = good

@@ -66,7 +66,7 @@ import trap_filters  # noqa: E402
 DATA_DIR = ROOT / "data"
 OUT_PATH = DATA_DIR / "flip_backtest.json"
 CT = ZoneInfo("America/Chicago")
-VERSION = 2
+VERSION = 3  # 3: sold/day = turnover estimate (honest_grade.turnover_sold_rate), floored by the units decline
 
 BANKROLL_G = 250
 DEFAULT_HOLD_H = 48
@@ -921,7 +921,7 @@ def make_ctx(fah: dict, bnet: dict, catalog: dict, sc: dict, latest: dict | None
     snapshot: names only) and the long-run trend stats truncated per day."""
     cooldowns = {k: {"product": v.get("product"), "reagents": [{"name": r.get("name")} for r in v.get("reagents") or [] if isinstance(r, dict)]}
                  for k, v in ((latest or {}).get("cooldown_margins") or {}).items() if isinstance(v, dict)}
-    return {"market": Market(fah, bnet), "facts": Facts(catalog, [latest or {}] + [d for _s, _t, d, _a in versions if d]),
+    return {"market": Market(fah, bnet, hg.turnover_ratios(latest)), "facts": Facts(catalog, [latest or {}] + [d for _s, _t, d, _a in versions if d]),
             "scorecard": sc, "cooldowns": cooldowns, "trends_at": trends_factory(fah)}
 
 
@@ -972,7 +972,7 @@ def report(res: dict) -> dict:
                     "quantity = units plausibly listed at or under it (CDF through lowest = one listing, p10 = 10%, median = 50%)",
             "sell": f"window days (after the fill day, within the hold, default {DEFAULT_HOLD_H}h, floor {MIN_HOLD_H}h) whose LOWEST "
                     f"price held at or above the relist on every scan; >= {hg.MIN_HELD_OBS} such scans/days required; "
-                    "sold = min(filled, units-decline sold/day x held days)",
+                    "sold = min(filled, sold/day x held days); sold/day = turnover estimate (Forever AH removals - units listed), floored by the units decline",
             "net": "sold x (relist x 0.95 - buy - deposits) + unsold x (min(end lowest, relist) x 0.95 - buy - deposits)",
             "deposit": f"dep24 = vendor x {hg.DEPOSIT_RATE_PER_HOUR:g}/h x {hg.LISTING_HOURS}h (vendor unknown: the category's p75 "
                        "vendor / median ratio x buy, see vendor_proxy_frac); "
@@ -988,11 +988,12 @@ def report(res: dict) -> dict:
             "fill": "available_at(the fill day's snapshot low, buy): 0 when the snapshot low > buy; partial fills allowed",
             "sell": "a unit can only sell in a scan / day whose snapshot low (the competing floor) is >= the relist (we would "
                     "be the cheapest listing); qualifying periods -> days (a Forever AH day = 1, a scan = 1 / scans that day); "
-                    f"sold = min(filled, floor(units-decline sold/day x qualifying days)); >= {hg.MIN_HELD_OBS} qualifying "
+                    f"sold = min(filled, floor(sold/day x qualifying days)); >= {hg.MIN_HELD_OBS} qualifying "
                     "scans/days, a single touch never sells",
             "net": "same as strict; unsold units marked at min(end-of-window snapshot low, relist) x 0.95 - buy - deposits",
             "assumptions": ["sales only at the relist (never above it) and only while we are the cheapest listing",
-                            "sold/day = the units-decline rate (a floor: relists and new supply hide real sales)",
+                            "sold/day = turnover estimate: today's (Forever AH removals - units listed) / units listed x that day's units listed, "
+                            "never below the units-decline floor (cancels and 2h/8h listings bias it up, same-hour churn down)",
                             "deposits: the existing vendor proxy, one 24h deposit lost per expiry",
                             "decision at the end of UTC day D, fill on D's snapshot, window = the days after D within the hold"],
         },

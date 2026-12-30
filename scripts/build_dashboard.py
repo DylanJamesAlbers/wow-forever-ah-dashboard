@@ -1445,6 +1445,18 @@ def _catalog_entry(iid) -> dict:
     return e if isinstance(e, dict) else {}
 
 
+_TAU_CACHE: dict = {}
+
+
+def _tau(d: dict) -> dict:
+    """honest_grade.turnover_ratios(d), cached per snapshot (setup_eval runs once per live pick)."""
+    key = (id(d), d.get("generated_at_utc"))
+    if _TAU_CACHE.get("key") != key:
+        _TAU_CACHE.clear()
+        _TAU_CACHE.update(key=key, tau=honest_grade.turnover_ratios(d))
+    return _TAU_CACHE["tau"]
+
+
 def setup_eval(d: dict, iid, buy_c, sell_c, qty, trap_v, table: dict | None, fah: dict | None = None,
                trends: dict | None = None, cat=None) -> dict:
     """flip_setups.evaluate for one live pick: decision-time features from the Forever AH history (the 14 days of
@@ -1458,7 +1470,7 @@ def setup_eval(d: dict, iid, buy_c, sell_c, qty, trap_v, table: dict | None, fah
     dep = honest_grade.deposit_24h(buy_c or 0, e.get("vendor_sell"), vf.get(cat, vf.get("", honest_grade.VENDOR_PROXY_FRAC)))
     tr = (trends or {}).get(str(iid)) if isinstance(trends, dict) else None
     f = flip_setups.features(flip_setups.ref_lows_from_fah(fah, iid, today), rec.get("cur"),
-                             flip_setups.rate_from_fah(fah, iid, today), dep, tr)
+                             flip_setups.rate_from_fah(fah, iid, today, _tau(d).get(iid) if isinstance(iid, int) else None), dep, tr)
     ev = flip_setups.evaluate(buy_c, sell_c, qty, cat, f, table, trap_v)
     ev["name_cat"] = cat
     return ev
@@ -3025,11 +3037,11 @@ def sizing_short(sz: dict | None) -> str:
 
 
 def cap_batches_by_strict_sold(d: dict, a: dict, rates: dict) -> int:
-    """Live sizing honesty: cap every live batch by the stricter sold/day where the history has one.
+    """Live sizing honesty: cap every live batch by the sold/day estimate (honest_grade.strict_sold_rates).
 
     The liquidity cap of a batch is a share of sold/day (overnight 25% of a day, flips 100%), and the sold/day it
-    used is Forever AH's count, which runs about 13x the units-decline rate the honest backtest grades with
-    (honest_grade.strict_sold_rates). Where that stricter rate exists, the liquidity cap becomes
+    used is Forever AH's count, which also counts expiries and cancels (a ceiling); the estimate the honest
+    backtest grades with removes the most that can have expired (honest_grade.turnover_sold_rate). Where that stricter rate exists, the liquidity cap becomes
     floor(stricter rate x the same share) when that is smaller, and the batch is re-sized with position_size from
     its stored inputs, so the page JS (data-sz) rescales the capped batch for other budgets unchanged. Items
     without a stricter rate keep their batch. Live-deal lots are indivisible and stay as they are. Gates and trap
@@ -6095,13 +6107,13 @@ def main() -> int:
     except Exception as e:  # noqa: BLE001
         print(f"[build] WARN pure-flip filter unavailable ({e})", file=sys.stderr)
     try:
-        # Live sizing: cap batches by the stricter units-decline sold/day where the history has one
-        rates = honest_grade.strict_sold_rates(fah_store, history)
+        # Live sizing: cap batches by the sold/day estimate (turnover, floored by the units decline)
+        rates = honest_grade.strict_sold_rates(fah_store, history, d)
         n_cap = cap_batches_by_strict_sold(d, a, {k: v[0] for k, v in rates.items()})
         if n_cap:
-            print(f"[build] batches capped by the stricter sold/day: {n_cap}", file=sys.stderr)
+            print(f"[build] batches capped by the sold/day estimate: {n_cap}", file=sys.stderr)
     except Exception as e:  # noqa: BLE001
-        print(f"[build] WARN stricter sold/day sizing unavailable ({e})", file=sys.stderr)
+        print(f"[build] WARN sold/day-estimate sizing unavailable ({e})", file=sys.stderr)
     bt = None
     try:
         # Deterministic replay of the recorded history + scorecard (< 1s); data/backtest.json only changes with its inputs

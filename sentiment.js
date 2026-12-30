@@ -148,7 +148,7 @@
     }
     var cards = dm.rows.filter(function (r) { return r.kind === "card"; });
     var decks = dm.rows.filter(function (r) { return r.kind === "deck"; });
-    var head = "<thead><tr><th>Item</th><th>Now (lowest)</th><th>Last faire low</th><th>Net vs low</th><th>Last faire median</th><th>Net vs median</th><th title='Average daily drop in listed units over the last two weeks (stricter estimate, a floor)'>Sold/day (est.)</th><th>Listed/day, faire week</th><th>Listed now</th></tr></thead>";
+    var head = "<thead><tr><th>Item</th><th>Now (lowest)</th><th>Last faire low</th><th>Net vs low</th><th>Last faire median</th><th>Net vs median</th><th title='Units leaving the AH per day (Forever AH count, includes expiries) minus units listed; never below the average daily drop in listed units. Rough.'>Sold/day (est.)</th><th>Listed/day, faire week</th><th>Listed now</th></tr></thead>";
     return '<h3 class="card-h" style="margin-top:14px">' + esc(dm.title || "Darkmoon cards") + "</h3>" +
       '<p class="small muted">Each card\'s current lowest listing against its price during the December faire (Dec 7-13), after the 5% AH cut and one 24h deposit. History only.</p>' +
       '<div class="cs-dm"><table class="cs-dmt">' + head + "<tbody>" + cards.map(row).join("") + "</tbody></table></div>" +

@@ -443,7 +443,8 @@ def load_market():
         cat = load_json(ROOT / "data" / "item_catalog.json", {})
         vendor = {int(k): int(v["vendor_sell"]) for k, v in (cat.items() if isinstance(cat, dict) else [])
                   if str(k).isdigit() and isinstance(v, dict) and isinstance(v.get("vendor_sell"), (int, float)) and v["vendor_sell"] > 0}
-        return honest_grade.Market(fah or {}, bnet or {}), vendor
+        latest = load_json(ROOT / "data" / "latest.json", {})
+        return honest_grade.Market(fah or {}, bnet or {}, honest_grade.turnover_ratios(latest)), vendor
     except Exception as e:  # noqa: BLE001  (grading must never break the run)
         print(f"[scorecard] WARN honest grading unavailable ({e})", file=sys.stderr)
         return None, {}

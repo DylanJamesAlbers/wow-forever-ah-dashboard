@@ -19,12 +19,14 @@ FAIR (primary: used for tuning, setup classes and gating; `grade_fair`)
            is >= the relist (you would be the cheapest listing). Qualifying periods convert to days: a qualifying
            Forever AH day = 1 day, a qualifying scan = 1 / (scans that day) days. sold = min(filled,
            floor(sold/day x qualifying days)); at least MIN_HELD_OBS (2) qualifying scans/days, so a single touch
-           never sells. sold/day = the units-decline rate from data up to the decision (`units_decline_rate`).
+           never sells. sold/day = `Market.rate`: the turnover estimate (Forever AH removals minus units listed, as a
+           share of the listed units, times that day's listed units; `turnover_sold_rate`), never below the
+           units-decline floor from data up to the decision (`units_decline_rate`).
   NET      same formula as the strict grade (below), the unsold units marked at the end-of-window snapshot low.
   Assumptions (none optimistic on purpose): the snapshot low is the price a buyer actually saw at a random scan
   time; we would be first in line only while our relist is at or under that floor (no credit for selling above it,
   no credit for undercutting); every sale inside a qualifying period happens at the relist, never above; sales per
-  qualifying day are the conservative units-decline rate (relists and new supply hide real sales); deposits and the
+  qualifying day are the turnover estimate (cancels and short listings bias it up, same-hour churn down); deposits and the
   5% cut as below.
 
 STRICT (Phase 1, reported alongside; `grade`)
@@ -144,13 +146,57 @@ def units_decline_rate(qtys: list) -> float | None:
     return sum(drops) / len(drops) if len(drops) >= 3 else None
 
 
-def strict_sold_rates(fah_store: dict | None, bnet_hist: dict | None) -> dict[int, tuple[float, str]]:
-    """{item_id: (units-decline sold/day, source)} -- the stricter sold/day the honest backtest grades with.
+def turnover_sold_rate(removed_per_day, listed) -> float | None:
+    """Turnover sold/day (the sold/day estimate every section uses, 2026-12-30 audit): units that leave the AH per day
+    minus the most that can have expired in that day.
 
-    Forever AH's own "sold per day" runs about 13x this (median over the tracked items; it likely counts expired,
-    cancelled and relisted auctions), so sections that show or size by sold/day use this where it exists.
-    source "fah" = Forever AH daily listed quantity (data/fah_history.json.gz, last DECLINE_DAYS days);
-    source "bnet" = Battle.net full-AH scans, the last scan of each day (data/full_ah_history.json.gz), used only
+    removed_per_day = Forever AH's "sold per day". Checked against hourly history (get_price_history, 7 days, 10
+    items) it is the sum of positive hour-to-hour drops in listed units within 0.5-1.4x (median ~1.1x): it counts every
+    disappearance -- sales, cancels AND expiries -- so it is a ceiling. Every unit that expires in the next 24h is
+    listed right now (a 24h listing expires once), so expiries per day <= units listed, and removed - listed is what
+    must have been bought (or cancelled). Biases: cancels and 2h/8h listings push it up; same-hour churn (listed and
+    bought between two hourly snapshots) pushes it down. The old units-decline rate (`units_decline_rate`) stays the
+    floor: on 136 items the turnover rate is a median 5x it (p25 1x, p75 10x) and Forever AH's count ~11x. None without
+    inputs."""
+    r, n = _num(removed_per_day), _num(listed)
+    if r is None or n is None or r < 0 or n < 0:
+        return None
+    return max(0.0, r - n)
+
+
+def turnover_ratio(removed_per_day, listed) -> float | None:
+    """Turnover sold/day per listed unit (tau): the replay applies it to a past day's listed quantity."""
+    t, n = turnover_sold_rate(removed_per_day, listed), _num(listed)
+    return t / n if t is not None and n else None
+
+
+def turnover_ratios(latest: dict | None) -> dict[int, float]:
+    """{item_id: tau} from latest.json market rows carrying Forever AH's sold_per_day and listed quantity (same
+    snapshot). The replay uses today's tau for past days: a rate parameter, not a price, so no price look-ahead."""
+    out: dict[int, float] = {}
+    if not isinstance(latest, dict):
+        return out
+    for r in list(latest.get("expanded_market") or []) + list(latest.get("tracked_items") or []):
+        if isinstance(r, dict) and isinstance(r.get("item_id"), int) and r["item_id"] not in out:
+            t = turnover_ratio(r.get("sold_per_day"), r.get("quantity"))
+            if t is not None:
+                out[r["item_id"]] = t
+    return out
+
+
+def sold_estimate(floor_rate, turnover_rate) -> float | None:
+    """The sold/day estimate: the turnover rate, never below the units-decline floor."""
+    vals = [v for v in (_num(floor_rate), _num(turnover_rate)) if v is not None]
+    return max(vals) if vals else None
+
+
+def strict_sold_rates(fah_store: dict | None, bnet_hist: dict | None, latest: dict | None = None) -> dict[int, tuple[float, str]]:
+    """{item_id: (sold/day estimate, source)} -- the sold/day the honest backtest grades with (`Market.rate`).
+
+    With latest.json rows: the turnover rate (`turnover_sold_rate`: Forever AH removals minus units listed), never
+    below the units-decline floor; source "turnover" when the turnover rate is the larger. Floor sources:
+    "fah" = Forever AH daily listed quantity (data/fah_history.json.gz, last DECLINE_DAYS days);
+    "bnet" = Battle.net full-AH scans, the last scan of each day (data/full_ah_history.json.gz), used only
     when the Forever AH history gives no rate (fewer than 4 days)."""
     out: dict[int, tuple[float, str]] = {}
     items = (fah_store or {}).get("items") if isinstance(fah_store, dict) else None
@@ -186,6 +232,18 @@ def strict_sold_rates(fah_store: dict | None, bnet_hist: dict | None) -> dict[in
             r = units_decline_rate([by_day[d] for d in sorted(by_day)])
             if r is not None:
                 out[iid] = (r, "bnet")
+    if isinstance(latest, dict):
+        seen: set[int] = set()
+        for row in list(latest.get("expanded_market") or []) + list(latest.get("tracked_items") or []):
+            if not isinstance(row, dict) or not isinstance(row.get("item_id"), int) or row["item_id"] in seen:
+                continue
+            seen.add(row["item_id"])
+            t = turnover_sold_rate(row.get("sold_per_day"), row.get("quantity"))
+            if t is None:
+                continue
+            fl = out.get(row["item_id"])
+            if fl is None or t > fl[0]:
+                out[row["item_id"]] = (t, "turnover")
     return out
 
 
@@ -358,9 +416,10 @@ class Market:
     """Every observed price per item and UTC day: Forever AH daily rows, Battle.net daily rollups and per-run scans.
     fah = the fah_history store (fah_history.load), bnet = the full_ah_history store (bnet_ah.load_full_ah_history)."""
 
-    def __init__(self, fah: dict, bnet: dict):
+    def __init__(self, fah: dict, bnet: dict, tau: dict | None = None):
         import bnet_ah  # noqa: PLC0415  (lazy: the scorecard imports this module)
         import fah_history  # noqa: PLC0415
+        self.tau: dict[int, float] = {int(k): float(v) for k, v in (tau or {}).items() if _num(v) is not None}
         self.fah: dict[int, dict[str, list]] = {}
         for k in ((fah or {}).get("items") or {}):
             if str(k).isdigit():
@@ -420,7 +479,7 @@ class Market:
         ds = sorted(d for d in pts if d <= last_day and pts[d][0])[-days:]
         return [snap_min(pts[d]) for d in ds]
 
-    def rate(self, iid: int, day: str) -> float | None:
+    def floor_rate(self, iid: int, day: str) -> float | None:
         """Units-decline sold/day from data up to `day` (Forever AH daily quantity, else Battle.net daily)."""
         pts = self.fah.get(iid) or {}
         days = [d for d in pts if d <= day]
@@ -432,6 +491,26 @@ class Market:
         b = self.bnet.get(iid) or {}
         qs = [b[d][-1][3] for d in sorted(b) if d <= day]
         return units_decline_rate(qs)
+
+    def listed_at(self, iid: int, day: str) -> float | None:
+        """Units listed on the last day <= `day` (Forever AH daily, else the day's last Battle.net scan)."""
+        pts = self.fah.get(iid) or {}
+        ds = [d for d in pts if d <= day and _num(pts[d][3]) is not None]
+        if ds:
+            return float(pts[max(ds)][3])
+        b = self.bnet.get(iid) or {}
+        ds = [d for d in b if d <= day and b[d] and _num(b[d][-1][3]) is not None]
+        return float(b[max(ds)][-1][3]) if ds else None
+
+    def rate(self, iid: int, day: str) -> float | None:
+        """Sold/day at `day`: the turnover estimate (tau x units listed that day, `turnover_sold_rate`) when the item
+        has a tau, never below the units-decline floor; the floor alone otherwise."""
+        fl = self.floor_rate(iid, day)
+        tau = self.tau.get(iid)
+        if tau is None:
+            return fl
+        n = self.listed_at(iid, day)
+        return sold_estimate(fl, tau * n if n is not None else None)
 
     def known(self, iid: int) -> bool:
         return iid in self.fah or iid in self.bnet

@@ -11,7 +11,7 @@ FEATURES of a pick decided on UTC day D (data before / at D only):
            (>= MIN_REF_DAYS of them, else no setup at all)
   now      the snapshot low at decision time (live: the Battle.net min buyout; replay: D's snap_min or the scan min)
   disc     1 - now / ref (how deep under its own recent floor the item is)
-  rate     units-decline sold/day (honest_grade.units_decline_rate) up to D
+  rate     sold/day at D (honest_grade.Market.rate: turnover estimate, floored by the units decline)
   dep24    one 24h listing deposit per unit (honest_grade.deposit_24h; vendor proxy when unknown)
   trend    the item's long-run Forever AH stats at D (fah_trends: flag, pctl)
 RULES (levers; a rule value of None = the current logic, unchanged). FINAL_RULES is what the live page applies; it was
@@ -201,11 +201,16 @@ def ref_lows_from_fah(fah: dict | None, iid, before_day: str) -> list[int]:
     return [hg.snap_min(r) for _d, r in pts[-REF_DAYS:]]
 
 
-def rate_from_fah(fah: dict | None, iid, day: str) -> float | None:
+def rate_from_fah(fah: dict | None, iid, day: str, tau: float | None = None) -> float | None:
+    """Sold/day at `day` as the replay computes it (honest_grade.Market.rate): tau x the day's listed units, never
+    below the units-decline floor; the floor alone without a tau."""
     import fah_history  # noqa: PLC0415
     if not isinstance(iid, int) or not isinstance(fah, dict) or str(iid) not in (fah.get("items") or {}):
         return None
-    return hg.units_decline_rate([r[3] for d, r in fah_history.series(fah, str(iid)) if d <= day])
+    rows = [r for d, r in fah_history.series(fah, str(iid)) if d <= day]
+    fl = hg.units_decline_rate([r[3] for r in rows])
+    n = hg._num(rows[-1][3]) if rows else None
+    return hg.sold_estimate(fl, tau * n if tau is not None and n is not None else None)
 
 
 def evaluate(buy_c, sell_c, qty, cat, f: dict, table: dict | None, trap_v=None, rules: dict | None = None) -> dict:
