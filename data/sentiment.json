@@ -5,7 +5,7 @@
  "generated_at_ct": "2026-12-30 12:23 CST",
  "gemini_ok_at_utc": null,
  "gemini_ok_at_ct": null,
- "gemini_attempt_at_utc": "2026-12-30T18:23:25Z",
+ "gemini_attempt_at_utc": null,
  "model": null,
  "summary": "",
  "claims": [],
@@ -745,5 +745,5 @@
  "status": "unavailable",
  "stale": true,
  "age_h": null,
- "last_error": "Gemini call failed: gemini-3.7-flash: HTTP 400 {   \"error\": {     \"code\": 400,     \"message\": \"API key not valid. Please pass a valid API key.\",     \"status\": \"INVALID_ARGUMENT\",     \"details\": [       {         \"@type\": \"type.googleapis.co"
+ "last_error": null
 }
