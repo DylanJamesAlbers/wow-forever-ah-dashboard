@@ -42,7 +42,7 @@
     "roi_n": 10
    },
    {
-    "calls": 23,
+    "calls": 25,
     "confidence": "low",
     "expired": 0,
     "fill_rate_pct": 100.0,
@@ -53,7 +53,7 @@
     "median_net_roi_pct": -21.6,
     "median_touch_suspect_hits": 0,
     "misses": 1,
-    "open": 22,
+    "open": 24,
     "p25_net_roi_pct": -21.6,
     "p75_net_roi_pct": -21.6,
     "resolved": 1,
@@ -63,7 +63,7 @@
   ],
   "by_strategy": [
    {
-    "calls": 118,
+    "calls": 119,
     "expired": 18,
     "fill_rate_pct": 59.1,
     "hit_rate_pct": 23.1,
@@ -73,7 +73,7 @@
     "median_net_roi_pct": -41.7,
     "median_touch_suspect_hits": 39,
     "misses": 20,
-    "open": 74,
+    "open": 75,
     "p25_net_roi_pct": -49.5,
     "p75_net_roi_pct": 1.1,
     "resolved": 26,
@@ -82,7 +82,7 @@
     "strategy": "Flips"
    },
    {
-    "calls": 33,
+    "calls": 34,
     "expired": 3,
     "fill_rate_pct": 50.0,
     "hit_rate_pct": 0.0,
@@ -92,7 +92,7 @@
     "median_net_roi_pct": -21.6,
     "median_touch_suspect_hits": 4,
     "misses": 3,
-    "open": 27,
+    "open": 28,
     "p25_net_roi_pct": -30.2,
     "p75_net_roi_pct": -14.6,
     "resolved": 3,
@@ -181,7 +181,7 @@
     "strategy": "Flips"
    },
    {
-    "calls": 8,
+    "calls": 9,
     "confidence": "low",
     "expired": 0,
     "fill_rate_pct": null,
@@ -192,7 +192,7 @@
     "median_net_roi_pct": null,
     "median_touch_suspect_hits": 0,
     "misses": 0,
-    "open": 8,
+    "open": 9,
     "p25_net_roi_pct": null,
     "p75_net_roi_pct": null,
     "resolved": 0,
@@ -241,7 +241,7 @@
     "strategy": "Overnight"
    },
    {
-    "calls": 15,
+    "calls": 16,
     "confidence": "low",
     "expired": 0,
     "fill_rate_pct": 100.0,
@@ -252,7 +252,7 @@
     "median_net_roi_pct": -21.6,
     "median_touch_suspect_hits": 0,
     "misses": 1,
-    "open": 14,
+    "open": 15,
     "p25_net_roi_pct": -21.6,
     "p75_net_roi_pct": -21.6,
     "resolved": 1,
@@ -330,7 +330,7 @@
   "method": "Recorded calls as graded HONESTLY by scripts/scorecard.py (scripts/honest_grade.py, the flip backtest's FAIR grade, 1 unit per call): hit = filled at the max buy on the creation day and net > 0 after the 5% AH cut and deposits, selling only while the relist was the cheapest listing on 2+ scans/days; miss = filled, net <= 0; expired = never fillable at the buy (no trade) or no market data; open = window not yet covered by complete data days. hit_rate = hits/(hits+misses). Net ROI = the fair net / buy (theoretical_net_roi_pct), values outside (-100.0, 500.0) excluded (roi_excluded). strict_wins = hits that also win the STRICT grade. legacy_touch = the old touch-based grade of the same calls (a price observation reached the target), for comparison only; median_touch_suspect_hits counts legacy hits graded on a listing-median touch.",
   "strict_wins": 3,
   "totals": {
-   "calls": 182,
+   "calls": 184,
    "expired": 47,
    "fill_rate_pct": 38.2,
    "hit_rate_pct": 20.7,
@@ -340,7 +340,7 @@
    "median_net_roi_pct": -38.7,
    "median_touch_suspect_hits": 50,
    "misses": 23,
-   "open": 106,
+   "open": 108,
    "p25_net_roi_pct": -48.2,
    "p75_net_roi_pct": -4.5,
    "resolved": 29,
@@ -349,9 +349,9 @@
   },
   "window": {
    "first_call_utc": "2026-12-21T21:29:07Z",
-   "last_call_utc": "2026-12-30T22:36:07Z",
+   "last_call_utc": "2026-12-30T23:07:06Z",
    "last_graded_utc": "2026-12-29T23:59:59Z",
-   "scorecard_updated_at_utc": "2026-12-30T22:36:07Z"
+   "scorecard_updated_at_utc": "2026-12-30T23:07:06Z"
   }
  },
  "snapshot_replay": {
@@ -510,13 +510,13 @@
    "daily_closes": 9,
    "daily_first": "2026-12-22",
    "daily_last": "2026-12-30",
-   "history_updated_at_utc": "2026-12-30T22:34:03Z",
+   "history_updated_at_utc": "2026-12-30T23:04:49Z",
    "items_with_daily_history": 7868,
    "late_night_runs": 5,
-   "prime_time_runs": 8,
-   "runs": 38,
+   "prime_time_runs": 9,
+   "runs": 39,
    "runs_first_utc": "2026-12-28T00:50:14Z",
-   "runs_last_utc": "2026-12-30T22:34:03Z"
+   "runs_last_utc": "2026-12-30T23:04:49Z"
   }
  },
  "version": 1

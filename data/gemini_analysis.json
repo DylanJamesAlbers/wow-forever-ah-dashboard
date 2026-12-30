@@ -5,18 +5,18 @@
   "pass2_model": "gemini-4-helium (API)",
   "two_pass_completed": false,
   "analysis_mode": "single_pass_audit",
-  "candidates_screened": 14,
+  "candidates_screened": 12,
   "traps_rejected": 4,
   "overnight_source": "gemini",
-  "generated_at_utc": "2026-12-30T22:36:07Z",
-  "generated_at_ct": "2026-12-30 16:36 CST",
+  "generated_at_utc": "2026-12-30T23:07:06Z",
+  "generated_at_ct": "2026-12-30 17:07 CST",
   "market_verdict": {
-    "headline": "Cautious flip market: zero proven backtest classes, small overnight crate dips only",
-    "summary": "Honest backtest won 27.2% (103 flips, avg -1.0g); scorecard 20.7% win. Trade only small-ticket, high-liquidity flips with heavy cash reserve.",
+    "headline": "Cautious pure-flip market; only Waylaid Crate: Expert Parts passes Trap Shield cleanly",
+    "summary": "Honest backtest shows 27.2% win rate and no proven setup class. Stick to small, liquid overnight dips with verified quant evidence and keep most of the 250g in reserve.",
     "sentiment": "cautious",
-    "top_play_now": "Waylaid Crate: Expert Parts buy<=0.29g -> 0.40g (21u, ~1.82g net)",
+    "top_play_now": "Overnight dip flip on Waylaid Crate: Expert Parts (buy<=0.29g, sell 0.37g)",
     "ev": {
-      "n": 44,
+      "n": 45,
       "d": 9,
       "spd": 972.0,
       "med": 4197,
@@ -26,20 +26,20 @@
   },
   "top_actions": [
     {
-      "title": "Overnight Crate Dip",
+      "title": "Overnight Dip Flip: Waylaid Crate: Expert Parts",
       "item_name": "Waylaid Crate: Expert Parts",
       "category": "flip",
       "max_buy": "0.29g",
-      "target_sell": "0.40g",
-      "expected_profit": "1.82g",
+      "target_sell": "0.37g",
+      "expected_profit": "1.19g",
       "batch_size": "21",
       "buy_window": "10 PM-2 AM CT",
       "sell_window": "10 AM-7 PM CT",
       "hold_time": "8h",
       "confidence": "low",
-      "roi_note": "now 0.29g vs med14 0.45g(n9)/med7 0.42g(n7), night -8.1%(n49/64), sold/d 972, +30% net, conf 72; unproven class",
+      "roi_note": "now 0.29g vs med14 0.45g(n9) med7 0.42g(n7), night -8.1%(n49/65), sold/d 972, conf 75; relist capped at 0.37g (+20% ROI), unproven backtest class",
       "buy_target": "0.29g",
-      "sell_target": "0.40g",
+      "sell_target": "0.37g",
       "posting_window": "10 AM-7 PM CT",
       "sizing": {
         "qty": 21,
@@ -55,7 +55,7 @@
         "bankroll_g": 250.0
       },
       "ev": {
-        "n": 44,
+        "n": 45,
         "d": 9,
         "spd": 972.0,
         "med": 4197,
@@ -64,39 +64,102 @@
       }
     },
     {
-      "title": "Overnight Herb Crate Dip",
-      "item_name": "Waylaid Crate: Earthly Expert Herbs",
+      "title": "Small Speculative Flip: Snickerfang Jowl",
+      "item_name": "Snickerfang Jowl",
       "category": "flip",
-      "max_buy": "0.40g",
-      "target_sell": "0.53g",
-      "expected_profit": "1.06g",
-      "batch_size": "10",
+      "max_buy": "0.09g",
+      "target_sell": "0.17g",
+      "expected_profit": "7.15g",
+      "batch_size": "100",
       "buy_window": "10 PM-2 AM CT",
       "sell_window": "10 AM-7 PM CT",
       "hold_time": "8h",
       "confidence": "low",
-      "roi_note": "now 0.40g vs med14 1.00g(n9)/med7 1.00g(n7), night -8.8%(n49/64), sold/d 1139, +27% net, conf 69; 97th pctl 48d",
-      "buy_target": "0.40g",
-      "sell_target": "0.53g",
+      "roi_note": "now 0.09g vs med14 0.26g(n9), sold/d 4019, night -18%(n49/65), conf 39; soft-warn cycle_noise+inflated_anchor, sized down to 100 units (~9.00g)",
+      "buy_target": "0.09g",
+      "sell_target": "0.17g",
       "posting_window": "10 AM-7 PM CT",
       "sizing": {
-        "qty": 10,
-        "unit_c": 4000,
-        "max_g": 4.0,
-        "pct": 1.6,
+        "qty": 480,
+        "unit_c": 900,
+        "max_g": 43.2,
+        "pct": 17.3,
         "cap_pct": 22.0,
-        "depth": 10,
-        "liq": 284,
+        "depth": 480,
+        "liq": 1004,
         "cap": null,
         "lot": null,
         "bind": "depth",
         "bankroll_g": 250.0
       },
       "ev": {
-        "n": 44,
+        "n": 45,
         "d": 9,
-        "spd": 1139.1,
-        "med": 9995,
+        "spd": 4019.4,
+        "med": 3080,
+        "mw": 7,
+        "mn": 7
+      }
+    },
+    {
+      "title": "Small Overnight Flip: Scroll of Greater Cryoblast",
+      "item_name": "Scroll of Greater Cryoblast",
+      "category": "flip",
+      "max_buy": "0.07g",
+      "target_sell": "0.09g",
+      "expected_profit": "1.55g",
+      "batch_size": "100",
+      "buy_window": "10 PM-2 AM CT",
+      "sell_window": "10 AM-7 PM CT",
+      "hold_time": "8h",
+      "confidence": "low",
+      "roi_note": "now 0.07g vs med14 0.13g(n9), sold/d 1149, night -1.9%(n49/65), conf 40; soft-warn thin_margin+volatility, sized down to 100 units (~7.00g)",
+      "buy_target": "0.07g",
+      "sell_target": "0.09g",
+      "posting_window": "10 AM-7 PM CT",
+      "sizing": {
+        "qty": 229,
+        "unit_c": 700,
+        "max_g": 16.03,
+        "pct": 6.4,
+        "cap_pct": 22.0,
+        "depth": 229,
+        "liq": 287,
+        "cap": null,
+        "lot": null,
+        "bind": "depth",
+        "bankroll_g": 250.0
+      },
+      "ev": {
+        "n": 45,
+        "d": 9,
+        "spd": 1149.4,
+        "med": 1300,
+        "mw": 7,
+        "mn": 7
+      }
+    },
+    {
+      "title": "Dip Flip: Heart of Fire",
+      "item_name": "Heart of Fire",
+      "category": "timing",
+      "max_buy": "0.78g",
+      "target_sell": "0.95g",
+      "expected_profit": "2.45g",
+      "batch_size": "20",
+      "buy_window": "10 PM-2 AM CT",
+      "sell_window": "Mon 7 PM-1 AM CT",
+      "hold_time": "24h",
+      "confidence": "low",
+      "roi_note": "now 0.78g vs med14 1.10g(n9) med7 1.10g(n7), night -6.8%(n49/66), sold/d 1566, conf 68, reset +11%(wk1); conservative sell 0.95g",
+      "buy_target": "0.78g",
+      "sell_target": "0.95g",
+      "posting_window": "Mon 7 PM-1 AM CT",
+      "ev": {
+        "n": 45,
+        "d": 9,
+        "spd": 1565.6,
+        "med": 10999,
         "mw": 7,
         "mn": 7
       }
@@ -105,126 +168,110 @@
   "rejected_traps": [
     {
       "item": "Essence of Air",
-      "candidate_play": "Overnight dip buy at 0.29g",
-      "rejection_reason": "Trap Shield: structural downtrend 30d -88%, all -97% (48d).",
+      "candidate_play": "Overnight dip buy at 0.29g -> 0.54g",
+      "rejection_reason": "Structural downtrend: 30d -88%, all -97% (48d). Hard-rejected by screener.",
       "risk_flag": "falling_knife"
     },
     {
-      "item": "Potion of Beast Slaying",
-      "candidate_play": "Overnight dip buy",
-      "rejection_reason": "Trap Shield: inflated anchor 0.24g/0.50g vs book p25x1.08 0.18g.",
-      "risk_flag": "overpriced_entry"
-    },
-    {
-      "item": "Waylaid Crate: Journeyman Curiosities",
-      "candidate_play": "Penny listing snipe at 2c",
-      "rejection_reason": "Screener-rejected bait/penny listing (32,485% paper ROI).",
-      "risk_flag": "fake_wall"
+      "item": "Fel Hide",
+      "candidate_play": "Overnight dip buy at 1.26g -> 1.46g",
+      "rejection_reason": "Structural downtrend: 30d -56%, all -77% (48d). Hard-rejected by screener.",
+      "risk_flag": "falling_knife"
     },
     {
       "item": "Flask of Supreme Power",
-      "candidate_play": "High-ticket raid flip at 16.39g",
-      "rejection_reason": "Buyout-wall trap: 406/458 units (89% wall) within 5% of min; +3.3% ROI.",
+      "candidate_play": "Buy 16.39g -> sell 17.83g",
+      "rejection_reason": "Buyout-wall trap: wall% 89 (406/458 units within 5%), net +3.3% ROI after cut.",
       "risk_flag": "fake_wall"
+    },
+    {
+      "item": "Dervish Tunic",
+      "candidate_play": "Overnight flip at 1.09g",
+      "rejection_reason": "Trap Shield blocked: inflated anchor target 1.09g / median 1.24g vs cheap cluster 0.40g.",
+      "risk_flag": "overpriced_entry"
     }
   ],
   "capital_plan": {
     "starting_capital": "250g",
-    "reserve_gold": "195g",
+    "reserve_gold": "212.31g",
     "allocations": [
       {
-        "bucket": "Clean overnight crates",
-        "amount_gold": "10.09g",
-        "play": "Waylaid Crate: Expert Parts, Waylaid Crate: Earthly Expert Herbs, Scroll of Greater Cryoblast",
-        "expected_return": "see the picks",
-        "risk": "low",
-        "paper_play": "Expert Parts (6.09g) + Earthly Expert Herbs (4.00g)"
+        "bucket": "Primary overnight flip",
+        "amount_gold": "6.09g",
+        "play": "Waylaid Crate: Expert Parts (21x <=0.29g)",
+        "expected_return": "1.19g",
+        "risk": "low"
       },
       {
-        "bucket": "Liquid dips",
-        "amount_gold": "17.80g",
-        "play": "No pick in this bucket passed the data gate: keep the gold in reserve",
-        "expected_return": "0g",
-        "risk": "medium",
-        "paper_play": "Heart of Fire 20u (15.60g) + Amber Hoop 5u (2.20g)"
+        "bucket": "Soft-warned small flips",
+        "amount_gold": "16.00g",
+        "play": "Snickerfang Jowl (100x <=0.09g) + Scroll of Greater Cryoblast (100x <=0.07g)",
+        "expected_return": "8.70g",
+        "risk": "medium"
       },
       {
-        "bucket": "Soft-warned overnight (sized down)",
-        "amount_gold": "27.11g",
-        "play": "reduced Snickerfang Jowl (9.43g)",
-        "expected_return": "see the picks",
-        "risk": "high",
-        "paper_play": "Cryoblast (16.33g) + Expert Ingots (1.35g) + reduced Snickerfang Jowl (9.43g)"
+        "bucket": "Timing dip flip",
+        "amount_gold": "15.60g",
+        "play": "Heart of Fire (20x <=0.78g)",
+        "expected_return": "2.45g",
+        "risk": "medium"
       }
     ],
-    "tier_250g": "Deploy <=55g into liquid small-ticket flips; keep ~195g cash while backtest has 0 proven classes.",
-    "tier_500g": "Only scale batch sizes once live fair-graded flips beat 50% win rate over 20+ trades.",
-    "tier_1000g": "Cap single-item exposure at 10% of bankroll; avoid high-wall raid flasks and bars.",
-    "scale_up_rule": "Increase per-item budget only after 2+ profitable weeks on fair-graded relists."
+    "tier_250g": "Keep 212g+ liquid; deploy ~38g across small verified dips while waiting for proven setup classes.",
+    "tier_500g": "Scale batch sizes only on items with no Trap Shield warnings and consistent sold/d >= 500.",
+    "tier_1000g": "Diversify across 5-8 liquid consumables/crates with <=10% bankroll per item.",
+    "scale_up_rule": "Only increase size after 5+ consecutive graded wins; backtest currently shows 27.2% win rate."
   },
   "cycle_timing_playbook": [
     {
-      "window": "10 PM-2 AM CT daily",
+      "window": "10 PM-2 AM CT",
       "phase": "buy",
-      "targets": "Waylaid Crate: Expert Parts, Earthly Expert Herbs",
-      "rationale": "Verified night_vs_prime discounts: -8.1%, -8.8%, and -6.9% respectively."
+      "targets": "Waylaid Crate: Expert Parts, Heart of Fire",
+      "rationale": "Verified late-night dip: Expert Parts night -8.1%(n49/65), Heart of Fire -6.8%(n49/66)."
     },
     {
-      "window": "10 AM-7 PM CT daily",
+      "window": "10 AM-7 PM CT",
       "phase": "sell",
-      "targets": "Overnight Waylaid Crates & Scroll of Greater Cryoblast",
-      "rationale": "Morning/prime rebound window; screener targets 8h AM clearing."
+      "targets": "Overnight crates & scrolls",
+      "rationale": "Morning/prime recovery window for 8h relists."
     },
     {
-      "window": "Thu-Fri off-peak (2 AM-12 PM CT)",
-      "phase": "buy",
-      "targets": "Dreamfoil, Flask of Natural Precision",
-      "rationale": "Cycle history shows cheapest mid-week off-peak dips post-reset."
-    },
-    {
-      "window": "Mon evening-Tue 9 AM CT reset",
+      "window": "Tue 9 AM CT Reset",
       "phase": "sell",
-      "targets": "Waylaid Crates & Heart of Fire",
-      "rationale": "Reset momentum +10% to +14% (wk1) on crates and Heart of Fire."
+      "targets": "Heart of Fire",
+      "rationale": "Verified reset momentum +11%(wk1) on Heart of Fire."
     }
   ],
   "pattern_calls": [
     {
       "item": "Waylaid Crate: Expert Parts",
       "pattern": "dip_rebound",
-      "signal": "now 0.29g vs med14 0.45g(n9), z -6.47, liq 98, sold/d 972",
-      "action": "Buy <=0.29g overnight, relist 0.40g AM (8h)"
+      "signal": "now 0.29g vs med14 0.45g(n9), z -6.47, flag cheap (48d pctl 49)",
+      "action": "Buy 21x <=0.29g, relist 0.37g"
     },
     {
-      "item": "Waylaid Crate: Earthly Expert Herbs",
-      "pattern": "dip_rebound",
-      "signal": "now 0.40g vs med14 1.00g(n9), z -8.72, 48d pctl 97",
-      "action": "Buy <=0.40g small batch, relist 0.53g AM"
+      "item": "Essence of Air",
+      "pattern": "falling_knife",
+      "signal": "30d -88%, all -97% (48d)",
+      "action": "Avoid completely"
     },
     {
-      "item": "Heart of Fire",
-      "pattern": "dip_rebound",
-      "signal": "now 0.78g vs med14 1.10g(n9), z -2.2, night -6.9%",
-      "action": "Not a pick: held back by the data gate (net <1g).",
-      "paper_action": "Buy <=0.78g, relist 1.00g; cut fast if 7d -13% extends"
-    },
-    {
-      "item": "Amber Hoop",
+      "item": "Flask of Supreme Power",
       "pattern": "range_bound",
-      "signal": "48d cheap flag, now 0.44g vs med14 1.42g(n9), sold/d 109",
-      "action": "Small 5u snipe <=0.44g, target 0.78g"
+      "signal": "wall% 89 (406/458 units within 5%)",
+      "action": "Do not chase"
     }
   ],
   "flip_candidates": [
     {
       "item": "Waylaid Crate: Expert Parts",
       "buy_below": "0.29g",
-      "target_sell": "0.40g",
+      "target_sell": "0.37g",
       "batch_size": "21",
-      "est_margin": "+30% (1.82g)",
+      "est_margin": "1.19g",
       "posting_window": "10 AM-7 PM CT",
       "risk": "low",
-      "note": "med14 0.45g(n9), sold/d 972, conf 72, trap ok",
+      "note": "now 0.29g vs med14 0.45g(n9), sold/d 972, night -8.1%(n49/65), conf 75, Trap Shield ok",
       "sizing": {
         "qty": 21,
         "unit_c": 2900,
@@ -239,7 +286,7 @@
         "bankroll_g": 250.0
       },
       "ev": {
-        "n": 44,
+        "n": 45,
         "d": 9,
         "spd": 972.0,
         "med": 4197,
@@ -248,56 +295,88 @@
       }
     },
     {
-      "item": "Waylaid Crate: Earthly Expert Herbs",
-      "buy_below": "0.40g",
-      "target_sell": "0.53g",
-      "batch_size": "10",
-      "est_margin": "+27% (1.06g)",
+      "item": "Snickerfang Jowl",
+      "buy_below": "0.09g",
+      "target_sell": "0.17g",
+      "batch_size": "100",
+      "est_margin": "7.15g",
       "posting_window": "10 AM-7 PM CT",
-      "risk": "low",
-      "note": "med14 1.00g(n9), sold/d 1139, conf 69, trap ok",
+      "risk": "high",
+      "note": "now 0.09g vs med14 0.26g(n9), sold/d 4019, conf 39; soft-warn cycle_noise+inflated_anchor",
       "sizing": {
-        "qty": 10,
-        "unit_c": 4000,
-        "max_g": 4.0,
-        "pct": 1.6,
+        "qty": 480,
+        "unit_c": 900,
+        "max_g": 43.2,
+        "pct": 17.3,
         "cap_pct": 22.0,
-        "depth": 10,
-        "liq": 284,
+        "depth": 480,
+        "liq": 1004,
         "cap": null,
         "lot": null,
         "bind": "depth",
         "bankroll_g": 250.0
       },
       "ev": {
-        "n": 44,
+        "n": 45,
         "d": 9,
-        "spd": 1139.1,
-        "med": 9995,
+        "spd": 4019.4,
+        "med": 3080,
+        "mw": 7,
+        "mn": 7
+      }
+    },
+    {
+      "item": "Scroll of Greater Cryoblast",
+      "buy_below": "0.07g",
+      "target_sell": "0.09g",
+      "batch_size": "100",
+      "est_margin": "1.55g",
+      "posting_window": "10 AM-7 PM CT",
+      "risk": "medium",
+      "note": "now 0.07g vs med14 0.13g(n9), sold/d 1149, conf 40; soft-warn thin_margin+volatility",
+      "sizing": {
+        "qty": 229,
+        "unit_c": 700,
+        "max_g": 16.03,
+        "pct": 6.4,
+        "cap_pct": 22.0,
+        "depth": 229,
+        "liq": 287,
+        "cap": null,
+        "lot": null,
+        "bind": "depth",
+        "bankroll_g": 250.0
+      },
+      "ev": {
+        "n": 45,
+        "d": 9,
+        "spd": 1149.4,
+        "med": 1300,
         "mw": 7,
         "mn": 7
       }
     }
   ],
-  "flip_market_note": "High-value bars/flasks are walled (72%-96% within 5% of min). Stick to small-ticket, fast-clearing crates and thin-supply rings with strict cash reserves.",
+  "flip_market_note": "No proven setup class exists in the honest backtest (27.2% win rate, avg -1.0g/flip). Only deploy small capital to Trap Shield cleared or lightly warned liquid items.",
   "watchouts": [
-    "No proven flip setup class in backtest (27.2% win, avg -1.0g/flip); keep confidence low and sizes small.",
-    "Snickerfang Jowl (vol 123%) and Expert Ingots (vol 70%, 1d history) carry soft volatility warnings; never go max budget.",
-    "Avoid hard-blocked BoEs and buyout walls (Arcanite Bar 96%, Arcane Crystal 89%, Flask of Supreme Power 89%)."
+    "Honest backtest has 0 proven setup classes; do not treat any flip as high conviction.",
+    "Track record shows 0% win rate (0/3) on past overnight calls; keep sizes small.",
+    "Trap Shield flagged 101 of 210 checked items; ignore inflated listing medians.",
+    "Avoid buyout-wall traps (Flask of Supreme Power 89%, Arcane Crystal 89%, Arcanite Bar 96%)."
   ],
   "overnight_buy_before_bed": [
     {
       "item_name": "Waylaid Crate: Expert Parts",
       "item_id": 248710,
       "buy_max_g": 0.29,
-      "relist_target_g": 0.4,
+      "relist_target_g": 0.37,
       "suggested_qty": 21,
       "max_budget_g": 6.09,
-      "est_net_profit_g": 1.82,
+      "est_net_profit_g": 1.19,
       "relist_duration": "8h",
       "best_sell_window_ct": "10 AM-7 PM CT",
-      "confidence": "high",
-      "reason": "Clean trap audit; now 0.29g vs med14 0.45g(n9), night -10%, sold/d 972, +30% net.",
+      "confidence": "medium",
+      "reason": "Trap Shield ok; now 0.29g vs med14 0.45g(n9), sold/d 972, night -8.1%(n49/65), conf 75, +20% ROI",
       "sizing": {
         "qty": 21,
         "unit_c": 2900,
@@ -313,7 +392,7 @@
       },
       "fits_overnight_budget": true,
       "ev": {
-        "n": 44,
+        "n": 45,
         "d": 9,
         "spd": 972.0,
         "med": 4197,
@@ -322,87 +401,17 @@
       }
     },
     {
-      "item_name": "Waylaid Crate: Earthly Expert Herbs",
-      "item_id": 248690,
-      "buy_max_g": 0.4,
-      "relist_target_g": 0.53,
-      "suggested_qty": 10,
-      "max_budget_g": 4.0,
-      "est_net_profit_g": 1.06,
-      "relist_duration": "8h",
-      "best_sell_window_ct": "10 AM-7 PM CT",
-      "confidence": "high",
-      "reason": "Clean trap audit; now 0.40g vs med14 1.00g(n9), night -14%, sold/d 1139, +27% net.",
-      "sizing": {
-        "qty": 10,
-        "unit_c": 3999,
-        "max_g": 4.0,
-        "pct": 1.6,
-        "cap_pct": 22.0,
-        "depth": 10,
-        "liq": 284,
-        "cap": 10,
-        "lot": null,
-        "bind": "depth",
-        "bankroll_g": 250.0
-      },
-      "fits_overnight_budget": true,
-      "ev": {
-        "n": 44,
-        "d": 9,
-        "spd": 1139.1,
-        "med": 9995,
-        "mw": 7,
-        "mn": 7
-      }
-    },
-    {
-      "item_name": "Scroll of Greater Cryoblast",
-      "item_id": 277499,
-      "buy_max_g": 0.07,
-      "relist_target_g": 0.09,
-      "suggested_qty": 229,
-      "max_budget_g": 16.33,
-      "est_net_profit_g": 2.18,
-      "relist_duration": "8h",
-      "best_sell_window_ct": "10 AM-7 PM CT",
-      "confidence": "medium",
-      "reason": "Soft warn (thin_margin+volatility); disc 45%, night -13%, sold/d 1149, 2d long-run.",
-      "sizing": {
-        "qty": 229,
-        "unit_c": 713,
-        "max_g": 16.33,
-        "pct": 6.5,
-        "cap_pct": 22.0,
-        "depth": 229,
-        "liq": 287,
-        "cap": 229,
-        "lot": null,
-        "bind": "depth",
-        "bankroll_g": 250.0
-      },
-      "fits_overnight_budget": true,
-      "ev": {
-        "n": 44,
-        "d": 9,
-        "spd": 1149.4,
-        "med": 1300,
-        "mw": 7,
-        "mn": 7
-      }
-    },
-    {
       "item_name": "Snickerfang Jowl",
       "item_id": 8391,
       "buy_max_g": 0.09,
-      "relist_target_g": 0.25,
+      "relist_target_g": 0.17,
       "suggested_qty": 100,
       "max_budget_g": 9.0,
-      "est_net_profit_g": 14.75,
+      "est_net_profit_g": 7.14,
       "relist_duration": "8h",
       "best_sell_window_ct": "10 AM-7 PM CT",
       "confidence": "medium",
-      "reason": "Soft warn (cycle_noise+volatility, 123% vol); sized down from 480u to 100u. sold/d 4019.",
+      "reason": "Soft-warn cycle_noise+inflated_anchor, sized down; now 0.09g vs med14 0.26g(n9), sold/d 4019, conf 39",
       "sizing": {
         "qty": 100,
         "unit_c": 883,
@@ -418,35 +427,72 @@
       },
       "fits_overnight_budget": true,
       "ev": {
-        "n": 44,
+        "n": 45,
         "d": 9,
         "spd": 4019.4,
         "med": 3080,
         "mw": 7,
         "mn": 7
-      }
+      },
+      "paper_est_net_profit_g": 7.15
+    },
+    {
+      "item_name": "Scroll of Greater Cryoblast",
+      "item_id": 277499,
+      "buy_max_g": 0.07,
+      "relist_target_g": 0.09,
+      "suggested_qty": 100,
+      "max_budget_g": 7.0,
+      "est_net_profit_g": 0.95,
+      "relist_duration": "8h",
+      "best_sell_window_ct": "10 AM-7 PM CT",
+      "confidence": "medium",
+      "reason": "Soft-warn thin_margin+volatility, sized down; now 0.07g vs med14 0.13g(n9), sold/d 1149, conf 40",
+      "sizing": {
+        "qty": 100,
+        "unit_c": 713,
+        "max_g": 7.13,
+        "pct": 2.9,
+        "cap_pct": 22.0,
+        "depth": 229,
+        "liq": 287,
+        "cap": 100,
+        "lot": null,
+        "bind": "pick",
+        "bankroll_g": 250.0
+      },
+      "fits_overnight_budget": true,
+      "ev": {
+        "n": 45,
+        "d": 9,
+        "spd": 1149.4,
+        "med": 1300,
+        "mw": 7,
+        "mn": 7
+      },
+      "paper_est_net_profit_g": 1.55
     }
   ],
   "overnight_rejected_traps": [
     {
+      "item_name": "Fel Hide",
+      "reason": "Structural downtrend, not a dip: 30d -56%, all -77% (48d)"
+    },
+    {
       "item_name": "Essence of Air",
-      "reason": "Structural downtrend, not a dip: 30d -88%, all -97% (48d)."
+      "reason": "Structural downtrend, not a dip: 30d -88%, all -97% (48d)"
     },
     {
       "item_name": "Waylaid Crate: Journeyman Curiosities",
-      "reason": "Penny listing bait: buy 2c vs target 0.07g."
+      "reason": "Penny listing: buy 2c vs target 0.07g"
     },
     {
       "item_name": "Dervish Belt",
-      "reason": "Inflated anchor: target 0.69g / median 0.82g vs cheap cluster 0.17g."
+      "reason": "Inflated anchor: target 0.69g / median 0.82g vs cheap cluster 0.17g"
     },
     {
       "item_name": "Dervish Tunic",
-      "reason": "Inflated anchor: target 1.09g / median 1.24g vs cheap cluster 0.40g."
-    },
-    {
-      "item_name": "Sage's Cloak",
-      "reason": "Inflated anchor: target 0.58g / median 0.61g vs cheap cluster 0.15g."
+      "reason": "Inflated anchor: target 1.09g / median 1.24g vs cheap cluster 0.40g"
     }
   ],
   "trap_filtered": [],
@@ -455,53 +501,25 @@
       "scope": "gemini",
       "key": "cat:consumables",
       "label": "consumables",
-      "n": 4,
-      "of": 5,
-      "alloc_g": 27.77,
-      "share_pct": 75.5,
+      "n": 2,
+      "of": 3,
+      "alloc_g": 13.09,
+      "share_pct": 59.3,
       "picks": [
         "Waylaid Crate: Expert Parts",
-        "Waylaid Crate: Earthly Expert Herbs",
-        "Scroll of Greater Cryoblast",
-        "Waylaid Crate: Expert Ingots"
+        "Scroll of Greater Cryoblast"
       ],
-      "detail": "4 of 5 Gemini overnight picks (76% of 36.77g) share consumables"
+      "detail": "2 of 3 Gemini overnight picks (59% of 22.09g) share consumables"
     }
   ],
   "pure_flip": {
     "removed": {
-      "net": 5,
-      "history": 1
+      "net": 1
     },
     "items": [
       {
-        "s": "top_actions",
-        "i": "Heart of Fire",
-        "r": "net"
-      },
-      {
-        "s": "top_actions",
-        "i": "Amber Hoop",
-        "r": "net"
-      },
-      {
         "s": "flip_candidates",
         "i": "Heart of Fire",
-        "r": "net"
-      },
-      {
-        "s": "flip_candidates",
-        "i": "Waylaid Crate: Apprentice Text",
-        "r": "history"
-      },
-      {
-        "s": "flip_candidates",
-        "i": "Spinel Ring",
-        "r": "net"
-      },
-      {
-        "s": "overnight",
-        "i": "Waylaid Crate: Expert Ingots",
         "r": "net"
       }
     ]
@@ -510,13 +528,12 @@
     {
       "stage": "screen+audit",
       "model": "gemini-4-helium",
-      "elapsed_s": 21.4,
+      "elapsed_s": 59.8,
       "finish_reason": "STOP",
       "usage": {
-        "prompt": 13232,
-        "output": 4715,
-        "thoughts": 2276,
-        "total": 20223
+        "prompt": 13227,
+        "output": 4034,
+        "total": 17261
       },
       "thinking_level": "low",
       "max_output_tokens": 12288,
@@ -524,11 +541,11 @@
     }
   ],
   "scorecard_snapshot": {
-    "total_calls": 182,
+    "total_calls": 184,
     "graded_calls": 76,
     "hits": 6,
     "misses": 23,
-    "open_calls": 106,
+    "open_calls": 108,
     "win_rate_pct": 20.7,
     "avg_net_roi_pct": -16.6
   }
