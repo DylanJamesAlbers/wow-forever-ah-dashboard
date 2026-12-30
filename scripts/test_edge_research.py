@@ -178,7 +178,8 @@ class TestPage(unittest.TestCase):
     def test_neutral_label(self):
         res = json.loads((ROOT / "data" / "edge_research.json").read_text(encoding="utf-8"))
         nt = next(v["text"] for v in res["verdicts"] if v["area"] == "neutral")
-        self.assertIn("house link unverified, confirm in game", nt.lower())
+        self.assertIn("blackwater 117 is the neutral house of the normal (pve) ruleset", nt.lower())
+        self.assertNotIn("unverified", nt.lower())
         self.assertIn("15% neutral cut", nt)
         self.assertIn("deposit", nt)
 

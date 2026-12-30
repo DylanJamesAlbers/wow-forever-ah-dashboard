@@ -201,6 +201,7 @@
   /* ------------------------------------------------------------------ ledger helpers (addon rules) */
   var DAY = 86400;
   var CARRY_MAX_AGE_DAYS = 180;
+  var VENDOR_MAX_RATIO = 2, VENDOR_UNCHECKED_MAX = 10000, BOUGHT_DAYS = 14;
   function isNum(v) { return typeof v === "number" && isFinite(v); }
   function known(v) { return v === false || v === null || v === undefined ? null : v; }
   function count(v) { return isNum(v) && v > 0 ? Math.floor(v + 0.5) : null; }
@@ -284,7 +285,7 @@
     function newTotals() {
       return { spend: 0, purchases: 0, bought: 0, sales: 0, sold: 0, gross: 0, cut: 0, net: 0, profit: 0, costUnknown: 0,
         deposits: 0, expired: 0, cancelled: 0, pnl: 0, crafts: 0, made: 0, craftSales: 0, craftSold: 0, craftProfit: 0,
-        estSales: 0, estSold: 0, estProfit: 0, flipProfit: 0 };
+        estSales: 0, estSold: 0, estProfit: 0, flipProfit: 0, depositsEst: 0, depositsEstRows: 0, depositsNoEst: 0 };
     }
     var totals = { today: newTotals(), "7d": newTotals(), "30d": newTotals(), all: newTotals() };
     function addTotals(t, s) {
@@ -370,11 +371,50 @@
     });
     var archive = realm.archive || {};
     Object.keys(archive).forEach(function (ch) { if (archive[ch] && typeof archive[ch] === "object") addTotals(totals.all, archive[ch]); });
+    // carried lots (rows older than the kept window) of every character and item, even when nothing touched them since
+    if (realm.carry && typeof realm.carry === "object") {
+      Object.keys(realm.carry).forEach(function (ch) {
+        var byKey = realm.carry[ch];
+        if (byKey && typeof byKey === "object") Object.keys(byKey).forEach(function (key) { lotsFor(ch, key); });
+      });
+    }
 
     function addPeriod(summary, t) {
       var d = dayNumber(t, tz);
       addTotals(totals.all, summary);
       ["today", "7d", "30d"].forEach(function (k) { if (d >= starts[k]) addTotals(totals[k], summary); });
+    }
+
+    // your purchases of each item (time, unit), for the vendor-price check
+    var boughtIdx = null;
+    function boughtBefore(rkey, t) {
+      if (!boughtIdx) {
+        boughtIdx = {};
+        Object.keys(entriesAll).forEach(function (id) {
+          var row = entriesAll[id];
+          if (!row || typeof row !== "object" || row[3] !== "P") return;
+          var q = count(known(row[7])), tot = money(known(row[9]));
+          if (q && tot && tot > 0 && isNum(row[2])) { var k = itemKey(realm, row); (boughtIdx[k] || (boughtIdx[k] = [])).push([row[2], tot / q]); }
+        });
+      }
+      var xs = (boughtIdx[rkey] || []).filter(function (x) { return x[0] <= t && x[0] >= t - BOUGHT_DAYS * DAY; }).map(function (x) { return x[1]; }).sort(function (x, y) { return x - y; });
+      if (!xs.length) return null;
+      var n = xs.length;
+      return n % 2 ? xs[(n - 1) / 2] : (xs[n / 2 - 1] + xs[n / 2]) / 2;
+    }
+    // Ledger.CheckVendorPrice: returns [price to use, trusted]
+    function checkVendor(rkey, vendor, t) {
+      if (!(isNum(vendor) && vendor > 0)) return [null, false];
+      var m = opts.marketNear ? opts.marketNear(rkey, t) : null;
+      if (!(isNum(m) && m > 0)) m = null;
+      var b = isNum(t) ? boughtBefore(rkey, t) : null;
+      var ref = m;
+      if (b && (!ref || b < ref)) ref = b;
+      if (ref) {
+        if (vendor <= VENDOR_MAX_RATIO * ref) return [vendor, true];
+        return [b || m, false];
+      }
+      return [vendor, vendor <= VENDOR_UNCHECKED_MAX];
     }
 
     function onCraft(c) {
@@ -399,7 +439,11 @@
         if (rest > 0) {
           var price = c[i + 2], how = c[i + 3];
           if (price === false || !isNum(price)) res.missing = true;
-          else if (how === "v") res.vendor += rest * price;
+          else if (how === "v") {
+            var cv = checkVendor(rkey, price, c[2]);
+            if (cv[1]) res.vendor += rest * price;
+            else { res.market += rest * (cv[0] === null ? price : cv[0]); res.est = true; }
+          }
           else { res.market += rest * price; res.est = true; }
         }
       }
@@ -415,7 +459,28 @@
       if (res.est || res.cost === null) it.madeEst += c[6];
     }
 
+    var depSum = {}, depUnits = {}, depMissing = [];
+    function noteDeposit(row, key) {
+      var typ = row[3];
+      if (typ !== "S" && typ !== "E" && typ !== "C") return;
+      var q = count(known(row[7])), dep = money(known(row[11]));
+      if (dep !== null && q) { depSum[key] = (depSum[key] || 0) + dep; depUnits[key] = (depUnits[key] || 0) + q; }
+      else if (typ !== "S" && dep === null) depMissing.push([key, q, dayNumber(row[2], tz)]);
+    }
+    function estimateDeposits() {
+      depMissing.forEach(function (m) {
+        var key = m[0], q = m[1], dn = m[2];
+        var est = q && depUnits[key] > 0 ? Math.floor(depSum[key] / depUnits[key] * q + 0.5) : null;
+        ["all", "today", "7d", "30d"].forEach(function (k) {
+          if (k !== "all" && !(dn >= starts[k])) return;
+          var t = totals[k];
+          if (est !== null) { t.depositsEst += est; t.depositsEstRows++; } else t.depositsNoEst++;
+        });
+      });
+    }
+
     function onRow(row) {
+      noteDeposit(row, itemKey(realm, row));
       var ch = typeof row[12] === "string" ? row[12] : "?";
       var key = itemKey(realm, row), typ = row[3];
       flushCleared(ch, key, row[1] - 1);
@@ -506,6 +571,7 @@
 
     // rows and crafts in recording order
     var entries = realm.entries && typeof realm.entries === "object" ? realm.entries : {};
+    var entriesAll = entries;
     var first = isNum(realm.first) ? realm.first : 1;
     var nextId = isNum(realm.nextId) ? realm.nextId : 1;
     if (nextId - first > 200000) nextId = first; // corrupt ids: do not crawl
@@ -528,6 +594,7 @@
     Object.keys(clears).forEach(function (ch) { Object.keys(clears[ch]).forEach(function (key) { flushCleared(ch, key, Infinity); }); });
 
     // open inventory
+    estimateDeposits();
     Object.keys(lots).forEach(function (ch) {
       Object.keys(lots[ch]).forEach(function (key) {
         lots[ch][key].q.forEach(function (lot) {
@@ -851,7 +918,7 @@
     var cards = '<div class="mp-cards">' + periods.map(function (p) {
       var x = t[p[0]];
       return '<div class="mp-card"><div class="mp-k">' + p[1] + '</div><div class="mp-v ' + cls(x.flipProfit) + '">' + fmtMoney(x.flipProfit, { signed: true }) + '</div>' +
-        '<div class="mp-sub">Deposits lost: ' + fmtMoney(x.deposits) + " · after deposits: " + fmtMoney(x.pnl - x.craftProfit, { signed: true }) + "</div></div>";
+        '<div class="mp-sub">Lost deposits, all listings (crafted and bought): ' + fmtMoney(x.deposits) + (x.depositsEst ? " + ~" + fmtMoney(x.depositsEst) + " estimated" : "") + "</div></div>";
     }).join("") + "</div>";
     var rows = vm.rows.filter(function (r) { return r.kind === "sale" && r.flipKnown > 0; }).slice(0, 15);
     var tbl = rows.length ? '<div class="tbl-wrap"><table class="data mp-table mp-recent"><thead><tr><th>When</th><th>Item</th><th>Qty</th><th>Net</th><th>Flip profit</th></tr></thead><tbody>' +
@@ -859,7 +926,7 @@
         return '<tr><td data-l="When">' + esc(when(r.time)) + '</td><td class="mp-name">' + esc(r.name) + '</td><td data-l="Qty">' + r.flipKnown + (r.flipKnown < r.qty ? " of " + r.qty : "") +
           '</td><td data-l="Net">' + fmtMoney(r.net) + '</td><td data-l="Flip profit"><span class="' + cls(r.flipProfit) + '">' + fmtMoney(r.flipProfit, { signed: true }) + "</span></td></tr>";
       }).join("") + "</tbody></table></div>" : '<p class="muted">No resales of bought items recorded yet.</p>';
-    return cards + tbl + '<p class="muted small">Flip profit is the Ledger\'s "Bought and resold": sales of units you bought on the AH, net after the AH cut minus what you paid (oldest purchase first). Deposits lost on expired or cancelled auctions are shown separately.</p>';
+    return cards + tbl + '<p class="muted small">Flip profit is the Ledger\'s "Bought and resold": sales of units you bought on the AH, net after the AH cut minus what you paid (oldest purchase first). Deposits lost on expired or cancelled auctions are shown separately; they cover every listing, crafted items included. An expired or cancelled listing with no recorded deposit is estimated from the deposit that item\'s own sales returned ("~"), like the Ledger.</p>';
   }
 
   function stockBlock(vm) {

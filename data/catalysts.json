@@ -145,7 +145,8 @@
     "analog": "December Darkmoon Faire (Dec 7-13) and deck turn-ins going live Dec 9",
     "result": "Turn-in goods did not rise: Vibrant Plume median fell 36% and Soft Bushy Tail 11% from the week before to the faire week. Beasts Deck rose from ~69g to ~125g median once deck turn-ins went live on Dec 9 (+72% median to median, before the 5% cut). Decks are 50g+ each, a big share of a 250g bankroll.",
     "moved_pct": 67.0
-   }
+   },
+   "end_date": "2027-01-10"
   },
   {
    "id": "winter-veil-ends-2027",
@@ -216,7 +217,8 @@
     "https://rankedboost.com/world-of-warcraft/forever/events/lunar-festival/"
    ],
    "items": [],
-   "history_check": null
+   "history_check": null,
+   "end_date": "2027-02-16"
   },
   {
    "id": "hardcore-2027",
@@ -242,7 +244,8 @@
     "https://foreverdb.net/events/love-is-in-the-air"
    ],
    "items": [],
-   "history_check": null
+   "history_check": null,
+   "end_date": "2027-02-16"
   },
   {
    "id": "major-update-reveal",

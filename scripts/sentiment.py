@@ -216,6 +216,8 @@ def market_index(latest: dict | None, trends: dict | None, full_hist: dict | Non
                 cur = by_id.setdefault(iid, {"item_id": iid})
                 if not cur.get("name"):
                     cur["name"] = nm
+            if isinstance(v, dict) and (_num(v.get("vendor_sell")) or 0) > 0:
+                by_id.setdefault(iid, {"item_id": iid}).setdefault("vendor_c", v["vendor_sell"])
     names = {norm_name(r["name"]): iid for iid, r in by_id.items() if r.get("name")}
     return {"by_id": by_id, "names": names}
 
@@ -251,6 +253,12 @@ def price_context(iid: int | None, mkt: dict) -> dict:
     if now and typical:
         out["vs_typical_pct"] = round((now / typical - 1) * 100, 1)
         out["room_pct"] = round((typical / now - 1) * 100, 1)  # rise needed to get back to the typical price
+        # Net room: sell at the typical price, keep 95% after the 5% AH cut, minus one 24h deposit (60% of the vendor
+        # price; refunded on a sale, lost if the listing expires). Without a known vendor price only the cut is taken off.
+        vendor = _num(r.get("vendor_c"))
+        dep = vendor * 0.60 if vendor else 0
+        out["room_net_pct"] = round(((typical * 0.95 - dep) / now - 1) * 100, 1)
+        out["room_net_deposit"] = bool(vendor)
     if now and _num(t.get("max")):
         out["room_to_high_pct"] = round((t["max"] / now - 1) * 100, 1)
     return {k: v for k, v in out.items() if v is not None}
@@ -789,7 +797,9 @@ def load_curated(path: Path, mkt: dict) -> tuple[list[dict], dict, str]:
         hc = c.get("history_check") if isinstance(c.get("history_check"), dict) else None
         if hc:
             hc = {"analog": _txt(hc.get("analog"), 200), "result": _txt(hc.get("result"), 300), "moved_pct": _num(hc.get("moved_pct"))}
+        row_end = _date(c.get("end_date"))
         out.append({"id": _txt(c.get("id"), 60) or f"curated-{i + 1}", "title": _txt(c.get("title"), 120), "date": _date(c.get("date")),
+                    **({"end_date": row_end} if row_end else {}),
                     "date_confidence": _conf(c.get("date_confidence")), "summary": _txt(c.get("summary"), 400),
                     "sources": srcs[:5], "items": items[:16], "history_check": hc, "origin": "curated"})
     meta = {"generated": obj.get("generated"), "history_findings": obj.get("history_findings"), "problems": probs}
@@ -812,7 +822,8 @@ def merge_catalysts(curated: list[dict], gem: list[dict], today: str | None = No
     today = today or datetime.now(CT).strftime("%Y-%m-%d")
     out.sort(key=lambda c: (c.get("date") is None, c.get("date") or "", c["origin"] != "curated"))
     for c in out:
-        c["past"] = bool(c.get("date") and c["date"] < today)
+        last = c.get("end_date") or c.get("date")
+        c["past"] = bool(last and last < today)
     return out
 
 
@@ -822,7 +833,7 @@ def merge_catalysts(curated: list[dict], gem: list[dict], today: str | None = No
 STRENGTH_W = {"low": 1, "medium": 2, "high": 3}
 
 
-def build_buy_ahead(claims: list[dict], catalysts: list[dict], mkt: dict) -> tuple[list[dict], list[dict]]:
+def build_buy_ahead(claims: list[dict], catalysts: list[dict], mkt: dict, today: str | None = None) -> tuple[list[dict], list[dict]]:
     """(buy_ahead, avoid): items the community / catalysts expect to rise (or fall), with price context."""
     agg: dict[str, dict] = {}
 
@@ -839,6 +850,8 @@ def build_buy_ahead(claims: list[dict], catalysts: list[dict], mkt: dict) -> tup
 
     claimed: dict[str, set] = {}  # slot key -> origins that already made a claim about the item
     for c in claims:
+        if today and c.get("catalyst_date") and c["catalyst_date"] < today:
+            continue  # the dated reason to buy has already passed
         s = slot(c.get("item_id"), c["item"])
         o = c.get("origin") or "gemini"
         s[c["direction"]].append({"origin": o, "strength": c["strength"], "why": c["reason"],
@@ -923,6 +936,71 @@ def build_buy_ahead(claims: list[dict], catalysts: list[dict], mkt: dict) -> tup
     return buy[:MAX_BUY], avoid[:10]
 
 
+# --------------------------------------------------------------------------- Darkmoon cards
+
+DARKMOON_PATH = DATA / "darkmoon_baseline.json"
+AH_KEEP = 0.95  # faction AH keeps 95% of the sale price
+DEPOSIT_24H_OF_VENDOR = 0.60  # Forever: a 24h listing deposits 60% of the vendor sell price (refunded if it sells)
+
+
+def darkmoon_block(mkt: dict, today: str, path: Path = DARKMOON_PATH) -> dict | None:
+    """Data-only Darkmoon card table for the next faire: each card's current lowest listing vs its price during the
+    last faire week (Dec 7-13, 2026), net of the 5% AH cut and one 24h deposit. History baselines come from
+    data/darkmoon_baseline.json (Forever AH daily history, us-111); current prices from the dashboard's own scan.
+    Returns None when the baseline is missing or the next faire is over."""
+    base = load_json(path, None)
+    if not isinstance(base, dict) or not isinstance(base.get("items"), list):
+        return None
+    nxt = base.get("next_faire") or {}
+    if nxt.get("end") and today > nxt["end"]:
+        return None
+    rows = []
+    for it in base["items"]:
+        if not isinstance(it, dict) or not isinstance(it.get("item_id"), int):
+            continue
+        iid = it["item_id"]
+        pc = price_context(iid, mkt)
+        now = _num(pc.get("now_c"))
+        r = mkt["by_id"].get(iid) or {}
+        fh = r.get("full") or {}
+        listed = r.get("quantity") if _num(r.get("quantity")) is not None else fh.get("listed")
+        vendor = _num(it.get("vendor_c")) or 0
+        dep = round(vendor * DEPOSIT_24H_OF_VENDOR)
+        row = {"item_id": iid, "name": it.get("name"), "kind": it.get("kind"), "suit": it.get("suit"),
+               "now_c": now, "faire_low_c": it.get("faire_low_c"), "faire_median_c": it.get("faire_median_c"),
+               "faire_units": it.get("faire_units"), "listed_now": listed, "deposit_c": dep,
+               "dec28_low_c": it.get("dec28_low_c")}
+        fl, fm = _num(it.get("faire_low_c")), _num(it.get("faire_median_c"))
+        if now and fl:
+            row["net_low_c"] = round(fl * AH_KEEP - dep - now)
+            row["net_low_pct"] = round((fl * AH_KEEP - dep - now) / now * 100, 1)
+        if now and fm:
+            row["net_median_c"] = round(fm * AH_KEEP - dep - now)
+            row["net_median_pct"] = round((fm * AH_KEEP - dep - now) / now * 100, 1)
+        rows.append({k: v for k, v in row.items() if v is not None})
+    rise_info = base.get("rise_since_dec28") if isinstance(base.get("rise_since_dec28"), dict) else {}
+    return {
+        "title": f"Darkmoon cards ahead of the {nxt.get('label', 'next Darkmoon Faire')}, {nxt.get('start')} to {nxt.get('end')}",
+        "faire": base.get("faire"),
+        "next_faire": nxt,
+        "source": base.get("source"),
+        "rows": rows,
+        "rise_since_dec28": rise_info,
+        "notes": [
+            "Net % = last faire week's price x 0.95 (5% AH cut), minus one 24h deposit (60% of the vendor price: 0.75g per card, 6g per deck), divided by today's lowest listing, minus 1. The deposit comes back if the listing sells; it is lost if the listing expires.",
+            "'Last faire low' is the median across Dec 7-13 of each day's lowest listing; 'last faire median' is the same for each day's median listing. A new listing has to beat the cheapest one, so the low column is the realistic sale price and the median column is optimistic.",
+            "Listed/day is units listed, not units sold: the history has no sales counts.",
+            "Card prices have already risen since Dec 28 (daily history): the median card's daily lowest listing went "
+            + (f"{rise_info['dec28_to_dec30_pct']:+.0f}% from Dec 28 to Dec 30 ({rise_info['dec28_to_dec30_up']} of {rise_info['cards']} cards up)"
+               if _num(rise_info.get("dec28_to_dec30_pct")) is not None else "up")
+            + (f", and {rise_info['dec21_27_to_dec28_30_pct']:+.0f}% from Dec 21-27 to Dec 28-30"
+               if _num(rise_info.get("dec21_27_to_dec28_30_pct")) is not None else "") + ".",
+            "Timing mattered last time, but the +76% (early) vs +15% (eve) figures are from raid consumables around the Dec 9 raid opening, not from the cards. On the cards, buying Dec 1-6 and selling at the median listing on Dec 9-12 was about +154% net of the cut, and buying on the eve (Dec 7-8) about +106%. Buying late earned less, but both were positive. One faire is one example.",
+            "History only, not a forecast and not backtested. Every purchase is your own click.",
+        ],
+    }
+
+
 # --------------------------------------------------------------------------- orchestration
 
 GEM_KEYS = ("gemini_ok_at_utc", "gemini_attempt_at_utc", "model", "summary", "claims", "gemini_catalysts",
@@ -981,7 +1059,7 @@ def assemble(prev: dict | None, gem: dict | None, mkt: dict, catalysts_path: Pat
     curated, meta, note = load_curated(catalysts_path, mkt)
     cats = merge_catalysts(curated, g.get("gemini_catalysts") or [], now.astimezone(CT).strftime("%Y-%m-%d"))
     claims = g.get("claims") or []
-    buy, avoid = build_buy_ahead(claims, cats, mkt)
+    buy, avoid = build_buy_ahead(claims, cats, mkt, now.astimezone(CT).strftime("%Y-%m-%d"))
     ok = parse_iso(g.get("gemini_ok_at_utc"))
     return {
         "schema": SCHEMA,
@@ -1008,6 +1086,7 @@ def assemble(prev: dict | None, gem: dict | None, mkt: dict, catalysts_path: Pat
                     "history_findings": meta.get("history_findings"), "note": note or None},
         "buy_ahead": buy,
         "avoid": avoid,
+        "darkmoon": darkmoon_block(mkt, now.astimezone(CT).strftime("%Y-%m-%d")),
         "note": "Community and news signals only. Not backtested and not part of Tonight's plan or the proven-setup gate. "
                 "Buying advice only; every purchase is your own click.",
     }

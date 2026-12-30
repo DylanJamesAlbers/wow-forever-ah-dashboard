@@ -30,6 +30,7 @@
     "#community .cs-hist{font-size:12px;margin-top:4px;color:var(--muted)}" +
     "#community .cs-past{margin-top:8px}#community .cs-past summary{cursor:pointer;color:var(--muted)}" +
     "#community .up{color:#3cc08f}#community .down{color:#e66767}" +
+    "#community .cs-dm{overflow-x:auto;margin-top:6px}#community .cs-dmt{border-collapse:collapse;font-size:12px;width:100%}#community .cs-dmt th,#community .cs-dmt td{border-bottom:1px solid var(--line);padding:3px 6px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}#community .cs-dmt th:first-child,#community .cs-dmt td:first-child{text-align:left}" +
     "@media (max-width:520px){#community .cs-tl li{grid-template-columns:1fr}#community .cs-grid{grid-template-columns:1fr}#community .cs-kv{grid-template-columns:repeat(2,minmax(0,1fr))}}";
 
   function esc(s) {
@@ -125,11 +126,34 @@
       kv("Typical", gold(b.typical_c)) +
       kv("Vs typical", pct(vs, true), typeof vs === "number" ? (vs < 0 ? "up" : vs > 10 ? "down" : "") : "") +
       kv("Room to typical", typeof room === "number" ? (room > 0 ? "+" + pct(room) : "none (above typical)") : "—") +
+      (typeof b.room_net_pct === "number" ? kv(b.room_net_deposit ? "Room, net of cut + deposit" : "Room, net of 5% cut", b.room_net_pct > 0 ? "+" + pct(b.room_net_pct) : "none", b.room_net_pct > 0 ? "up" : "down") : "") +
       (typeof b.sold_per_day === "number" ? kv("Sold / day", num(b.sold_per_day)) : kv("Typical basis", esc(b.typical_src || "—"))) +
       kv("7d change", pct(b.c7_pct, true)) + "</div>" +
       (hc ? '<div class="cs-hist">History check: ' + esc(hc.analog || "") + (hc.result ? " — " + esc(hc.result) : "") +
         (typeof hc.moved_pct === "number" ? " (" + pct(hc.moved_pct, true) + ")" : "") + "</div>" : "") +
       srcLinks(b.sources) + "</article>";
+  }
+
+  function darkmoon(dm) {
+    if (!dm || !dm.rows || !dm.rows.length) return "";
+    function row(r) {
+      function np(v) {
+        if (typeof v !== "number") return "<td>—</td>";
+        return '<td class="' + (v > 0 ? "up" : "down") + '">' + pct(v, true) + "</td>";
+      }
+      return "<tr><td>" + esc(r.name) + "</td><td>" + gold(r.now_c) + "</td><td>" + gold(r.faire_low_c) + "</td>" +
+        np(r.net_low_pct) + "<td>" + gold(r.faire_median_c) + "</td>" + np(r.net_median_pct) +
+        "<td>" + num(r.faire_units) + "</td><td>" + num(r.listed_now) + "</td></tr>";
+    }
+    var cards = dm.rows.filter(function (r) { return r.kind === "card"; });
+    var decks = dm.rows.filter(function (r) { return r.kind === "deck"; });
+    var head = "<thead><tr><th>Item</th><th>Now (lowest)</th><th>Last faire low</th><th>Net vs low</th><th>Last faire median</th><th>Net vs median</th><th>Listed/day, faire week</th><th>Listed now</th></tr></thead>";
+    return '<h3 class="card-h" style="margin-top:14px">' + esc(dm.title || "Darkmoon cards") + "</h3>" +
+      '<p class="small muted">Each card\'s current lowest listing against its price during the December faire (Dec 7-13), after the 5% AH cut and one 24h deposit. History only.</p>' +
+      '<div class="cs-dm"><table class="cs-dmt">' + head + "<tbody>" + cards.map(row).join("") + "</tbody></table></div>" +
+      (decks.length ? '<details class="cs-past"><summary class="small">Decks (' + decks.length + ')</summary><div class="cs-dm"><table class="cs-dmt">' + head + "<tbody>" + decks.map(row).join("") + "</tbody></table></div></details>" : "") +
+      '<ul class="small cs-hist">' + (dm.notes || []).map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("") + "</ul>" +
+      (dm.source ? '<p class="cs-hist">Price history: ' + esc(dm.source) + "</p>" : "");
   }
 
   function render(d) {
@@ -168,6 +192,7 @@
         return past.length ? '<details class="cs-past"><summary class="small">Past events and what prices did (' + past.length + ')</summary>' + timeline(past) + "</details>" : "";
       })() +
       (hfText ? '<p class="cs-hist">What history showed: ' + esc(hfText) + "</p>" : "") +
+      darkmoon(d.darkmoon) +
       '<h3 class="card-h" style="margin-top:14px">Buy ahead</h3>' +
       (buy.length ? '<div class="cs-grid">' + buy.map(buyCard).join("") + "</div>" :
         '<p class="muted">No sourced buy-ahead ideas right now.</p>') +

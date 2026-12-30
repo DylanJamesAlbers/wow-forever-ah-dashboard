@@ -477,12 +477,12 @@ def edge_research_problems(er, page: str | None, latest=None) -> list[str]:
         probs.append("the Vendor flips section shows unverified vendor prices")
     neu = next((v for v in er["verdicts"] if isinstance(v, dict) and v.get("area") == "neutral"), {})
     nt = str(neu.get("text") or "")
-    if "house link unverified, confirm in game" not in nt.lower():
-        probs.append("neutral verdict is not labeled 'house link unverified, confirm in game'")
+    if "blackwater 117 is the neutral house of the normal (pve) ruleset" not in nt.lower():
+        probs.append("neutral verdict does not say Blackwater 117 is the Normal (PvE) neutral house")
     if "15% neutral cut" not in nt or "deposit" not in nt:
         probs.append("neutral verdict does not mention the 15% neutral cut and deposits")
-    if page is not None and 'id="edge-research"' in page and "house link unverified, confirm in game" not in page.lower():
-        probs.append("the Edge research card does not label the neutral house link unverified")
+    if page is not None and 'id="edge-research"' in page and "blackwater 117 is the neutral house of the normal (pve) ruleset" not in page.lower():
+        probs.append("the Edge research card does not say Blackwater 117 is the Normal (PvE) neutral house")
     return probs
 
 

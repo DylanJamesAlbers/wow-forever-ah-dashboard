@@ -226,7 +226,7 @@ def fetch_vendor_snapshot(cache: dict, pages: int = 12) -> dict | None:
     return snap
 
 
-LIKELY_HOME_NEUTRAL = 117  # house ids 110-118 run Alliance x3, Horde x3, Blackwater x3: 111 pairs with Horde 114 and Blackwater 117
+LIKELY_HOME_NEUTRAL = 117  # Blackwater Normal: confirmed by Blizzard staff on the API forum (111 = Alliance Normal, 117 = Blackwater Normal)
 
 
 def fetch_neutral_hist(cache: dict, house_key: int, n: int = 8) -> int:
@@ -714,44 +714,78 @@ def neutral_gaps(neu: dict) -> dict:
     return {"per_house": per_house, "top": top[:25], "top_all": top}
 
 
-def neutral_analysis(cache: dict, names: dict) -> dict:
+def daily_levels(pts: list) -> dict[str, tuple[float, float]]:
+    """History points [day, min_unit, median_unit, qty] (several snapshots a day) -> {day: (typical lowest ask,
+    typical median listing)}: the median across that day's snapshots. Taking the day's last snapshot instead made the
+    result depend on the hour of the last pull."""
+    by: dict[str, list] = defaultdict(list)
+    for p in pts or []:
+        if isinstance(p, list) and len(p) >= 3 and p[1]:
+            by[p[0]].append((p[1], p[2] or p[1]))
+    return {d: (statistics.median([x[0] for x in v]), statistics.median([x[1] for x in v])) for d, v in by.items()}
+
+
+def neutral_gap_days(sell_pts: list, buy_pts: list, keep: float) -> dict | None:
+    """One direction of a neutral-AH gap over the days both houses have data.
+    buy = the typical median listing on the buy house (at or above its lowest ask, so not below what walking the
+    listing ladder costs for more than the cheapest listing); sell = the typical LOWEST ask on the sell house (a
+    listing only clears ahead of the cheapest competitor; the median listing sits behind cheaper ones), minus 1c to
+    undercut it, times the sell house's keep (0.85 neutral, 0.95 faction)."""
+    s, b = daily_levels(sell_pts), daily_levels(buy_pts)
+    days = sorted(set(s) & set(b))
+    if not days:
+        return None
+    buys = [b[d][1] for d in days]
+    sells = [max(0, s[d][0] - 1) for d in days]
+    nets = [x * keep - y for x, y in zip(sells, buys)]
+    pos = sum(1 for n in nets if n > 0)
+    base = statistics.median(buys)
+    return {"days": len(days), "days_positive": pos, "buy_med_c": int(base), "sell_med_c": int(statistics.median(sells)),
+            "net_per_unit_c": int(statistics.median(nets)),
+            "median_net_pct": round(100 * statistics.median([n / x for n, x in zip(nets, buys) if x]), 1) if base else 0.0}
+
+
+def gear_ids(latest: dict, cache: dict) -> set[int]:
+    """Armor / weapon ids: random suffixes mean one item id covers listings of different worth, so a cross-house
+    price gap on them compares different items."""
+    cls = {int(r["item_id"]): r.get("item_class") for r in list(latest.get("expanded_market") or []) + list(latest.get("tracked_items") or [])
+           if r.get("item_id") and r.get("item_class")}
+    cls.update({int(k): h["cls"] for k, h in (cache.get("hourly") or {}).items() if h.get("cls")})
+    return {i for i, c in cls.items() if c in GEAR_CLASSES}
+
+
+def neutral_analysis(cache: dict, names: dict, gear: set[int] | None = None) -> dict:
     neu = cache.get("neutral")
     if not neu:
         return {"status": "not fetched"}
     g = neutral_gaps(neu)
     hist = cache.get("neutral_hist") or {}
+    gear = gear or set()
     persist = []
     seen = set()
     for t in g["top_all"]:
         if (t["house_key"], t["iid"]) in seen or f"{t['house_key']}:{t['iid']}" not in hist:
             continue
         seen.add((t["house_key"], t["iid"]))
-        a = {d: (mn, med) for d, mn, med, _q in hist.get(f"{t['house_key']}:{t['iid']}") or []}
-        b = {d: (mn, med) for d, mn, med, _q in hist.get(f"{HOUSE_KEY}:{t['iid']}") or []}
-        days = sorted(set(a) & set(b))
-        if not days:
+        nk, hk = hist.get(f"{t['house_key']}:{t['iid']}") or [], hist.get(f"{HOUSE_KEY}:{t['iid']}") or []
+        if t["dir"] == "neutral->111":  # buy on the neutral house, sell on 111
+            res = neutral_gap_days(hk, nk, AH_KEEP)
+        else:  # buy on 111, sell on the neutral house
+            res = neutral_gap_days(nk, hk, NEUTRAL_KEEP)
+        if not res:
             continue
-        if t["dir"] == "neutral->111":  # daily medians (robust): buy on the neutral house, sell on 111
-            nets = [b[d][1] * AH_KEEP - a[d][1] for d in days]
-            base = [a[d][1] for d in days]
-            sells = [b[d][1] for d in days]
-        else:
-            nets = [a[d][1] * NEUTRAL_KEEP - b[d][1] for d in days]
-            base = [b[d][1] for d in days]
-            sells = [a[d][1] for d in days]
-        pos = sum(1 for n in nets if n > 0)
         persist.append({"iid": t["iid"], "name": names.get(t["iid"]), "house_key": t["house_key"], "house_id": t["house_id"], "dir": t["dir"],
-                        "days": len(days), "days_positive": pos, "sell_side_spd": t.get("sell_side_spd"),
-                        "buy_med_c": int(statistics.median(base)), "sell_med_c": int(statistics.median(sells)),
-                        "net_per_unit_c": int(statistics.median(nets)),
-                        "median_net_pct": round(100 * statistics.median([n / x for n, x in zip(nets, base) if x]), 1)})
+                        **res, "sell_side_spd": t.get("sell_side_spd"), "gear": t["iid"] in gear})
     for t in g["top"]:
         t["name"] = names.get(t["iid"])
     home = [t | {"name": names.get(t["iid"])} for t in g["top_all"] if t["house_id"] == LIKELY_HOME_NEUTRAL][:8]
     return {"fetched": neu.get("fetched"), "per_house": g["per_house"], "top_now": g["top"][:12], "persistence": persist,
-            "likely_home_neutral": LIKELY_HOME_NEUTRAL, "home_top_now": home,
-            "home_note": "Blackwater house linked to 111 is inferred from the id layout (110-118 = Alliance x3, Horde x3, "
-                         "Blackwater x3, so 111 pairs with 117); 116, 121 and 125 belong to other realms and cannot be used."}
+            "likely_home_neutral": LIKELY_HOME_NEUTRAL, "home_neutral_confirmed": True, "home_top_now": home,
+            "gap_basis": "daily medians of the snapshots: buy at the buy house's median listing, sell at the sell house's lowest ask "
+                         "minus 1c, after the sell house's cut (15% neutral, 5% faction); Armor/Weapon excluded (random suffixes)",
+            "home_note": "Blackwater house 117 is the neutral house of the Normal (PvE) ruleset, whose Alliance house is 111 "
+                         "(Blizzard API forum, Blizzard staff reply, Nov 26 2026: 111 = Alliance Normal, 117 = Blackwater Normal). "
+                         "116 = PvP, 118 = Hardcore, 121 = RP and 125 = RP PvP Blackwater houses, which cannot be used from Normal."}
 
 
 # --------------------------------------------------------------------------- 5 + 6 (daily walk-forward on the fair grade)
@@ -933,8 +967,13 @@ def bnet_vendor_flips(agg: dict, catalog: dict, history: dict | None = None, lim
     for k, e in (catalog or {}).items():
         if str(k).isdigit() and isinstance(e, dict) and (_num(e.get("vendor_sell")) or 0) > 0:
             vend[int(k)] = int(e["vendor_sell"])
-    sus = suspect_vendor_items(history or {}, {}, vend)
     bad = unverified_vendor_ids(catalog, history)
+    try:
+        cache = load_cache()
+    except Exception:  # noqa: BLE001
+        cache = {}
+    vend.update(checked_fah_vendor_prices(catalog, cache, history, bad))
+    sus = suspect_vendor_items(history or {}, cache, vend)
     rows, unv = [], []
     for iid, row in (agg or {}).items():
         try:
@@ -961,6 +1000,39 @@ def bnet_vendor_flips(agg: dict, catalog: dict, history: dict | None = None, lim
         (unv if iid in sus or (row.get("median") or 0) < v * SUSPECT_MKT_FRAC else rows).append(rec)
     key = lambda x: (-x["profit_c"], x["item_id"])  # noqa: E731
     return {"rows": sorted(rows, key=key)[:limit], "unverified": sorted(unv, key=key)[:limit]}
+
+
+def checked_fah_vendor_prices(catalog: dict, cache: dict, history: dict | None, bad: set[int]) -> dict[int, int]:
+    """Vendor sell prices from Forever AH's own data (vendor-deal snapshots, hourly item records) for items the
+    catalog has no vendor price for -- e.g. Eidolon Talisman and Basilisk Bone, the only real vendor flips found, are
+    not in the catalog, so the live hook could never show them. Kept only when checked: not on the unverified list,
+    and the item's market value sits at or above the vendor price in the Forever AH data and in the Battle.net daily
+    history (a real vendor floor cannot sit above the market for days)."""
+    fah: dict[int, int] = {}
+    mv_ok: dict[int, bool] = {}
+    for sn in (cache or {}).get("vendor_snaps") or []:
+        for r in sn.get("rows") or []:
+            if r[4] > 0:
+                iid = int(r[0])
+                fah[iid] = int(r[4])
+                mv_ok[iid] = mv_ok.get(iid, True) and bool(r[5]) and r[5] >= r[4]
+    for k, h in ((cache or {}).get("hourly") or {}).items():
+        if (_num(h.get("vend")) or 0) > 0:
+            fah.setdefault(int(k), int(h["vend"]))
+    dates = (history or {}).get("dates") or []
+    out = {}
+    for iid, v in fah.items():
+        e = (catalog or {}).get(str(iid))
+        if isinstance(e, dict) and (_num(e.get("vendor_sell")) or 0) > 0:
+            continue  # the catalog price is used instead
+        if iid in bad or iid in KNOWN_BAD_VENDOR_IDS or not mv_ok.get(iid, True):
+            continue
+        rows = ((history or {}).get("items") or {}).get(str(iid)) or []
+        meds = [r[1] + r[2] for r in rows if isinstance(r, list) and len(r) >= 5 and 0 <= r[0] < len(dates) and r[1] > 0]
+        if meds and sum(1 for x in meds if x < v * SUSPECT_MKT_FRAC) >= 0.75 * len(meds):
+            continue
+        out[iid] = v
+    return out
 
 
 KNOWN_BAD_VENDOR_IDS = frozenset({1818, 1828, 273125, 273127, 273129, 273130, 273131})
@@ -1159,9 +1231,9 @@ def analyze(cache: dict) -> dict:
     out["vendor"] = vendor_analysis(bnet, cache, vend, names)
     out["intraday"] = intraday_analysis(cache, vend, rates)
     out["thin"] = thin_reset_analysis(cache, vend, rates, m_rates)
-    neu = neutral_analysis(cache, names)
+    neu = neutral_analysis(cache, names, gear_ids(latest, cache))
     pers = neu.get("persistence") or []
-    good = [p for p in pers if p["days"] >= 5 and p["days_positive"] >= 0.8 * p["days"] and p["median_net_pct"] >= 5]
+    good = [p for p in pers if p["days"] >= 5 and p["days_positive"] >= 0.8 * p["days"] and p["median_net_pct"] >= 5 and not p.get("gear")]
     home = [p for p in good if p.get("house_id") == LIKELY_HOME_NEUTRAL]
     home_pers = [p for p in pers if p.get("house_id") == LIKELY_HOME_NEUTRAL]
     home_rank = sorted(home, key=lambda p: -p["net_per_unit_c"] * min(max(1.0, p.get("sell_side_spd") or 1), 10))
@@ -1170,14 +1242,15 @@ def analyze(cache: dict) -> dict:
     else:
         neu["verdict"] = "yes, small" if home else "no"
         other = sorted({p["house_id"] for p in good if p.get("house_id") != LIKELY_HOME_NEUTRAL})
-        neu["verdict_text"] = (f"House link unverified, confirm in game: the neutral house linked to 111 is most likely Blackwater {LIKELY_HOME_NEUTRAL} "
-                               f"(inferred from the id layout only). {len(home)} of its "
-                               f"{len(home_pers)} biggest current gaps held on ≥80% of ≥5 days at ≥5% net after cuts (daily medians)"
-                               + (": " + ", ".join(f"{p['name']} (buy ~{_g(p['buy_med_c'])}g here, sells ~{_g(p['sell_med_c'])}g there, "
+        neu["verdict_text"] = (f"Blackwater {LIKELY_HOME_NEUTRAL} is the neutral house of the Normal (PvE) ruleset that Alliance house 111 belongs to "
+                               f"(confirmed by Blizzard staff on the Blizzard API forum). {len(home)} of its "
+                               f"{len(home_pers)} biggest current gaps held on ≥80% of ≥5 days at ≥5% net after cuts"
+                               + (": " + ", ".join(f"{p['name']} (buy ~{_g(p['buy_med_c'])}g here, cheapest listing there ~{_g(p['sell_med_c'])}g, "
                                                    f"~{_f(p.get('sell_side_spd'))}/day sold)" for p in home_rank[:5]) if home else "")
-                               + ". Gaps are daily medians after the 15% neutral cut" + deposit_note(home_rank[:5])
+                               + ". Gaps: buy at the median listing here, sell just under the cheapest listing there (what a new listing "
+                                 "has to beat to sell), after the 15% neutral cut; gear with random suffixes is left out" + deposit_note(home_rank[:5])
                                + "; the deposit comes back only if it sells. The volume is thin, so carry a few at a time"
-                               + (f". Persistent gaps on other realms' neutral houses ({', '.join(str(x) for x in other)}) can't be used." if other else "."))
+                               + (f". Persistent gaps on other rulesets' neutral houses ({', '.join(str(x) for x in other)}) can't be used from Normal." if other else "."))
         neu["persistent"] = good
     out["neutral"] = neu
     classes = {int(r["item_id"]): r.get("item_class") for r in list(latest.get("expanded_market") or []) + list(latest.get("tracked_items") or [])

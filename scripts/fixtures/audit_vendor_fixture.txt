@@ -1,0 +1,323 @@
+AuctionTrendsDB = 
+{
+["dbVersion"] = 
+3
+,
+["ledger"] = 
+{
+["PvE Alliance"] = 
+{
+["advice"] = 
+{
+}
+,
+["adviceCount"] = 
+0
+,
+["archive"] = 
+{
+}
+,
+["await"] = 
+{
+["P|Tester|black lotus"] = 
+{
+1
+,
+2
+,
+}
+,
+}
+,
+["carry"] = 
+{
+}
+,
+["cleared"] = 
+{
+}
+,
+["count"] = 
+4
+,
+["crafts"] = 
+{
+["count"] = 
+1
+,
+["first"] = 
+1
+,
+["list"] = 
+{
+{
+1
+,
+1798322812
+,
+"Tester"
+,
+2
+,
+13512
+,
+3
+,
+3
+,
+17637
+,
+"Flask of Supreme Power"
+,
+13468
+,
+1
+,
+500000
+,
+"v"
+,
+8925
+,
+1
+,
+405
+,
+"v"
+,
+}
+,
+}
+,
+["nextId"] = 
+2
+,
+["v"] = 
+1
+,
+}
+,
+["daily"] = 
+{
+}
+,
+["dailyCount"] = 
+0
+,
+["entries"] = 
+{
+{
+1
+,
+1798150012
+,
+"P"
+,
+13468
+,
+"13468"
+,
+"Black Lotus"
+,
+1
+,
+150000
+,
+150000
+,
+false
+,
+false
+,
+"Tester"
+,
+false
+,
+"e"
+,
+false
+,
+false
+,
+false
+,
+false
+,
+false
+,
+}
+,
+{
+2
+,
+1798150017
+,
+"P"
+,
+13468
+,
+"13468"
+,
+"Black Lotus"
+,
+1
+,
+170000
+,
+170000
+,
+false
+,
+false
+,
+"Tester"
+,
+false
+,
+"e"
+,
+false
+,
+false
+,
+false
+,
+false
+,
+false
+,
+}
+,
+{
+3
+,
+1798409212
+,
+"S"
+,
+13512
+,
+"13512"
+,
+"Flask of Supreme Power"
+,
+1
+,
+200000
+,
+200000
+,
+10000
+,
+3000
+,
+"Tester"
+,
+false
+,
+"e"
+,
+"F"
+,
+false
+,
+false
+,
+"c"
+,
+false
+,
+}
+,
+{
+4
+,
+1798495612
+,
+"E"
+,
+13512
+,
+"13512"
+,
+"Flask of Supreme Power"
+,
+1
+,
+false
+,
+false
+,
+false
+,
+false
+,
+"Tester"
+,
+false
+,
+"e"
+,
+false
+,
+false
+,
+false
+,
+false
+,
+false
+,
+}
+,
+}
+,
+["first"] = 
+1
+,
+["mail"] = 
+{
+}
+,
+["nameTime"] = 
+{
+["black lotus"] = 
+1798150017
+,
+["flask of supreme power"] = 
+1798495612
+,
+}
+,
+["names"] = 
+{
+["black lotus"] = 
+"13468"
+,
+["flask of supreme power"] = 
+"13512"
+,
+}
+,
+["namesCount"] = 
+2
+,
+["nextId"] = 
+5
+,
+["seen"] = 
+{
+}
+,
+["seenCount"] = 
+0
+,
+["v"] = 
+1
+,
+}
+,
+}
+,
+}
