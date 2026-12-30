@@ -1092,6 +1092,8 @@ class TestHeadlessChromeAskAI(unittest.TestCase):
             shutil.copy(ASK_JS, tmp / "ask_ai.js")
             if (bd.ROOT / "data" / "sentiment.json").exists():  # Ask AI reads the Community section's data
                 shutil.copy(bd.ROOT / "data" / "sentiment.json", tmp / "data" / "sentiment.json")
+            if (bd.ROOT / "data" / "edge_research.json").exists():  # Ask AI reads the edge-research verdicts
+                shutil.copy(bd.ROOT / "data" / "edge_research.json", tmp / "data" / "edge_research.json")
             if bd.HEATMAP_PATH.exists():
                 shutil.copy(bd.HEATMAP_PATH, tmp / "data" / bd.HEATMAP_PATH.name)
             (tmp / "cdp.js").write_text(CDP, encoding="utf-8")
@@ -1241,6 +1243,22 @@ class TestHeadlessChromeAskAI(unittest.TestCase):
         self.assertGreater(it["observed_history"]["n_observations"], 1)
         self.assertTrue(it["observed_history"].get("battle_net_daily_g") or it["observed_history"].get("per_scan_min_buyout_g"))
         self.assertIn(self.item["name"], [x["name"] for x in o["ctxPartial"]], "partial name match on the real page")
+
+    def test_context_carries_edge_research_verdicts_and_net_room(self):
+        c = json.loads(self.out["1280"]["ctxNone"]["json"])
+        er = c.get("edge_research")
+        self.assertIsInstance(er, dict, "Ask AI context has the edge-research summary")
+        data = json.loads((ROOT / "data" / "edge_research.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(er["verdicts"]), len(data["verdicts"]))
+        for line, v in zip(er["verdicts"], data["verdicts"]):
+            self.assertTrue(line.startswith(v["title"] + ": " + v["edge"]), line)
+            self.assertLessEqual(len(line), len(v["title"]) + len(v["edge"]) + 240)
+        self.assertIn("Neutral (Blackwater) AH", " ".join(er["verdicts"]))
+        sent = json.loads((ROOT / "data" / "sentiment.json").read_text(encoding="utf-8"))
+        if any(isinstance(b.get("room_net_pct"), (int, float)) for b in sent.get("buy_ahead") or []):
+            self.assertIn("net of the 5% cut", er.get("community_net_room") or "")
+        self.assertTrue((c.get("community_sentiment") or {}).get("buy_ahead"))
+        self.assertIn("sold_per_day_note", c.get("community_sentiment") or {})
 
     def test_default_context_is_compact_on_the_real_page(self):
         o = self.out["1280"]["ctxNone"]

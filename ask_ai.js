@@ -1319,6 +1319,10 @@
       var cs = compactSentiment(root.__fahdSentiment);
       if (cs) ctx.community_sentiment = cs;
     } catch (e) { /* leave it out */ }
+    try {
+      var er = compactEdge(root.__fahdEdge, root.__fahdSentiment);
+      if (er) ctx.edge_research = er;
+    } catch (e) { /* leave it out */ }
     dropEmpty(ctx);
     trimToCap(ctx, cap);
     return {json: JSON.stringify(ctx), obj: ctx, items: matched};
@@ -1587,11 +1591,47 @@
           history_check: c.history_check ? [c.history_check.analog, c.history_check.result, c.history_check.moved_pct] : null};
       }),
       buy_ahead: (d.buy_ahead || []).slice(0, 10).map(function (b) {
-        return {item: b.name, confidence: b.confidence, why: (b.why || "").slice(0, 160), catalyst: b.catalyst, date: b.catalyst_date,
-          now_g: g(b.now_c), typical_g: g(b.typical_c), vs_typical_pct: b.vs_typical_pct, sold_per_day: b.sold_per_day};
+        return {item: b.name, confidence: b.confidence, why: (b.why || "").slice(0, 100), catalyst: b.catalyst, date: b.catalyst_date,
+          now_g: g(b.now_c), typical_g: g(b.typical_c), vs_typical_pct: b.vs_typical_pct,
+          room_net_pct: typeof b.room_net_pct === "number" ? b.room_net_pct : null,
+          sold_per_day: typeof b.sold_strict === "number" ? b.sold_strict
+            : (typeof b.sold_per_day === "number" ? b.sold_per_day + " (Forever AH count, likely overstated)" : null)};
       }),
+      sold_per_day_note: "buy_ahead sold_per_day: units-decline estimate (average daily drop in listed units, the stricter figure the honest backtest uses) unless marked as the Forever AH count",
+      darkmoon_cards_net_vs_last_faire_low: (d.darkmoon && Array.isArray(d.darkmoon.rows) ? d.darkmoon.rows.filter(function (r) { return r.kind === "card"; })
+        .slice().sort(function (x, y) { return (y.net_low_pct || -999) - (x.net_low_pct || -999); }).slice(0, 5)
+        .map(function (r) { return r.name + " " + r.net_low_pct + "% (now " + g(r.now_c) + "g)"; }).join("; ") || null : null),
       expects_lower: (d.avoid || []).slice(0, 6).map(function (a) { return a.name; })
     };
+  }
+
+  function compactEdge(er, sent) {
+    // One short line per researched area: the honest verdict, plus the net room figures that matter for it.
+    if (!er || !Array.isArray(er.verdicts)) return null;
+    var lines = er.verdicts.filter(function (v) { return v && v.title; }).map(function (v) {
+      var t = String(v.text || "").replace(/\s+/g, " ");
+      if (t.length > 170) { var cut = t.lastIndexOf(" ", 167); t = t.slice(0, cut > 100 ? cut : 167) + "..."; }
+      return v.title + ": " + (v.edge || "?") + " - " + t;
+    });
+    var room = ((sent && sent.buy_ahead) || []).filter(function (b) { return b && typeof b.room_net_pct === "number"; })
+      .slice(0, 8).map(function (b) { return b.name + " " + (b.room_net_pct > 0 ? "+" : "") + b.room_net_pct + "%"; });
+    return {
+      note: "Honest edge-research verdicts (data/edge_research.json); sold/day marked (est.) is the stricter units-decline estimate.",
+      data_through: er.data_through || null,
+      verdicts: lines,
+      community_net_room: room.length ? room.join("; ") + " (buy-ahead room to the typical price, net of the 5% cut and deposit; not backtested)" : null
+    };
+  }
+
+  var edgePromise = null;
+  function loadEdge() {
+    if (root.__fahdEdge) return Promise.resolve();
+    if (!edgePromise) {
+      edgePromise = Promise.resolve().then(function () { return root.fetch("data/edge_research.json", {cache: "no-cache"}); })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { if (d) root.__fahdEdge = d; }, function () { edgePromise = null; });
+    }
+    return edgePromise;
   }
 
   var sentPromise = null;
@@ -1609,7 +1649,7 @@
     var f = root.__fahd || {};
     // the Stats / More tab data (crafts, cycles, movers) is fetched on first use: read the page once it is in
     var extra = typeof f.loadExtra === "function" ? Promise.resolve().then(f.loadExtra).then(null, function () { return null; }) : Promise.resolve();
-    return Promise.all([extra, loadSentiment()]).then(function () { return readContext(f, question); });
+    return Promise.all([extra, loadSentiment(), loadEdge()]).then(function () { return readContext(f, question); });
   }
 
   function readContext(f, question) {

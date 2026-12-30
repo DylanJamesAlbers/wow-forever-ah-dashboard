@@ -127,7 +127,8 @@
       kv("Vs typical", pct(vs, true), typeof vs === "number" ? (vs < 0 ? "up" : vs > 10 ? "down" : "") : "") +
       kv("Room to typical", typeof room === "number" ? (room > 0 ? "+" + pct(room) : "none (above typical)") : "—") +
       (typeof b.room_net_pct === "number" ? kv(b.room_net_deposit ? "Room, net of cut + deposit" : "Room, net of 5% cut", b.room_net_pct > 0 ? "+" + pct(b.room_net_pct) : "none", b.room_net_pct > 0 ? "up" : "down") : "") +
-      (typeof b.sold_per_day === "number" ? kv("Sold / day", num(b.sold_per_day)) : kv("Typical basis", esc(b.typical_src || "—"))) +
+      (typeof b.sold_strict === "number" ? kv("Sold / day (est.)", num(b.sold_strict)) :
+        typeof b.sold_per_day === "number" ? kv("Sold / day (Forever AH count, likely overstated)", num(b.sold_per_day)) : kv("Typical basis", esc(b.typical_src || "—"))) +
       kv("7d change", pct(b.c7_pct, true)) + "</div>" +
       (hc ? '<div class="cs-hist">History check: ' + esc(hc.analog || "") + (hc.result ? " — " + esc(hc.result) : "") +
         (typeof hc.moved_pct === "number" ? " (" + pct(hc.moved_pct, true) + ")" : "") + "</div>" : "") +
@@ -143,11 +144,11 @@
       }
       return "<tr><td>" + esc(r.name) + "</td><td>" + gold(r.now_c) + "</td><td>" + gold(r.faire_low_c) + "</td>" +
         np(r.net_low_pct) + "<td>" + gold(r.faire_median_c) + "</td>" + np(r.net_median_pct) +
-        "<td>" + num(r.faire_units) + "</td><td>" + num(r.listed_now) + "</td></tr>";
+        "<td>" + (typeof r.sold_strict === "number" ? num(r.sold_strict) : "—") + "</td><td>" + num(r.faire_units) + "</td><td>" + num(r.listed_now) + "</td></tr>";
     }
     var cards = dm.rows.filter(function (r) { return r.kind === "card"; });
     var decks = dm.rows.filter(function (r) { return r.kind === "deck"; });
-    var head = "<thead><tr><th>Item</th><th>Now (lowest)</th><th>Last faire low</th><th>Net vs low</th><th>Last faire median</th><th>Net vs median</th><th>Listed/day, faire week</th><th>Listed now</th></tr></thead>";
+    var head = "<thead><tr><th>Item</th><th>Now (lowest)</th><th>Last faire low</th><th>Net vs low</th><th>Last faire median</th><th>Net vs median</th><th title='Average daily drop in listed units over the last two weeks (stricter estimate, a floor)'>Sold/day (est.)</th><th>Listed/day, faire week</th><th>Listed now</th></tr></thead>";
     return '<h3 class="card-h" style="margin-top:14px">' + esc(dm.title || "Darkmoon cards") + "</h3>" +
       '<p class="small muted">Each card\'s current lowest listing against its price during the December faire (Dec 7-13), after the 5% AH cut and one 24h deposit. History only.</p>' +
       '<div class="cs-dm"><table class="cs-dmt">' + head + "<tbody>" + cards.map(row).join("") + "</tbody></table></div>" +

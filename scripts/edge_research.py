@@ -745,6 +745,23 @@ def neutral_gap_days(sell_pts: list, buy_pts: list, keep: float) -> dict | None:
             "median_net_pct": round(100 * statistics.median([n / x for n, x in zip(nets, buys) if x]), 1) if base else 0.0}
 
 
+def daily_qty(pts: list) -> list[float]:
+    """History points [day, min, median, qty] (several snapshots a day) -> one listed quantity per day (the day's
+    median snapshot), in day order."""
+    by: dict[str, list] = defaultdict(list)
+    for p in pts or []:
+        if isinstance(p, list) and len(p) >= 4 and _num(p[3]) is not None:
+            by[p[0]].append(p[3])
+    return [statistics.median(by[d]) for d in sorted(by)]
+
+
+def strict_sell_rate(hist: dict, house_key, iid: int) -> float | None:
+    """Stricter sold/day on the house where the gap is sold: the units-decline rate (honest_grade.units_decline_rate,
+    the honest backtest's sold/day) of that house's daily listed quantity. None without enough history."""
+    import honest_grade  # noqa: PLC0415
+    return honest_grade.units_decline_rate(daily_qty(hist.get(f"{house_key}:{iid}") or []))
+
+
 def gear_ids(latest: dict, cache: dict) -> set[int]:
     """Armor / weapon ids: random suffixes mean one item id covers listings of different worth, so a cross-house
     price gap on them compares different items."""
@@ -774,8 +791,11 @@ def neutral_analysis(cache: dict, names: dict, gear: set[int] | None = None) -> 
             res = neutral_gap_days(nk, hk, NEUTRAL_KEEP)
         if not res:
             continue
+        sell_key = HOUSE_KEY if t["dir"] == "neutral->111" else t["house_key"]
+        strict = strict_sell_rate(hist, sell_key, t["iid"])
         persist.append({"iid": t["iid"], "name": names.get(t["iid"]), "house_key": t["house_key"], "house_id": t["house_id"], "dir": t["dir"],
-                        **res, "sell_side_spd": t.get("sell_side_spd"), "gear": t["iid"] in gear})
+                        **res, "sell_side_spd": t.get("sell_side_spd"),
+                        "sell_side_sold_strict": round(strict, 1) if strict is not None else None, "gear": t["iid"] in gear})
     for t in g["top"]:
         t["name"] = names.get(t["iid"])
     home = [t | {"name": names.get(t["iid"])} for t in g["top_all"] if t["house_id"] == LIKELY_HOME_NEUTRAL][:8]
@@ -1136,6 +1156,28 @@ def deposit_note(items: list[dict]) -> str:
             + ", ".join(bits))
 
 
+def add_neutral_net(p: dict, vend: dict) -> None:
+    """Deposit and net per unit after the sell house's cut AND one 24h deposit on the selling house.
+    Forever lists for 2h / 8h / 24h at 5% / 20% / 60% of the vendor price (no 12h); neutral houses charge 5x, so a
+    24h neutral listing deposits 300% of the vendor price (refunded on a sale, lost if it expires)."""
+    v = _num(vend.get(int(p["iid"])))
+    neutral_sale = p.get("dir") == "111->neutral"
+    d = v * 0.60 * (NEUTRAL_DEPOSIT_MULT if neutral_sale else 1) if v else None
+    p["deposit_c"] = int(round(d)) if d is not None else None
+    p["net_after_deposit_c"] = int(round(p["net_per_unit_c"] - d)) if d is not None else None
+
+
+def neutral_gap_text(p: dict) -> str:
+    strict = p.get("sell_side_sold_strict")
+    spd = (f"~{_f(strict)}/day sold (est.)" if strict is not None
+           else f"~{_f(p.get('sell_side_spd'))}/day sold (Forever AH count, likely overstated)")
+    net = p.get("net_after_deposit_c")
+    dep = p.get("deposit_c")
+    tail = (f", net ~{_g(net)}g/unit after the cut and the ~{_g(dep)}g 24h deposit" if net is not None
+            else f", ~{_g(p['net_per_unit_c'])}g/unit after the cut (deposit unknown)")
+    return (f"{p['name']} (buy ~{_g(p['buy_med_c'])}g here, cheapest listing there ~{_g(p['sell_med_c'])}g{tail}, {spd})")
+
+
 def verdicts(r: dict) -> list[dict]:
     """One plain verdict per area from the measured numbers (the Stats card reads these)."""
     v = []
@@ -1236,20 +1278,26 @@ def analyze(cache: dict) -> dict:
     good = [p for p in pers if p["days"] >= 5 and p["days_positive"] >= 0.8 * p["days"] and p["median_net_pct"] >= 5 and not p.get("gear")]
     home = [p for p in good if p.get("house_id") == LIKELY_HOME_NEUTRAL]
     home_pers = [p for p in pers if p.get("house_id") == LIKELY_HOME_NEUTRAL]
-    home_rank = sorted(home, key=lambda p: -p["net_per_unit_c"] * min(max(1.0, p.get("sell_side_spd") or 1), 10))
+    home_rank = sorted(home, key=lambda p: -p["net_per_unit_c"] * min(max(1.0, p["sell_side_sold_strict"]
+                                                                          if p.get("sell_side_sold_strict") is not None
+                                                                          else (p.get("sell_side_spd") or 1)), 10))
     if neu.get("status") == "not fetched":
         neu["verdict"], neu["verdict_text"] = "unknown", "neutral houses not fetched"
     else:
         neu["verdict"] = "yes, small" if home else "no"
         other = sorted({p["house_id"] for p in good if p.get("house_id") != LIKELY_HOME_NEUTRAL})
+        vend_n = vendor_map(catalog, cache)
+        for p in home_rank:
+            add_neutral_net(p, vend_n)
         neu["verdict_text"] = (f"Blackwater {LIKELY_HOME_NEUTRAL} is the neutral house of the Normal (PvE) ruleset that Alliance house 111 belongs to "
                                f"(confirmed by Blizzard staff on the Blizzard API forum). {len(home)} of its "
                                f"{len(home_pers)} biggest current gaps held on ≥80% of ≥5 days at ≥5% net after cuts"
-                               + (": " + ", ".join(f"{p['name']} (buy ~{_g(p['buy_med_c'])}g here, cheapest listing there ~{_g(p['sell_med_c'])}g, "
-                                                   f"~{_f(p.get('sell_side_spd'))}/day sold)" for p in home_rank[:5]) if home else "")
+                               + (": " + ", ".join(neutral_gap_text(p) for p in home_rank[:5]) if home else "")
                                + ". Gaps: buy at the median listing here, sell just under the cheapest listing there (what a new listing "
-                                 "has to beat to sell), after the 15% neutral cut; gear with random suffixes is left out" + deposit_note(home_rank[:5])
-                               + "; the deposit comes back only if it sells. The volume is thin, so carry a few at a time"
+                                 "has to beat to sell), after the 15% neutral cut; gear with random suffixes is left out"
+                               + "; the deposit comes back only if it sells. Sold/day is the stricter estimate (average daily drop in "
+                                 "listed units on the selling house), not Forever AH's sold/day count, which runs about 13x higher. "
+                                 "The volume is thin, so carry a few at a time"
                                + (f". Persistent gaps on other rulesets' neutral houses ({', '.join(str(x) for x in other)}) can't be used from Normal." if other else "."))
         neu["persistent"] = good
     out["neutral"] = neu

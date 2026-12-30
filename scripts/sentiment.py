@@ -160,6 +160,18 @@ def load_full_history(path: Path = FULL_HIST_PATH) -> dict:
         return {}
 
 
+def strict_sold_rates(full_hist: dict | None) -> dict[int, tuple[float, str]]:
+    """Units-decline sold/day per item (honest_grade.strict_sold_rates): Forever AH daily listed quantity, else the
+    Battle.net full-AH scans. Forever AH's own sold/day runs about 13x this, so the Community cards show this."""
+    try:
+        import fah_history  # noqa: PLC0415
+        import honest_grade  # noqa: PLC0415
+        store = fah_history.load(DATA / fah_history.HISTORY_NAME)
+        return honest_grade.strict_sold_rates(store, full_hist)
+    except Exception:  # noqa: BLE001
+        return {}
+
+
 def market_index(latest: dict | None, trends: dict | None, full_hist: dict | None = None, catalog: dict | None = None) -> dict:
     """{item_id: {...}} and name lookup from the dashboard's own data. Prices in copper."""
     by_id: dict[int, dict] = {}
@@ -219,6 +231,9 @@ def market_index(latest: dict | None, trends: dict | None, full_hist: dict | Non
             if isinstance(v, dict) and (_num(v.get("vendor_sell")) or 0) > 0:
                 by_id.setdefault(iid, {"item_id": iid}).setdefault("vendor_c", v["vendor_sell"])
     names = {norm_name(r["name"]): iid for iid, r in by_id.items() if r.get("name")}
+    for iid, (rate, src) in strict_sold_rates(full_hist).items():
+        cur = by_id.setdefault(iid, {"item_id": iid})
+        cur["sold_strict"], cur["sold_strict_src"] = rate, src
     return {"by_id": by_id, "names": names}
 
 
@@ -243,6 +258,9 @@ def price_context(iid: int | None, mkt: dict) -> dict:
         "typical_c": typical,
         "typical_src": tsrc,
         "sold_per_day": round(r["sold_per_day"], 1) if _num(r.get("sold_per_day")) is not None else None,
+        # stricter sold/day (units-decline rate, as in the honest backtest); see strict_sold_rates()
+        "sold_strict": round(r["sold_strict"], 1) if _num(r.get("sold_strict")) is not None else None,
+        "sold_strict_src": r.get("sold_strict_src"),
         "listed_qty": r.get("quantity"),
         "hi_c": _num(t.get("max")),
         "pctl": _num(t.get("pctl")),
@@ -970,6 +988,9 @@ def darkmoon_block(mkt: dict, today: str, path: Path = DARKMOON_PATH) -> dict | 
                "now_c": now, "faire_low_c": it.get("faire_low_c"), "faire_median_c": it.get("faire_median_c"),
                "faire_units": it.get("faire_units"), "listed_now": listed, "deposit_c": dep,
                "dec28_low_c": it.get("dec28_low_c")}
+        if _num(r.get("sold_strict")) is not None:
+            row["sold_strict"] = round(r["sold_strict"], 1)
+            row["sold_strict_src"] = r.get("sold_strict_src")
         fl, fm = _num(it.get("faire_low_c")), _num(it.get("faire_median_c"))
         if now and fl:
             row["net_low_c"] = round(fl * AH_KEEP - dep - now)
@@ -989,7 +1010,9 @@ def darkmoon_block(mkt: dict, today: str, path: Path = DARKMOON_PATH) -> dict | 
         "notes": [
             "Net % = last faire week's price x 0.95 (5% AH cut), minus one 24h deposit (60% of the vendor price: 0.75g per card, 6g per deck), divided by today's lowest listing, minus 1. The deposit comes back if the listing sells; it is lost if the listing expires.",
             "'Last faire low' is the median across Dec 7-13 of each day's lowest listing; 'last faire median' is the same for each day's median listing. A new listing has to beat the cheapest one, so the low column is the realistic sale price and the median column is optimistic.",
-            "Listed/day is units listed, not units sold: the history has no sales counts.",
+            "Sold/day (est.) is the stricter estimate the honest backtest uses: the average daily drop in listed units "
+            "over the last two weeks of Battle.net full-AH scans. Relists and new supply hide some sales, so it is a floor. "
+            "Listed/day is units listed during the faire week, not units sold.",
             "Card prices have already risen since Dec 28 (daily history): the median card's daily lowest listing went "
             + (f"{rise_info['dec28_to_dec30_pct']:+.0f}% from Dec 28 to Dec 30 ({rise_info['dec28_to_dec30_up']} of {rise_info['cards']} cards up)"
                if _num(rise_info.get("dec28_to_dec30_pct")) is not None else "up")

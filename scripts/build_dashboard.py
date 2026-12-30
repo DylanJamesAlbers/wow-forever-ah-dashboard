@@ -1293,7 +1293,11 @@ def render_overnight(d: dict, a: dict) -> str:
 
     # screener picks the pure-flip data gate held back (pure_flip.finalize), with the first few names
     names = ", ".join(str(x.get("item_name")) for x in (oc.get("data_gated") or [])[:6] if isinstance(x, dict))
-    more_html = pf_removed(oc_stats.get("data_gate"), "screener picks").replace('class="muted small"', 'class="muted small on-held"').replace(
+    # always rendered, also when nothing was held back ("... held back: 0."), so the overnight section always
+    # states how many screener picks the pure-flip data gate removed
+    more_html = (pf_removed(oc_stats.get("data_gate"), "screener picks")
+                 or '<p class="muted small">Pure flips only — screener picks held back: 0.</p>').replace(
+        'class="muted small"', 'class="muted small on-held"').replace(
         ".</p>", f" ({esc(names)}).</p>" if names else ".</p>")
     if traps:
         t_items = []
@@ -3018,6 +3022,85 @@ def sizing_short(sz: dict | None) -> str:
         return "Skip (over the per-item cap)"
     s = (sz["qty"] * int(sz.get("unit_c") or 0) + 50) // 100 if isinstance(sz.get("unit_c"), int) else int(round(sz["max_g"] * 100))
     return f"Buy {sz['qty']:,} ({s // 100:,}.{s % 100:02d}g)"
+
+
+def cap_batches_by_strict_sold(d: dict, a: dict, rates: dict) -> int:
+    """Live sizing honesty: cap every live batch by the stricter sold/day where the history has one.
+
+    The liquidity cap of a batch is a share of sold/day (overnight 25% of a day, flips 100%), and the sold/day it
+    used is Forever AH's count, which runs about 13x the units-decline rate the honest backtest grades with
+    (honest_grade.strict_sold_rates). Where that stricter rate exists, the liquidity cap becomes
+    floor(stricter rate x the same share) when that is smaller, and the batch is re-sized with position_size from
+    its stored inputs, so the page JS (data-sz) rescales the capped batch for other budgets unchanged. Items
+    without a stricter rate keep their batch. Live-deal lots are indivisible and stay as they are. Gates and trap
+    checks keep their own sold/day inputs: only sizes change. Returns the number of batches shrunk."""
+    if not rates:
+        return 0
+    shrunk = 0
+    oc = d.get("overnight_candidates") if isinstance(d.get("overnight_candidates"), dict) else {}
+    by_name: dict[str, int] = {}
+    for c in oc.get("candidates") or []:
+        if isinstance(c, dict) and isinstance(c.get("item_id"), int) and c.get("item_name"):
+            by_name.setdefault(_norm(c["item_name"]), c["item_id"])
+    for k, rec in ((d.get("quant") or {}).get("items") or {}).items():
+        if str(k).isdigit() and isinstance(rec, dict) and rec.get("name"):
+            by_name.setdefault(_norm(rec["name"]), int(k))
+
+    def cap_one(sz, iid, section):
+        nonlocal shrunk
+        if not isinstance(sz, dict) or not isinstance(sz.get("qty"), int) or not isinstance(iid, int) or sz.get("lot"):
+            return sz, False
+        rr = rates.get(iid)
+        if rr is None:
+            return sz, False
+        new_liq = int(math.floor(rr * trap_filters.SIZING_LIQ_DAYS.get(section, 1.0)))
+        if isinstance(sz.get("liq"), int) and sz["liq"] <= new_liq:
+            return sz, False
+        new = trap_filters.position_size(sz.get("unit_c"), sz.get("depth"), rr, section,
+                                         sz.get("bankroll_g") or trap_filters.BANKROLL_G, qty_cap=sz.get("cap"))
+        if not new:
+            return sz, False
+        if new["qty"] >= sz["qty"]:
+            return dict(sz, liq=new["liq"]), False  # tighter liquidity cap, but another cap already bound the batch
+        shrunk += 1
+        return new, True
+
+    def iid_of(x: dict):
+        if isinstance(x.get("item_id"), int):
+            return x["item_id"]
+        nm = x.get("item_name") or x.get("item") or x.get("name")
+        return by_name.get(_norm(nm)) if nm else None
+
+    changed_on = False
+    for c in oc.get("candidates") or []:
+        if not isinstance(c, dict):
+            continue
+        sz, ch = cap_one(c.get("sizing"), c.get("item_id"), "overnight")
+        if isinstance(sz, dict):
+            c["sizing"] = sz
+        if ch:
+            changed_on = True
+            sq = int(c.get("suggested_qty") or 0)
+            if sq > sz["qty"]:
+                per = (c.get("est_net_profit_g") or 0) / sq
+                c["suggested_qty"] = sz["qty"]
+                c["max_budget_g"] = sz["max_g"]
+                c["est_net_profit_g"] = round(per * sz["qty"], 2)
+    if changed_on:
+        trap_filters._reallocate(oc, oc.get("bankroll_g") or trap_filters.BANKROLL_G)
+    for key, section in (("top_actions", "flips"), ("flip_candidates", "flips"), ("overnight_buy_before_bed", "overnight")):
+        for x in a.get(key) or []:
+            if not isinstance(x, dict) or not isinstance(x.get("sizing"), dict):
+                continue
+            sec = "overnight" if (section == "overnight" or str(x.get("category") or "").lower() == "overnight") else "flips"
+            sz, ch = cap_one(x["sizing"], iid_of(x), sec)
+            x["sizing"] = sz
+            if ch and isinstance(x.get("batch_size"), str):
+                x["batch_size"] = re.sub(r"^\s*\d[\d,]*", str(sz["qty"]), x["batch_size"], count=1)
+    for k, rec in ((d.get("quant") or {}).get("items") or {}).items():
+        if str(k).isdigit() and isinstance(rec, dict) and isinstance(rec.get("sizing"), dict):
+            rec["sizing"], _ = cap_one(rec["sizing"], int(k), "flips")
+    return shrunk
 
 
 def pick_sizing(r: dict, section: str = "overnight") -> dict | None:
@@ -6011,6 +6094,14 @@ def main() -> int:
             d["trap_shield"]["concentration"] = trap_filters.concentration(d)
     except Exception as e:  # noqa: BLE001
         print(f"[build] WARN pure-flip filter unavailable ({e})", file=sys.stderr)
+    try:
+        # Live sizing: cap batches by the stricter units-decline sold/day where the history has one
+        rates = honest_grade.strict_sold_rates(fah_store, history)
+        n_cap = cap_batches_by_strict_sold(d, a, {k: v[0] for k, v in rates.items()})
+        if n_cap:
+            print(f"[build] batches capped by the stricter sold/day: {n_cap}", file=sys.stderr)
+    except Exception as e:  # noqa: BLE001
+        print(f"[build] WARN stricter sold/day sizing unavailable ({e})", file=sys.stderr)
     bt = None
     try:
         # Deterministic replay of the recorded history + scorecard (< 1s); data/backtest.json only changes with its inputs

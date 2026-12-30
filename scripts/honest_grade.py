@@ -144,6 +144,51 @@ def units_decline_rate(qtys: list) -> float | None:
     return sum(drops) / len(drops) if len(drops) >= 3 else None
 
 
+def strict_sold_rates(fah_store: dict | None, bnet_hist: dict | None) -> dict[int, tuple[float, str]]:
+    """{item_id: (units-decline sold/day, source)} -- the stricter sold/day the honest backtest grades with.
+
+    Forever AH's own "sold per day" runs about 13x this (median over the tracked items; it likely counts expired,
+    cancelled and relisted auctions), so sections that show or size by sold/day use this where it exists.
+    source "fah" = Forever AH daily listed quantity (data/fah_history.json.gz, last DECLINE_DAYS days);
+    source "bnet" = Battle.net full-AH scans, the last scan of each day (data/full_ah_history.json.gz), used only
+    when the Forever AH history gives no rate (fewer than 4 days)."""
+    out: dict[int, tuple[float, str]] = {}
+    items = (fah_store or {}).get("items") if isinstance(fah_store, dict) else None
+    if isinstance(items, dict):
+        try:
+            import fah_history  # noqa: PLC0415
+            for k in items:
+                try:
+                    iid = int(k)
+                except (TypeError, ValueError):
+                    continue
+                ser = fah_history.series(fah_store, iid)
+                if len(ser) >= 4:
+                    r = units_decline_rate([p[3] for _d, p in ser])
+                    if r is not None:
+                        out[iid] = (r, "fah")
+        except Exception:  # noqa: BLE001  (history unreadable: fall back to the Battle.net scans)
+            pass
+    dates = (bnet_hist or {}).get("dates") if isinstance(bnet_hist, dict) else None
+    bitems = (bnet_hist or {}).get("items") if isinstance(bnet_hist, dict) else None
+    if isinstance(dates, list) and isinstance(bitems, dict):
+        for k, rows in bitems.items():
+            try:
+                iid = int(k)
+            except (TypeError, ValueError):
+                continue
+            if iid in out or not isinstance(rows, list):
+                continue
+            by_day: dict[int, float] = {}
+            for row in rows:  # rows are in scan order: the last row of a day is that day's last scan
+                if isinstance(row, list) and len(row) >= 4 and isinstance(row[0], int) and _num(row[3]) is not None:
+                    by_day[row[0]] = row[3]
+            r = units_decline_rate([by_day[d] for d in sorted(by_day)])
+            if r is not None:
+                out[iid] = (r, "bnet")
+    return out
+
+
 def deposit_24h(buy_c, vendor_c=None, vendor_frac: float = VENDOR_PROXY_FRAC) -> float:
     """Deposit of one 24h listing per unit (refunded on a sale, lost on expiry), copper. vendor_frac = the proxy
     vendor price as a fraction of the buy price when the vendor price is unknown (0 = no deposits)."""

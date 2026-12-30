@@ -556,7 +556,11 @@ class TestDataGate(unittest.TestCase):
         # every Tonight's-plan card carries its data-gate evidence
         self.assertEqual(plays.count('class="pf-ev"'), sum(1 for x in a["top_actions"] if x.get("ev")))
         self.assertEqual(on.count('class="pf-ev"'), on.count('<tr class="has-ev"'))
-        self.assertRegex(on, r"Pure flips only — screener picks held back: \d+ ")
+        held = re.search(r"Pure flips only — screener picks held back: ([^.<]*)", on)
+        self.assertIsNotNone(held, "the overnight section always states how many screener picks the data gate held back")
+        # the stated per-reason counts add up to the data gate's own total (0 when nothing was held back)
+        self.assertEqual(sum(int(n) for n in re.findall(r"(?:^|· )(\d+) ", held.group(1))),
+                         sum(int(v) for v in (d["overnight_candidates"]["stats"].get("data_gate") or {}).values()))
         for x in a["top_actions"] + a["flip_candidates"] + a["overnight_buy_before_bed"]:
             if x.get("item_name") or x.get("item"):
                 ev = x["ev"]
@@ -565,6 +569,14 @@ class TestDataGate(unittest.TestCase):
         for c in d["overnight_candidates"]["candidates"]:
             self.assertLessEqual(c["relist_target_copper"], c["ev"]["med"] * pf.PF_TARGET_TOL)
             self.assertGreaterEqual(c["est_net_profit_g"], pf.PF_MIN_NET_G)
+
+    def test_held_back_line_shows_zero_when_nothing_was_held_back(self):
+        d, a, sc, hist = real_pipeline()
+        d["overnight_candidates"]["stats"]["data_gate"] = {}
+        d["overnight_candidates"]["data_gated"] = []
+        page, _ = bd.build_page(d, a, sc, hist, track=flip_setups.proven_table())
+        on = re.search(r'<section id="overnight".*?</section>', page, re.S).group(0)
+        self.assertIn("Pure flips only — screener picks held back: 0.", on)
 
     def test_removed_totals_report(self):
         d = {"overnight_candidates": {"stats": {"data_gate": {"volume": 3, "net": 2}}}}
