@@ -1973,6 +1973,15 @@ def finish_backtest_refresh(h) -> None:
         log(f"WARN backtest refresh: {sanitize(e)}")
 
 
+def _sentiment_step() -> None:
+    try:
+        # Community & future sentiment (scripts/sentiment.py): at most one grounded Gemini call a day; never fails the step
+        import sentiment
+        sentiment.run_step()
+    except Exception as e:  # noqa: BLE001
+        log(f"WARN sentiment step failed ({sanitize(e)})")
+
+
 def main() -> int:
     budget = StepBudget(GEMINI_STEP_BUDGET_S)  # one wall-clock budget for discovery, all calls and CLI fallbacks
     try:
@@ -2097,6 +2106,7 @@ def main() -> int:
                 out = apply_trap_shield(out, data)
                 write(out)
                 log(f"all backends failed; preserved prior brief (cached, overnight_source={overnight_source})")
+                _sentiment_step()
                 return 0
             except ValueError as e:
                 log(f"prior brief unusable: {sanitize(e)}")
@@ -2145,12 +2155,7 @@ def main() -> int:
     }
 
     write(out)
-    try:
-        # Community & future sentiment (scripts/sentiment.py): at most one grounded Gemini call a day; never fails the step
-        import sentiment
-        sentiment.run_step()
-    except Exception as e:  # noqa: BLE001
-        log(f"WARN sentiment step failed ({sanitize(e)})")
+    _sentiment_step()
     log(
         f"wrote {_display_path(OUT_PATH)} status={status} two_pass={two_pass_completed} "
         f"pass1={pass1_model} pass2={pass2_model} screened={candidates_screened} traps={out['traps_rejected']}"

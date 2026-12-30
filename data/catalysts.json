@@ -1,0 +1,416 @@
+{
+ "generated": "2026-12-30T18:21:09Z",
+ "sources": [
+  {
+   "name": "WarcraftMaps news RSS",
+   "url": "https://warcraftmaps.com/news/feed",
+   "kind": "fan news (blue posts, hotfixes, datamining, daily AH reports)",
+   "actions_readable": true,
+   "notes": "RSS 2.0, HTTP 200 from the box, updated hourly ('16 feeds'). Best single feed: dated stories with sources, daily auction-house reports and weekly event calendars. Also /news/blue-posts/feed."
+  },
+  {
+   "name": "WarcraftMaps roadmap",
+   "url": "https://warcraftmaps.com/roadmap",
+   "kind": "fan roadmap",
+   "actions_readable": true,
+   "notes": "HTML, HTTP 200. Lists only dates Blizzard published, marks the rest 'Not announced'. Good for catalyst dates."
+  },
+  {
+   "name": "ForeverDB news RSS",
+   "url": "https://foreverdb.net/feed/news.xml",
+   "kind": "fan news + client data",
+   "actions_readable": true,
+   "notes": "RSS, HTTP 200, ~50 items, several posts a day, includes daily 'What's selling on the auction house' and checks of YouTuber claims."
+  },
+  {
+   "name": "ForeverDB world events calendar",
+   "url": "https://foreverdb.net/events",
+   "kind": "client holiday calendar",
+   "actions_readable": true,
+   "notes": "HTML, HTTP 200. Holiday and Darkmoon dates from the client Holidays table (realm time)."
+  },
+  {
+   "name": "The Forever Era Darkmoon calendar",
+   "url": "https://theforeverera.com/en/darkmoon-faire/",
+   "kind": "client holiday calendar",
+   "actions_readable": true,
+   "notes": "HTML, HTTP 200. Darkmoon Faire dates for 2027 from client tables."
+  },
+  {
+   "name": "Blizzard US forums, WoW: Forever category RSS",
+   "url": "https://us.forums.blizzard.com/en/wow/c/wow-forever.rss",
+   "kind": "official forum (community + blue posts)",
+   "actions_readable": true,
+   "notes": "RSS, HTTP 200, 25 newest threads. Mostly player chatter; blue posts appear here but are not separated. EU mirror also 200."
+  },
+  {
+   "name": "Blizzard WoW news page",
+   "url": "https://worldofwarcraft.blizzard.com/en-us/news",
+   "kind": "official news",
+   "actions_readable": true,
+   "notes": "HTML, HTTP 200, but covers all WoW versions; needs filtering for Forever. No RSS found (/news/rss is 404)."
+  },
+  {
+   "name": "MMO-Champion RSS",
+   "url": "https://www.mmo-champion.com/external.php?type=RSS2",
+   "kind": "news",
+   "actions_readable": true,
+   "notes": "RSS, HTTP 200 (the HTML front page returned 403). Mixes all WoW versions; filter for Forever."
+  },
+  {
+   "name": "Warcraft Tavern Forever news",
+   "url": "https://www.warcrafttavern.com/forever/news/",
+   "kind": "news",
+   "actions_readable": true,
+   "notes": "HTML, HTTP 200. Site-wide /feed/ returned an empty channel, so scrape the HTML."
+  },
+  {
+   "name": "Classic WoW Forever news",
+   "url": "https://classicwowforever.com/news/",
+   "kind": "news + datamining",
+   "actions_readable": true,
+   "notes": "HTML, HTTP 200; no RSS found."
+  },
+  {
+   "name": "Wowhead Forever news",
+   "url": "https://www.wowhead.com/forever/news",
+   "kind": "database + news",
+   "actions_readable": false,
+   "notes": "HTTP 403 from the box for the news page and RSS. Usable only through links quoted by other feeds."
+  },
+  {
+   "name": "Reddit r/wowforever",
+   "url": "https://www.reddit.com/r/wowforever/",
+   "kind": "community forum",
+   "actions_readable": false,
+   "notes": "From the box (a residential Charter IP): /new/.rss gave 404, /.rss gave 429, old.reddit JSON gave 403, the HTML page is a JS shell. GitHub Actions runs on datacenter IPs, which Reddit blocks more often, so treat as unreadable."
+  },
+  {
+   "name": "X / Twitter (e.g. @Warcraft, @UmbralMarket, @WForeverIntel, @HerroCrypto)",
+   "url": "https://x.com/Warcraft",
+   "kind": "social",
+   "actions_readable": false,
+   "notes": "Needs an API key; not readable by a plain Actions fetch. @Warcraft posts official Forever news (e.g. Hardcore Feb 4). Gold-making accounts post AH takes but are opinion."
+  },
+  {
+   "name": "Discord (e.g. WoW Forever PVE, discord.gg/wowforever)",
+   "url": "https://discord.com/servers/wow-forever-pve-1544410474525884446",
+   "kind": "community chat",
+   "actions_readable": false,
+   "notes": "Only the public server listing page is readable; chat and announcements need a login/bot. Not suitable for an automated feed."
+  },
+  {
+   "name": "YouTube creators (MrGM, NOHITJEROME, Sodapoppin and others)",
+   "url": "https://www.youtube.com/results?search_query=wow+forever+gold",
+   "kind": "video",
+   "actions_readable": false,
+   "notes": "Channel RSS exists but needs the channel id; video content is not text. ForeverDB summarises and fact-checks creator videos, which is easier to read."
+  },
+  {
+   "name": "Forever AH (forever-ah.com)",
+   "url": "https://forever-ah.com/",
+   "kind": "price data",
+   "actions_readable": true,
+   "notes": "Price history source for us-111 (the dashboard already uses it). Not a sentiment source."
+  }
+ ],
+ "catalysts": [
+  {
+   "id": "darkmoon-faire-jan-2027",
+   "title": "Darkmoon Faire, Elwynn Forest, Jan 4-10 2027",
+   "date": "2027-01-04",
+   "date_confidence": "confirmed",
+   "summary": "Client calendar: the faire opens about 04:00 server time on Monday Jan 4 south of Goldshire and stays through Jan 10. Turn-in goods (Vibrant Plumes, Soft Bushy Tails, Green Iron Bracers) buy Prize Tickets; decks can be handed in for epic trinkets. Next faire Feb 8 in Mulgore.",
+   "source_urls": [
+    "https://warcraftmaps.com/news/this-week-december-30-january-5-winter-veil-ends-darkmoon-bag-price",
+    "https://theforeverera.com/en/darkmoon-faire/",
+    "https://warcraftmaps.com/news/darkmoon-decks-open-before-raids-december-9"
+   ],
+   "items": [
+    {
+     "item_id": 19228,
+     "name": "Beasts Deck",
+     "expected": "up",
+     "why": "Decks rose when turn-ins went live on Dec 9 and again in the last days of December ahead of the Jan 4 faire; thin market (a handful listed)."
+    },
+    {
+     "item_id": 5117,
+     "name": "Vibrant Plume",
+     "expected": "up",
+     "why": "Darkmoon ticket turn-in good; already up ~87% on us-111 from Dec 21-27 to Dec 28-30, but in December it peaked before the faire and fell while it was open. Small silver margins."
+    }
+   ],
+   "history_check": {
+    "analog": "December Darkmoon Faire (Dec 7-13) and deck turn-ins going live Dec 9",
+    "result": "Turn-in goods did not rise: Vibrant Plume median fell 36% and Soft Bushy Tail 11% from the week before to the faire week. Beasts Deck rose from ~69g to ~125g median once deck turn-ins went live on Dec 9 (+72% median to median, before the 5% cut). Decks are 50g+ each, a big share of a 250g bankroll.",
+    "moved_pct": 67.0
+   }
+  },
+  {
+   "id": "winter-veil-ends-2027",
+   "title": "Feast of Winter Veil ends Jan 2 2027 (06:00 realm time)",
+   "date": "2027-01-02",
+   "date_confidence": "confirmed",
+   "summary": "Blizzard dates Winter Veil Dec 15 to Jan 2. Holiday goods (winter clothes, cookies, holly) lose their buyers when it ends; Smokywood vendors leave.",
+   "source_urls": [
+    "https://warcraftmaps.com/news/feast-of-winter-veil-live-december-15-january-2",
+    "https://warcraftmaps.com/news/this-week-december-30-january-5-winter-veil-ends-darkmoon-bag-price",
+    "https://foreverdb.net/events"
+   ],
+   "items": [
+    {
+     "item_id": 34085,
+     "name": "Red Winter Clothes",
+     "expected": "down",
+     "why": "Cosmetic holiday item; demand ends with the event. Only a few gold each."
+    },
+    {
+     "item_id": 34087,
+     "name": "Green Winter Clothes",
+     "expected": "down",
+     "why": "Cosmetic holiday item; demand ends with the event."
+    }
+   ],
+   "history_check": {
+    "analog": "Winter Veil start Dec 15 and presents Dec 25",
+    "result": "Holiday goods are worth coppers to a few gold. Red Winter Clothes median went from ~3.9g on Dec 24 to ~5.6g on Dec 25, then ~2.4g by Dec 30. Too small for meaningful gold profit.",
+    "moved_pct": 44.0
+   }
+  },
+  {
+   "id": "patch-1-60-2",
+   "title": "Patch 1.60.2 (on PTR since Dec 16, no live date)",
+   "date": null,
+   "date_confidence": "unknown",
+   "summary": "PTR opened Dec 16. Known contents are cosmetic (SD Skyborne models, boats, Streamer Mode) plus Hardcore testing. Datamined: five Taldramir legendary components need fewer rare materials (Mooncloth 12 to 8, Nexus Crystal 12 to 8). Blizzard said on Dec 19 it will talk about future content in the new year.",
+   "source_urls": [
+    "https://warcraftmaps.com/news/patch-1-60-2-ptr-open-skyborne-sd-models-streamer-mode",
+    "https://warcraftmaps.com/news/taldramir-crafted-components-cheaper-1-60-2-ptr",
+    "https://warcraftmaps.com/news/forever-team-letter-fewer-big-changes-after-first-month"
+   ],
+   "items": [
+    {
+     "item_id": 14342,
+     "name": "Mooncloth",
+     "expected": "down",
+     "why": "Datamined Taldramir change lowers Mooncloth needed from 12 to 8; WarcraftMaps notes few players build the staff, so the effect may be small. Tailoring cooldown item."
+    },
+    {
+     "item_id": 20725,
+     "name": "Nexus Crystal",
+     "expected": "down",
+     "why": "Same datamined Taldramir change, 12 to 8."
+    }
+   ],
+   "history_check": null
+  },
+  {
+   "id": "lunar-festival-2027",
+   "title": "Lunar Festival, Feb 2-16 2027",
+   "date": "2027-02-02",
+   "date_confidence": "confirmed",
+   "summary": "Client holiday calendar: Feb 2 10:00 to Feb 16 10:00 realm time. Coins of Ancestry are soulbound. No sourced AH item demand found.",
+   "source_urls": [
+    "https://foreverdb.net/events",
+    "https://rankedboost.com/world-of-warcraft/forever/events/lunar-festival/"
+   ],
+   "items": [],
+   "history_check": null
+  },
+  {
+   "id": "hardcore-2027",
+   "title": "Hardcore ruleset opens Feb 4 2027 (23:00 UTC)",
+   "date": "2027-02-04",
+   "date_confidence": "confirmed",
+   "summary": "Blizzard announced Feb 4, 3:00 pm PST. Hardcore characters start at level 1 on the Hardcore ruleset; Self-Found characters cannot use the AH. No source says it changes demand on us-111.",
+   "source_urls": [
+    "https://warcraftmaps.com/news/hardcore-realms-february-4-rules-self-found-duel-to-the-death",
+    "https://warcraftmaps.com/roadmap",
+    "https://x.com/Warcraft/status/2133261794974040209"
+   ],
+   "items": [],
+   "history_check": null
+  },
+  {
+   "id": "love-is-in-the-air-2027",
+   "title": "Love is in the Air, Feb 11-16 2027",
+   "date": "2027-02-11",
+   "date_confidence": "confirmed",
+   "summary": "Client holiday calendar. No sourced AH item demand found.",
+   "source_urls": [
+    "https://foreverdb.net/events/love-is-in-the-air"
+   ],
+   "items": [],
+   "history_check": null
+  },
+  {
+   "id": "major-update-reveal",
+   "title": "Reveal of the next major Forever update, after mid-February 2027",
+   "date": null,
+   "date_confidence": "unknown",
+   "summary": "Blizzard said on Dec 14 the major Forever update reveal comes after the modern game's Eclipse patch, which moved to mid-February ('likely the 16th'). Spring 2027 content update has two new raids, two dungeons and a new area. A level 60 outdoor zone is planned with a Druid/Shaman patch. No dates.",
+   "source_urls": [
+    "https://warcraftmaps.com/news/major-forever-update-reveal-after-eclipse-february",
+    "https://warcraftmaps.com/roadmap",
+    "https://warcraftmaps.com/news/new-level-60-outdoor-zone-druid-shaman-patch"
+   ],
+   "items": [
+    {
+     "item_id": 13444,
+     "name": "Major Mana Potion",
+     "expected": "up",
+     "why": "Raid consumables rose ahead of the Dec 9 raid opening; a newly announced raid would be the closest analog. Only once a date is announced."
+    },
+    {
+     "item_id": 13512,
+     "name": "Flask of Supreme Power",
+     "expected": "up",
+     "why": "Same raid-release analog; flasks rose ~50-68% in the week before Dec 9."
+    }
+   ],
+   "history_check": {
+    "analog": "Dec 9 2026 raid opening (Barrow Deeps, Hyjal Summit, Onyxia)",
+    "result": "Raid consumables basket on us-111: +53% by Dec 7-8 and +86% on Dec 9-11 versus Nov 27-Dec 1. Buying at the median Nov 27-Dec 1 and selling at the median Dec 9-11 gave a median +76% net after the 5% cut (18 of 20 items profitable). Buying on the eve (Dec 7-8) gave only +15%. Then the Dec 11 recipe cut and Dec 17 herb doubling crashed prices.",
+    "moved_pct": 85.5
+   }
+  },
+  {
+   "id": "past-raid-opening-dec-9",
+   "title": "Past: first raids opened Dec 9 2026",
+   "date": "2026-12-09",
+   "date_confidence": "confirmed",
+   "summary": "Announced well ahead. Consumables climbed for a week before and peaked Dec 10.",
+   "source_urls": [
+    "https://warcraftmaps.com/news/raid-opening-consumable-prices-auction-house",
+    "https://warcraftmaps.com/news/launch-times-and-raid-date"
+   ],
+   "items": [
+    {
+     "item_id": 13444,
+     "name": "Major Mana Potion",
+     "expected": "up",
+     "why": "Rose from ~1.0g to ~2.4-2.7g around the opening."
+    },
+    {
+     "item_id": 9264,
+     "name": "Elixir of Shadow Power",
+     "expected": "up",
+     "why": "Shadow Priest elixir; ~1.6g to ~2.4-2.8g around the opening."
+    },
+    {
+     "item_id": 15410,
+     "name": "Scale of Onyxia",
+     "expected": "down",
+     "why": "Raid drop flooded the market after the opening: median ~201g on Dec 10 to ~29g on Dec 11 on us-111."
+    }
+   ],
+   "history_check": {
+    "analog": "itself",
+    "result": "Worked: consumables up strongly before and at the opening. Raid drops like Scale of Onyxia fell once supply arrived.",
+    "moved_pct": 85.5
+   }
+  },
+  {
+   "id": "past-flask-recipe-cut-dec-11",
+   "title": "Past: flask and elixir recipe costs cut, Dec 11 2026",
+   "date": "2026-12-11",
+   "date_confidence": "confirmed",
+   "summary": "Announced by Aggrend on Dec 11 and live the same evening: flasks need 20+6 herbs instead of 30+10, ~25 potions/elixirs cheaper, 30-minute elixirs last 1 hour.",
+   "source_urls": [
+    "https://warcraftmaps.com/news/december-11-hotfixes-flask-herb-costs-cut-elixirs-one-hour",
+    "https://warcraftmaps.com/news/flask-hotfix-auction-house-herbs-consumables-fall",
+    "https://warcraftmaps.com/news/aggrend-flasks-potions-elixirs-cheaper-to-craft-soon"
+   ],
+   "items": [
+    {
+     "item_id": 13512,
+     "name": "Flask of Supreme Power",
+     "expected": "down",
+     "why": "Cheaper to craft after the cut."
+    },
+    {
+     "item_id": 9264,
+     "name": "Elixir of Shadow Power",
+     "expected": "down",
+     "why": "Needs 2 Ghost Mushroom instead of 3."
+    }
+   ],
+   "history_check": {
+    "analog": "itself",
+    "result": "Flasks bought at the Dec 9-11 peak and sold Dec 12-14 lost a median 38% net (0 of 6 up). Elixir of Shadow Power fell from ~2.7g to ~1.5g on Dec 12.",
+    "moved_pct": -38.1
+   }
+  },
+  {
+   "id": "past-double-herbs-dec-17",
+   "title": "Past: double herbs per node and bonus Black Lotus, Dec 17 2026",
+   "date": "2026-12-17",
+   "date_confidence": "confirmed",
+   "summary": "Posted 01:04 UTC Dec 18. Herb nodes give twice as many herbs; top herbs can give a bonus Black Lotus.",
+   "source_urls": [
+    "https://warcraftmaps.com/news/december-17-hotfixes-herbs-per-node-doubled-black-lotus-bonus",
+    "https://warcraftmaps.com/news/auction-house-december-18-herb-prices-fall-after-herb-hotfix"
+   ],
+   "items": [
+    {
+     "item_id": 13468,
+     "name": "Black Lotus",
+     "expected": "down",
+     "why": "Extra supply from bonus drops."
+    },
+    {
+     "item_id": 13463,
+     "name": "Dreamfoil",
+     "expected": "down",
+     "why": "Twice the herbs per node."
+    }
+   ],
+   "history_check": {
+    "analog": "itself",
+    "result": "On us-111 Black Lotus fell from ~17.9g (Dec 14-17) to ~11.2g (Dec 18-21) and ~8.5g (Dec 24-29), -53%. Dreamfoil -53%, Gromsblood -52%. Herbs bought Dec 14-17 and sold Dec 24-29 lost a median 42% net.",
+    "moved_pct": -52.5
+   }
+  },
+  {
+   "id": "past-mage-buffs-dec-22",
+   "title": "Past: Fire and Arcane Mage damage buffs, Dec 22 2026",
+   "date": "2026-12-22",
+   "date_confidence": "confirmed",
+   "summary": "Announced Dec 21, live with the weekly reset. A community meta shift that could have raised caster consumable demand.",
+   "source_urls": [
+    "https://warcraftmaps.com/news/mage-damage-buffs-fire-arcane-december-22-maintenance"
+   ],
+   "items": [
+    {
+     "item_id": 13454,
+     "name": "Greater Arcane Elixir",
+     "expected": "up",
+     "why": "Caster consumable; expected to gain if more Mages geared up."
+    }
+   ],
+   "history_check": {
+    "analog": "itself",
+    "result": "Did not move caster consumables up: Greater Arcane Elixir -1%, Major Mana Potion -5%, Flask of Supreme Power -6% from Dec 19-21 to Dec 22-24.",
+    "moved_pct": -1.0
+   }
+  },
+  {
+   "id": "weekly-raid-reset",
+   "title": "Weekly raid reset (US: Tuesday)",
+   "date": "2027-01-05",
+   "date_confidence": "confirmed",
+   "summary": "Raids reset weekly; next Americas reset Tue Jan 5, 15:00 UTC. Community talk expects consumable demand before resets. On us-111 the reset did not lift consumables, so no items are listed.",
+   "source_urls": [
+    "https://warcraftmaps.com/news/this-week-december-30-january-5-winter-veil-ends-darkmoon-bag-price",
+    "https://warcraftmaps.com/news/auction-house-december-28-monday-price-rise-buy-later-in-week"
+   ],
+   "items": [],
+   "history_check": {
+    "analog": "US resets Dec 15, 22 and 29",
+    "result": "No reliable rise: raid consumables basket changed +0.6%, -4.8% and -3.3% from the Monday before to reset day. Earlier strategy tests also found buy-before-raid-night timing lost money.",
+    "moved_pct": -3.3
+   }
+  }
+ ],
+ "history_findings": "Checked on us-111 daily history (Nov 13 to Dec 30). Future info predicted moves only for big, dated events and supply changes. Before the announced Dec 9 raid opening, raid consumables rose about 53% by Dec 7-8 and 86% on Dec 9-11 versus Nov 27-Dec 1; buying at the median a week or more ahead and selling at the peak made about +76% net after the 5% cut, but buying on the eve made only about +15%, and anyone holding through the Dec 11 recipe cut lost (flasks about -38% net). Blizzard supply changes moved prices down hard: after the Dec 17 herb doubling Black Lotus fell about 53% and most herbs 40-70%. Smaller events did not pay: Darkmoon turn-in goods fell during the December faire, Winter Veil goods are worth coppers to a few gold, weekly resets showed no reliable consumable rise, and the Dec 22 Mage buffs did not lift caster consumables. Darkmoon decks did jump when turn-ins went live on Dec 9 (Beasts Deck about +72% median to median), but they cost 50g+ each. Verdict: use dated content releases and announced economy hotfixes as signals, treat community hype and small holidays as unproven, and always check the price trend before buying."
+}

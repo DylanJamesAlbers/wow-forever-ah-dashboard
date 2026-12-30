@@ -17,6 +17,7 @@ Pure Python standard library.
 """
 from __future__ import annotations
 
+import gzip
 import json
 import os
 import re
@@ -36,6 +37,8 @@ OUT_PATH = DATA / "sentiment.json"
 CATALYSTS_PATH = DATA / "catalysts.json"
 LATEST_PATH = DATA / "latest.json"
 TRENDS_PATH = DATA / "fah_trends.json"
+FULL_HIST_PATH = DATA / "full_ah_history.json.gz"  # Battle.net full-AH daily rollups, ~all items (last ~9 days)
+CATALOG_PATH = DATA / "item_catalog.json"
 CT = ZoneInfo("America/Chicago")
 
 SCHEMA = 1
@@ -114,7 +117,24 @@ def norm_name(s) -> str:
     return re.sub(r"[^a-z0-9]+", " ", str(s or "").lower()).strip()
 
 
-def market_index(latest: dict | None, trends: dict | None) -> dict:
+def _median(xs):
+    xs = sorted(x for x in xs if _num(x) is not None)
+    if not xs:
+        return None
+    m = len(xs) // 2
+    return xs[m] if len(xs) % 2 else (xs[m - 1] + xs[m]) / 2
+
+
+def load_full_history(path: Path = FULL_HIST_PATH) -> dict:
+    try:
+        with gzip.open(path, "rt", encoding="utf-8") as fh:
+            obj = json.load(fh)
+        return obj if isinstance(obj, dict) else {}
+    except (OSError, json.JSONDecodeError, EOFError):
+        return {}
+
+
+def market_index(latest: dict | None, trends: dict | None, full_hist: dict | None = None, catalog: dict | None = None) -> dict:
     """{item_id: {...}} and name lookup from the dashboard's own data. Prices in copper."""
     by_id: dict[int, dict] = {}
     latest = latest if isinstance(latest, dict) else {}
@@ -137,6 +157,39 @@ def market_index(latest: dict | None, trends: dict | None) -> dict:
                 continue
             if isinstance(t, dict):
                 by_id.setdefault(iid, {"item_id": iid})["trend"] = t
+    # Items outside the dashboard's expanded market: Battle.net full-AH daily rollups
+    # rows [day_index, min_buyout, median_minus_min, total_qty, qty_minus_auctions]
+    items = (full_hist or {}).get("items") if isinstance(full_hist, dict) else None
+    if isinstance(items, dict):
+        for k, rows in items.items():
+            try:
+                iid = int(k)
+            except (TypeError, ValueError):
+                continue
+            if not isinstance(rows, list) or not rows:
+                continue
+            good = [r for r in rows if isinstance(r, list) and len(r) >= 3 and _num(r[1])]
+            if not good:
+                continue
+            cur = by_id.setdefault(iid, {"item_id": iid})
+            last = max(good, key=lambda r: r[0])
+            cur.setdefault("full", {
+                "min": last[1], "med": last[1] + (last[2] or 0),
+                "typ": _median([r[1] + (r[2] or 0) for r in good]),
+                "days": len(good),
+                "listed": last[3] if len(last) > 3 else None,
+            })
+    if isinstance(catalog, dict):
+        for k, v in catalog.items():
+            try:
+                iid = int(k)
+            except (TypeError, ValueError):
+                continue
+            nm = v.get("name") if isinstance(v, dict) else v if isinstance(v, str) else None
+            if nm:
+                cur = by_id.setdefault(iid, {"item_id": iid})
+                if not cur.get("name"):
+                    cur["name"] = nm
     names = {norm_name(r["name"]): iid for iid, r in by_id.items() if r.get("name")}
     return {"by_id": by_id, "names": names}
 
@@ -147,12 +200,20 @@ def price_context(iid: int | None, mkt: dict) -> dict:
     if not r:
         return {}
     t = r.get("trend") or {}
-    now = _num(r.get("min_unit")) or _num(t.get("now"))
-    typical = _num(t.get("med")) or _num(r.get("median_unit")) or _num(r.get("market_value"))
+    fh = r.get("full") or {}
+    now = _num(r.get("min_unit")) or _num(t.get("now")) or _num(fh.get("min"))
+    if _num(t.get("med")):
+        typical, tsrc = t["med"], "long-run median"
+    elif _num(r.get("median_unit")) or _num(r.get("market_value")):
+        typical, tsrc = _num(r.get("median_unit")) or _num(r.get("market_value")), "scan median"
+    elif _num(fh.get("typ")):
+        typical, tsrc = fh["typ"], f"{fh.get('days')}-day median (full AH)"
+    else:
+        typical, tsrc = None, None
     out = {
         "now_c": now,
         "typical_c": typical,
-        "typical_src": "long-run median" if _num(t.get("med")) else "scan median" if typical else None,
+        "typical_src": tsrc,
         "sold_per_day": round(r["sold_per_day"], 1) if _num(r.get("sold_per_day")) is not None else None,
         "listed_qty": r.get("quantity"),
         "hi_c": _num(t.get("max")),
@@ -525,6 +586,7 @@ def build_buy_ahead(claims: list[dict], catalysts: list[dict], mkt: dict) -> tup
                                       "why": it.get("why"), "catalyst": cat["title"], "date": cat.get("date"),
                                       "date_confidence": cat["date_confidence"]})
             s["catalysts"].append(cat)
+            s[it["expected"]][-1]["history_check"] = cat.get("history_check")
             add_src(s, cat["sources"])
 
     buy, avoid = [], []
@@ -535,14 +597,21 @@ def build_buy_ahead(claims: list[dict], catalysts: list[dict], mkt: dict) -> tup
             ups = s["up"]
             origins = {u["origin"] for u in ups}
             dated = [u for u in ups if u.get("date")]
-            best = sorted(dated, key=lambda u: ({"confirmed": 0, "rumored": 1}.get(u.get("date_confidence"), 2), u["date"]))
-            pick = best[0] if best else ups[0]
-            hc = next((c["history_check"] for c in s["catalysts"] if c.get("history_check")), None)
+            def support(u):
+                h = u.get("history_check") or {}
+                mp = _num(h.get("moved_pct"))
+                return 0 if (mp is not None and mp > 5) else 2 if (mp is not None and mp <= 0) else 1
+            best = sorted(dated, key=lambda u: (support(u), {"confirmed": 0, "rumored": 1}.get(u.get("date_confidence"), 2), u["date"]))
+            pick = best[0] if best else sorted(ups, key=support)[0]
+            hc = pick.get("history_check") or next((c["history_check"] for c in s["catalysts"] if c.get("history_check")), None)
             score = sum(STRENGTH_W.get(u["strength"], 1) for u in ups) + (2 if len(origins) > 1 else 0) + min(len(s["sources"]), 3)
             if pick.get("date_confidence") == "confirmed":
                 score += 1
-            if hc and _num(hc.get("moved_pct")) is not None and hc["moved_pct"] > 0:
+            hmp = _num((hc or {}).get("moved_pct"))
+            if hmp is not None and hmp > 5:
                 score += 1
+            elif hmp is not None and hmp <= 0:
+                score -= 3  # history check: this kind of event did not lift the price
             room = pc.get("room_pct")
             if room is not None and room < -15:
                 score -= 2  # already well above its typical price: less room to rise
@@ -557,7 +626,8 @@ def build_buy_ahead(claims: list[dict], catalysts: list[dict], mkt: dict) -> tup
                         "conflict": bool(s["down"])})
         elif s["down"]:
             avoid.append({**base, "why": "; ".join(dict.fromkeys(_txt(u["why"], 200) for u in s["down"] if u.get("why")))[:300],
-                          "catalyst": s["down"][0].get("catalyst"), "catalyst_date": s["down"][0].get("date")})
+                          "catalyst": s["down"][0].get("catalyst"), "catalyst_date": s["down"][0].get("date"),
+                          "history_check": s["down"][0].get("history_check")})
     rank = {"high": 0, "medium": 1, "low": 2}
     buy.sort(key=lambda b: (rank[b["confidence"]], -b["score"], -(b.get("sold_per_day") or 0)))
     return buy[:MAX_BUY], avoid[:10]
@@ -669,7 +739,7 @@ def run_step(force: bool = False, post=http_post, now: datetime | None = None, o
     now = now or now_utc()
     prev = load_json(out_path, None)
     latest = load_json(latest_path, {})
-    mkt = market_index(latest, load_json(trends_path, {}))
+    mkt = market_index(latest, load_json(trends_path, {}), load_full_history(), load_json(CATALOG_PATH, {}))
     key = os.environ.get("GEMINI_API_KEY", "").strip() if key is None else key
     gem, error = None, None
     is_due, why = due(prev, now, force or os.environ.get("SENTIMENT_FORCE") == "1")
@@ -726,7 +796,7 @@ def refresh_merge(out_path: Path = OUT_PATH, catalysts_path: Path = CATALYSTS_PA
     if not isinstance(prev, dict):
         prev = {}  # no Gemini result yet: still show curated catalysts, marked unavailable
     now = now or now_utc()
-    mkt = market_index(load_json(latest_path, {}), load_json(trends_path, {}))
+    mkt = market_index(load_json(latest_path, {}), load_json(trends_path, {}), load_full_history(), load_json(CATALOG_PATH, {}))
     out = assemble(prev, None, mkt, catalysts_path, now)
     ok = parse_iso(out.get("gemini_ok_at_utc"))
     err = prev.get("last_error") if prev.get("status") in ("stale", "unavailable") else None

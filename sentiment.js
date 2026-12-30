@@ -27,6 +27,7 @@
     "#community .cs-src{font-size:12px;display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px}" +
     "#community .cs-src a{overflow-wrap:anywhere}" +
     "#community .cs-hist{font-size:12px;margin-top:4px;color:var(--muted)}" +
+    "#community .cs-past{margin-top:8px}#community .cs-past summary{cursor:pointer;color:var(--muted)}" +
     "#community .up{color:#3cc08f}#community .down{color:#e66767}" +
     "@media (max-width:520px){#community .cs-tl li{grid-template-columns:1fr}#community .cs-grid{grid-template-columns:1fr}#community .cs-kv{grid-template-columns:repeat(2,minmax(0,1fr))}}";
 
@@ -122,7 +123,7 @@
       kv("Typical", gold(b.typical_c)) +
       kv("Vs typical", pct(vs, true), typeof vs === "number" ? (vs < 0 ? "up" : vs > 10 ? "down" : "") : "") +
       kv("Room to typical", typeof room === "number" ? (room > 0 ? "+" + pct(room) : "none (above typical)") : "—") +
-      kv("Sold / day", num(b.sold_per_day)) +
+      (typeof b.sold_per_day === "number" ? kv("Sold / day", num(b.sold_per_day)) : kv("Typical basis", esc(b.typical_src || "—"))) +
       kv("7d change", pct(b.c7_pct, true)) + "</div>" +
       (hc ? '<div class="cs-hist">History check: ' + esc(hc.analog || "") + (hc.result ? " — " + esc(hc.result) : "") +
         (typeof hc.moved_pct === "number" ? " (" + pct(hc.moved_pct, true) + ")" : "") + "</div>" : "") +
@@ -149,15 +150,22 @@
       '<p class="small muted">What the WoW: Forever community expects to rise, and upcoming raids, phase unlocks, patches and holidays that could raise demand. ' +
       "Kept separate from Tonight's plan: these ideas are not backtested. Check prices in game; every purchase is your own click.</p>" +
       (d.summary ? '<p class="small"><b>Community mood:</b> ' + esc(d.summary) + "</p>" : "") +
-      '<h3 class="card-h">Upcoming catalysts</h3>' + timeline(d.catalysts) +
+      '<h3 class="card-h">Upcoming catalysts</h3>' + timeline((d.catalysts || []).filter(function (c) { return !c.past; })) +
+      (function () {
+        var past = (d.catalysts || []).filter(function (c) { return c.past; });
+        return past.length ? '<details class="cs-past"><summary class="small">Past events and what prices did (' + past.length + ')</summary>' + timeline(past) + "</details>" : "";
+      })() +
       (hfText ? '<p class="cs-hist">What history showed: ' + esc(hfText) + "</p>" : "") +
       '<h3 class="card-h" style="margin-top:14px">Buy ahead</h3>' +
       (buy.length ? '<div class="cs-grid">' + buy.map(buyCard).join("") + "</div>" :
         '<p class="muted">No sourced buy-ahead ideas right now.</p>') +
       (avoid.length ? '<h3 class="card-h" style="margin-top:14px">Community expects lower (don\'t stock up)</h3><ul class="small">' +
         avoid.map(function (a) {
+          var hc = a.history_check;
           return "<li><b>" + esc(a.name) + "</b>" + (a.why ? " — " + esc(a.why) : "") +
-            (typeof a.now_c === "number" ? ' <span class="muted">now ' + gold(a.now_c) + "</span>" : "") + "</li>";
+            (typeof a.now_c === "number" ? ' <span class="muted">now ' + gold(a.now_c) + "</span>" : "") +
+            (a.catalyst ? ' <span class="muted">(' + esc(a.catalyst) + (a.catalyst_date ? ", " + fmtDate(a.catalyst_date) : "") + ")</span>" : "") +
+            (hc && hc.result ? '<div class="cs-hist">History check: ' + esc(hc.result) + "</div>" : "") + "</li>";
         }).join("") + "</ul>" : "") +
       "</section>";
   }
