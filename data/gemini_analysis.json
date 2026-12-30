@@ -1,89 +1,165 @@
 {
-  "status": "cached",
+  "status": "live",
   "engine": "gemini-4-helium (API)",
   "pass1_model": "gemini-4-helium (API)",
   "pass2_model": "gemini-4-helium (API)",
   "two_pass_completed": false,
   "analysis_mode": "single_pass_audit",
-  "candidates_screened": 13,
-  "traps_rejected": 5,
+  "candidates_screened": 12,
+  "traps_rejected": 4,
   "overnight_source": "gemini",
-  "generated_at_utc": "2026-12-30T18:55:15Z",
-  "generated_at_ct": "2026-12-30 12:55 CST",
+  "generated_at_utc": "2026-12-30T19:39:17Z",
+  "generated_at_ct": "2026-12-30 13:39 CST",
   "market_verdict": {
-    "headline": "Deep dip flips available, but backtest has no proven edge",
-    "summary": "Live snapshot shows high-velocity dips on Thick Leather, Rugged Leather, and Elixir of Greater Intellect. Honest backtest won 27.8% (avg -0.89g), so keep sizes small and confidence low.",
+    "headline": "No proven flip edge yet; keep sizes tiny and stay defensive",
+    "summary": "Backtest (102 filled flips) won 27.5% at -0.88g avg; no setup class is proven. Reserve most of 250g and only nibble clean, liquid dips under 1g.",
     "sentiment": "cautious",
-    "top_play_now": "Elixir of Greater Intellect dip flip: 3.00g",
+    "top_play_now": "Wild Leather Helmet dip flip (buy <=0.82g, relist 1.49g, 7u, ~3.86g net) — unblocked and 1st percentile in 48d range.",
     "ev": {
-      "n": 40,
+      "n": 41,
       "d": 9,
-      "spd": 1488.3,
-      "med": 2728,
+      "spd": 111.6,
+      "med": 16000,
       "mw": 7,
       "mn": 7
     }
   },
   "top_actions": [
     {
-      "title": "Elixir of Greater Intellect dip flip",
-      "item_name": "Elixir of Greater Intellect",
+      "title": "Wild Leather Helmet Dip Flip",
+      "item_name": "Wild Leather Helmet",
       "category": "flip",
-      "max_buy": "0.20g",
-      "target_sell": "0.24g",
-      "expected_profit": "3.00g",
-      "batch_size": "100",
-      "buy_window": "Late night (10 PM-2 AM CT)",
-      "sell_window": "Peak 7 PM-1 AM CT / Tue reset",
-      "hold_time": "12-24h",
+      "max_buy": "0.82g",
+      "target_sell": "1.49g",
+      "expected_profit": "3.86g",
+      "batch_size": "7",
+      "buy_window": "10:00 PM-2:00 AM CT",
+      "sell_window": "10:00 AM-6:00 PM CT",
+      "hold_time": "8h",
       "confidence": "low",
-      "roi_note": "now 0.20g vs med14 0.28g(n9), night -8.9%(n49/64), reset +16%(wk1), sold/d 1488, +16% ROI, conf 69, flag=cheap",
-      "buy_target": "0.20g",
-      "sell_target": "0.24g",
-      "posting_window": "Peak 7 PM-1 AM CT / Tue reset",
+      "roi_note": "now 0.82g vs med14 1.60g(n9), relist 1.49g, sold/d 112, +67% ROI, night -2.5%(n48/64), conf 63, 48d cheap(pctl 1); Flips 23% win.",
+      "buy_target": "0.82g",
+      "sell_target": "1.49g",
+      "posting_window": "10:00 AM-6:00 PM CT",
       "sizing": {
-        "qty": 44,
-        "unit_c": 2000,
-        "max_g": 8.8,
-        "pct": 3.5,
+        "qty": 7,
+        "unit_c": 8200,
+        "max_g": 5.74,
+        "pct": 2.3,
         "cap_pct": 22.0,
-        "depth": 44,
-        "liq": 1488,
+        "depth": 7,
+        "liq": 27,
         "cap": null,
         "lot": null,
         "bind": "depth",
         "bankroll_g": 250.0
       },
       "ev": {
-        "n": 40,
+        "n": 41,
         "d": 9,
-        "spd": 1488.3,
-        "med": 2728,
+        "spd": 111.6,
+        "med": 16000,
         "mw": 7,
         "mn": 7
       }
     },
     {
-      "title": "Scroll of Liminal Passage overnight flip",
-      "item_name": "Scroll of Liminal Passage",
+      "title": "Ivory Band Mid-Week Flip",
+      "item_name": "Ivory Band",
+      "category": "flip",
+      "max_buy": "0.45g",
+      "target_sell": "0.81g",
+      "expected_profit": "1.60g",
+      "batch_size": "5",
+      "buy_window": "Off-peak / Fri low",
+      "sell_window": "Thu peak 7 PM-1 AM CT",
+      "hold_time": "24h",
+      "confidence": "low",
+      "roi_note": "now 0.45g vs med14 1.36g(n9)/med7 1.46g(n7), sell 0.81g, sold/d 103, +71% ROI, conf 61, 48d history; Flips 23% win.",
+      "buy_target": "0.45g",
+      "sell_target": "0.81g",
+      "posting_window": "Thu peak 7 PM-1 AM CT",
+      "sizing": {
+        "qty": 4,
+        "unit_c": 4500,
+        "max_g": 1.8,
+        "pct": 0.7,
+        "cap_pct": 22.0,
+        "depth": 4,
+        "liq": 102,
+        "cap": null,
+        "lot": null,
+        "bind": "depth",
+        "bankroll_g": 250.0
+      },
+      "ev": {
+        "n": 41,
+        "d": 9,
+        "spd": 103.0,
+        "med": 14597,
+        "mw": 7,
+        "mn": 7
+      }
+    },
+    {
+      "title": "Snickerfang Jowl Night Flip",
+      "item_name": "Snickerfang Jowl",
+      "category": "flip",
+      "max_buy": "0.10g",
+      "target_sell": "0.19g",
+      "expected_profit": "2.02g",
+      "batch_size": "25",
+      "buy_window": "10:00 PM-2:00 AM CT",
+      "sell_window": "Fri 7 PM-1 AM CT",
+      "hold_time": "8h",
+      "confidence": "low",
+      "roi_note": "now 0.10g vs med14 0.26g(n9), capped relist 0.19g, sold/d 4019, +81% ROI, soft warn: cycle_noise+inflated_anchor, conf 39.",
+      "buy_target": "0.10g",
+      "sell_target": "0.19g",
+      "posting_window": "Fri 7 PM-1 AM CT",
+      "sizing": {
+        "qty": 25,
+        "unit_c": 1000,
+        "max_g": 2.5,
+        "pct": 1.0,
+        "cap_pct": 22.0,
+        "depth": 25,
+        "liq": 1004,
+        "cap": null,
+        "lot": null,
+        "bind": "depth",
+        "bankroll_g": 250.0
+      },
+      "ev": {
+        "n": 41,
+        "d": 9,
+        "spd": 4019.4,
+        "med": 3080,
+        "mw": 7,
+        "mn": 7
+      }
+    },
+    {
+      "title": "Red Power Crystal High-Velocity Flip",
+      "item_name": "Red Power Crystal",
       "category": "timing",
       "max_buy": "0.08g",
-      "target_sell": "0.11g",
-      "expected_profit": "1.59g",
-      "batch_size": "73",
-      "buy_window": "10 PM-2 AM CT",
-      "sell_window": "Morning/Prime 10 AM-7 PM CT",
-      "hold_time": "12h",
+      "target_sell": "0.10g",
+      "expected_profit": "1.50g",
+      "batch_size": "100",
+      "buy_window": "10:00 PM-2:00 AM CT",
+      "sell_window": "Tue reset 9 AM-12 PM CT",
+      "hold_time": "24h",
       "confidence": "low",
-      "roi_note": "now 0.08g vs med14 0.14g(n9), sold/d 1443, +28% screener ROI (+35% quant), conf 51, Overnight 0% win",
+      "roi_note": "now 0.08g vs med14 0.10g(n9), sold/d 7130, night -12%(n49/64), reset +146%(wk1), +13% ROI, conf 66; long-run 1d(thin).",
       "buy_target": "0.08g",
-      "sell_target": "0.11g",
-      "posting_window": "Morning/Prime 10 AM-7 PM CT",
+      "sell_target": "0.10g",
+      "posting_window": "Tue reset 9 AM-12 PM CT",
       "ev": {
-        "n": 40,
+        "n": 41,
         "d": 9,
-        "spd": 1443.2,
-        "med": 1400,
+        "spd": 7130.1,
+        "med": 1120,
         "mw": 7,
         "mn": 7
       }
@@ -91,184 +167,247 @@
   ],
   "rejected_traps": [
     {
-      "item": "Essence of Air",
-      "candidate_play": "Overnight dip buy at 0.34g",
-      "rejection_reason": "Structural downtrend: 30d -88%, all -97% (48d). Hard-blocked by Trap Shield.",
-      "risk_flag": "falling_knife"
+      "item": "Flask of Supreme Power",
+      "candidate_play": "Raid-night consumable flip",
+      "rejection_reason": "Buyout wall: 452/498 units (91%) within 5% of 16.89g min; net +0.04g (+0.2% ROI) after 5% cut.",
+      "risk_flag": "fake_wall"
     },
     {
       "item": "Potion of Beast Slaying",
-      "candidate_play": "Overnight flip",
-      "rejection_reason": "Inflated anchor: target 0.24g / median 0.50g vs book p25x1.08 0.15g. Trap Shield blocked.",
-      "risk_flag": "fake_wall"
-    },
-    {
-      "item": "Waylaid Crate: Earthly Expert Herbs",
-      "candidate_play": "Full-AH snipe at 0.51g",
-      "rejection_reason": "Realistic price 0.43g (market value) <= buy 0.51g. Hard-blocked by Trap Shield.",
+      "candidate_play": "Overnight dip flip",
+      "rejection_reason": "Hard-blocked by Trap Shield: inflated anchor target 0.24g / median 0.50g vs book p25x1.08 0.15g.",
       "risk_flag": "overpriced_entry"
     },
     {
-      "item": "Flask of Supreme Power",
-      "candidate_play": "Dip buy at 16.99g",
-      "rejection_reason": "Buyout wall trap: 356/382 units (93%) within 5% of min, net/u -0.05g (-0.3% ROI).",
-      "risk_flag": "fake_wall"
+      "item": "Essence of Air",
+      "candidate_play": "Deep-dip rebound flip",
+      "rejection_reason": "Structural downtrend, not a dip: 30d -88%, all-time -97% over 48 days.",
+      "risk_flag": "falling_knife"
     },
     {
       "item": "Arcanite Bar",
-      "candidate_play": "Buyout flip at 24.45g",
-      "rejection_reason": "Buyout wall trap: 231/248 units (93%) within 5% of min, net/u -0.61g (-2.5% ROI).",
+      "candidate_play": "Pre-reset timing flip",
+      "rejection_reason": "Buyout wall: 160/177 units (90%) within 5% of 24.44g min; net -0.60g (-2.5% ROI) after 5% cut.",
       "risk_flag": "margin_after_cut"
     }
   ],
   "capital_plan": {
     "starting_capital": "250g",
-    "reserve_gold": "116g",
+    "reserve_gold": "220g",
     "allocations": [
       {
-        "bucket": "Core liquid flips",
-        "amount_gold": "85g",
-        "play": "Elixir of Greater Intellect",
-        "expected_return": "see the picks",
+        "bucket": "Primary Unblocked Flip",
+        "amount_gold": "5.74g",
+        "play": "Wild Leather Helmet (7u @ <=0.82g)",
+        "expected_return": "3.86g net",
         "risk": "medium"
       },
       {
-        "bucket": "Overnight buy-before-bed",
-        "amount_gold": "49g",
-        "play": "Scroll of Liminal Passage (5.75g) + sized-down Snickerfang Jowl (43.25g cap)",
-        "expected_return": "+11.59g",
+        "bucket": "Ring Dip Flips",
+        "amount_gold": "6.40g",
+        "play": "Ivory Band (5u)",
+        "expected_return": "see the picks",
+        "risk": "medium",
+        "paper_play": "Ivory Band (5u), Savannah Ring (5u), Chrome Ring (5u)"
+      },
+      {
+        "bucket": "Overnight Soft-Warned Test",
+        "amount_gold": "15.00g",
+        "play": "Snickerfang Jowl (25u), Red Power Crystal (100u), Blackmaw Pouch (10u)",
+        "expected_return": "5.47g net",
         "risk": "high"
       }
     ],
-    "tier_250g": "Keep 116g liquid reserve; cap per-item risk <=55g due to 27.8% backtest win rate.",
-    "tier_500g": "Scale into deeper herbs/consumables dips once backtest/live win rate improves above 50%.",
-    "tier_1000g": "Add larger raid-night timing batches on liquid mats with low deposit risk.",
-    "scale_up_rule": "Only increase batch size after 10+ graded pure flips show positive avg net ROI."
+    "tier_250g": "Keep 220g liquid; risk <=30g total on small <=1g flips until a proven class emerges.",
+    "tier_500g": "Scale batch sizes only after 20+ graded fair-fill flips show positive avg net ROI.",
+    "tier_1000g": "Diversify across 10-15 liquid flips under 1g-2g each; avoid stacked buyout-wall commodities.",
+    "scale_up_rule": "Do not increase per-item caps until honest fair-grade win rate exceeds 40% with positive net ROI."
   },
   "cycle_timing_playbook": [
     {
-      "window": "10 PM-2 AM CT (Overnight)",
+      "window": "10:00 PM-2:00 AM CT",
       "phase": "buy",
-      "targets": "Scroll of Liminal Passage, Elixir of Greater Intellect",
-      "rationale": "Late-night dips: Elixir -8.9%(n49/64)"
+      "targets": "Wild Leather Helmet, Red Power Crystal, Snickerfang Jowl",
+      "rationale": "Night dips vs prime: Red Power Crystal -12%(n49/64), Snickerfang Jowl -18%(n49/64), Wild Leather Helmet -2.5%(n48/64)."
     },
     {
-      "window": "10 AM-7 PM CT (Morning/Prime)",
+      "window": "10:00 AM-6:00 PM CT",
       "phase": "sell",
-      "targets": "Scroll of Liminal Passage, Thick Leather, Rugged Leather",
-      "rationale": "Screener AM sell window for overnight relists; high daytime turnover."
+      "targets": "Wild Leather Helmet, Truesilver Rod",
+      "rationale": "Screener best sell window (AM) for overnight buys before evening supply builds."
     },
     {
-      "window": "7 PM-1 AM CT (Raid Peak)",
+      "window": "Thu-Fri raid peak 7 PM-1 AM CT",
       "phase": "sell",
-      "targets": "Elixir of Greater Intellect, Elemental Fire",
-      "rationale": "Peak Americas AH sales window for raid consumables and mats."
+      "targets": "Ivory Band, Snickerfang Jowl",
+      "rationale": "Cycle history shows Thu/Fri peak demand for these items."
     },
     {
-      "window": "Tue 9 AM CT (Weekly Reset)",
+      "window": "Tue 9:00 AM-12:00 PM CT reset",
       "phase": "sell",
-      "targets": "Elixir of Greater Intellect",
-      "rationale": "Reset momentum +16%(wk1) on Elixir of Greater Intellect."
+      "targets": "Red Power Crystal",
+      "rationale": "Quant reset% +146%(wk1) after Mon/late-night dip buying."
     }
   ],
   "pattern_calls": [
     {
-      "item": "Thick Leather",
+      "item": "Wild Leather Helmet",
       "pattern": "dip_rebound",
-      "signal": "now 0.03g vs med14 0.05g(n9), z -8.24, vol 8.5%, sold/d 29761",
-      "action": "Not a pick: held back by the data gate (net <1g)."
+      "signal": "now 0.82g (pctl 1 of 48d), med14 1.60g(n9), long-run flag cheap",
+      "action": "Buy small <=0.82g, relist 1.49g for 8h."
     },
     {
-      "item": "Rugged Leather",
+      "item": "Ivory Band",
       "pattern": "dip_rebound",
-      "signal": "now 0.07g vs med14 0.12g(n9), z -4.27, sold/d 27588",
-      "action": "Not a pick: held back by the data gate (net <1g)."
-    },
-    {
-      "item": "Elixir of Greater Intellect",
-      "pattern": "dip_rebound",
-      "signal": "now 0.20g vs med14 0.28g(n9), 48d flag=cheap, night -8.9%",
-      "action": "Buy <=0.20g, relist 0.24g"
+      "signal": "now 0.45g vs med14 1.36g(n9), slope +3.8%/d (R2 0.69), sold/d 103",
+      "action": "Buy <=0.45g, list 0.81g."
     },
     {
       "item": "Essence of Air",
       "pattern": "falling_knife",
-      "signal": "30d -88%, all -97% (48d)",
-      "action": "Avoid completely"
+      "signal": "30d -88%, all-time -97% (48d)",
+      "action": "Avoid completely."
+    },
+    {
+      "item": "Flask of Supreme Power",
+      "pattern": "range_bound",
+      "signal": "91% buyout wall (452/498 units within 5% of 16.89g), net +0.2%",
+      "action": "Hold off; zero flip margin after 5% cut."
     }
   ],
   "flip_candidates": [
     {
-      "item": "Elixir of Greater Intellect",
-      "buy_below": "0.20g",
-      "target_sell": "0.24g",
-      "batch_size": "100",
-      "est_margin": "3.00g (+16% ROI)",
-      "posting_window": "12-24h / Peak 7 PM-1 AM CT",
+      "item": "Wild Leather Helmet",
+      "buy_below": "0.82g",
+      "target_sell": "1.49g",
+      "batch_size": "7",
+      "est_margin": "3.86g (+67%)",
+      "posting_window": "10 AM-6 PM CT (8h)",
       "risk": "medium",
-      "note": "now 0.20g vs med14 0.28g(n9), sold/d 1488, conf 69, flag=cheap",
+      "note": "Trap Shield ok; 48d cheap(pctl 1), sold/d 112, med14 1.60g(n9).",
       "sizing": {
-        "qty": 44,
-        "unit_c": 2000,
-        "max_g": 8.8,
-        "pct": 3.5,
+        "qty": 7,
+        "unit_c": 8200,
+        "max_g": 5.74,
+        "pct": 2.3,
         "cap_pct": 22.0,
-        "depth": 44,
-        "liq": 1488,
+        "depth": 7,
+        "liq": 27,
         "cap": null,
         "lot": null,
         "bind": "depth",
         "bankroll_g": 250.0
       },
       "ev": {
-        "n": 40,
+        "n": 41,
         "d": 9,
-        "spd": 1488.3,
-        "med": 2728,
+        "spd": 111.6,
+        "med": 16000,
         "mw": 7,
         "mn": 7
       }
-    }
-  ],
-  "flip_market_note": "Full-AH scan shows 7,515 items with 36 high-velocity flips, but backtest has zero proven setup classes (27.8% win). Keep batches modest and avoid Trap Shield blocks.",
-  "watchouts": [
-    "No proven setup classes in honest backtest (won 27.8% of 97 flips, avg -0.89g).",
-    "Track record overnight win rate is 0% (0/3, avg -23% ROI); size overnight picks conservatively.",
-    "Snickerfang Jowl has soft warnings (inflated_anchor, cycle_noise, volatility 123%); size down.",
-    "Avoid buyout walls on Flask of Supreme Power (93% wall) and Arcanite Bar (93% wall)."
-  ],
-  "overnight_buy_before_bed": [
+    },
     {
-      "item_name": "Scroll of Liminal Passage",
-      "item_id": 213548,
-      "buy_max_g": 0.08,
-      "relist_target_g": 0.11,
-      "suggested_qty": 73,
-      "max_budget_g": 5.75,
-      "est_net_profit_g": 1.59,
-      "relist_duration": "8h",
-      "best_sell_window_ct": "Morning/Prime 10 AM-7 PM CT",
-      "confidence": "medium",
-      "reason": "Screener clean (trap=ok). now 0.08g vs med14 0.14g(n9), sold/d 1443, +28% screener ROI (+35% quant), conf 51.",
-      "fits_overnight_budget": true,
+      "item": "Ivory Band",
+      "buy_below": "0.45g",
+      "target_sell": "0.81g",
+      "batch_size": "5",
+      "est_margin": "1.60g (+71%)",
+      "posting_window": "Thu 7 PM-1 AM CT",
+      "risk": "medium",
+      "note": "sold/d 103, med14 1.36g(n9), conf 61.",
       "sizing": {
-        "qty": 73,
-        "unit_c": 788,
-        "max_g": 5.75,
-        "pct": 2.3,
+        "qty": 4,
+        "unit_c": 4500,
+        "max_g": 1.8,
+        "pct": 0.7,
         "cap_pct": 22.0,
-        "depth": 73,
-        "liq": 360,
-        "cap": 73,
+        "depth": 4,
+        "liq": 102,
+        "cap": null,
         "lot": null,
         "bind": "depth",
         "bankroll_g": 250.0
       },
       "ev": {
-        "n": 40,
+        "n": 41,
         "d": 9,
-        "spd": 1443.2,
-        "med": 1400,
+        "spd": 103.0,
+        "med": 14597,
+        "mw": 7,
+        "mn": 7
+      }
+    },
+    {
+      "item": "Red Power Crystal",
+      "buy_below": "0.08g",
+      "target_sell": "0.10g",
+      "batch_size": "100",
+      "est_margin": "1.50g (+13%)",
+      "posting_window": "Tue reset 9 AM-12 PM CT",
+      "risk": "high",
+      "note": "sold/d 7130, night -12%(n49/64), 1d(thin) long-run.",
+      "sizing": {
+        "qty": 116,
+        "unit_c": 800,
+        "max_g": 9.28,
+        "pct": 3.7,
+        "cap_pct": 22.0,
+        "depth": 116,
+        "liq": 7130,
+        "cap": null,
+        "lot": null,
+        "bind": "depth",
+        "bankroll_g": 250.0
+      },
+      "ev": {
+        "n": 41,
+        "d": 9,
+        "spd": 7130.1,
+        "med": 1120,
+        "mw": 7,
+        "mn": 7
+      }
+    }
+  ],
+  "flip_market_note": "Major commodities (Flasks, Arcanite Bar, Mooncloth) have 67%-99% buyout walls with negative or near-zero flip margins after the 5% AH cut.",
+  "watchouts": [
+    "No flip setup class is PROVEN in the honest backtest (27.5% win rate, -0.88g avg per filled flip).",
+    "Overnight scorecard track record is 0% win (0/3), ROI -23%; keep late-night buys very small.",
+    "Soft-warned items (Snickerfang Jowl, Blackmaw Pouch, Waylaid Crate: Expert Ingots, Truesilver Rod) carry noise/illiquidity risk."
+  ],
+  "overnight_buy_before_bed": [
+    {
+      "item_name": "Wild Leather Helmet",
+      "item_id": 8214,
+      "buy_max_g": 0.82,
+      "relist_target_g": 1.49,
+      "suggested_qty": 7,
+      "max_budget_g": 5.74,
+      "est_net_profit_g": 3.86,
+      "relist_duration": "8h",
+      "best_sell_window_ct": "Morning/Prime 10 AM-7 PM CT",
+      "confidence": "medium",
+      "reason": "Trap Shield ok; disc 49% vs 14d, sold/d 112, night -4.4% (cycle) / -2.5%(n48/64), med14 1.60g(n9), conf 63.",
+      "sizing": {
+        "qty": 7,
+        "unit_c": 8199,
+        "max_g": 5.74,
+        "pct": 2.3,
+        "cap_pct": 22.0,
+        "depth": 7,
+        "liq": 27,
+        "cap": 7,
+        "lot": null,
+        "bind": "depth",
+        "bankroll_g": 250.0
+      },
+      "fits_overnight_budget": true,
+      "ev": {
+        "n": 41,
+        "d": 9,
+        "spd": 111.6,
+        "med": 16000,
         "mw": 7,
         "mn": 7
       }
@@ -276,34 +415,139 @@
     {
       "item_name": "Snickerfang Jowl",
       "item_id": 8391,
-      "buy_max_g": 0.13,
-      "relist_target_g": 0.17,
-      "suggested_qty": 200,
-      "max_budget_g": 26.0,
-      "est_net_profit_g": 6.0,
+      "buy_max_g": 0.1,
+      "relist_target_g": 0.19,
+      "suggested_qty": 25,
+      "max_budget_g": 2.5,
+      "est_net_profit_g": 2.02,
       "relist_duration": "8h",
       "best_sell_window_ct": "Morning/Prime 10 AM-7 PM CT",
       "confidence": "medium",
-      "reason": "Sized down for soft warn (inflated_anchor, cycle_noise). now 0.13g vs med14 0.26g(n9), sold/d 4019, +23% ROI at 0.17g target.",
-      "fits_overnight_budget": true,
+      "reason": "sold/d 4019, disc 62%, capped relist 0.19g vs med14 0.26g(n9); soft warn: cycle_noise+inflated_anchor, keep small.",
       "sizing": {
-        "qty": 200,
-        "unit_c": 1297,
-        "max_g": 25.94,
-        "pct": 10.4,
+        "qty": 25,
+        "unit_c": 1000,
+        "max_g": 2.5,
+        "pct": 1.0,
         "cap_pct": 22.0,
-        "depth": 441,
+        "depth": 25,
         "liq": 1004,
-        "cap": 200,
+        "cap": 25,
+        "lot": null,
+        "bind": "depth",
+        "bankroll_g": 250.0
+      },
+      "fits_overnight_budget": true,
+      "ev": {
+        "n": 41,
+        "d": 9,
+        "spd": 4019.4,
+        "med": 3080,
+        "mw": 7,
+        "mn": 7
+      }
+    },
+    {
+      "item_name": "Waylaid Crate: Expert Ingots",
+      "item_id": 248709,
+      "buy_max_g": 0.04,
+      "relist_target_g": 0.05,
+      "suggested_qty": 209,
+      "max_budget_g": 7.77,
+      "est_net_profit_g": 1.21,
+      "relist_duration": "8h",
+      "best_sell_window_ct": "Morning/Prime 10 AM-7 PM CT",
+      "confidence": "medium",
+      "reason": "sold/d 838, night -4.1% (cycle) / -7.5%(n49/64), disc 37%; soft warn: thin_margin+volatility, 1d(thin) long-run.",
+      "sizing": {
+        "qty": 209,
+        "unit_c": 372,
+        "max_g": 7.77,
+        "pct": 3.1,
+        "cap_pct": 22.0,
+        "depth": 225,
+        "liq": 209,
+        "cap": 209,
+        "lot": null,
+        "bind": "liquidity",
+        "bankroll_g": 250.0
+      },
+      "fits_overnight_budget": true,
+      "ev": {
+        "n": 41,
+        "d": 9,
+        "spd": 838.3,
+        "med": 556,
+        "mw": 7,
+        "mn": 7
+      }
+    },
+    {
+      "item_name": "Truesilver Rod",
+      "item_id": 11144,
+      "buy_max_g": 0.41,
+      "relist_target_g": 0.49,
+      "suggested_qty": 46,
+      "max_budget_g": 18.77,
+      "est_net_profit_g": 2.64,
+      "relist_duration": "8h",
+      "best_sell_window_ct": "Morning/Prime 10 AM-7 PM CT",
+      "confidence": "medium",
+      "reason": "Quant sold/d 238, disc 18% vs 14d, night -3.7% (cycle); soft warn: illiquid in screener, conf 47.",
+      "sizing": {
+        "qty": 46,
+        "unit_c": 4080,
+        "max_g": 18.77,
+        "pct": 7.5,
+        "cap_pct": 22.0,
+        "depth": 46,
+        "liq": 59,
+        "cap": 46,
+        "lot": null,
+        "bind": "depth",
+        "bankroll_g": 250.0
+      },
+      "fits_overnight_budget": true,
+      "ev": {
+        "n": 41,
+        "d": 9,
+        "spd": 238.3,
+        "med": 4999,
+        "mw": 7,
+        "mn": 7
+      }
+    },
+    {
+      "item_name": "Blackmaw Pouch",
+      "item_id": 273050,
+      "buy_max_g": 0.47,
+      "relist_target_g": 0.7,
+      "suggested_qty": 10,
+      "max_budget_g": 4.7,
+      "est_net_profit_g": 1.95,
+      "relist_duration": "8h",
+      "best_sell_window_ct": "Morning/Prime 10 AM-7 PM CT",
+      "confidence": "medium",
+      "reason": "now 0.47g vs med14 0.70g(n9), sold/d 2051, night -5.5%(n48/64), conf 45; soft warn: inflated_anchor+thin_margin.",
+      "sizing": {
+        "qty": 10,
+        "unit_c": 4700,
+        "max_g": 4.7,
+        "pct": 1.9,
+        "cap_pct": 22.0,
+        "depth": 70,
+        "liq": 2051,
+        "cap": 10,
         "lot": null,
         "bind": "pick",
         "bankroll_g": 250.0
       },
+      "fits_overnight_budget": true,
       "ev": {
-        "n": 40,
+        "n": 41,
         "d": 9,
-        "spd": 4019.4,
-        "med": 3080,
+        "spd": 2051.1,
+        "med": 6999,
         "mw": 7,
         "mn": 7
       }
@@ -312,65 +556,45 @@
   "overnight_rejected_traps": [
     {
       "item_name": "Essence of Air",
-      "reason": "Structural downtrend: 30d -88%, all -97% (48d)."
+      "reason": "Structural downtrend, not a dip: 30d -88%, all -97% (48d)."
     },
     {
-      "item_name": "Waylaid Crate: Earthly Artisan Herbs",
-      "reason": "Penny listing: buy 29c vs target 0.05g (1,472% paper ROI)."
+      "item_name": "Waylaid Crate: Journeyman Curiosities",
+      "reason": "Penny listing: buy 4c vs target 0.07g (16,192% paper ROI)."
     },
     {
       "item_name": "Regal Cloak",
       "reason": "Inflated anchor: target 1.54g / median 1.65g vs cheap cluster 0.33g."
     },
     {
-      "item_name": "Imposing Gloves",
-      "reason": "Inflated anchor: target 1.39g / median 1.45g vs cheap cluster 0.50g."
+      "item_name": "Dervish Tunic",
+      "reason": "Inflated anchor: target 1.09g / median 1.20g vs cheap cluster 0.25g."
     },
     {
-      "item_name": "Sage's Cloak",
-      "reason": "Inflated anchor: target 0.72g / median 0.75g vs cheap cluster 0.15g."
+      "item_name": "Scaled Leather Headband",
+      "reason": "Inflated anchor: target 3.35g / median 3.49g vs book p25x1.08 1.36g."
     }
   ],
   "trap_filtered": [],
   "trap_concentration": [],
   "pure_flip": {
     "removed": {
-      "net": 7
+      "net": 3
     },
     "items": [
       {
         "s": "top_actions",
-        "i": "Thick Leather",
-        "r": "net"
-      },
-      {
-        "s": "top_actions",
-        "i": "Rugged Leather",
-        "r": "net"
-      },
-      {
-        "s": "top_actions",
-        "i": "Elemental Fire",
+        "i": "Savannah Ring",
         "r": "net"
       },
       {
         "s": "flip_candidates",
-        "i": "Thick Leather",
+        "i": "Chrome Ring",
         "r": "net"
       },
       {
         "s": "flip_candidates",
-        "i": "Rugged Leather",
-        "r": "net"
-      },
-      {
-        "s": "flip_candidates",
-        "i": "Elemental Fire",
-        "r": "net"
-      },
-      {
-        "s": "flip_candidates",
-        "i": "Waylaid Crate: Expert Fabrics",
+        "i": "Savannah Ring",
         "r": "net"
       }
     ]
@@ -379,12 +603,13 @@
     {
       "stage": "screen+audit",
       "model": "gemini-4-helium",
-      "elapsed_s": 50.3,
+      "elapsed_s": 49.1,
       "finish_reason": "STOP",
       "usage": {
-        "prompt": 12967,
-        "output": 4421,
-        "total": 17388
+        "prompt": 13165,
+        "output": 5070,
+        "thoughts": 1738,
+        "total": 19973
       },
       "thinking_level": "low",
       "max_output_tokens": 12288,
@@ -392,231 +617,12 @@
     }
   ],
   "scorecard_snapshot": {
-    "total_calls": 173,
+    "total_calls": 177,
     "graded_calls": 76,
     "hits": 6,
     "misses": 23,
-    "expired": 47,
-    "open_calls": 97,
+    "open_calls": 101,
     "win_rate_pct": 20.7,
-    "avg_net_roi_pct": -16.6,
-    "recent_hits": [
-      {
-        "call_id": "a1420a109942",
-        "title": "Flip: Rumsey Rum Black Label",
-        "item_name": "Rumsey Rum Black Label",
-        "category": "flip",
-        "status": "hit",
-        "max_buy_copper": 1400,
-        "target_sell_copper": 1900,
-        "last_price_copper": 1750,
-        "theoretical_net_roi_pct": 2.9,
-        "grade_reason": "honest_fair_win",
-        "created_at_utc": "2026-12-24T12:53:21Z",
-        "graded_at_utc": "2026-12-29T23:59:59Z"
-      },
-      {
-        "call_id": "c30a3421c9af",
-        "title": "Flip: Rosecap",
-        "item_name": "Rosecap",
-        "category": "flip",
-        "status": "hit",
-        "max_buy_copper": 700,
-        "target_sell_copper": 1100,
-        "last_price_copper": 500,
-        "theoretical_net_roi_pct": 16.7,
-        "grade_reason": "honest_fair_win",
-        "created_at_utc": "2026-12-24T20:07:23Z",
-        "graded_at_utc": "2026-12-29T23:59:59Z"
-      },
-      {
-        "call_id": "9ee92dfb6865",
-        "title": "Repeat-Hit Flip: Potion of Beast Slaying",
-        "item_name": "Potion of Beast Slaying",
-        "category": "flip",
-        "status": "hit",
-        "max_buy_copper": 1100,
-        "target_sell_copper": 1800,
-        "last_price_copper": 2045,
-        "theoretical_net_roi_pct": 55.4,
-        "grade_reason": "honest_fair_win",
-        "created_at_utc": "2026-12-27T02:38:57Z",
-        "graded_at_utc": "2026-12-29T23:59:59Z"
-      },
-      {
-        "call_id": "1141ffb10f61",
-        "title": "Potion of Beast Slaying High-Turnover Flip",
-        "item_name": "Potion of Beast Slaying",
-        "category": "flip",
-        "status": "hit",
-        "max_buy_copper": 1100,
-        "target_sell_copper": 2700,
-        "last_price_copper": 2045,
-        "theoretical_net_roi_pct": 133.1,
-        "grade_reason": "honest_fair_win",
-        "created_at_utc": "2026-12-27T18:57:48Z",
-        "graded_at_utc": "2026-12-29T23:59:59Z"
-      },
-      {
-        "call_id": "cb885dbe1f33",
-        "title": "Flip: Dig Rat Stew",
-        "item_name": "Dig Rat Stew",
-        "category": "flip",
-        "status": "hit",
-        "max_buy_copper": 10000,
-        "target_sell_copper": 28100,
-        "last_price_copper": 30000,
-        "theoretical_net_roi_pct": 5.0,
-        "grade_reason": "honest_fair_win",
-        "created_at_utc": "2026-12-23T03:35:00Z",
-        "graded_at_utc": "2026-12-28T23:59:59Z"
-      }
-    ],
-    "recent_misses": [
-      {
-        "call_id": "775daf634a0b",
-        "title": "Flip: Core of Earth",
-        "item_name": "Core of Earth",
-        "category": "flip",
-        "status": "miss",
-        "max_buy_copper": 900,
-        "target_sell_copper": 1500,
-        "last_price_copper": 999,
-        "theoretical_net_roi_pct": -21.7,
-        "grade_reason": "honest_fair_loss",
-        "created_at_utc": "2026-12-24T20:07:23Z",
-        "graded_at_utc": "2026-12-29T23:59:59Z"
-      },
-      {
-        "call_id": "030d97987d2a",
-        "title": "Disciplined Dip Swing: Black Lotus",
-        "item_name": "Black Lotus",
-        "category": "timing",
-        "status": "miss",
-        "max_buy_copper": 85000,
-        "target_sell_copper": 108000,
-        "last_price_copper": 80499,
-        "theoretical_net_roi_pct": -7.5,
-        "grade_reason": "honest_fair_loss",
-        "created_at_utc": "2026-12-27T02:38:57Z",
-        "graded_at_utc": "2026-12-29T23:59:59Z"
-      },
-      {
-        "call_id": "e019a17ca161",
-        "title": "Black Dragonscale Overnight Dip Flip",
-        "item_name": "Black Dragonscale",
-        "category": "flip",
-        "status": "miss",
-        "max_buy_copper": 3700,
-        "target_sell_copper": 5000,
-        "last_price_copper": 2450,
-        "theoretical_net_roi_pct": -43.8,
-        "grade_reason": "honest_fair_loss",
-        "created_at_utc": "2026-12-27T12:12:46Z",
-        "graded_at_utc": "2026-12-29T23:59:59Z"
-      },
-      {
-        "call_id": "c53427524087",
-        "title": "Transmute: Undeath to Water",
-        "item_name": "Essence of Water",
-        "category": "shuffle",
-        "status": "expired",
-        "max_buy_copper": 5000,
-        "target_sell_copper": 43500,
-        "last_price_copper": 35097,
-        "theoretical_net_roi_pct": null,
-        "grade_reason": "never_fillable_at_buy",
-        "created_at_utc": "2026-12-22T01:33:49Z",
-        "graded_at_utc": "2026-12-29T23:59:59Z"
-      },
-      {
-        "call_id": "a7a1fa8017e9",
-        "title": "Flip: Waylaid Crate: Earthly Expert Herbs",
-        "item_name": "Waylaid Crate: Earthly Expert Herbs",
-        "category": "flip",
-        "status": "expired",
-        "max_buy_copper": 3500,
-        "target_sell_copper": 6200,
-        "last_price_copper": 3700,
-        "theoretical_net_roi_pct": null,
-        "grade_reason": "never_fillable_at_buy",
-        "created_at_utc": "2026-12-24T03:22:03Z",
-        "graded_at_utc": "2026-12-29T23:59:59Z"
-      }
-    ],
-    "median_touch_suspect_hits": 50,
-    "by_strategy": {
-      "Flips": {
-        "calls": 112,
-        "hits": 6,
-        "misses": 20,
-        "expired": 18,
-        "open": 68,
-        "graded": 44,
-        "win_rate_pct": 23.1,
-        "realized_roi_pct": -15.8,
-        "roi_n": 22,
-        "roi_excluded": 4
-      },
-      "Overnight": {
-        "calls": 30,
-        "hits": 0,
-        "misses": 3,
-        "expired": 3,
-        "open": 24,
-        "graded": 6,
-        "win_rate_pct": 0.0,
-        "realized_roi_pct": -22.6,
-        "roi_n": 3,
-        "roi_excluded": 0
-      },
-      "Cooldowns": {
-        "calls": 22,
-        "hits": 0,
-        "misses": 0,
-        "expired": 18,
-        "open": 4,
-        "graded": 18,
-        "win_rate_pct": null,
-        "realized_roi_pct": null,
-        "roi_n": 0,
-        "roi_excluded": 0
-      },
-      "Crafting": {
-        "calls": 9,
-        "hits": 0,
-        "misses": 0,
-        "expired": 8,
-        "open": 1,
-        "graded": 8,
-        "win_rate_pct": null,
-        "realized_roi_pct": null,
-        "roi_n": 0,
-        "roi_excluded": 0
-      },
-      "Other": {
-        "calls": 0,
-        "hits": 0,
-        "misses": 0,
-        "expired": 0,
-        "open": 0,
-        "graded": 0,
-        "win_rate_pct": null,
-        "realized_roi_pct": null,
-        "roi_n": 0,
-        "roi_excluded": 0
-      }
-    },
-    "grading": "honest_v1",
-    "strict_wins": 3,
-    "legacy_touch": {
-      "label": "legacy touch grade (old rule: a price observation reached the target)",
-      "hits": 71,
-      "misses": 23,
-      "win_rate_pct": 75.5
-    }
-  },
-  "cached_note": "Preserved prior Gemini brief; live charts and tables updated.",
-  "checked_at_utc": "2026-12-30T19:12:03Z",
-  "checked_at_ct": "2026-12-30 13:12 CST"
+    "avg_net_roi_pct": -16.6
+  }
 }

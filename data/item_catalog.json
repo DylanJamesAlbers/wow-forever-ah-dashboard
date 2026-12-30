@@ -2106,6 +2106,13 @@
   "vendor_sell": null,
   "source": "forever_ah_craft"
  },
+ "4241": {
+  "name": "Green Woolen Bag",
+  "category": "cloth_leather",
+  "quality": "COMMON",
+  "vendor_sell": 450,
+  "source": "forever_ah"
+ },
  "4243": {
   "name": "Fine Leather Tunic",
   "category": "cloth_leather",
@@ -3879,7 +3886,7 @@
  },
  "6557": {
   "name": "Bard's Boots",
-  "category": "other",
+  "category": "cloth_leather",
   "quality": "UNCOMMON",
   "vendor_sell": 302,
   "source": "forever_ah"
@@ -4561,6 +4568,13 @@
   "category": "cloth_leather",
   "quality": "UNCOMMON",
   "vendor_sell": 3281,
+  "source": "forever_ah"
+ },
+ "7482": {
+  "name": "Ranger Shoulders",
+  "category": "cloth_leather",
+  "quality": "UNCOMMON",
+  "vendor_sell": 4926,
   "source": "forever_ah"
  },
  "7483": {
@@ -5372,7 +5386,7 @@
   "name": "Elixir of Agility",
   "category": "consumables",
   "quality": "COMMON",
-  "vendor_sell": null,
+  "vendor_sell": 200,
   "source": "forever_ah_craft"
  },
  "8951": {
@@ -5734,7 +5748,7 @@
  },
  "9780": {
   "name": "Bandit Gloves",
-  "category": "cloth_leather",
+  "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": 369,
   "source": "forever_ah"
@@ -6001,9 +6015,9 @@
  "9920": {
   "name": "Tracker's Gloves",
   "category": "cloth_leather",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 3721,
-  "source": "bnet_classic1x"
+  "source": "forever_ah"
  },
  "9925": {
   "name": "Tracker's Wristguards",
@@ -7198,9 +7212,9 @@
  "11981": {
   "name": "Lead Band",
   "category": "other",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 496,
-  "source": "bnet_classic1x"
+  "source": "forever_ah"
  },
  "11982": {
   "name": "Viridian Band",
@@ -10086,6 +10100,13 @@
   "vendor_sell": null,
   "source": "forever_ah"
  },
+ "15508": {
+  "name": "Grunt's Cape",
+  "category": "cloth_leather",
+  "quality": "UNCOMMON",
+  "vendor_sell": 365,
+  "source": "forever_ah"
+ },
  "15515": {
   "name": "Spiked Chain Belt",
   "category": "other",
@@ -11999,7 +12020,7 @@
  },
  "248682": {
   "name": "Waylaid Crate: Apprentice Herbs",
-  "category": "other",
+  "category": "consumables",
   "quality": "COMMON",
   "vendor_sell": 0,
   "source": "forever_ah"
@@ -15797,6 +15818,13 @@
   "quality": "COMMON",
   "vendor_sell": 15,
   "source": "forever_ah"
+ },
+ "281016": {
+  "name": "Scroll: FORGOT HOOF THUD",
+  "category": "consumables",
+  "quality": "Common",
+  "vendor_sell": 15,
+  "source": "bnet_forever"
  },
  "286152": {
   "name": "Plated Armorfish",
