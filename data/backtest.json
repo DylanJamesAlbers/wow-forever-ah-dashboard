@@ -23,7 +23,7 @@
     "roi_n": 14
    },
    {
-    "calls": 72,
+    "calls": 75,
     "confidence": "medium",
     "expired": 21,
     "fill_rate_pct": 34.4,
@@ -34,7 +34,7 @@
     "median_net_roi_pct": -14.6,
     "median_touch_suspect_hits": 16,
     "misses": 7,
-    "open": 40,
+    "open": 43,
     "p25_net_roi_pct": -39.4,
     "p75_net_roi_pct": 4.5,
     "resolved": 11,
@@ -42,7 +42,7 @@
     "roi_n": 10
    },
    {
-    "calls": 13,
+    "calls": 15,
     "confidence": "low",
     "expired": 0,
     "fill_rate_pct": 100.0,
@@ -53,7 +53,7 @@
     "median_net_roi_pct": -21.6,
     "median_touch_suspect_hits": 0,
     "misses": 1,
-    "open": 12,
+    "open": 14,
     "p25_net_roi_pct": -21.6,
     "p75_net_roi_pct": -21.6,
     "resolved": 1,
@@ -63,7 +63,7 @@
   ],
   "by_strategy": [
    {
-    "calls": 110,
+    "calls": 112,
     "expired": 18,
     "fill_rate_pct": 59.1,
     "hit_rate_pct": 23.1,
@@ -73,7 +73,7 @@
     "median_net_roi_pct": -41.7,
     "median_touch_suspect_hits": 39,
     "misses": 20,
-    "open": 66,
+    "open": 68,
     "p25_net_roi_pct": -49.5,
     "p75_net_roi_pct": 1.1,
     "resolved": 26,
@@ -82,7 +82,7 @@
     "strategy": "Flips"
    },
    {
-    "calls": 26,
+    "calls": 29,
     "expired": 3,
     "fill_rate_pct": 50.0,
     "hit_rate_pct": 0.0,
@@ -92,7 +92,7 @@
     "median_net_roi_pct": -21.6,
     "median_touch_suspect_hits": 4,
     "misses": 3,
-    "open": 20,
+    "open": 23,
     "p25_net_roi_pct": -30.2,
     "p75_net_roi_pct": -14.6,
     "resolved": 3,
@@ -161,7 +161,7 @@
     "strategy": "Flips"
    },
    {
-    "calls": 52,
+    "calls": 54,
     "confidence": "medium",
     "expired": 7,
     "fill_rate_pct": 56.2,
@@ -172,7 +172,7 @@
     "median_net_roi_pct": -9.4,
     "median_touch_suspect_hits": 15,
     "misses": 5,
-    "open": 36,
+    "open": 38,
     "p25_net_roi_pct": -41.8,
     "p75_net_roi_pct": 7.9,
     "resolved": 9,
@@ -221,7 +221,7 @@
     "strategy": "Overnight"
    },
    {
-    "calls": 7,
+    "calls": 8,
     "confidence": "medium",
     "expired": 2,
     "fill_rate_pct": 50.0,
@@ -232,7 +232,7 @@
     "median_net_roi_pct": -23.1,
     "median_touch_suspect_hits": 1,
     "misses": 2,
-    "open": 3,
+    "open": 4,
     "p25_net_roi_pct": -30.9,
     "p75_net_roi_pct": -15.3,
     "resolved": 2,
@@ -241,7 +241,7 @@
     "strategy": "Overnight"
    },
    {
-    "calls": 10,
+    "calls": 12,
     "confidence": "low",
     "expired": 0,
     "fill_rate_pct": 100.0,
@@ -252,7 +252,7 @@
     "median_net_roi_pct": -21.6,
     "median_touch_suspect_hits": 0,
     "misses": 1,
-    "open": 9,
+    "open": 11,
     "p25_net_roi_pct": -21.6,
     "p75_net_roi_pct": -21.6,
     "resolved": 1,
@@ -330,7 +330,7 @@
   "method": "Recorded calls as graded HONESTLY by scripts/scorecard.py (scripts/honest_grade.py, the flip backtest's FAIR grade, 1 unit per call): hit = filled at the max buy on the creation day and net > 0 after the 5% AH cut and deposits, selling only while the relist was the cheapest listing on 2+ scans/days; miss = filled, net <= 0; expired = never fillable at the buy (no trade) or no market data; open = window not yet covered by complete data days. hit_rate = hits/(hits+misses). Net ROI = the fair net / buy (theoretical_net_roi_pct), values outside (-100.0, 500.0) excluded (roi_excluded). strict_wins = hits that also win the STRICT grade. legacy_touch = the old touch-based grade of the same calls (a price observation reached the target), for comparison only; median_touch_suspect_hits counts legacy hits graded on a listing-median touch.",
   "strict_wins": 3,
   "totals": {
-   "calls": 167,
+   "calls": 172,
    "expired": 47,
    "fill_rate_pct": 38.2,
    "hit_rate_pct": 20.7,
@@ -340,7 +340,7 @@
    "median_net_roi_pct": -38.7,
    "median_touch_suspect_hits": 50,
    "misses": 23,
-   "open": 91,
+   "open": 96,
    "p25_net_roi_pct": -48.2,
    "p75_net_roi_pct": -4.5,
    "resolved": 29,
@@ -349,9 +349,9 @@
   },
   "window": {
    "first_call_utc": "2026-12-21T21:29:07Z",
-   "last_call_utc": "2026-12-29T21:09:08Z",
+   "last_call_utc": "2026-12-30T18:30:35Z",
    "last_graded_utc": "2026-12-29T23:59:59Z",
-   "scorecard_updated_at_utc": "2026-12-30T18:18:16Z"
+   "scorecard_updated_at_utc": "2026-12-30T18:30:35Z"
   }
  },
  "snapshot_replay": {
@@ -510,13 +510,13 @@
    "daily_closes": 9,
    "daily_first": "2026-12-22",
    "daily_last": "2026-12-30",
-   "history_updated_at_utc": "2026-12-30T18:16:35Z",
+   "history_updated_at_utc": "2026-12-30T18:28:08Z",
    "items_with_daily_history": 7866,
    "late_night_runs": 5,
    "prime_time_runs": 8,
-   "runs": 28,
+   "runs": 29,
    "runs_first_utc": "2026-12-28T00:50:14Z",
-   "runs_last_utc": "2026-12-30T18:16:35Z"
+   "runs_last_utc": "2026-12-30T18:28:08Z"
   }
  },
  "version": 1

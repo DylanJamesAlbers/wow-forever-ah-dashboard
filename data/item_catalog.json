@@ -5081,6 +5081,13 @@
   "vendor_sell": null,
   "source": "forever_ah_craft"
  },
+ "8200": {
+  "name": "Big Voodoo Robe",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah_craft"
+ },
  "8203": {
   "name": "Tough Scorpid Breastplate",
   "category": "other",
@@ -5401,7 +5408,7 @@
   "category": "metals",
   "quality": "COMMON",
   "vendor_sell": 1000,
-  "source": "forever_ah"
+  "source": "forever_ah_craft"
  },
  "9061": {
   "name": "Goblin Rocket Fuel",
@@ -6808,7 +6815,7 @@
   "category": "metals",
   "quality": "COMMON",
   "vendor_sell": null,
-  "source": "forever_ah"
+  "source": "forever_ah_craft"
  },
  "11150": {
   "name": "Formula: Enchant Gloves - Mining",
@@ -9568,6 +9575,13 @@
   "vendor_sell": null,
   "source": "forever_ah_craft"
  },
+ "15054": {
+  "name": "Volcanic Leggings",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah_craft"
+ },
  "15055": {
   "name": "Volcanic Shoulders",
   "category": "other",
@@ -10320,6 +10334,13 @@
  "15997": {
   "name": "Thorium Shells",
   "category": "metals",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah_craft"
+ },
+ "15999": {
+  "name": "Spellpower Goggles Xtreme Plus",
+  "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": null,
   "source": "forever_ah_craft"
@@ -13175,6 +13196,13 @@
  },
  "252462": {
   "name": "Mystic Thick Armor Kit",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah_craft"
+ },
+ "252482": {
+  "name": "Blue Suede Hat",
   "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": null,
