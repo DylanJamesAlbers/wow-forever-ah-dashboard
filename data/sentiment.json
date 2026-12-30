@@ -1,22 +1,1564 @@
 {
  "schema": 1,
  "label": "Not backtested: community and news signals",
- "generated_at_utc": "2026-12-30T18:42:44Z",
- "generated_at_ct": "2026-12-30 12:42 CST",
- "gemini_ok_at_utc": null,
- "gemini_ok_at_ct": null,
- "gemini_attempt_at_utc": null,
- "model": null,
- "summary": "",
- "claims": [],
- "gemini_catalysts": [],
- "grounded_sources": [],
+ "generated_at_utc": "2026-12-30T18:45:35Z",
+ "generated_at_ct": "2026-12-30 12:45 CST",
+ "gemini_ok_at_utc": "2026-12-30T18:45:35Z",
+ "gemini_ok_at_ct": "2026-12-30 12:45 CST",
+ "gemini_attempt_at_utc": "2026-12-30T18:45:35Z",
+ "model": "gemini-4-hydrogen",
+ "summary": "Community focus is split between players reaching Rank 14 and progressing through Barrow Deeps while waiting until January for Blizzard's next class-tuning pass, which has many players turning to alt leveling and twinking. On the auction house, raid consumables and Black Lotus have fallen well below typical prices mid-week, while upcoming calendar catalysts include Winter Veil ending on January 2 and the Darkmoon Faire opening on January 4.",
+ "claims": [
+  {
+   "item": "Green Winter Clothes",
+   "item_id": 34087,
+   "direction": "up",
+   "strength": "medium",
+   "reason": "Trading 24% below its typical price, supply of this seasonal item will stop once Winter Veil ends on January 2.",
+   "catalyst": "Winter Veil ends",
+   "catalyst_date": "2027-01-02",
+   "date_confidence": "confirmed",
+   "sources": [
+    {
+     "url": "https://warcraftmaps.com/news/this-week-december-30-january-5-winter-veil-ends-darkmoon-bag-price",
+     "title": "This week: Winter Veil ends Saturday, and the Darkmoon bag is cheap to prepare"
+    }
+   ],
+   "origin": "feeds"
+  },
+  {
+   "item": "Green Helper Box",
+   "item_id": 21301,
+   "direction": "up",
+   "strength": "medium",
+   "reason": "Currently 36% below its typical price, new supply ends when Winter Veil closes on January 2.",
+   "catalyst": "Winter Veil ends",
+   "catalyst_date": "2027-01-02",
+   "date_confidence": "confirmed",
+   "sources": [
+    {
+     "url": "https://warcraftmaps.com/news/this-week-december-30-january-5-winter-veil-ends-darkmoon-bag-price",
+     "title": "This week: Winter Veil ends Saturday, and the Darkmoon bag is cheap to prepare"
+    }
+   ],
+   "origin": "feeds"
+  },
+  {
+   "item": "Three of Warlords",
+   "item_id": 19260,
+   "direction": "up",
+   "strength": "medium",
+   "reason": "At 43% below its typical price, Darkmoon card demand has room to rise ahead of the Darkmoon Faire opening on January 4.",
+   "catalyst": "Darkmoon Faire opens",
+   "catalyst_date": "2027-01-04",
+   "date_confidence": "confirmed",
+   "sources": [
+    {
+     "url": "https://warcraftmaps.com/news/this-week-december-30-january-5-winter-veil-ends-darkmoon-bag-price",
+     "title": "This week: Winter Veil ends Saturday, and the Darkmoon bag is cheap to prepare"
+    },
+    {
+     "url": "https://foreverdb.net/article/nohitjerome-winter-veil-gifts-blueprint-farming-checked",
+     "title": "Winter Veil gifts, blueprint farming and Darkmoon decks: NOHITJEROME's gold tips checked"
+    }
+   ],
+   "origin": "feeds"
+  },
+  {
+   "item": "Six of Portals",
+   "item_id": 19282,
+   "direction": "up",
+   "strength": "low",
+   "reason": "Sitting right at its typical price, it could see modest turn-in demand as the Darkmoon Faire opens on January 4.",
+   "catalyst": "Darkmoon Faire opens",
+   "catalyst_date": "2027-01-04",
+   "date_confidence": "confirmed",
+   "sources": [
+    {
+     "url": "https://warcraftmaps.com/news/this-week-december-30-january-5-winter-veil-ends-darkmoon-bag-price",
+     "title": "This week: Winter Veil ends Saturday, and the Darkmoon bag is cheap to prepare"
+    },
+    {
+     "url": "https://foreverdb.net/article/nohitjerome-winter-veil-gifts-blueprint-farming-checked",
+     "title": "Winter Veil gifts, blueprint farming and Darkmoon decks: NOHITJEROME's gold tips checked"
+    }
+   ],
+   "origin": "feeds"
+  },
+  {
+   "item": "Frost Oil",
+   "item_id": 3829,
+   "direction": "down",
+   "strength": "medium",
+   "reason": "Still 5% above its typical price despite losing spell power scaling in recent changes, leaving room for further decline as caster demand fades.",
+   "catalyst": "Spell power scaling removed from item effects",
+   "catalyst_date": null,
+   "date_confidence": "confirmed",
+   "sources": [
+    {
+     "url": "https://foreverdb.net/article/item-effects-no-longer-scale-with-spell-power-full-list",
+     "title": "Thirteen item effects no longer grow with spell power: the full list"
+    },
+    {
+     "url": "https://foreverdb.net/article/december-22-hotfixes-dragonbreath-chili-oils-arcanum-of-rapidity-solo-farms",
+     "title": "December 22 changes: Dragonbreath Chili and oils nerfed, Arcanum of Rapidity gets spell haste, two solo gold farms shut down, Hyjal moose renamed"
+    }
+   ],
+   "origin": "feeds"
+  },
+  {
+   "item": "Shadow Oil",
+   "item_id": 3824,
+   "direction": "down",
+   "strength": "low",
+   "reason": "Already 16% below typical, losing spell power scaling removes caster demand and keeps downward pressure on the price.",
+   "catalyst": "Spell power scaling removed from item effects",
+   "catalyst_date": null,
+   "date_confidence": "confirmed",
+   "sources": [
+    {
+     "url": "https://foreverdb.net/article/item-effects-no-longer-scale-with-spell-power-full-list",
+     "title": "Thirteen item effects no longer grow with spell power: the full list"
+    },
+    {
+     "url": "https://foreverdb.net/article/december-22-hotfixes-dragonbreath-chili-oils-arcanum-of-rapidity-solo-farms",
+     "title": "December 22 changes: Dragonbreath Chili and oils nerfed, Arcanum of Rapidity gets spell haste, two solo gold farms shut down, Hyjal moose renamed"
+    }
+   ],
+   "origin": "feeds"
+  },
+  {
+   "item": "Libram of Rapidity",
+   "item_id": 18332,
+   "direction": "down",
+   "strength": "medium",
+   "reason": "Already 314% above its typical price after Arcanum of Rapidity gained spell haste, leaving little room to rise as farm guides clarify its Dire Maul West drop location.",
+   "catalyst": "Dire Maul West drop location highlighted after haste change",
+   "catalyst_date": null,
+   "date_confidence": "confirmed",
+   "sources": [
+    {
+     "url": "https://foreverdb.net/article/nohitjerome-winter-veil-gifts-blueprint-farming-checked",
+     "title": "Winter Veil gifts, blueprint farming and Darkmoon decks: NOHITJEROME's gold tips checked"
+    },
+    {
+     "url": "https://foreverdb.net/article/december-22-hotfixes-dragonbreath-chili-oils-arcanum-of-rapidity-solo-farms",
+     "title": "December 22 changes: Dragonbreath Chili and oils nerfed, Arcanum of Rapidity gets spell haste, two solo gold farms shut down, Hyjal moose renamed"
+    }
+   ],
+   "origin": "feeds"
+  },
+  {
+   "item": "Black Lotus",
+   "item_id": 13468,
+   "direction": "up",
+   "strength": "medium",
+   "reason": "After dropping 22% below its typical price following a sharp single-day drop, it has room to rebound after the mid-week Thursday dip as more guilds raid Hyjal Summit and Barrow Deeps.",
+   "catalyst": "Weekly consumable price cycle and growing raid clears",
+   "catalyst_date": null,
+   "date_confidence": "confirmed",
+   "sources": [
+    {
+     "url": "https://warcraftmaps.com/news/auction-house-december-30-europe-raid-reset-consumables-cheaper",
+     "title": "Auction house, 30 December: potions cheaper for Europe's raid reset, Black Lotus falls"
+    },
+    {
+     "url": "https://warcraftmaps.com/news/auction-house-december-28-monday-price-rise-buy-later-in-week",
+     "title": "Auction house, 28 December: a fourth dear Monday, and Thursday has been the cheaper day"
+    },
+    {
+     "url": "https://warcraftmaps.com/news/raids-three-weeks-how-many-guilds-cleared-hyjal-barrow-onyxia",
+     "title": "Three weeks of raiding: three in four Hyjal guilds are done, and Onyxia dies in 3:24"
+    }
+   ],
+   "origin": "feeds"
+  },
+  {
+   "item": "Flask of Supreme Power",
+   "item_id": 13512,
+   "direction": "up",
+   "strength": "medium",
+   "reason": "Trading 29% below its typical price during the mid-week consumable dip, it is positioned to recover toward Monday raid reset demand.",
+   "catalyst": "Weekly consumable price cycle and growing raid clears",
+   "catalyst_date": null,
+   "date_confidence": "confirmed",
+   "sources": [
+    {
+     "url": "https://warcraftmaps.com/news/auction-house-december-30-europe-raid-reset-consumables-cheaper",
+     "title": "Auction house, 30 December: potions cheaper for Europe's raid reset, Black Lotus falls"
+    },
+    {
+     "url": "https://warcraftmaps.com/news/auction-house-december-28-monday-price-rise-buy-later-in-week",
+     "title": "Auction house, 28 December: a fourth dear Monday, and Thursday has been the cheaper day"
+    },
+    {
+     "url": "https://warcraftmaps.com/news/raids-three-weeks-how-many-guilds-cleared-hyjal-barrow-onyxia",
+     "title": "Three weeks of raiding: three in four Hyjal guilds are done, and Onyxia dies in 3:24"
+    }
+   ],
+   "origin": "feeds"
+  },
+  {
+   "item": "Flask of Distilled Wisdom",
+   "item_id": 13511,
+   "direction": "up",
+   "strength": "medium",
+   "reason": "Down 31% against its typical price in the mid-week lull, it has ample room to recover once post-Thursday raid restocking resumes.",
+   "catalyst": "Weekly consumable price cycle and growing raid clears",
+   "catalyst_date": null,
+   "date_confidence": "confirmed",
+   "sources": [
+    {
+     "url": "https://warcraftmaps.com/news/auction-house-december-30-europe-raid-reset-consumables-cheaper",
+     "title": "Auction house, 30 December: potions cheaper for Europe's raid reset, Black Lotus falls"
+    },
+    {
+     "url": "https://warcraftmaps.com/news/auction-house-december-28-monday-price-rise-buy-later-in-week",
+     "title": "Auction house, 28 December: a fourth dear Monday, and Thursday has been the cheaper day"
+    },
+    {
+     "url": "https://warcraftmaps.com/news/raids-three-weeks-how-many-guilds-cleared-hyjal-barrow-onyxia",
+     "title": "Three weeks of raiding: three in four Hyjal guilds are done, and Onyxia dies in 3:24"
+    }
+   ],
+   "origin": "feeds"
+  },
+  {
+   "item": "Potion of Demon Slaying",
+   "item_id": 9224,
+   "direction": "up",
+   "strength": "low",
+   "reason": "Currently 12% below typical, demand could strengthen as guilds advance past Sonya Darkhallow to the unnerfed demon boss Umbrinoth and pets now share creature-type bonuses.",
+   "catalyst": "Barrow Deeps progression onto demon boss Umbrinoth and pet bonus hotfix",
+   "catalyst_date": null,
+   "date_confidence": "confirmed",
+   "sources": [
+    {
+     "url": "https://warcraftmaps.com/news/raids-three-weeks-how-many-guilds-cleared-hyjal-barrow-onyxia",
+     "title": "Three weeks of raiding: three in four Hyjal guilds are done, and Onyxia dies in 3:24"
+    },
+    {
+     "url": "https://foreverdb.net/article/umbrinoth-secret-barrow-deeps-boss-quelshalla-glaive-quest",
+     "title": "Umbrinoth, the secret Barrow Deeps boss: how to open the fight, what he does, and the Quel'Shalla glaive quest"
+    },
+    {
+     "url": "https://foreverdb.net/article/december-23-unposted-changes-pets-share-creature-type-bonuses-volley-blizzard",
+     "title": "December 23 changes Blizzard didn't post: pets now share your bonuses against creature types"
+    }
+   ],
+   "origin": "feeds"
+  },
+  {
+   "item": "Waylaid Crate: Journeyman Fabrics",
+   "item_id": 248705,
+   "direction": "up",
+   "strength": "low",
+   "reason": "At 22% below its typical price, early-gear crates could see extra demand from players following alt-leveling guides and Rav's Warsong Gulch twink build.",
+   "catalyst": "Creator alt-leveling and twink guides",
+   "catalyst_date": null,
+   "date_confidence": "confirmed",
+   "sources": [
+    {
+     "url": "https://foreverdb.net/article/rav-tinkerer-gnome-priest-engineering-twink",
+     "title": "Rav's \"new class\" in WoW Forever is a Gnome Priest with Engineering: what checks out"
+    },
+    {
+     "url": "https://foreverdb.net/article/wille-alt-leveling-tips-checked",
+     "title": "WillE's alt leveling tips for WoW Forever, checked against the game files"
+    },
+    {
+     "url": "https://foreverdb.net/article/ragegamingvideos-fast-alt-leveling-guide-checked",
+     "title": "RageGamingVideos' fast alt leveling guide, checked against the Forever client"
+    }
+   ],
+   "origin": "feeds"
+  },
+  {
+   "item": "Waylaid Crate: Artisan Textiles",
+   "item_id": 248698,
+   "direction": "up",
+   "strength": "low",
+   "reason": "Deeply discounted at 75% below typical, alt and twink gearing trends give it room to bounce.",
+   "catalyst": "Creator alt-leveling and twink guides",
+   "catalyst_date": null,
+   "date_confidence": "confirmed",
+   "sources": [
+    {
+     "url": "https://foreverdb.net/article/rav-tinkerer-gnome-priest-engineering-twink",
+     "title": "Rav's \"new class\" in WoW Forever is a Gnome Priest with Engineering: what checks out"
+    },
+    {
+     "url": "https://foreverdb.net/article/wille-alt-leveling-tips-checked",
+     "title": "WillE's alt leveling tips for WoW Forever, checked against the game files"
+    }
+   ],
+   "origin": "feeds"
+  },
+  {
+   "item": "Heavy Thorium Gauntlets",
+   "item_id": 279264,
+   "direction": "up",
+   "strength": "low",
+   "reason": "Trading 23% below typical, community discussion highlighting six crafted Thorium pieces for 46 all-school spell resistance could draw Warrior interest.",
+   "catalyst": "Community focus on crafted Thorium spell-resistance gear for Warriors",
+   "catalyst_date": null,
+   "date_confidence": "confirmed",
+   "sources": [
+    {
+     "url": "https://warcraftmaps.com/news/protection-warrior-spell-damage-resistance-gear-checked",
+     "title": "Warriors say a shield is no help against spells: what the kit and Thorium plate can do"
+    }
+   ],
+   "origin": "feeds"
+  }
+ ],
+ "gemini_catalysts": [
+  {
+   "id": "gemini-1",
+   "title": "Winter Veil ends",
+   "date": "2027-01-02",
+   "date_confidence": "confirmed",
+   "summary": "Winter Veil stops at 06:00 realm time on January 2, cutting off new seasonal supply.",
+   "sources": [
+    {
+     "url": "https://warcraftmaps.com/news/this-week-december-30-january-5-winter-veil-ends-darkmoon-bag-price",
+     "title": "This week: Winter Veil ends Saturday, and the Darkmoon bag is cheap to prepare"
+    }
+   ],
+   "items": [
+    {
+     "item_id": 34087,
+     "name": "Green Winter Clothes",
+     "expected": "up",
+     "why": "Currently 24% below typical price ahead of seasonal supply ending."
+    },
+    {
+     "item_id": 21301,
+     "name": "Green Helper Box",
+     "expected": "up",
+     "why": "Currently 36% below typical price before holiday drops stop."
+    }
+   ],
+   "history_check": null,
+   "origin": "feeds"
+  },
+  {
+   "id": "gemini-2",
+   "title": "Darkmoon Faire opens",
+   "date": "2027-01-04",
+   "date_confidence": "confirmed",
+   "summary": "The Darkmoon Faire opens on January 4, bringing attention to Darkmoon cards and the 14-slot Darkmoon bag.",
+   "sources": [
+    {
+     "url": "https://warcraftmaps.com/news/this-week-december-30-january-5-winter-veil-ends-darkmoon-bag-price",
+     "title": "This week: Winter Veil ends Saturday, and the Darkmoon bag is cheap to prepare"
+    },
+    {
+     "url": "https://foreverdb.net/article/nohitjerome-winter-veil-gifts-blueprint-farming-checked",
+     "title": "Winter Veil gifts, blueprint farming and Darkmoon decks: NOHITJEROME's gold tips checked"
+    }
+   ],
+   "items": [
+    {
+     "item_id": 19260,
+     "name": "Three of Warlords",
+     "expected": "up",
+     "why": "Discounted 43% below typical price ahead of Faire turn-ins."
+    },
+    {
+     "item_id": 19282,
+     "name": "Six of Portals",
+     "expected": "up",
+     "why": "At typical price with upcoming Faire turn-in demand."
+    }
+   ],
+   "history_check": null,
+   "origin": "feeds"
+  },
+  {
+   "id": "gemini-3",
+   "title": "Mid-week consumable sell-off and raid progression recovery",
+   "date": null,
+   "date_confidence": "confirmed",
+   "summary": "Consumables and Black Lotus fell mid-week toward the usual Thursday trough while Hyjal Summit clears rose to 2,634 guilds.",
+   "sources": [
+    {
+     "url": "https://warcraftmaps.com/news/auction-house-december-30-europe-raid-reset-consumables-cheaper",
+     "title": "Auction house, 30 December: potions cheaper for Europe's raid reset, Black Lotus falls"
+    },
+    {
+     "url": "https://warcraftmaps.com/news/auction-house-december-28-monday-price-rise-buy-later-in-week",
+     "title": "Auction house, 28 December: a fourth dear Monday, and Thursday has been the cheaper day"
+    },
+    {
+     "url": "https://warcraftmaps.com/news/raids-three-weeks-how-many-guilds-cleared-hyjal-barrow-onyxia",
+     "title": "Three weeks of raiding: three in four Hyjal guilds are done, and Onyxia dies in 3:24"
+    }
+   ],
+   "items": [
+    {
+     "item_id": 13468,
+     "name": "Black Lotus",
+     "expected": "up",
+     "why": "Already 22% below typical after a sharp single-day drop, giving room for post-Thursday recovery."
+    },
+    {
+     "item_id": 13512,
+     "name": "Flask of Supreme Power",
+     "expected": "up",
+     "why": "29% below typical price with ongoing raid progression demand."
+    },
+    {
+     "item_id": 13511,
+     "name": "Flask of Distilled Wisdom",
+     "expected": "up",
+     "why": "31% below typical price and poised to rebound into next week's resets."
+    }
+   ],
+   "history_check": null,
+   "origin": "feeds"
+  },
+  {
+   "id": "gemini-4",
+   "title": "Spell power scaling removal and Arcanum of Rapidity haste update",
+   "date": null,
+   "date_confidence": "confirmed",
+   "summary": "Thirteen item effects including Shadow Oil and Frost Oil lost spell power scaling, while Arcanum of Rapidity gained spell haste and Dire Maul West was noted for Libram of Rapidity.",
+   "sources": [
+    {
+     "url": "https://foreverdb.net/article/item-effects-no-longer-scale-with-spell-power-full-list",
+     "title": "Thirteen item effects no longer grow with spell power: the full list"
+    },
+    {
+     "url": "https://foreverdb.net/article/december-22-hotfixes-dragonbreath-chili-oils-arcanum-of-rapidity-solo-farms",
+     "title": "December 22 changes: Dragonbreath Chili and oils nerfed, Arcanum of Rapidity gets spell haste, two solo gold farms shut down, Hyjal moose renamed"
+    },
+    {
+     "url": "https://foreverdb.net/article/nohitjerome-winter-veil-gifts-blueprint-farming-checked",
+     "title": "Winter Veil gifts, blueprint farming and Darkmoon decks: NOHITJEROME's gold tips checked"
+    }
+   ],
+   "items": [
+    {
+     "item_id": 3829,
+     "name": "Frost Oil",
+     "expected": "down",
+     "why": "Still 5% above typical despite losing caster spell-power scaling."
+    },
+    {
+     "item_id": 3824,
+     "name": "Shadow Oil",
+     "expected": "down",
+     "why": "Reduced caster utility keeps downward pressure on demand."
+    },
+    {
+     "item_id": 18332,
+     "name": "Libram of Rapidity",
+     "expected": "down",
+     "why": "Up 314% above typical price, leaving room to pull back as players target Dire Maul West."
+    }
+   ],
+   "history_check": null,
+   "origin": "feeds"
+  },
+  {
+   "id": "gemini-5",
+   "title": "Barrow Deeps progression onto Umbrinoth and pet bonus hotfix",
+   "date": null,
+   "date_confidence": "confirmed",
+   "summary": "Guilds stuck on Sonya Darkhallow face the unnerfed optional demon boss Umbrinoth afterward, and pets now share owner bonuses against Demons.",
+   "sources": [
+    {
+     "url": "https://warcraftmaps.com/news/raids-three-weeks-how-many-guilds-cleared-hyjal-barrow-onyxia",
+     "title": "Three weeks of raiding: three in four Hyjal guilds are done, and Onyxia dies in 3:24"
+    },
+    {
+     "url": "https://foreverdb.net/article/umbrinoth-secret-barrow-deeps-boss-quelshalla-glaive-quest",
+     "title": "Umbrinoth, the secret Barrow Deeps boss: how to open the fight, what he does, and the Quel'Shalla glaive quest"
+    },
+    {
+     "url": "https://foreverdb.net/article/december-23-unposted-changes-pets-share-creature-type-bonuses-volley-blizzard",
+     "title": "December 23 changes Blizzard didn't post: pets now share your bonuses against creature types"
+    }
+   ],
+   "items": [
+    {
+     "item_id": 9224,
+     "name": "Potion of Demon Slaying",
+     "expected": "up",
+     "why": "12% below typical price with demon-boss progression and pet bonus synergy."
+    }
+   ],
+   "history_check": null,
+   "origin": "feeds"
+  },
+  {
+   "id": "gemini-6",
+   "title": "Community alt-leveling and twink guides",
+   "date": null,
+   "date_confidence": "confirmed",
+   "summary": "Popular guides from Rav, WillE, and RageGamingVideos are steering raid- and rank-capped players toward alts, Waylaid Crates, and Engineering twinks.",
+   "sources": [
+    {
+     "url": "https://foreverdb.net/article/rav-tinkerer-gnome-priest-engineering-twink",
+     "title": "Rav's \"new class\" in WoW Forever is a Gnome Priest with Engineering: what checks out"
+    },
+    {
+     "url": "https://foreverdb.net/article/wille-alt-leveling-tips-checked",
+     "title": "WillE's alt leveling tips for WoW Forever, checked against the game files"
+    },
+    {
+     "url": "https://foreverdb.net/article/ragegamingvideos-fast-alt-leveling-guide-checked",
+     "title": "RageGamingVideos' fast alt leveling guide, checked against the Forever client"
+    }
+   ],
+   "items": [
+    {
+     "item_id": 248705,
+     "name": "Waylaid Crate: Journeyman Fabrics",
+     "expected": "up",
+     "why": "22% below typical price with increased interest in early crate gear."
+    },
+    {
+     "item_id": 248698,
+     "name": "Waylaid Crate: Artisan Textiles",
+     "expected": "up",
+     "why": "75% below typical price, leaving substantial room for demand recovery."
+    }
+   ],
+   "history_check": null,
+   "origin": "feeds"
+  }
+ ],
+ "grounded_sources": [
+  {
+   "url": "https://warcraftmaps.com/news/raid-logs-damage-specs-subtlety-rogue-frost-mage-simulator-compared",
+   "title": "Subtlety Rogues are 25% above the middle in raid logs, and Frost Mages 32% below"
+  },
+  {
+   "url": "https://warcraftmaps.com/news/raid-gear-one-in-four-drops-situational-bonus-counted",
+   "title": "One raid drop in four has a bonus that only works sometimes: we counted all 221"
+  },
+  {
+   "url": "https://warcraftmaps.com/news/wuber-gold-badge-warlocks-listed-first-removed-3-0-one-gold-minimum",
+   "title": "Wuber listed gold-badge Warlocks above cheaper ones for 12 days, its own code shows"
+  },
+  {
+   "url": "https://warcraftmaps.com/news/raids-three-weeks-how-many-guilds-cleared-hyjal-barrow-onyxia",
+   "title": "Three weeks of raiding: three in four Hyjal guilds are done, and Onyxia dies in 3:24"
+  },
+  {
+   "url": "https://foreverdb.net/article/sodapoppin-was-right-level-60-pvp-claims-checked",
+   "title": "Sodapoppin on level 60 PvP in WoW Forever: Shadow Priests, Frenzied Regeneration and double Sap, checked"
+  },
+  {
+   "url": "https://warcraftmaps.com/news/need-roll-soulbound-request-bind-on-equip-epics-dungeon-loot",
+   "title": "Should a Need roll make the item soulbound? Players split over dungeon epics"
+  },
+  {
+   "url": "https://warcraftmaps.com/news/will-of-the-forsaken-alliance-request-undead-share-horde-census",
+   "title": "Alliance players ask for Will of the Forsaken: how many of the Horde are really Undead?"
+  },
+  {
+   "url": "https://warcraftmaps.com/news/no-class-changes-december-29-reset-last-blizzard-post",
+   "title": "No class changes this reset, and no Forever post from Blizzard since 21 December"
+  },
+  {
+   "url": "https://warcraftmaps.com/news/pvp-gear-no-hit-chance-284-epic-pieces-checked",
+   "title": "Zero hit on PvP epics: we checked 284 pieces after players complained"
+  },
+  {
+   "url": "https://warcraftmaps.com/news/auction-house-december-30-europe-raid-reset-consumables-cheaper",
+   "title": "Auction house, 30 December: potions cheaper for Europe's raid reset, Black Lotus falls"
+  },
+  {
+   "url": "https://warcraftmaps.com/news/first-rank-14-grand-marshal-high-warlord-europe-94-minutes",
+   "title": "Europe has its first Grand Marshal and High Warlord, and 586 more behind them"
+  },
+  {
+   "url": "https://foreverdb.net/article/wille-alt-leveling-tips-checked",
+   "title": "WillE's alt leveling tips for WoW Forever, checked against the game files"
+  },
+  {
+   "url": "https://foreverdb.net/article/rav-tinkerer-gnome-priest-engineering-twink",
+   "title": "Rav's \"new class\" in WoW Forever is a Gnome Priest with Engineering: what checks out"
+  },
+  {
+   "url": "https://foreverdb.net/article/ragegamingvideos-fast-alt-leveling-guide-checked",
+   "title": "RageGamingVideos' fast alt leveling guide, checked against the Forever client"
+  },
+  {
+   "url": "https://foreverdb.net/article/whats-selling-wow-forever-auction-house-2026-12-29",
+   "title": "What's selling on the WoW Forever auction house: December 29, 2026"
+  },
+  {
+   "url": "https://warcraftmaps.com/news/armory-which-classes-reach-level-60-shaman-first-hunter-last",
+   "title": "Armory check: 30% of Shamans are level 60, but only 21% of Hunters"
+  },
+  {
+   "url": "https://warcraftmaps.com/news/shadow-priest-pvp-nerf-threads-every-change-since-launch",
+   "title": "Players want Shadow Priests nerfed in PvP: every change the spec has had since launch"
+  },
+  {
+   "url": "https://warcraftmaps.com/news/umbrinoth-darlissa-loot-list-mystery-epics-find-their-boss",
+   "title": "Half of the mystery epics now have a boss: 18 come from Umbrinoth, 10 from Darlissa"
+  },
+  {
+   "url": "https://warcraftmaps.com/news/raids-cleared-pvp-capped-what-is-left-this-week",
+   "title": "Raids done, rank capped: players ask what else level 60 has to offer"
+  },
+  {
+   "url": "https://warcraftmaps.com/news/this-week-december-30-january-5-winter-veil-ends-darkmoon-bag-price",
+   "title": "This week: Winter Veil ends Saturday, and the Darkmoon bag is cheap to prepare"
+  },
+  {
+   "url": "https://warcraftmaps.com/news/field-of-honor-alterac-valley-200-kills-1000-rank-points",
+   "title": "200 kills in Alterac Valley: this week's PvP quest has both sides fighting in the middle"
+  },
+  {
+   "url": "https://warcraftmaps.com/news/rank-13-nearly-9000-players-night-before-rank-14-europe",
+   "title": "Nearly 9,000 players at rank 13 on the night before Europe's expected rank 14"
+  },
+  {
+   "url": "https://warcraftmaps.com/news/wuber-summon-addon-one-million-downloads-what-it-counts",
+   "title": "Wuber passes a million downloads, but that is not a million players"
+  },
+  {
+   "url": "https://warcraftmaps.com/news/weekly-gold-quest-titan-relics-fourth-time-players-say",
+   "title": "Titan Relics for the fourth time? What players report about this week's gold quest"
+  },
+  {
+   "url": "https://warcraftmaps.com/news/leveling-dungeons-empty-groups-quest-experience-by-dungeon",
+   "title": "Which leveling dungeons still pay? Quest experience counted as players say groups dry up"
+  },
+  {
+   "url": "https://warcraftmaps.com/news/crowded-layers-quest-mobs-players-ask-for-quieter-world",
+   "title": "Too many players per quest mob? A forum thread on crowded layers gets 199 likes"
+  },
+  {
+   "url": "https://warcraftmaps.com/news/tier-0-undermine-reals-vendor-price-days-compared",
+   "title": "Tier 0 for Undermine Reals? What each price players suggest would cost you in days"
+  },
+  {
+   "url": "https://warcraftmaps.com/news/explained-gdkp-raids-what-it-means-banned-europe-americas",
+   "title": "Explained: what GDKP raids are, and where they are banned in WoW Forever"
+  },
+  {
+   "url": "https://warcraftmaps.com/news/kicked-for-traveling-to-dungeon-group-finder-summoning-stones",
+   "title": "Removed from the group on the way there: should you list before you reach the dungeon?"
+  },
+  {
+   "url": "https://warcraftmaps.com/news/auction-house-bait-listings-one-cheap-item-sets-your-price",
+   "title": "One cheap cloth can halve your sale: how auction house bait listings work"
+  },
+  {
+   "url": "https://warcraftmaps.com/news/auction-house-december-29-raid-reset-consumables-americas-up-europe-down",
+   "title": "Auction house, 29 December: potions dearer for Americas raiders, cheaper in Europe"
+  },
+  {
+   "url": "https://warcraftmaps.com/news/johnny-cash-associate-game-director-wow-forever-classic",
+   "title": "Johnny Cash moves up to associate game director for WoW Forever and Classic"
+  },
+  {
+   "url": "https://warcraftmaps.com/news/prairie-wolf-pup-tricks-emotes-price-alliance-horde",
+   "title": "The Prairie Wolf Pup answers your emotes, and costs far more on Alliance auction houses"
+  },
+  {
+   "url": "https://warcraftmaps.com/news/raid-tank-taunt-resisted-spell-hit-sonya-tank-swaps-checked",
+   "title": "Why Taunt and Growl get resisted in raids: the game files count them as spells"
+  },
+  {
+   "url": "https://warcraftmaps.com/news/ursius-loses-swipe-rank-5-hunter-pet-learn-it-first",
+   "title": "Tamed Ursius for Swipe rank 5? Do not fly, stable or log out before you learn it"
+  },
+  {
+   "url": "https://foreverdb.net/article/kadrathreforged-14-new-reputations-rewards-checked",
+   "title": "WoW Forever's new reputations and their rewards: KadrathReforged's guide, checked"
+  },
+  {
+   "url": "https://foreverdb.net/article/ragegamingvideos-addon-list-checked-against-the-client",
+   "title": "RageGamingVideos' WoW Forever addon list, checked: layers, Warlock summons, damage estimates and more"
+  },
+  {
+   "url": "https://foreverdb.net/article/rextroy-holy-paladin-solos-baron-rivendare",
+   "title": "Rextroy solos Baron Rivendare on a Holy Paladin: the build and the claims, checked"
+  },
+  {
+   "url": "https://foreverdb.net/article/sodapoppin-gold-farm-nerfs-warlock-summons-checked",
+   "title": "Sodapoppin expects more gold farm nerfs in WoW Forever: the Dire Maul, Zul'Farrak and Warlock summon claims, checked"
+  },
+  {
+   "url": "https://foreverdb.net/article/whats-selling-wow-forever-auction-house-2026-12-28",
+   "title": "What's selling on the WoW Forever auction house: December 28, 2026"
+  },
+  {
+   "url": "https://foreverdb.net/article/lichs-index-finger-vendor-price-50-silver",
+   "title": "Lich's Index Finger now sells to vendors for 50 silver, down from 2 gold 50 silver"
+  },
+  {
+   "url": "https://foreverdb.net/article/nohitjerome-grinding-vs-questing-gold-farms-checked",
+   "title": "NOHITJEROME says grinding beats questing in WoW Forever: we checked the farms"
+  },
+  {
+   "url": "https://foreverdb.net/article/gbay99-silverpine-forsaken-paladin-quests-checked",
+   "title": "Gbay99's Forsaken Paladin in Silverpine: the quests, the level 20 class blade and the Black Tome, checked"
+  },
+  {
+   "url": "https://foreverdb.net/article/venruki-caster-problem-claims-checked",
+   "title": "Venruki says WoW Forever has a caster problem: we checked the claims"
+  },
+  {
+   "url": "https://foreverdb.net/article/nohitjerome-winter-veil-gifts-blueprint-farming-checked",
+   "title": "Winter Veil gifts, blueprint farming and Darkmoon decks: NOHITJEROME's gold tips checked"
+  },
+  {
+   "url": "https://foreverdb.net/article/wuber-addon-warlock-summons-uber-what-we-know",
+   "title": "Wuber, the \"Uber\" addon for Warlock summons: what's reported and what the client shows"
+  },
+  {
+   "url": "https://foreverdb.net/article/item-effects-no-longer-scale-with-spell-power-full-list",
+   "title": "Thirteen item effects no longer grow with spell power: the full list"
+  },
+  {
+   "url": "https://warcraftmaps.com/news/horde-battleground-queues-same-faction-matches-2021-test",
+   "title": "Hour-long queues: Horde players ask to fight Horde, as Blizzard allowed in 2021"
+  },
+  {
+   "url": "https://warcraftmaps.com/news/auction-house-december-28-monday-price-rise-buy-later-in-week",
+   "title": "Auction house, 28 December: a fourth dear Monday, and Thursday has been the cheaper day"
+  },
+  {
+   "url": "https://warcraftmaps.com/news/cloth-caster-raid-loot-hyjal-barrow-deeps-counted",
+   "title": "Mages and Warlocks say raids drop nothing for them: we counted the cloth"
+  },
+  {
+   "url": "https://warcraftmaps.com/news/wow-forever-2026-week-52-roundup",
+   "title": "WoW Forever week 52 roundup: Mage buffs, unlisted hotfixes and rank 14 in sight"
+  },
+  {
+   "url": "https://foreverdb.net/article/wow-forever-census-week-of-2026-12-21",
+   "title": "WoW Forever census, week of December 21: no major changes"
+  },
+  {
+   "url": "https://foreverdb.net/article/december-23-unposted-changes-pets-share-creature-type-bonuses-volley-blizzard",
+   "title": "December 23 changes Blizzard didn't post: pets now share your bonuses against creature types"
+  },
+  {
+   "url": "https://foreverdb.net/article/unused-legacy-perks-second-home-personal-banking-adaptability",
+   "title": "16 unused Legacy perks in the WoW Forever files: Second Home, Personal Banking, Adaptability and more"
+  },
+  {
+   "url": "https://warcraftmaps.com/news/refined-deeprock-salt-price-drop-undermine-satchel-leatherworking",
+   "title": "Salt Shaker income is down 77% in a month, and Leatherworkers blame the weekly satchel"
+  },
+  {
+   "url": "https://warcraftmaps.com/news/protection-warrior-spell-damage-resistance-gear-checked",
+   "title": "Warriors say a shield is no help against spells: what the kit and Thorium plate can do"
+  },
+  {
+   "url": "https://warcraftmaps.com/news/rank-11-pvp-mount-needs-journeyman-riding-tooltip",
+   "title": "Check your riding skill before you buy the rank 11 PvP mount"
+  },
+  {
+   "url": "https://warcraftmaps.com/news/bear-druid-frenzied-regeneration-battlegrounds-unkillable-checked",
+   "title": "Why Bear Druids are so hard to kill in PvP: Frenzied Regeneration now heals by percent"
+  },
+  {
+   "url": "https://warcraftmaps.com/news/mob-dumping-aggro-jumps-to-nearby-players-bug-or-not",
+   "title": "Someone else's mobs keep turning on you: players argue whether it is a bug"
+  },
+  {
+   "url": "https://warcraftmaps.com/news/explained-spearing-strike-mortal-strike-buffs-arms-warrior",
+   "title": "Explained: what the Spearing Strike and Mortal Strike buffs mean for Arms Warriors"
+  },
+  {
+   "url": "https://warcraftmaps.com/news/corpse-camping-low-level-ganking-what-blizzard-rules-allow",
+   "title": "Camped by level 60s on Roleplay-PvP? What Blizzard's rules let you report"
+  },
+  {
+   "url": "https://warcraftmaps.com/news/elemental-shaman-lightning-bolt-classic-vs-forever-checked",
+   "title": "Is Elemental Shaman weaker than in Classic? We checked Lightning Bolt and the raid math"
+  },
+  {
+   "url": "https://warcraftmaps.com/news/world-pvp-rank-points-what-counts-outside-battlegrounds",
+   "title": "Players want rank from world PvP: what already pays Rank Points outside battlegrounds"
+  },
+  {
+   "url": "https://warcraftmaps.com/news/armory-raid-firsts-six-names-changed-clover-club-one-minute",
+   "title": "Armory check: six raid firsts change hands, one of them by a single minute"
+  },
+  {
+   "url": "https://warcraftmaps.com/news/auction-house-undercutting-not-needed-latest-listing-sells-first",
+   "title": "You do not have to undercut: the auction house sells the latest listing first"
+  },
+  {
+   "url": "https://warcraftmaps.com/news/barrow-deeps-one-item-per-boss-drop-odds",
+   "title": "One item per boss in Barrow Deeps: how many weeks your drop could take"
+  },
+  {
+   "url": "https://warcraftmaps.com/news/pvp-epic-gear-vs-raid-gear-stamina-damage-compared",
+   "title": "Is rank 13 gear worth wearing? PvP epics next to raid drops, stat by stat"
+  },
+  {
+   "url": "https://warcraftmaps.com/news/tier-0-dungeon-set-drops-bad-luck-odds",
+   "title": "87 Scholomance runs and no helm: the odds behind the Tier 0 complaints"
+  },
+  {
+   "url": "https://warcraftmaps.com/news/dungeon-leveling-experience-60-percent-players-want-classic-values",
+   "title": "Leveling only in dungeons: what 60% kill experience costs you, and who wants it changed"
+  },
+  {
+   "url": "https://warcraftmaps.com/news/one-person-loot-control-pickup-raids-weekly-lockout",
+   "title": "Loot rules and the weekly lock: a solo healer wants pickup raids changed"
+  },
+  {
+   "url": "https://warcraftmaps.com/news/economy-hold-cannot-be-appealed-suspension-can-blizzard-support",
+   "title": "Economy hold or suspension: Blizzard support explains which one you can appeal"
+  },
+  {
+   "url": "https://foreverdb.net/article/this-week-in-forever-2026-12-25",
+   "title": "This week in WoW Forever: December 19 to December 25"
+  },
+  {
+   "url": "https://foreverdb.net/article/wow-forever-live-build-71619-datamine",
+   "title": "Live build 71619 datamine: food and drinks restore 25% more, and the Mage buffs reach your tooltips"
+  },
+  {
+   "url": "https://foreverdb.net/article/wow-forever-ptr-build-71567-datamine",
+   "title": "PTR build 71567 datamine: character location moves, streamer mode and a controller auction house"
+  },
+  {
+   "url": "https://foreverdb.net/article/wow-forever-macros-seven-clever-tricks-explained",
+   "title": "7 WoW Forever macros worth copying and the idea behind each"
+  },
+  {
+   "url": "https://foreverdb.net/article/baron-marinous-darkshore-mathystral-amulet-fragments",
+   "title": "Baron Marinous: Darkshore's hidden boss, summoned with 20 Mathystral Amulet Fragments"
+  },
+  {
+   "url": "https://foreverdb.net/article/dawn-waker-secret-solved-altairus-eluvitor-shendorei-wisp",
+   "title": "Dawn Waker secret solved: a 40-player fight with Altairus rewards Eluvi'tor and a Shen'dorei Wisp"
+  },
+  {
+   "url": "https://foreverdb.net/article/netease-survey-china-what-would-make-players-quit",
+   "title": "NetEase asks Chinese WoW Forever players what would make them quit within 30 days"
+  },
+  {
+   "url": "https://foreverdb.net/article/players-report-suspensions-after-unwanted-gold-mail-and-mass-reports",
+   "title": "Players say strangers' gold mail and mass reports got them suspended"
+  },
+  {
+   "url": "https://foreverdb.net/article/rogues-top-dps-least-played-class-raider-io-warcraft-logs",
+   "title": "Rogues top WoW Forever's raid DPS charts but are the least played class"
+  },
+  {
+   "url": "https://foreverdb.net/article/umbrinoth-secret-barrow-deeps-boss-quelshalla-glaive-quest",
+   "title": "Umbrinoth, the secret Barrow Deeps boss: how to open the fight, what he does, and the Quel'Shalla glaive quest"
+  },
+  {
+   "url": "https://foreverdb.net/article/wow-forever-free-trial-level-10-limits",
+   "title": "WoW Forever free trial: play free up to level 10 on Windows, with no trading, mail or guilds"
+  },
+  {
+   "url": "https://foreverdb.net/article/whats-selling-wow-forever-auction-house-2026-12-23",
+   "title": "What's selling on the WoW Forever auction house: December 23, 2026"
+  },
+  {
+   "url": "https://foreverdb.net/article/december-22-hotfixes-dragonbreath-chili-oils-arcanum-of-rapidity-solo-farms",
+   "title": "December 22 changes: Dragonbreath Chili and oils nerfed, Arcanum of Rapidity gets spell haste, two solo gold farms shut down, Hyjal moose renamed"
+  },
+  {
+   "url": "https://foreverdb.net/article/mage-buffs-december-22-fire-arcane-wow-forever",
+   "title": "WoW Forever buffs seven Mage spells on December 22 and 23, led by Arcane Wrath at 19%"
+  },
+  {
+   "url": "https://foreverdb.net/article/wow-token-in-forever-since-september",
+   "title": "WoW Token in WoW Forever? Both items were in our September 26 beta files"
+  },
+  {
+   "url": "https://foreverdb.net/article/whats-selling-wow-forever-auction-house-2026-12-21",
+   "title": "What's selling on the WoW Forever auction house: December 21, 2026"
+  },
+  {
+   "url": "https://foreverdb.net/article/shaman-call-of-the-elements-totem-bar-stacking",
+   "title": "Call of the Elements in WoW Forever: Shaman Totem Bar setup and what stacks"
+  },
+  {
+   "url": "https://foreverdb.net/article/three-new-level-60-epics-doomwarden-spaulders-worldbreaker-belt-war-horn",
+   "title": "Three new level 60 epics show up in the files, including the Worldbreaker Belt"
+  },
+  {
+   "url": "https://foreverdb.net/article/wow-forever-census-week-of-2026-12-14",
+   "title": "WoW Forever census, week of December 14: Alliance up"
+  },
+  {
+   "url": "https://foreverdb.net/article/whats-selling-wow-forever-auction-house-2026-12-20",
+   "title": "What's selling on the WoW Forever auction house: December 20, 2026"
+  }
+ ],
  "search_queries": [],
  "dropped_unsourced": 0,
- "route": null,
- "route_label": null,
- "feed_items": [],
- "feeds": [],
+ "route": "news_feeds",
+ "route_label": "Forever news feeds (WarcraftMaps, ForeverDB) read by Gemini without Google Search",
+ "feed_items": [
+  {
+   "feed": "WarcraftMaps news",
+   "title": "Subtlety Rogues are 25% above the middle in raid logs, and Frost Mages 32% below",
+   "url": "https://warcraftmaps.com/news/raid-logs-damage-specs-subtlety-rogue-frost-mage-simulator-compared",
+   "date": "2026-12-30",
+   "cited": false
+  },
+  {
+   "feed": "WarcraftMaps news",
+   "title": "One raid drop in four has a bonus that only works sometimes: we counted all 221",
+   "url": "https://warcraftmaps.com/news/raid-gear-one-in-four-drops-situational-bonus-counted",
+   "date": "2026-12-30",
+   "cited": false
+  },
+  {
+   "feed": "WarcraftMaps news",
+   "title": "Wuber listed gold-badge Warlocks above cheaper ones for 12 days, its own code shows",
+   "url": "https://warcraftmaps.com/news/wuber-gold-badge-warlocks-listed-first-removed-3-0-one-gold-minimum",
+   "date": "2026-12-30",
+   "cited": false
+  },
+  {
+   "feed": "WarcraftMaps news",
+   "title": "Three weeks of raiding: three in four Hyjal guilds are done, and Onyxia dies in 3:24",
+   "url": "https://warcraftmaps.com/news/raids-three-weeks-how-many-guilds-cleared-hyjal-barrow-onyxia",
+   "date": "2026-12-30",
+   "cited": true
+  },
+  {
+   "feed": "ForeverDB news",
+   "title": "Sodapoppin on level 60 PvP in WoW Forever: Shadow Priests, Frenzied Regeneration and double Sap, checked",
+   "url": "https://foreverdb.net/article/sodapoppin-was-right-level-60-pvp-claims-checked",
+   "date": "2026-12-30",
+   "cited": false
+  },
+  {
+   "feed": "WarcraftMaps news",
+   "title": "Should a Need roll make the item soulbound? Players split over dungeon epics",
+   "url": "https://warcraftmaps.com/news/need-roll-soulbound-request-bind-on-equip-epics-dungeon-loot",
+   "date": "2026-12-30",
+   "cited": false
+  },
+  {
+   "feed": "WarcraftMaps news",
+   "title": "Alliance players ask for Will of the Forsaken: how many of the Horde are really Undead?",
+   "url": "https://warcraftmaps.com/news/will-of-the-forsaken-alliance-request-undead-share-horde-census",
+   "date": "2026-12-30",
+   "cited": false
+  },
+  {
+   "feed": "WarcraftMaps news",
+   "title": "No class changes this reset, and no Forever post from Blizzard since 21 December",
+   "url": "https://warcraftmaps.com/news/no-class-changes-december-29-reset-last-blizzard-post",
+   "date": "2026-12-30",
+   "cited": false
+  },
+  {
+   "feed": "WarcraftMaps news",
+   "title": "Zero hit on PvP epics: we checked 284 pieces after players complained",
+   "url": "https://warcraftmaps.com/news/pvp-gear-no-hit-chance-284-epic-pieces-checked",
+   "date": "2026-12-30",
+   "cited": false
+  },
+  {
+   "feed": "WarcraftMaps news",
+   "title": "Auction house, 30 December: potions cheaper for Europe's raid reset, Black Lotus falls",
+   "url": "https://warcraftmaps.com/news/auction-house-december-30-europe-raid-reset-consumables-cheaper",
+   "date": "2026-12-30",
+   "cited": true
+  },
+  {
+   "feed": "WarcraftMaps news",
+   "title": "Europe has its first Grand Marshal and High Warlord, and 586 more behind them",
+   "url": "https://warcraftmaps.com/news/first-rank-14-grand-marshal-high-warlord-europe-94-minutes",
+   "date": "2026-12-30",
+   "cited": false
+  },
+  {
+   "feed": "ForeverDB news",
+   "title": "WillE's alt leveling tips for WoW Forever, checked against the game files",
+   "url": "https://foreverdb.net/article/wille-alt-leveling-tips-checked",
+   "date": "2026-12-30",
+   "cited": true
+  },
+  {
+   "feed": "ForeverDB news",
+   "title": "Rav's \"new class\" in WoW Forever is a Gnome Priest with Engineering: what checks out",
+   "url": "https://foreverdb.net/article/rav-tinkerer-gnome-priest-engineering-twink",
+   "date": "2026-12-30",
+   "cited": true
+  },
+  {
+   "feed": "ForeverDB news",
+   "title": "RageGamingVideos' fast alt leveling guide, checked against the Forever client",
+   "url": "https://foreverdb.net/article/ragegamingvideos-fast-alt-leveling-guide-checked",
+   "date": "2026-12-29",
+   "cited": true
+  },
+  {
+   "feed": "ForeverDB news",
+   "title": "What's selling on the WoW Forever auction house: December 29, 2026",
+   "url": "https://foreverdb.net/article/whats-selling-wow-forever-auction-house-2026-12-29",
+   "date": "2026-12-29",
+   "cited": false
+  },
+  {
+   "feed": "WarcraftMaps news",
+   "title": "Armory check: 30% of Shamans are level 60, but only 21% of Hunters",
+   "url": "https://warcraftmaps.com/news/armory-which-classes-reach-level-60-shaman-first-hunter-last",
+   "date": "2026-12-29",
+   "cited": false
+  },
+  {
+   "feed": "WarcraftMaps news",
+   "title": "Players want Shadow Priests nerfed in PvP: every change the spec has had since launch",
+   "url": "https://warcraftmaps.com/news/shadow-priest-pvp-nerf-threads-every-change-since-launch",
+   "date": "2026-12-29",
+   "cited": false
+  },
+  {
+   "feed": "WarcraftMaps news",
+   "title": "Half of the mystery epics now have a boss: 18 come from Umbrinoth, 10 from Darlissa",
+   "url": "https://warcraftmaps.com/news/umbrinoth-darlissa-loot-list-mystery-epics-find-their-boss",
+   "date": "2026-12-29",
+   "cited": false
+  },
+  {
+   "feed": "WarcraftMaps news",
+   "title": "Raids done, rank capped: players ask what else level 60 has to offer",
+   "url": "https://warcraftmaps.com/news/raids-cleared-pvp-capped-what-is-left-this-week",
+   "date": "2026-12-29",
+   "cited": false
+  },
+  {
+   "feed": "WarcraftMaps news",
+   "title": "This week: Winter Veil ends Saturday, and the Darkmoon bag is cheap to prepare",
+   "url": "https://warcraftmaps.com/news/this-week-december-30-january-5-winter-veil-ends-darkmoon-bag-price",
+   "date": "2026-12-29",
+   "cited": true
+  },
+  {
+   "feed": "WarcraftMaps news",
+   "title": "200 kills in Alterac Valley: this week's PvP quest has both sides fighting in the middle",
+   "url": "https://warcraftmaps.com/news/field-of-honor-alterac-valley-200-kills-1000-rank-points",
+   "date": "2026-12-29",
+   "cited": false
+  },
+  {
+   "feed": "WarcraftMaps news",
+   "title": "Nearly 9,000 players at rank 13 on the night before Europe's expected rank 14",
+   "url": "https://warcraftmaps.com/news/rank-13-nearly-9000-players-night-before-rank-14-europe",
+   "date": "2026-12-29",
+   "cited": false
+  },
+  {
+   "feed": "WarcraftMaps news",
+   "title": "Wuber passes a million downloads, but that is not a million players",
+   "url": "https://warcraftmaps.com/news/wuber-summon-addon-one-million-downloads-what-it-counts",
+   "date": "2026-12-29",
+   "cited": false
+  },
+  {
+   "feed": "WarcraftMaps news",
+   "title": "Titan Relics for the fourth time? What players report about this week's gold quest",
+   "url": "https://warcraftmaps.com/news/weekly-gold-quest-titan-relics-fourth-time-players-say",
+   "date": "2026-12-29",
+   "cited": false
+  },
+  {
+   "feed": "WarcraftMaps news",
+   "title": "Which leveling dungeons still pay? Quest experience counted as players say groups dry up",
+   "url": "https://warcraftmaps.com/news/leveling-dungeons-empty-groups-quest-experience-by-dungeon",
+   "date": "2026-12-29",
+   "cited": false
+  },
+  {
+   "feed": "WarcraftMaps news",
+   "title": "Too many players per quest mob? A forum thread on crowded layers gets 199 likes",
+   "url": "https://warcraftmaps.com/news/crowded-layers-quest-mobs-players-ask-for-quieter-world",
+   "date": "2026-12-29",
+   "cited": false
+  },
+  {
+   "feed": "WarcraftMaps news",
+   "title": "Tier 0 for Undermine Reals? What each price players suggest would cost you in days",
+   "url": "https://warcraftmaps.com/news/tier-0-undermine-reals-vendor-price-days-compared",
+   "date": "2026-12-29",
+   "cited": false
+  },
+  {
+   "feed": "WarcraftMaps news",
+   "title": "Explained: what GDKP raids are, and where they are banned in WoW Forever",
+   "url": "https://warcraftmaps.com/news/explained-gdkp-raids-what-it-means-banned-europe-americas",
+   "date": "2026-12-29",
+   "cited": false
+  },
+  {
+   "feed": "WarcraftMaps news",
+   "title": "Removed from the group on the way there: should you list before you reach the dungeon?",
+   "url": "https://warcraftmaps.com/news/kicked-for-traveling-to-dungeon-group-finder-summoning-stones",
+   "date": "2026-12-29",
+   "cited": false
+  },
+  {
+   "feed": "WarcraftMaps news",
+   "title": "One cheap cloth can halve your sale: how auction house bait listings work",
+   "url": "https://warcraftmaps.com/news/auction-house-bait-listings-one-cheap-item-sets-your-price",
+   "date": "2026-12-29",
+   "cited": false
+  },
+  {
+   "feed": "WarcraftMaps news",
+   "title": "Auction house, 29 December: potions dearer for Americas raiders, cheaper in Europe",
+   "url": "https://warcraftmaps.com/news/auction-house-december-29-raid-reset-consumables-americas-up-europe-down",
+   "date": "2026-12-29",
+   "cited": false
+  },
+  {
+   "feed": "WarcraftMaps news",
+   "title": "Johnny Cash moves up to associate game director for WoW Forever and Classic",
+   "url": "https://warcraftmaps.com/news/johnny-cash-associate-game-director-wow-forever-classic",
+   "date": "2026-12-29",
+   "cited": false
+  },
+  {
+   "feed": "WarcraftMaps news",
+   "title": "The Prairie Wolf Pup answers your emotes, and costs far more on Alliance auction houses",
+   "url": "https://warcraftmaps.com/news/prairie-wolf-pup-tricks-emotes-price-alliance-horde",
+   "date": "2026-12-29",
+   "cited": false
+  },
+  {
+   "feed": "WarcraftMaps news",
+   "title": "Why Taunt and Growl get resisted in raids: the game files count them as spells",
+   "url": "https://warcraftmaps.com/news/raid-tank-taunt-resisted-spell-hit-sonya-tank-swaps-checked",
+   "date": "2026-12-29",
+   "cited": false
+  },
+  {
+   "feed": "WarcraftMaps news",
+   "title": "Tamed Ursius for Swipe rank 5? Do not fly, stable or log out before you learn it",
+   "url": "https://warcraftmaps.com/news/ursius-loses-swipe-rank-5-hunter-pet-learn-it-first",
+   "date": "2026-12-29",
+   "cited": false
+  },
+  {
+   "feed": "ForeverDB news",
+   "title": "WoW Forever's new reputations and their rewards: KadrathReforged's guide, checked",
+   "url": "https://foreverdb.net/article/kadrathreforged-14-new-reputations-rewards-checked",
+   "date": "2026-12-29",
+   "cited": false
+  },
+  {
+   "feed": "ForeverDB news",
+   "title": "RageGamingVideos' WoW Forever addon list, checked: layers, Warlock summons, damage estimates and more",
+   "url": "https://foreverdb.net/article/ragegamingvideos-addon-list-checked-against-the-client",
+   "date": "2026-12-29",
+   "cited": false
+  },
+  {
+   "feed": "ForeverDB news",
+   "title": "Rextroy solos Baron Rivendare on a Holy Paladin: the build and the claims, checked",
+   "url": "https://foreverdb.net/article/rextroy-holy-paladin-solos-baron-rivendare",
+   "date": "2026-12-28",
+   "cited": false
+  },
+  {
+   "feed": "ForeverDB news",
+   "title": "Sodapoppin expects more gold farm nerfs in WoW Forever: the Dire Maul, Zul'Farrak and Warlock summon claims, checked",
+   "url": "https://foreverdb.net/article/sodapoppin-gold-farm-nerfs-warlock-summons-checked",
+   "date": "2026-12-28",
+   "cited": false
+  },
+  {
+   "feed": "ForeverDB news",
+   "title": "What's selling on the WoW Forever auction house: December 28, 2026",
+   "url": "https://foreverdb.net/article/whats-selling-wow-forever-auction-house-2026-12-28",
+   "date": "2026-12-28",
+   "cited": false
+  },
+  {
+   "feed": "ForeverDB news",
+   "title": "Lich's Index Finger now sells to vendors for 50 silver, down from 2 gold 50 silver",
+   "url": "https://foreverdb.net/article/lichs-index-finger-vendor-price-50-silver",
+   "date": "2026-12-28",
+   "cited": false
+  },
+  {
+   "feed": "ForeverDB news",
+   "title": "NOHITJEROME says grinding beats questing in WoW Forever: we checked the farms",
+   "url": "https://foreverdb.net/article/nohitjerome-grinding-vs-questing-gold-farms-checked",
+   "date": "2026-12-28",
+   "cited": false
+  },
+  {
+   "feed": "ForeverDB news",
+   "title": "Gbay99's Forsaken Paladin in Silverpine: the quests, the level 20 class blade and the Black Tome, checked",
+   "url": "https://foreverdb.net/article/gbay99-silverpine-forsaken-paladin-quests-checked",
+   "date": "2026-12-28",
+   "cited": false
+  },
+  {
+   "feed": "ForeverDB news",
+   "title": "Venruki says WoW Forever has a caster problem: we checked the claims",
+   "url": "https://foreverdb.net/article/venruki-caster-problem-claims-checked",
+   "date": "2026-12-28",
+   "cited": false
+  },
+  {
+   "feed": "ForeverDB news",
+   "title": "Winter Veil gifts, blueprint farming and Darkmoon decks: NOHITJEROME's gold tips checked",
+   "url": "https://foreverdb.net/article/nohitjerome-winter-veil-gifts-blueprint-farming-checked",
+   "date": "2026-12-28",
+   "cited": true
+  },
+  {
+   "feed": "ForeverDB news",
+   "title": "Wuber, the \"Uber\" addon for Warlock summons: what's reported and what the client shows",
+   "url": "https://foreverdb.net/article/wuber-addon-warlock-summons-uber-what-we-know",
+   "date": "2026-12-28",
+   "cited": false
+  },
+  {
+   "feed": "ForeverDB news",
+   "title": "Thirteen item effects no longer grow with spell power: the full list",
+   "url": "https://foreverdb.net/article/item-effects-no-longer-scale-with-spell-power-full-list",
+   "date": "2026-12-28",
+   "cited": true
+  },
+  {
+   "feed": "WarcraftMaps news",
+   "title": "Hour-long queues: Horde players ask to fight Horde, as Blizzard allowed in 2021",
+   "url": "https://warcraftmaps.com/news/horde-battleground-queues-same-faction-matches-2021-test",
+   "date": "2026-12-28",
+   "cited": false
+  },
+  {
+   "feed": "WarcraftMaps news",
+   "title": "Auction house, 28 December: a fourth dear Monday, and Thursday has been the cheaper day",
+   "url": "https://warcraftmaps.com/news/auction-house-december-28-monday-price-rise-buy-later-in-week",
+   "date": "2026-12-28",
+   "cited": true
+  },
+  {
+   "feed": "WarcraftMaps news",
+   "title": "Mages and Warlocks say raids drop nothing for them: we counted the cloth",
+   "url": "https://warcraftmaps.com/news/cloth-caster-raid-loot-hyjal-barrow-deeps-counted",
+   "date": "2026-12-28",
+   "cited": false
+  },
+  {
+   "feed": "WarcraftMaps news",
+   "title": "WoW Forever week 52 roundup: Mage buffs, unlisted hotfixes and rank 14 in sight",
+   "url": "https://warcraftmaps.com/news/wow-forever-2026-week-52-roundup",
+   "date": "2026-12-28",
+   "cited": false
+  },
+  {
+   "feed": "ForeverDB news",
+   "title": "WoW Forever census, week of December 21: no major changes",
+   "url": "https://foreverdb.net/article/wow-forever-census-week-of-2026-12-21",
+   "date": "2026-12-28",
+   "cited": false
+  },
+  {
+   "feed": "ForeverDB news",
+   "title": "December 23 changes Blizzard didn't post: pets now share your bonuses against creature types",
+   "url": "https://foreverdb.net/article/december-23-unposted-changes-pets-share-creature-type-bonuses-volley-blizzard",
+   "date": "2026-12-27",
+   "cited": true
+  },
+  {
+   "feed": "ForeverDB news",
+   "title": "16 unused Legacy perks in the WoW Forever files: Second Home, Personal Banking, Adaptability and more",
+   "url": "https://foreverdb.net/article/unused-legacy-perks-second-home-personal-banking-adaptability",
+   "date": "2026-12-27",
+   "cited": false
+  },
+  {
+   "feed": "WarcraftMaps news",
+   "title": "Salt Shaker income is down 77% in a month, and Leatherworkers blame the weekly satchel",
+   "url": "https://warcraftmaps.com/news/refined-deeprock-salt-price-drop-undermine-satchel-leatherworking",
+   "date": "2026-12-27",
+   "cited": false
+  },
+  {
+   "feed": "WarcraftMaps news",
+   "title": "Warriors say a shield is no help against spells: what the kit and Thorium plate can do",
+   "url": "https://warcraftmaps.com/news/protection-warrior-spell-damage-resistance-gear-checked",
+   "date": "2026-12-27",
+   "cited": true
+  },
+  {
+   "feed": "WarcraftMaps news",
+   "title": "Check your riding skill before you buy the rank 11 PvP mount",
+   "url": "https://warcraftmaps.com/news/rank-11-pvp-mount-needs-journeyman-riding-tooltip",
+   "date": "2026-12-27",
+   "cited": false
+  },
+  {
+   "feed": "WarcraftMaps news",
+   "title": "Why Bear Druids are so hard to kill in PvP: Frenzied Regeneration now heals by percent",
+   "url": "https://warcraftmaps.com/news/bear-druid-frenzied-regeneration-battlegrounds-unkillable-checked",
+   "date": "2026-12-27",
+   "cited": false
+  },
+  {
+   "feed": "WarcraftMaps news",
+   "title": "Someone else's mobs keep turning on you: players argue whether it is a bug",
+   "url": "https://warcraftmaps.com/news/mob-dumping-aggro-jumps-to-nearby-players-bug-or-not",
+   "date": "2026-12-27",
+   "cited": false
+  },
+  {
+   "feed": "WarcraftMaps news",
+   "title": "Explained: what the Spearing Strike and Mortal Strike buffs mean for Arms Warriors",
+   "url": "https://warcraftmaps.com/news/explained-spearing-strike-mortal-strike-buffs-arms-warrior",
+   "date": "2026-12-27",
+   "cited": false
+  },
+  {
+   "feed": "WarcraftMaps news",
+   "title": "Camped by level 60s on Roleplay-PvP? What Blizzard's rules let you report",
+   "url": "https://warcraftmaps.com/news/corpse-camping-low-level-ganking-what-blizzard-rules-allow",
+   "date": "2026-12-27",
+   "cited": false
+  },
+  {
+   "feed": "WarcraftMaps news",
+   "title": "Is Elemental Shaman weaker than in Classic? We checked Lightning Bolt and the raid math",
+   "url": "https://warcraftmaps.com/news/elemental-shaman-lightning-bolt-classic-vs-forever-checked",
+   "date": "2026-12-27",
+   "cited": false
+  },
+  {
+   "feed": "WarcraftMaps news",
+   "title": "Players want rank from world PvP: what already pays Rank Points outside battlegrounds",
+   "url": "https://warcraftmaps.com/news/world-pvp-rank-points-what-counts-outside-battlegrounds",
+   "date": "2026-12-27",
+   "cited": false
+  },
+  {
+   "feed": "WarcraftMaps news",
+   "title": "Armory check: six raid firsts change hands, one of them by a single minute",
+   "url": "https://warcraftmaps.com/news/armory-raid-firsts-six-names-changed-clover-club-one-minute",
+   "date": "2026-12-27",
+   "cited": false
+  },
+  {
+   "feed": "WarcraftMaps news",
+   "title": "You do not have to undercut: the auction house sells the latest listing first",
+   "url": "https://warcraftmaps.com/news/auction-house-undercutting-not-needed-latest-listing-sells-first",
+   "date": "2026-12-27",
+   "cited": false
+  },
+  {
+   "feed": "WarcraftMaps news",
+   "title": "One item per boss in Barrow Deeps: how many weeks your drop could take",
+   "url": "https://warcraftmaps.com/news/barrow-deeps-one-item-per-boss-drop-odds",
+   "date": "2026-12-27",
+   "cited": false
+  },
+  {
+   "feed": "WarcraftMaps news",
+   "title": "Is rank 13 gear worth wearing? PvP epics next to raid drops, stat by stat",
+   "url": "https://warcraftmaps.com/news/pvp-epic-gear-vs-raid-gear-stamina-damage-compared",
+   "date": "2026-12-27",
+   "cited": false
+  },
+  {
+   "feed": "WarcraftMaps news",
+   "title": "87 Scholomance runs and no helm: the odds behind the Tier 0 complaints",
+   "url": "https://warcraftmaps.com/news/tier-0-dungeon-set-drops-bad-luck-odds",
+   "date": "2026-12-27",
+   "cited": false
+  },
+  {
+   "feed": "WarcraftMaps news",
+   "title": "Leveling only in dungeons: what 60% kill experience costs you, and who wants it changed",
+   "url": "https://warcraftmaps.com/news/dungeon-leveling-experience-60-percent-players-want-classic-values",
+   "date": "2026-12-27",
+   "cited": false
+  },
+  {
+   "feed": "WarcraftMaps news",
+   "title": "Loot rules and the weekly lock: a solo healer wants pickup raids changed",
+   "url": "https://warcraftmaps.com/news/one-person-loot-control-pickup-raids-weekly-lockout",
+   "date": "2026-12-27",
+   "cited": false
+  },
+  {
+   "feed": "WarcraftMaps blue posts",
+   "title": "Economy hold or suspension: Blizzard support explains which one you can appeal",
+   "url": "https://warcraftmaps.com/news/economy-hold-cannot-be-appealed-suspension-can-blizzard-support",
+   "date": "2026-12-26",
+   "cited": false
+  },
+  {
+   "feed": "ForeverDB news",
+   "title": "This week in WoW Forever: December 19 to December 25",
+   "url": "https://foreverdb.net/article/this-week-in-forever-2026-12-25",
+   "date": "2026-12-25",
+   "cited": false
+  },
+  {
+   "feed": "ForeverDB news",
+   "title": "Live build 71619 datamine: food and drinks restore 25% more, and the Mage buffs reach your tooltips",
+   "url": "https://foreverdb.net/article/wow-forever-live-build-71619-datamine",
+   "date": "2026-12-24",
+   "cited": false
+  },
+  {
+   "feed": "ForeverDB news",
+   "title": "PTR build 71567 datamine: character location moves, streamer mode and a controller auction house",
+   "url": "https://foreverdb.net/article/wow-forever-ptr-build-71567-datamine",
+   "date": "2026-12-24",
+   "cited": false
+  },
+  {
+   "feed": "ForeverDB news",
+   "title": "7 WoW Forever macros worth copying and the idea behind each",
+   "url": "https://foreverdb.net/article/wow-forever-macros-seven-clever-tricks-explained",
+   "date": "2026-12-23",
+   "cited": false
+  },
+  {
+   "feed": "ForeverDB news",
+   "title": "Baron Marinous: Darkshore's hidden boss, summoned with 20 Mathystral Amulet Fragments",
+   "url": "https://foreverdb.net/article/baron-marinous-darkshore-mathystral-amulet-fragments",
+   "date": "2026-12-23",
+   "cited": false
+  },
+  {
+   "feed": "ForeverDB news",
+   "title": "Dawn Waker secret solved: a 40-player fight with Altairus rewards Eluvi'tor and a Shen'dorei Wisp",
+   "url": "https://foreverdb.net/article/dawn-waker-secret-solved-altairus-eluvitor-shendorei-wisp",
+   "date": "2026-12-23",
+   "cited": false
+  },
+  {
+   "feed": "ForeverDB news",
+   "title": "NetEase asks Chinese WoW Forever players what would make them quit within 30 days",
+   "url": "https://foreverdb.net/article/netease-survey-china-what-would-make-players-quit",
+   "date": "2026-12-23",
+   "cited": false
+  },
+  {
+   "feed": "ForeverDB news",
+   "title": "Players say strangers' gold mail and mass reports got them suspended",
+   "url": "https://foreverdb.net/article/players-report-suspensions-after-unwanted-gold-mail-and-mass-reports",
+   "date": "2026-12-23",
+   "cited": false
+  },
+  {
+   "feed": "ForeverDB news",
+   "title": "Rogues top WoW Forever's raid DPS charts but are the least played class",
+   "url": "https://foreverdb.net/article/rogues-top-dps-least-played-class-raider-io-warcraft-logs",
+   "date": "2026-12-23",
+   "cited": false
+  },
+  {
+   "feed": "ForeverDB news",
+   "title": "Umbrinoth, the secret Barrow Deeps boss: how to open the fight, what he does, and the Quel'Shalla glaive quest",
+   "url": "https://foreverdb.net/article/umbrinoth-secret-barrow-deeps-boss-quelshalla-glaive-quest",
+   "date": "2026-12-23",
+   "cited": true
+  },
+  {
+   "feed": "ForeverDB news",
+   "title": "WoW Forever free trial: play free up to level 10 on Windows, with no trading, mail or guilds",
+   "url": "https://foreverdb.net/article/wow-forever-free-trial-level-10-limits",
+   "date": "2026-12-23",
+   "cited": false
+  },
+  {
+   "feed": "ForeverDB news",
+   "title": "What's selling on the WoW Forever auction house: December 23, 2026",
+   "url": "https://foreverdb.net/article/whats-selling-wow-forever-auction-house-2026-12-23",
+   "date": "2026-12-22",
+   "cited": false
+  },
+  {
+   "feed": "ForeverDB news",
+   "title": "December 22 changes: Dragonbreath Chili and oils nerfed, Arcanum of Rapidity gets spell haste, two solo gold farms shut down, Hyjal moose renamed",
+   "url": "https://foreverdb.net/article/december-22-hotfixes-dragonbreath-chili-oils-arcanum-of-rapidity-solo-farms",
+   "date": "2026-12-22",
+   "cited": true
+  },
+  {
+   "feed": "ForeverDB news",
+   "title": "WoW Forever buffs seven Mage spells on December 22 and 23, led by Arcane Wrath at 19%",
+   "url": "https://foreverdb.net/article/mage-buffs-december-22-fire-arcane-wow-forever",
+   "date": "2026-12-21",
+   "cited": false
+  },
+  {
+   "feed": "ForeverDB news",
+   "title": "WoW Token in WoW Forever? Both items were in our September 26 beta files",
+   "url": "https://foreverdb.net/article/wow-token-in-forever-since-september",
+   "date": "2026-12-21",
+   "cited": false
+  },
+  {
+   "feed": "ForeverDB news",
+   "title": "What's selling on the WoW Forever auction house: December 21, 2026",
+   "url": "https://foreverdb.net/article/whats-selling-wow-forever-auction-house-2026-12-21",
+   "date": "2026-12-21",
+   "cited": false
+  },
+  {
+   "feed": "ForeverDB news",
+   "title": "Call of the Elements in WoW Forever: Shaman Totem Bar setup and what stacks",
+   "url": "https://foreverdb.net/article/shaman-call-of-the-elements-totem-bar-stacking",
+   "date": "2026-12-21",
+   "cited": false
+  },
+  {
+   "feed": "ForeverDB news",
+   "title": "Three new level 60 epics show up in the files, including the Worldbreaker Belt",
+   "url": "https://foreverdb.net/article/three-new-level-60-epics-doomwarden-spaulders-worldbreaker-belt-war-horn",
+   "date": "2026-12-21",
+   "cited": false
+  },
+  {
+   "feed": "ForeverDB news",
+   "title": "WoW Forever census, week of December 14: Alliance up",
+   "url": "https://foreverdb.net/article/wow-forever-census-week-of-2026-12-14",
+   "date": "2026-12-21",
+   "cited": false
+  },
+  {
+   "feed": "ForeverDB news",
+   "title": "What's selling on the WoW Forever auction house: December 20, 2026",
+   "url": "https://foreverdb.net/article/whats-selling-wow-forever-auction-house-2026-12-20",
+   "date": "2026-12-20",
+   "cited": false
+  }
+ ],
+ "feeds": [
+  {
+   "feed": "WarcraftMaps news",
+   "url": "https://warcraftmaps.com/news/feed",
+   "ok": true,
+   "items": 50
+  },
+  {
+   "feed": "WarcraftMaps blue posts",
+   "url": "https://warcraftmaps.com/news/blue-posts/feed",
+   "ok": true,
+   "items": 1
+  },
+  {
+   "feed": "ForeverDB news",
+   "url": "https://foreverdb.net/feed/news.xml",
+   "ok": true,
+   "items": 40
+  }
+ ],
  "catalysts": [
   {
    "id": "past-raid-opening-dec-9",
@@ -256,6 +1798,40 @@
    "past": false
   },
   {
+   "id": "gemini-2",
+   "title": "Darkmoon Faire opens",
+   "date": "2027-01-04",
+   "date_confidence": "confirmed",
+   "summary": "The Darkmoon Faire opens on January 4, bringing attention to Darkmoon cards and the 14-slot Darkmoon bag.",
+   "sources": [
+    {
+     "url": "https://warcraftmaps.com/news/this-week-december-30-january-5-winter-veil-ends-darkmoon-bag-price",
+     "title": "This week: Winter Veil ends Saturday, and the Darkmoon bag is cheap to prepare"
+    },
+    {
+     "url": "https://foreverdb.net/article/nohitjerome-winter-veil-gifts-blueprint-farming-checked",
+     "title": "Winter Veil gifts, blueprint farming and Darkmoon decks: NOHITJEROME's gold tips checked"
+    }
+   ],
+   "items": [
+    {
+     "item_id": 19260,
+     "name": "Three of Warlords",
+     "expected": "up",
+     "why": "Discounted 43% below typical price ahead of Faire turn-ins."
+    },
+    {
+     "item_id": 19282,
+     "name": "Six of Portals",
+     "expected": "up",
+     "why": "At typical price with upcoming Faire turn-in demand."
+    }
+   ],
+   "history_check": null,
+   "origin": "feeds",
+   "past": false
+  },
+  {
    "id": "weekly-raid-reset",
    "title": "Weekly raid reset (US: Tuesday)",
    "date": "2027-01-05",
@@ -418,6 +1994,164 @@
    },
    "origin": "curated",
    "past": false
+  },
+  {
+   "id": "gemini-3",
+   "title": "Mid-week consumable sell-off and raid progression recovery",
+   "date": null,
+   "date_confidence": "confirmed",
+   "summary": "Consumables and Black Lotus fell mid-week toward the usual Thursday trough while Hyjal Summit clears rose to 2,634 guilds.",
+   "sources": [
+    {
+     "url": "https://warcraftmaps.com/news/auction-house-december-30-europe-raid-reset-consumables-cheaper",
+     "title": "Auction house, 30 December: potions cheaper for Europe's raid reset, Black Lotus falls"
+    },
+    {
+     "url": "https://warcraftmaps.com/news/auction-house-december-28-monday-price-rise-buy-later-in-week",
+     "title": "Auction house, 28 December: a fourth dear Monday, and Thursday has been the cheaper day"
+    },
+    {
+     "url": "https://warcraftmaps.com/news/raids-three-weeks-how-many-guilds-cleared-hyjal-barrow-onyxia",
+     "title": "Three weeks of raiding: three in four Hyjal guilds are done, and Onyxia dies in 3:24"
+    }
+   ],
+   "items": [
+    {
+     "item_id": 13468,
+     "name": "Black Lotus",
+     "expected": "up",
+     "why": "Already 22% below typical after a sharp single-day drop, giving room for post-Thursday recovery."
+    },
+    {
+     "item_id": 13512,
+     "name": "Flask of Supreme Power",
+     "expected": "up",
+     "why": "29% below typical price with ongoing raid progression demand."
+    },
+    {
+     "item_id": 13511,
+     "name": "Flask of Distilled Wisdom",
+     "expected": "up",
+     "why": "31% below typical price and poised to rebound into next week's resets."
+    }
+   ],
+   "history_check": null,
+   "origin": "feeds",
+   "past": false
+  },
+  {
+   "id": "gemini-4",
+   "title": "Spell power scaling removal and Arcanum of Rapidity haste update",
+   "date": null,
+   "date_confidence": "confirmed",
+   "summary": "Thirteen item effects including Shadow Oil and Frost Oil lost spell power scaling, while Arcanum of Rapidity gained spell haste and Dire Maul West was noted for Libram of Rapidity.",
+   "sources": [
+    {
+     "url": "https://foreverdb.net/article/item-effects-no-longer-scale-with-spell-power-full-list",
+     "title": "Thirteen item effects no longer grow with spell power: the full list"
+    },
+    {
+     "url": "https://foreverdb.net/article/december-22-hotfixes-dragonbreath-chili-oils-arcanum-of-rapidity-solo-farms",
+     "title": "December 22 changes: Dragonbreath Chili and oils nerfed, Arcanum of Rapidity gets spell haste, two solo gold farms shut down, Hyjal moose renamed"
+    },
+    {
+     "url": "https://foreverdb.net/article/nohitjerome-winter-veil-gifts-blueprint-farming-checked",
+     "title": "Winter Veil gifts, blueprint farming and Darkmoon decks: NOHITJEROME's gold tips checked"
+    }
+   ],
+   "items": [
+    {
+     "item_id": 3829,
+     "name": "Frost Oil",
+     "expected": "down",
+     "why": "Still 5% above typical despite losing caster spell-power scaling."
+    },
+    {
+     "item_id": 3824,
+     "name": "Shadow Oil",
+     "expected": "down",
+     "why": "Reduced caster utility keeps downward pressure on demand."
+    },
+    {
+     "item_id": 18332,
+     "name": "Libram of Rapidity",
+     "expected": "down",
+     "why": "Up 314% above typical price, leaving room to pull back as players target Dire Maul West."
+    }
+   ],
+   "history_check": null,
+   "origin": "feeds",
+   "past": false
+  },
+  {
+   "id": "gemini-5",
+   "title": "Barrow Deeps progression onto Umbrinoth and pet bonus hotfix",
+   "date": null,
+   "date_confidence": "confirmed",
+   "summary": "Guilds stuck on Sonya Darkhallow face the unnerfed optional demon boss Umbrinoth afterward, and pets now share owner bonuses against Demons.",
+   "sources": [
+    {
+     "url": "https://warcraftmaps.com/news/raids-three-weeks-how-many-guilds-cleared-hyjal-barrow-onyxia",
+     "title": "Three weeks of raiding: three in four Hyjal guilds are done, and Onyxia dies in 3:24"
+    },
+    {
+     "url": "https://foreverdb.net/article/umbrinoth-secret-barrow-deeps-boss-quelshalla-glaive-quest",
+     "title": "Umbrinoth, the secret Barrow Deeps boss: how to open the fight, what he does, and the Quel'Shalla glaive quest"
+    },
+    {
+     "url": "https://foreverdb.net/article/december-23-unposted-changes-pets-share-creature-type-bonuses-volley-blizzard",
+     "title": "December 23 changes Blizzard didn't post: pets now share your bonuses against creature types"
+    }
+   ],
+   "items": [
+    {
+     "item_id": 9224,
+     "name": "Potion of Demon Slaying",
+     "expected": "up",
+     "why": "12% below typical price with demon-boss progression and pet bonus synergy."
+    }
+   ],
+   "history_check": null,
+   "origin": "feeds",
+   "past": false
+  },
+  {
+   "id": "gemini-6",
+   "title": "Community alt-leveling and twink guides",
+   "date": null,
+   "date_confidence": "confirmed",
+   "summary": "Popular guides from Rav, WillE, and RageGamingVideos are steering raid- and rank-capped players toward alts, Waylaid Crates, and Engineering twinks.",
+   "sources": [
+    {
+     "url": "https://foreverdb.net/article/rav-tinkerer-gnome-priest-engineering-twink",
+     "title": "Rav's \"new class\" in WoW Forever is a Gnome Priest with Engineering: what checks out"
+    },
+    {
+     "url": "https://foreverdb.net/article/wille-alt-leveling-tips-checked",
+     "title": "WillE's alt leveling tips for WoW Forever, checked against the game files"
+    },
+    {
+     "url": "https://foreverdb.net/article/ragegamingvideos-fast-alt-leveling-guide-checked",
+     "title": "RageGamingVideos' fast alt leveling guide, checked against the Forever client"
+    }
+   ],
+   "items": [
+    {
+     "item_id": 248705,
+     "name": "Waylaid Crate: Journeyman Fabrics",
+     "expected": "up",
+     "why": "22% below typical price with increased interest in early crate gear."
+    },
+    {
+     "item_id": 248698,
+     "name": "Waylaid Crate: Artisan Textiles",
+     "expected": "up",
+     "why": "75% below typical price, leaving substantial room for demand recovery."
+    }
+   ],
+   "history_check": null,
+   "origin": "feeds",
+   "past": false
   }
  ],
  "curated": {
@@ -427,6 +2161,334 @@
   "note": null
  },
  "buy_ahead": [
+  {
+   "item_id": 13468,
+   "name": "Black Lotus",
+   "sources": [
+    {
+     "url": "https://warcraftmaps.com/news/auction-house-december-30-europe-raid-reset-consumables-cheaper",
+     "title": "Auction house, 30 December: potions cheaper for Europe's raid reset, Black Lotus falls"
+    },
+    {
+     "url": "https://warcraftmaps.com/news/auction-house-december-28-monday-price-rise-buy-later-in-week",
+     "title": "Auction house, 28 December: a fourth dear Monday, and Thursday has been the cheaper day"
+    },
+    {
+     "url": "https://warcraftmaps.com/news/raids-three-weeks-how-many-guilds-cleared-hyjal-barrow-onyxia",
+     "title": "Three weeks of raiding: three in four Hyjal guilds are done, and Onyxia dies in 3:24"
+    }
+   ],
+   "now_c": 79000,
+   "typical_c": 101190,
+   "typical_src": "long-run median",
+   "sold_per_day": 1964.5,
+   "listed_qty": 489,
+   "hi_c": 184764,
+   "pctl": 13.5,
+   "trend": "down",
+   "c7_pct": -13.3,
+   "c30_pct": -17.3,
+   "vs_typical_pct": -21.9,
+   "room_pct": 28.1,
+   "room_to_high_pct": 133.9,
+   "confidence": "high",
+   "score": 10,
+   "why": "After dropping 22% below its typical price following a sharp single-day drop, it has room to rebound after the mid-week Thursday dip as more guilds raid Hyjal Summit and Barrow Deeps.; Already 22% below typical after a sharp single-day drop, giving room for post-Thursday recovery.",
+   "catalyst": "Weekly consumable price cycle and growing raid clears",
+   "catalyst_date": null,
+   "date_confidence": "confirmed",
+   "signals": 2,
+   "origins": [
+    "feeds",
+    "gemini"
+   ],
+   "history_check": null,
+   "conflict": false
+  },
+  {
+   "item_id": 13511,
+   "name": "Flask of Distilled Wisdom",
+   "sources": [
+    {
+     "url": "https://warcraftmaps.com/news/auction-house-december-30-europe-raid-reset-consumables-cheaper",
+     "title": "Auction house, 30 December: potions cheaper for Europe's raid reset, Black Lotus falls"
+    },
+    {
+     "url": "https://warcraftmaps.com/news/auction-house-december-28-monday-price-rise-buy-later-in-week",
+     "title": "Auction house, 28 December: a fourth dear Monday, and Thursday has been the cheaper day"
+    },
+    {
+     "url": "https://warcraftmaps.com/news/raids-three-weeks-how-many-guilds-cleared-hyjal-barrow-onyxia",
+     "title": "Three weeks of raiding: three in four Hyjal guilds are done, and Onyxia dies in 3:24"
+    }
+   ],
+   "now_c": 170019,
+   "typical_c": 246516,
+   "typical_src": "long-run median",
+   "sold_per_day": 712.3,
+   "listed_qty": 323,
+   "hi_c": 387764,
+   "pctl": 6.0,
+   "trend": "down",
+   "c7_pct": -11.3,
+   "c30_pct": -18.8,
+   "vs_typical_pct": -31.0,
+   "room_pct": 45.0,
+   "room_to_high_pct": 128.1,
+   "confidence": "high",
+   "score": 10,
+   "why": "Down 31% against its typical price in the mid-week lull, it has ample room to recover once post-Thursday raid restocking resumes.; 31% below typical price and poised to rebound into next week's resets.",
+   "catalyst": "Weekly consumable price cycle and growing raid clears",
+   "catalyst_date": null,
+   "date_confidence": "confirmed",
+   "signals": 2,
+   "origins": [
+    "feeds",
+    "gemini"
+   ],
+   "history_check": null,
+   "conflict": false
+  },
+  {
+   "item_id": 248698,
+   "name": "Waylaid Crate: Artisan Textiles",
+   "sources": [
+    {
+     "url": "https://foreverdb.net/article/rav-tinkerer-gnome-priest-engineering-twink",
+     "title": "Rav's \"new class\" in WoW Forever is a Gnome Priest with Engineering: what checks out"
+    },
+    {
+     "url": "https://foreverdb.net/article/wille-alt-leveling-tips-checked",
+     "title": "WillE's alt leveling tips for WoW Forever, checked against the game files"
+    },
+    {
+     "url": "https://foreverdb.net/article/ragegamingvideos-fast-alt-leveling-guide-checked",
+     "title": "RageGamingVideos' fast alt leveling guide, checked against the Forever client"
+    }
+   ],
+   "now_c": 99,
+   "typical_c": 400,
+   "typical_src": "long-run median",
+   "sold_per_day": 2120.1,
+   "listed_qty": 3018,
+   "hi_c": 400,
+   "pctl": 50.0,
+   "trend": "thin",
+   "vs_typical_pct": -75.2,
+   "room_pct": 304.0,
+   "room_to_high_pct": 304.0,
+   "confidence": "high",
+   "score": 9,
+   "why": "Deeply discounted at 75% below typical, alt and twink gearing trends give it room to bounce.; 75% below typical price, leaving substantial room for demand recovery.",
+   "catalyst": "Creator alt-leveling and twink guides",
+   "catalyst_date": null,
+   "date_confidence": "confirmed",
+   "signals": 2,
+   "origins": [
+    "feeds",
+    "gemini"
+   ],
+   "history_check": null,
+   "conflict": false
+  },
+  {
+   "item_id": 9224,
+   "name": "Potion of Demon Slaying",
+   "sources": [
+    {
+     "url": "https://warcraftmaps.com/news/raids-three-weeks-how-many-guilds-cleared-hyjal-barrow-onyxia",
+     "title": "Three weeks of raiding: three in four Hyjal guilds are done, and Onyxia dies in 3:24"
+    },
+    {
+     "url": "https://foreverdb.net/article/umbrinoth-secret-barrow-deeps-boss-quelshalla-glaive-quest",
+     "title": "Umbrinoth, the secret Barrow Deeps boss: how to open the fight, what he does, and the Quel'Shalla glaive quest"
+    },
+    {
+     "url": "https://foreverdb.net/article/december-23-unposted-changes-pets-share-creature-type-bonuses-volley-blizzard",
+     "title": "December 23 changes Blizzard didn't post: pets now share your bonuses against creature types"
+    }
+   ],
+   "now_c": 6999,
+   "typical_c": 7963,
+   "typical_src": "long-run median",
+   "sold_per_day": 632.7,
+   "hi_c": 16223,
+   "pctl": 35.1,
+   "trend": "up",
+   "c7_pct": -0.7,
+   "c30_pct": 20.6,
+   "vs_typical_pct": -12.1,
+   "room_pct": 13.8,
+   "room_to_high_pct": 131.8,
+   "confidence": "high",
+   "score": 9,
+   "why": "Currently 12% below typical, demand could strengthen as guilds advance past Sonya Darkhallow to the unnerfed demon boss Umbrinoth and pets now share creature-type bonuses.; 12% below typical price with demon-boss progression and pet bonus synergy.",
+   "catalyst": "Barrow Deeps progression onto demon boss Umbrinoth and pet bonus hotfix",
+   "catalyst_date": null,
+   "date_confidence": "confirmed",
+   "signals": 2,
+   "origins": [
+    "feeds",
+    "gemini"
+   ],
+   "history_check": null,
+   "conflict": false
+  },
+  {
+   "item_id": 248705,
+   "name": "Waylaid Crate: Journeyman Fabrics",
+   "sources": [
+    {
+     "url": "https://foreverdb.net/article/rav-tinkerer-gnome-priest-engineering-twink",
+     "title": "Rav's \"new class\" in WoW Forever is a Gnome Priest with Engineering: what checks out"
+    },
+    {
+     "url": "https://foreverdb.net/article/wille-alt-leveling-tips-checked",
+     "title": "WillE's alt leveling tips for WoW Forever, checked against the game files"
+    },
+    {
+     "url": "https://foreverdb.net/article/ragegamingvideos-fast-alt-leveling-guide-checked",
+     "title": "RageGamingVideos' fast alt leveling guide, checked against the Forever client"
+    }
+   ],
+   "now_c": 6809,
+   "typical_c": 8726,
+   "typical_src": "long-run median",
+   "sold_per_day": 500.4,
+   "listed_qty": 482,
+   "hi_c": 9600,
+   "pctl": 25.0,
+   "trend": "thin",
+   "vs_typical_pct": -22.0,
+   "room_pct": 28.2,
+   "room_to_high_pct": 41.0,
+   "confidence": "high",
+   "score": 9,
+   "why": "At 22% below its typical price, early-gear crates could see extra demand from players following alt-leveling guides and Rav's Warsong Gulch twink build.; 22% below typical price with increased interest in early crate gear.",
+   "catalyst": "Creator alt-leveling and twink guides",
+   "catalyst_date": null,
+   "date_confidence": "confirmed",
+   "signals": 2,
+   "origins": [
+    "feeds",
+    "gemini"
+   ],
+   "history_check": null,
+   "conflict": false
+  },
+  {
+   "item_id": 19260,
+   "name": "Three of Warlords",
+   "sources": [
+    {
+     "url": "https://warcraftmaps.com/news/this-week-december-30-january-5-winter-veil-ends-darkmoon-bag-price",
+     "title": "This week: Winter Veil ends Saturday, and the Darkmoon bag is cheap to prepare"
+    },
+    {
+     "url": "https://foreverdb.net/article/nohitjerome-winter-veil-gifts-blueprint-farming-checked",
+     "title": "Winter Veil gifts, blueprint farming and Darkmoon decks: NOHITJEROME's gold tips checked"
+    }
+   ],
+   "now_c": 60000,
+   "typical_c": 105601,
+   "typical_src": "scan median",
+   "sold_per_day": 40.1,
+   "listed_qty": 1,
+   "vs_typical_pct": -43.2,
+   "room_pct": 76.0,
+   "confidence": "high",
+   "score": 9,
+   "why": "At 43% below its typical price, Darkmoon card demand has room to rise ahead of the Darkmoon Faire opening on January 4.; Discounted 43% below typical price ahead of Faire turn-ins.",
+   "catalyst": "Darkmoon Faire opens",
+   "catalyst_date": "2027-01-04",
+   "date_confidence": "confirmed",
+   "signals": 2,
+   "origins": [
+    "feeds",
+    "gemini"
+   ],
+   "history_check": null,
+   "conflict": false
+  },
+  {
+   "item_id": 19282,
+   "name": "Six of Portals",
+   "sources": [
+    {
+     "url": "https://warcraftmaps.com/news/this-week-december-30-january-5-winter-veil-ends-darkmoon-bag-price",
+     "title": "This week: Winter Veil ends Saturday, and the Darkmoon bag is cheap to prepare"
+    },
+    {
+     "url": "https://foreverdb.net/article/nohitjerome-winter-veil-gifts-blueprint-farming-checked",
+     "title": "Winter Veil gifts, blueprint farming and Darkmoon decks: NOHITJEROME's gold tips checked"
+    }
+   ],
+   "now_c": 38575,
+   "typical_c": 38575,
+   "typical_src": "scan median",
+   "sold_per_day": 42.1,
+   "listed_qty": 16,
+   "vs_typical_pct": 0.0,
+   "room_pct": 0.0,
+   "confidence": "high",
+   "score": 8,
+   "why": "Sitting right at its typical price, it could see modest turn-in demand as the Darkmoon Faire opens on January 4.; At typical price with upcoming Faire turn-in demand.",
+   "catalyst": "Darkmoon Faire opens",
+   "catalyst_date": "2027-01-04",
+   "date_confidence": "confirmed",
+   "signals": 2,
+   "origins": [
+    "feeds",
+    "gemini"
+   ],
+   "history_check": null,
+   "conflict": false
+  },
+  {
+   "item_id": 34087,
+   "name": "Green Winter Clothes",
+   "sources": [
+    {
+     "url": "https://warcraftmaps.com/news/this-week-december-30-january-5-winter-veil-ends-darkmoon-bag-price",
+     "title": "This week: Winter Veil ends Saturday, and the Darkmoon bag is cheap to prepare"
+    },
+    {
+     "url": "https://warcraftmaps.com/news/feast-of-winter-veil-live-december-15-january-2",
+     "title": ""
+    },
+    {
+     "url": "https://foreverdb.net/events",
+     "title": "ForeverDB world events calendar"
+    }
+   ],
+   "now_c": 28497,
+   "typical_c": 37759,
+   "typical_src": "long-run median",
+   "sold_per_day": 204.2,
+   "hi_c": 129712,
+   "pctl": 23.3,
+   "trend": "down",
+   "c7_pct": 33.0,
+   "vs_typical_pct": -24.5,
+   "room_pct": 32.5,
+   "room_to_high_pct": 355.2,
+   "confidence": "medium",
+   "score": 7,
+   "why": "Trading 24% below its typical price, supply of this seasonal item will stop once Winter Veil ends on January 2.",
+   "catalyst": "Winter Veil ends",
+   "catalyst_date": "2027-01-02",
+   "date_confidence": "confirmed",
+   "signals": 1,
+   "origins": [
+    "gemini"
+   ],
+   "history_check": {
+    "analog": "Winter Veil start Dec 15 and presents Dec 25",
+    "result": "Holiday goods are worth coppers to a few gold. Red Winter Clothes median went from ~3.9g on Dec 24 to ~5.6g on Dec 25, then ~2.4g by Dec 30. Too small for meaningful gold profit.",
+    "moved_pct": 44.0
+   },
+   "conflict": true
+  },
   {
    "item_id": 19228,
    "name": "Beasts Deck",
@@ -468,9 +2530,54 @@
    "conflict": false
   },
   {
+   "item_id": 21301,
+   "name": "Green Helper Box",
+   "sources": [
+    {
+     "url": "https://warcraftmaps.com/news/this-week-december-30-january-5-winter-veil-ends-darkmoon-bag-price",
+     "title": "This week: Winter Veil ends Saturday, and the Darkmoon bag is cheap to prepare"
+    }
+   ],
+   "now_c": 1890,
+   "typical_c": 2963,
+   "typical_src": "long-run median",
+   "sold_per_day": 154.8,
+   "listed_qty": 66,
+   "hi_c": 2963,
+   "pctl": 50.0,
+   "trend": "thin",
+   "vs_typical_pct": -36.2,
+   "room_pct": 56.8,
+   "room_to_high_pct": 56.8,
+   "confidence": "medium",
+   "score": 4,
+   "why": "Currently 36% below its typical price, new supply ends when Winter Veil closes on January 2.",
+   "catalyst": "Winter Veil ends",
+   "catalyst_date": "2027-01-02",
+   "date_confidence": "confirmed",
+   "signals": 1,
+   "origins": [
+    "gemini"
+   ],
+   "history_check": null,
+   "conflict": false
+  },
+  {
    "item_id": 13512,
    "name": "Flask of Supreme Power",
    "sources": [
+    {
+     "url": "https://warcraftmaps.com/news/auction-house-december-30-europe-raid-reset-consumables-cheaper",
+     "title": "Auction house, 30 December: potions cheaper for Europe's raid reset, Black Lotus falls"
+    },
+    {
+     "url": "https://warcraftmaps.com/news/auction-house-december-28-monday-price-rise-buy-later-in-week",
+     "title": "Auction house, 28 December: a fourth dear Monday, and Thursday has been the cheaper day"
+    },
+    {
+     "url": "https://warcraftmaps.com/news/raids-three-weeks-how-many-guilds-cleared-hyjal-barrow-onyxia",
+     "title": "Three weeks of raiding: three in four Hyjal guilds are done, and Onyxia dies in 3:24"
+    },
     {
      "url": "https://warcraftmaps.com/news/major-forever-update-reveal-after-eclipse-february",
      "title": ""
@@ -478,10 +2585,6 @@
     {
      "url": "https://warcraftmaps.com/roadmap",
      "title": "WarcraftMaps roadmap"
-    },
-    {
-     "url": "https://warcraftmaps.com/news/new-level-60-outdoor-zone-druid-shaman-patch",
-     "title": ""
     }
    ],
    "now_c": 169900,
@@ -499,14 +2602,16 @@
    "room_to_high_pct": 254.7,
    "note": "Low confidence: tied to an undated reveal (after mid-February 2027), and the history edge came from buying a week or more before an announced raid opening, not from a reveal with no date.",
    "confidence": "low",
-   "score": 5,
-   "why": "Same raid-release analog; flasks rose ~50-68% in the week before Dec 9.",
+   "score": 11,
+   "why": "Trading 29% below its typical price during the mid-week consumable dip, it is positioned to recover toward Monday raid reset demand.; Same raid-release analog; flasks rose ~50-68% in the week before Dec 9.; 29% below typical price with ongoing raid progression demand.",
    "catalyst": "Reveal of the next major Forever update, after mid-February 2027",
    "catalyst_date": null,
    "date_confidence": "unknown",
-   "signals": 1,
+   "signals": 3,
    "origins": [
-    "curated"
+    "curated",
+    "feeds",
+    "gemini"
    ],
    "history_check": {
     "analog": "Dec 9 2026 raid opening (Barrow Deeps, Hyjal Summit, Onyxia)",
@@ -514,9 +2619,147 @@
     "moved_pct": 85.5
    },
    "conflict": false
+  },
+  {
+   "item_id": 279264,
+   "name": "Heavy Thorium Gauntlets",
+   "sources": [
+    {
+     "url": "https://warcraftmaps.com/news/protection-warrior-spell-damage-resistance-gear-checked",
+     "title": "Warriors say a shield is no help against spells: what the kit and Thorium plate can do"
+    }
+   ],
+   "now_c": 2444975,
+   "typical_c": 3168182,
+   "typical_src": "long-run median",
+   "sold_per_day": 3.4,
+   "hi_c": 7966667,
+   "pctl": 2.6,
+   "trend": "down",
+   "c7_pct": -5.6,
+   "vs_typical_pct": -22.8,
+   "room_pct": 29.6,
+   "room_to_high_pct": 225.8,
+   "confidence": "low",
+   "score": 3,
+   "why": "Trading 23% below typical, community discussion highlighting six crafted Thorium pieces for 46 all-school spell resistance could draw Warrior interest.",
+   "catalyst": "Community focus on crafted Thorium spell-resistance gear for Warriors",
+   "catalyst_date": null,
+   "date_confidence": "confirmed",
+   "signals": 1,
+   "origins": [
+    "gemini"
+   ],
+   "history_check": null,
+   "conflict": false
   }
  ],
  "avoid": [
+  {
+   "item_id": 3829,
+   "name": "Frost Oil",
+   "sources": [
+    {
+     "url": "https://foreverdb.net/article/item-effects-no-longer-scale-with-spell-power-full-list",
+     "title": "Thirteen item effects no longer grow with spell power: the full list"
+    },
+    {
+     "url": "https://foreverdb.net/article/december-22-hotfixes-dragonbreath-chili-oils-arcanum-of-rapidity-solo-farms",
+     "title": "December 22 changes: Dragonbreath Chili and oils nerfed, Arcanum of Rapidity gets spell haste, two solo gold farms shut down, Hyjal moose renamed"
+    },
+    {
+     "url": "https://foreverdb.net/article/nohitjerome-winter-veil-gifts-blueprint-farming-checked",
+     "title": "Winter Veil gifts, blueprint farming and Darkmoon decks: NOHITJEROME's gold tips checked"
+    }
+   ],
+   "now_c": 2896,
+   "typical_c": 2763,
+   "typical_src": "long-run median",
+   "sold_per_day": 1413.3,
+   "listed_qty": 1070,
+   "hi_c": 5736,
+   "pctl": 9.6,
+   "trend": "down",
+   "c7_pct": -15.2,
+   "c30_pct": -29.5,
+   "vs_typical_pct": 4.8,
+   "room_pct": -4.6,
+   "room_to_high_pct": 98.1,
+   "why": "Still 5% above its typical price despite losing spell power scaling in recent changes, leaving room for further decline as caster demand fades.; Still 5% above typical despite losing caster spell-power scaling.",
+   "catalyst": "Spell power scaling removed from item effects",
+   "catalyst_date": null,
+   "history_check": null
+  },
+  {
+   "item_id": 3824,
+   "name": "Shadow Oil",
+   "sources": [
+    {
+     "url": "https://foreverdb.net/article/item-effects-no-longer-scale-with-spell-power-full-list",
+     "title": "Thirteen item effects no longer grow with spell power: the full list"
+    },
+    {
+     "url": "https://foreverdb.net/article/december-22-hotfixes-dragonbreath-chili-oils-arcanum-of-rapidity-solo-farms",
+     "title": "December 22 changes: Dragonbreath Chili and oils nerfed, Arcanum of Rapidity gets spell haste, two solo gold farms shut down, Hyjal moose renamed"
+    },
+    {
+     "url": "https://foreverdb.net/article/nohitjerome-winter-veil-gifts-blueprint-farming-checked",
+     "title": "Winter Veil gifts, blueprint farming and Darkmoon decks: NOHITJEROME's gold tips checked"
+    }
+   ],
+   "now_c": 1482,
+   "typical_c": 1766,
+   "typical_src": "long-run median",
+   "sold_per_day": 3125.2,
+   "listed_qty": 1612,
+   "hi_c": 5343,
+   "pctl": 5.3,
+   "trend": "down",
+   "c7_pct": -25.4,
+   "c30_pct": -27.7,
+   "vs_typical_pct": -16.1,
+   "room_pct": 19.2,
+   "room_to_high_pct": 260.5,
+   "why": "Already 16% below typical, losing spell power scaling removes caster demand and keeps downward pressure on the price.; Reduced caster utility keeps downward pressure on demand.",
+   "catalyst": "Spell power scaling removed from item effects",
+   "catalyst_date": null,
+   "history_check": null
+  },
+  {
+   "item_id": 18332,
+   "name": "Libram of Rapidity",
+   "sources": [
+    {
+     "url": "https://foreverdb.net/article/nohitjerome-winter-veil-gifts-blueprint-farming-checked",
+     "title": "Winter Veil gifts, blueprint farming and Darkmoon decks: NOHITJEROME's gold tips checked"
+    },
+    {
+     "url": "https://foreverdb.net/article/december-22-hotfixes-dragonbreath-chili-oils-arcanum-of-rapidity-solo-farms",
+     "title": "December 22 changes: Dragonbreath Chili and oils nerfed, Arcanum of Rapidity gets spell haste, two solo gold farms shut down, Hyjal moose renamed"
+    },
+    {
+     "url": "https://foreverdb.net/article/item-effects-no-longer-scale-with-spell-power-full-list",
+     "title": "Thirteen item effects no longer grow with spell power: the full list"
+    }
+   ],
+   "now_c": 77070,
+   "typical_c": 18618,
+   "typical_src": "long-run median",
+   "sold_per_day": 130.7,
+   "listed_qty": 52,
+   "hi_c": 250000,
+   "pctl": 92.6,
+   "trend": "up",
+   "c7_pct": 40.5,
+   "c30_pct": 529.0,
+   "vs_typical_pct": 314.0,
+   "room_pct": -75.8,
+   "room_to_high_pct": 224.4,
+   "why": "Already 314% above its typical price after Arcanum of Rapidity gained spell haste, leaving little room to rise as farm guides clarify its Dire Maul West drop location.; Up 314% above typical price, leaving room to pull back as players target Dire Maul West.",
+   "catalyst": "Dire Maul West drop location highlighted after haste change",
+   "catalyst_date": null,
+   "history_check": null
+  },
   {
    "item_id": 34085,
    "name": "Red Winter Clothes",
@@ -544,43 +2787,6 @@
    "room_pct": 0.0,
    "room_to_high_pct": 0.0,
    "why": "Cosmetic holiday item; demand ends with the event. Only a few gold each.",
-   "catalyst": "Feast of Winter Veil ends Jan 2 2027 (06:00 realm time)",
-   "catalyst_date": "2027-01-02",
-   "history_check": {
-    "analog": "Winter Veil start Dec 15 and presents Dec 25",
-    "result": "Holiday goods are worth coppers to a few gold. Red Winter Clothes median went from ~3.9g on Dec 24 to ~5.6g on Dec 25, then ~2.4g by Dec 30. Too small for meaningful gold profit.",
-    "moved_pct": 44.0
-   }
-  },
-  {
-   "item_id": 34087,
-   "name": "Green Winter Clothes",
-   "sources": [
-    {
-     "url": "https://warcraftmaps.com/news/feast-of-winter-veil-live-december-15-january-2",
-     "title": ""
-    },
-    {
-     "url": "https://warcraftmaps.com/news/this-week-december-30-january-5-winter-veil-ends-darkmoon-bag-price",
-     "title": ""
-    },
-    {
-     "url": "https://foreverdb.net/events",
-     "title": "ForeverDB world events calendar"
-    }
-   ],
-   "now_c": 28497,
-   "typical_c": 37759,
-   "typical_src": "long-run median",
-   "sold_per_day": 204.2,
-   "hi_c": 129712,
-   "pctl": 23.3,
-   "trend": "down",
-   "c7_pct": 33.0,
-   "vs_typical_pct": -24.5,
-   "room_pct": 32.5,
-   "room_to_high_pct": 355.2,
-   "why": "Cosmetic holiday item; demand ends with the event.",
    "catalyst": "Feast of Winter Veil ends Jan 2 2027 (06:00 realm time)",
    "catalyst_date": "2027-01-02",
    "history_check": {
@@ -691,8 +2897,8 @@
   }
  ],
  "note": "Community and news signals only. Not backtested and not part of Tonight's plan or the proven-setup gate. Buying advice only; every purchase is your own click.",
- "status": "unavailable",
- "stale": true,
- "age_h": null,
- "last_error": "Gemini call failed: plain Gemini call failed: gemini-4-helium: HTTP 400 {   \"error\": {     \"code\": 400,     \"message\": \"API key not valid. Please pass a valid API key.\",     \"status\": \"INVALID_ARGUMENT\",     \"details\": [       {         \"@type\": \"type.googleapis.com/googl | gemini-helium: HTTP 400 {   \"error\": {     \"code\": 400,     \"message\": \"API key not valid. Please pass a valid API key.\",     \"status\": \"INVALID_ARGUMENT\",     \"details\": [       {         \"@type\": \"type.googleapis.com/googl | gemini-4-neon: HTTP 400 {   \"error\": {     \"code\": 400,     \"message\": \"API key not valid. Please pass a valid API key.\",     \"status\": \"INVALID_ARGUMENT\",     \"details\": [       {         \"@type\": \"type.googleapis.com/googl | gemini-4-carbon: HTTP 400 {   \"error\": {     \"code\": 400,     \"message\": \"API key not valid. Please pass a valid API key.\",     \"status\": \"INVALID_ARGUMENT\",     \"details\""
+ "status": "ok",
+ "stale": false,
+ "age_h": 0.0,
+ "last_error": null
 }
