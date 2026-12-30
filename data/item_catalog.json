@@ -4447,9 +4447,9 @@
  "7419": {
   "name": "Phalanx Cloak",
   "category": "cloth_leather",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 1326,
-  "source": "bnet_classic1x"
+  "source": "forever_ah"
  },
  "7420": {
   "name": "Phalanx Headguard",

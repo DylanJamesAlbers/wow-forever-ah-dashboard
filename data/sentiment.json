@@ -1,11 +1,11 @@
 {
  "schema": 1,
  "label": "Not backtested: community and news signals",
- "generated_at_utc": "2026-12-30T18:30:37Z",
- "generated_at_ct": "2026-12-30 12:30 CST",
+ "generated_at_utc": "2026-12-30T18:32:40Z",
+ "generated_at_ct": "2026-12-30 12:32 CST",
  "gemini_ok_at_utc": null,
  "gemini_ok_at_ct": null,
- "gemini_attempt_at_utc": null,
+ "gemini_attempt_at_utc": "2026-12-30T18:32:40Z",
  "model": null,
  "summary": "",
  "claims": [],
@@ -650,18 +650,17 @@
      "title": "ForeverDB world events calendar"
     }
    ],
-   "now_c": 38999,
+   "now_c": 28497,
    "typical_c": 37759,
    "typical_src": "long-run median",
-   "sold_per_day": 196.2,
-   "listed_qty": 52,
+   "sold_per_day": 204.2,
    "hi_c": 129712,
    "pctl": 23.3,
    "trend": "down",
    "c7_pct": 33.0,
-   "vs_typical_pct": 3.3,
-   "room_pct": -3.2,
-   "room_to_high_pct": 232.6,
+   "vs_typical_pct": -24.5,
+   "room_pct": 32.5,
+   "room_to_high_pct": 355.2,
    "why": "Cosmetic holiday item; demand ends with the event.",
    "catalyst": "Feast of Winter Veil ends Jan 2 2027 (06:00 realm time)",
    "catalyst_date": "2027-01-02",
@@ -745,5 +744,5 @@
  "status": "unavailable",
  "stale": true,
  "age_h": null,
- "last_error": null
+ "last_error": "Gemini call failed: gemini-4-helium: HTTP 429 {   \"error\": {     \"code\": 429,     \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/do | gemini-helium: HTTP 429 {   \"error\": {     \"code\": 429,     \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/do | gemini-3.8-flash: HTTP 429 {   \"error\": {     \"code\": 429,     \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/do | gemini-3.7-flash: HTTP 429 {   \"error\": {     \"code\": 429,     \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head t"
 }
