@@ -5,7 +5,7 @@
  "generated_at_ct": "2026-12-30 12:32 CST",
  "gemini_ok_at_utc": null,
  "gemini_ok_at_ct": null,
- "gemini_attempt_at_utc": "2026-12-30T18:32:40Z",
+ "gemini_attempt_at_utc": null,
  "model": null,
  "summary": "",
  "claims": [],
@@ -744,5 +744,5 @@
  "status": "unavailable",
  "stale": true,
  "age_h": null,
- "last_error": "Gemini call failed: gemini-4-helium: HTTP 429 {   \"error\": {     \"code\": 429,     \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/do | gemini-helium: HTTP 429 {   \"error\": {     \"code\": 429,     \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/do | gemini-3.8-flash: HTTP 429 {   \"error\": {     \"code\": 429,     \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/do | gemini-3.7-flash: HTTP 429 {   \"error\": {     \"code\": 429,     \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head t"
+ "last_error": null
 }

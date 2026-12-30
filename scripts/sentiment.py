@@ -45,7 +45,7 @@ SCHEMA = 1
 LABEL = "Not backtested: community and news signals"
 GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta"
 # Same models the brief pipeline prefers (scripts/analyze_with_gemini.py MODEL_PRIORITY), strongest first.
-MODELS = ("gemini-4-helium", "gemini-helium", "gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash", "gemini-2.5-flash")
+MODELS = ("gemini-4-helium", "gemini-helium", "gemini-3.8-flash", "gemini-2.5-flash", "gemini-2.5-pro", "gemini-3.7-flash")  # 2.5 models bill grounding per prompt, not per search query
 MIN_AGE_H = 20.0  # a good result younger than this is reused (at most ~1 grounded call a day)
 RETRY_H = 6.0  # after a failed attempt, wait this long before trying again
 STEP_BUDGET_S = 100.0  # whole step, all models
