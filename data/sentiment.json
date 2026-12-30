@@ -1,0 +1,30 @@
+{
+ "schema": 1,
+ "label": "Not backtested: community and news signals",
+ "generated_at_utc": "2026-12-30T18:15:26Z",
+ "generated_at_ct": "2026-12-30 12:15 CST",
+ "gemini_ok_at_utc": null,
+ "gemini_ok_at_ct": null,
+ "gemini_attempt_at_utc": "2026-12-30T18:12:45Z",
+ "model": null,
+ "summary": "",
+ "claims": [],
+ "gemini_catalysts": [],
+ "grounded_sources": [],
+ "search_queries": [],
+ "dropped_unsourced": 0,
+ "catalysts": [],
+ "curated": {
+  "present": false,
+  "generated": null,
+  "history_findings": null,
+  "note": "no curated catalysts file yet"
+ },
+ "buy_ahead": [],
+ "avoid": [],
+ "note": "Community and news signals only. Not backtested and not part of Tonight's plan or the proven-setup gate. Buying advice only; every purchase is your own click.",
+ "status": "unavailable",
+ "stale": true,
+ "age_h": null,
+ "last_error": "Gemini call failed: gemini-3.7-flash: HTTP 400 {   \"error\": {     \"code\": 400,     \"message\": \"API key not valid. Please pass a valid API key.\",     \"status\": \"INVALID_ARGUMENT\",     \"details\": [       {         \"@type\": \"type.googleapis.co"
+}

@@ -2145,6 +2145,12 @@ def main() -> int:
     }
 
     write(out)
+    try:
+        # Community & future sentiment (scripts/sentiment.py): at most one grounded Gemini call a day; never fails the step
+        import sentiment
+        sentiment.run_step()
+    except Exception as e:  # noqa: BLE001
+        log(f"WARN sentiment step failed ({sanitize(e)})")
     log(
         f"wrote {_display_path(OUT_PATH)} status={status} two_pass={two_pass_completed} "
         f"pass1={pass1_model} pass2={pass2_model} screened={candidates_screened} traps={out['traps_rejected']}"

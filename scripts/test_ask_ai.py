@@ -1090,6 +1090,8 @@ class TestHeadlessChromeAskAI(unittest.TestCase):
             (tmp / "data" / bd.DRAWER_HISTORY_NAME).write_text(json.dumps(drawer), encoding="utf-8")
             (tmp / "data" / bd.TAB_DATA_NAME).write_text(tab_json, encoding="utf-8")
             shutil.copy(ASK_JS, tmp / "ask_ai.js")
+            if (bd.ROOT / "data" / "sentiment.json").exists():  # Ask AI reads the Community section's data
+                shutil.copy(bd.ROOT / "data" / "sentiment.json", tmp / "data" / "sentiment.json")
             if bd.HEATMAP_PATH.exists():
                 shutil.copy(bd.HEATMAP_PATH, tmp / "data" / bd.HEATMAP_PATH.name)
             (tmp / "cdp.js").write_text(CDP, encoding="utf-8")

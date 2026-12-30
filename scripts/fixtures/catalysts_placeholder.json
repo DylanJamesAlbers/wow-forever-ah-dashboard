@@ -1,0 +1,32 @@
+{
+  "generated": "2026-12-30T00:00:00Z",
+  "sources": [
+    {"name": "Example official post", "url": "https://example.com/forever-news", "kind": "official", "actions_readable": true, "notes": "placeholder for tests"}
+  ],
+  "catalysts": [
+    {
+      "id": "placeholder-raid",
+      "title": "Placeholder raid release",
+      "date": "2027-01-14",
+      "date_confidence": "rumored",
+      "summary": "Placeholder catalyst used only by tests.",
+      "source_urls": ["https://example.com/forever-news"],
+      "items": [
+        {"item_id": 13512, "name": "Flask of Supreme Power", "expected": "up", "why": "raid consumable demand"},
+        {"item_id": null, "name": "Placeholder Falling Item", "expected": "down", "why": "supply glut"}
+      ],
+      "history_check": {"analog": "previous phase unlock", "result": "consumables rose before the unlock", "moved_pct": 12.5}
+    },
+    {
+      "id": "placeholder-undated",
+      "title": "Placeholder undated patch",
+      "date": null,
+      "date_confidence": "unknown",
+      "summary": "No date announced.",
+      "source_urls": [],
+      "items": [{"item_id": 13468, "name": "Black Lotus", "expected": "up", "why": "flask demand"}],
+      "history_check": null
+    }
+  ],
+  "history_findings": "Placeholder: raid consumables tended to rise ahead of unlocks."
+}

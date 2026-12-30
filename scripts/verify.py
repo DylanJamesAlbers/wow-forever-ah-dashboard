@@ -8,6 +8,8 @@ Exits 0 when everything passes, 1 otherwise. Stdlib only.
 from __future__ import annotations
 
 import gzip
+import hashlib
+import os
 import json
 import math
 import re
@@ -738,6 +740,57 @@ def main() -> int:
         check('"30 5 * * *"' in wf_text or "'30 5 * * *'" in wf_text or "30 5 * * *" in wf_text, 'docs/update-ah.workflow.yml contains "30 5 * * *" cron')
     else:
         errors.append("docs/update-ah.workflow.yml missing")
+
+    # 6c. Community & what's coming (data/sentiment.json from scripts/sentiment.py, lazy sentiment.js)
+    sent_path = DATA_DIR / "sentiment.json"
+    sent_js = ROOT / "sentiment.js"
+    if INDEX.exists():
+        idx = INDEX.read_text(encoding="utf-8")
+        m = re.search(r'data-src="sentiment\.js\?v=([0-9a-f]{10})"', idx)
+        want = hashlib.sha256(sent_js.read_bytes()).hexdigest()[:10] if sent_js.exists() else None
+        check(sent_js.exists() and 'id="t-community"' in idx and m is not None and m.group(1) == want,
+              "index.html has the Community tab and loads the current sentiment.js")
+        plan = re.search(r'<section id="plays".*?</section>', idx, re.S)
+        check(not plan or "sentiment" not in plan.group(0).lower(), "Tonight's plan does not use community sentiment")
+    if sent_path.exists():
+        try:
+            sj = json.loads(sent_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            sj = None
+        probs = []
+        if not isinstance(sj, dict):
+            probs.append("sentiment.json does not parse")
+        else:
+            for k in ("schema", "label", "status", "claims", "catalysts", "buy_ahead", "generated_at_utc"):
+                if k not in sj:
+                    probs.append(f"missing {k}")
+            if sj.get("status") not in ("ok", "stale", "unavailable"):
+                probs.append("bad status")
+            if "Not backtested" not in str(sj.get("label")):
+                probs.append("missing not-backtested label")
+            grounded = {g.get("url") for g in sj.get("grounded_sources") or [] if isinstance(g, dict)}
+            for c in sj.get("claims") or []:
+                srcs = [x.get("url") for x in (c.get("sources") or []) if isinstance(x, dict)]
+                if not srcs or any(u not in grounded for u in srcs):
+                    probs.append(f"claim {c.get('item')!r} lacks grounding sources")
+                if c.get("direction") not in ("up", "down"):
+                    probs.append("bad claim direction")
+            for b in sj.get("buy_ahead") or []:
+                if not b.get("sources"):
+                    probs.append(f"buy-ahead {b.get('name')!r} has no sources")
+        body = sent_path.read_text(encoding="utf-8", errors="replace")
+        key = os.environ.get("GEMINI_API_KEY", "").strip()
+        if (key and key in body) or any(rx.search(body) for rx in SECRET_REGEXES):
+            probs.append("sentiment.json contains a key")
+        check(not probs, "sentiment.json schema, sourced claims and no key" + (f" ({'; '.join(probs[:4])})" if probs else ""))
+    cat_path = DATA_DIR / "catalysts.json"
+    if cat_path.exists():
+        try:
+            import sentiment
+            cp = sentiment.validate_catalysts(json.loads(cat_path.read_text(encoding="utf-8")))
+        except Exception as e:  # noqa: BLE001
+            cp = [f"unreadable ({e})"]
+        check(not cp, "catalysts.json matches the curated schema" + (f" ({'; '.join(cp[:3])})" if cp else ""))
 
     # 7. In-process bnet_ah fixture check
     verify_bnet_fixture()

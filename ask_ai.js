@@ -1314,6 +1314,11 @@
         if (mp && typeof mp === "object") ctx.my_profits = mp;
       }
     } catch (e) { /* storage blocked: leave it out */ }
+    // Community & what's coming (data/sentiment.json): compact, and labelled as not backtested
+    try {
+      var cs = compactSentiment(root.__fahdSentiment);
+      if (cs) ctx.community_sentiment = cs;
+    } catch (e) { /* leave it out */ }
     dropEmpty(ctx);
     trimToCap(ctx, cap);
     return {json: JSON.stringify(ctx), obj: ctx, items: matched};
@@ -1570,11 +1575,41 @@
     }, function () { ui.testOut.textContent = "Test failed unexpectedly."; }).then(function () { ui.test.disabled = false; saveSession(); });
   }
 
+  function compactSentiment(d) {
+    if (!d || typeof d !== "object") return null;
+    var g = function (c) { return typeof c === "number" ? Math.round(c / 100) / 100 : null; };
+    return {
+      note: "Community & what's coming: community / news signals and upcoming catalysts. NOT backtested; separate from Tonight's plan and the proven-setup gate. Treat as ideas to check, not proven flips.",
+      status: d.status, community_search_updated_ct: d.gemini_ok_at_ct || null, mood: (d.summary || "").slice(0, 400) || null,
+      upcoming_catalysts: (d.catalysts || []).filter(function (c) { return !c.past; }).slice(0, 8).map(function (c) {
+        return {title: c.title, date: c.date, confidence: c.date_confidence,
+          items: (c.items || []).slice(0, 6).map(function (i) { return i.name + " " + i.expected; }),
+          history_check: c.history_check ? [c.history_check.analog, c.history_check.result, c.history_check.moved_pct] : null};
+      }),
+      buy_ahead: (d.buy_ahead || []).slice(0, 10).map(function (b) {
+        return {item: b.name, confidence: b.confidence, why: (b.why || "").slice(0, 160), catalyst: b.catalyst, date: b.catalyst_date,
+          now_g: g(b.now_c), typical_g: g(b.typical_c), vs_typical_pct: b.vs_typical_pct, sold_per_day: b.sold_per_day};
+      }),
+      expects_lower: (d.avoid || []).slice(0, 6).map(function (a) { return a.name; })
+    };
+  }
+
+  var sentPromise = null;
+  function loadSentiment() {
+    if (root.__fahdSentiment) return Promise.resolve();
+    if (!sentPromise) {
+      sentPromise = Promise.resolve().then(function () { return root.fetch("data/sentiment.json", {cache: "no-cache"}); })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { if (d) root.__fahdSentiment = d; }, function () { sentPromise = null; });
+    }
+    return sentPromise;
+  }
+
   function pageContext(question) {
     var f = root.__fahd || {};
     // the Stats / More tab data (crafts, cycles, movers) is fetched on first use: read the page once it is in
     var extra = typeof f.loadExtra === "function" ? Promise.resolve().then(f.loadExtra).then(null, function () { return null; }) : Promise.resolve();
-    return extra.then(function () { return readContext(f, question); });
+    return Promise.all([extra, loadSentiment()]).then(function () { return readContext(f, question); });
   }
 
   function readContext(f, question) {

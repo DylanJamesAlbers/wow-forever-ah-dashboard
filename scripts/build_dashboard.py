@@ -955,7 +955,7 @@ def render_evidence(r: dict | None, stats: dict | None, strategy: str | None = N
 
 BUDGET_PILLS_G = (50, 100, 250, 500, 0)  # 0 = All
 DEFAULT_BUDGET_G = 250  # the player's current gold
-MAIN_TABS = (("flips", "Flips"), ("traps", "Traps"), ("watch", "Watchlist"), ("stats", "Stats"), ("profits", "My profits"), ("more", "More"))  # (panel id, tab label)
+MAIN_TABS = (("flips", "Flips"), ("traps", "Traps"), ("watch", "Watchlist"), ("stats", "Stats"), ("profits", "My profits"), ("community", "Community"), ("more", "More"))  # (panel id, tab label)
 
 
 BUDGET_HELP = ("Bankroll filter: hides rows whose required buy cost is over budget — per unit (radar, scanner, flips) · "
@@ -2655,6 +2655,24 @@ def render_my_profits() -> str:
     src = esc(profits_src())
     return (f'<div id="profits-root" data-src="{src}"><p class="muted">Loading…</p></div>'
             '<noscript><p>My profits needs JavaScript to read your AuctionTrends file in this browser.</p></noscript>')
+
+
+SENTIMENT_JS_PATH = ROOT / "sentiment.js"  # hand-written "Community" tab (reads data/sentiment.json), lazy-loaded
+SENTIMENT_DATA_PATH = ROOT / "data" / "sentiment.json"
+
+
+def render_community() -> str:
+    """Community tab shell ("Community & what's coming"): sentiment.js loads on the first visit to the tab."""
+    try:
+        v = hashlib.sha256(SENTIMENT_JS_PATH.read_bytes()).hexdigest()[:10]
+    except OSError:
+        v = "missing"
+    try:
+        dv = hashlib.sha256(SENTIMENT_DATA_PATH.read_bytes()).hexdigest()[:10]
+    except OSError:
+        dv = "none"
+    return (f'<div id="sentiment-root" data-src="sentiment.js?v={v}" data-json="data/sentiment.json?v={dv}"><p class="muted">Loading…</p></div>'
+            '<noscript><p>The Community section needs JavaScript.</p></noscript>')
 
 
 def render_footer() -> str:
@@ -5851,6 +5869,7 @@ def minify_js(src: str, squeeze: bool = True) -> str:
     return "\n".join(squeeze_js_lines(out) if squeeze else out)
 
 
+JS = JS + ";(function(){var r=document.getElementById('sentiment-root'),p=document.getElementById('community'),done=false;function go(){if(done||!p||p.hidden)return;done=true;var s=document.createElement('script');s.src=r.dataset.src;s.onerror=function(){r.innerHTML='<p>The Community section could not load (offline?).</p>';};document.head.appendChild(s);}if(window.MutationObserver)new MutationObserver(go).observe(p,{attributes:true,attributeFilter:['hidden']});setTimeout(go,0);})();"  # Community: lazy-load sentiment.js when its tab is shown
 JS = JS + ";(function(){var r=document.getElementById('profits-root'),p=document.getElementById('profits'),done=false;function go(){if(done||!p||p.hidden)return;done=true;var s=document.createElement('script');s.src=r.dataset.src;s.onerror=function(){r.innerHTML='<p>My profits could not load (offline?).</p>';};document.head.appendChild(s);}if(window.MutationObserver)new MutationObserver(go).observe(p,{attributes:true,attributeFilter:['hidden']});setTimeout(go,0);})();"  # My profits: lazy-load profits.js when its tab is shown
 JS_MIN = minify_js(JS.replace("__CHART_JS__", CHART_JS).replace("__SZ_CAP_BP__", str(int(round(trap_filters.PER_ITEM_BUDGET_PCT * 10000)))))
 SCAN_JS_MIN = minify_js(SCAN_JS)
@@ -5878,6 +5897,7 @@ def build_page(d: dict, a: dict, sc: dict, history: dict | None = None, bt: dict
         render_my_watchlist() + render_flip_tracker() + render_watchlist(d),
         render_scorecard(sc, a) + render_backtest(bt) + render_flip_backtest(fb, se) + render_edge_research(er) + render_cycle_timing(d, a) + render_consumables(d) + render_charts() + render_movers(),
         render_my_profits(),
+        render_community(),
         render_brief(d, a) + render_highlights(d) + render_crafts(d) + render_patterns(a) + render_capital(a) + render_pipeline(d, a))))
     tabs = "".join(
         f'<button type="button" role="tab" id="t-{k}" aria-controls="{k}" aria-selected="{"true" if i == 0 else "false"}"'
@@ -6009,6 +6029,12 @@ def main() -> int:
     track = flip_setups.load_track_record()
     se = load(STRATEGY_EXP_PATH, None) if STRATEGY_EXP_PATH.exists() else None  # scripts/strategy_experiments.py
     er = load(EDGE_RESEARCH_PATH, None) if EDGE_RESEARCH_PATH.exists() else None  # scripts/edge_research.py
+    try:
+        # Community & future sentiment: re-merge curated catalysts + current prices (no Gemini call here)
+        import sentiment
+        sentiment.refresh_merge()
+    except Exception as e:  # noqa: BLE001
+        print(f"[build] WARN sentiment refresh failed ({e})", file=sys.stderr)
     page, drawer_hist = build_page(d, a, sc, history, bt, long_history_srcs(trends_text), tab, fb, track, fah_store, trends, se, er)
     OUT_PATH.write_text(page, encoding="utf-8")
     (BUILD_MARKER_PATH.parent / DRAWER_HISTORY_NAME).write_text(json.dumps(drawer_hist, separators=(",", ":")) + "\n", encoding="utf-8")

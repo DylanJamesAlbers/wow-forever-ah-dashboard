@@ -1,0 +1,757 @@
+#!/usr/bin/env python3
+"""Community & future sentiment: what the WoW: Forever community expects to rise, and upcoming catalysts.
+
+Runs inside the Gemini step of the scan (scripts/analyze_with_gemini.py calls run_step(); the workflow is not
+edited). At most once a day (a good result younger than MIN_AGE_H hours is reused; a failed attempt is retried
+after RETRY_H hours), it asks Gemini with Google Search grounding what the community is saying and what is
+coming (raids, phase unlocks, patches, holidays), focused on the items the dashboard tracks. Only claims whose
+source URLs come from the grounding metadata are kept. Curated catalysts from data/catalysts.json (written by
+hand / another worker, optional) are merged in, and every item gets the dashboard's own price context
+(current vs typical price, room to rise, sold per day).
+
+Output: data/sentiment.json, read by the lazy "Community" tab (sentiment.js). Display / buying advice only:
+this never feeds the proven-setup gate or Tonight's plan. Never breaks the scan: any failure keeps the last
+good data and marks it stale. The API key is only sent in the x-goog-api-key header and never written or logged.
+
+Pure Python standard library.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import sys
+import threading
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "data"
+OUT_PATH = DATA / "sentiment.json"
+CATALYSTS_PATH = DATA / "catalysts.json"
+LATEST_PATH = DATA / "latest.json"
+TRENDS_PATH = DATA / "fah_trends.json"
+CT = ZoneInfo("America/Chicago")
+
+SCHEMA = 1
+LABEL = "Not backtested: community and news signals"
+GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta"
+# Same models the brief pipeline prefers (scripts/analyze_with_gemini.py MODEL_PRIORITY), strongest first.
+MODELS = ("gemini-4-helium", "gemini-helium", "gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash", "gemini-2.5-flash")
+MIN_AGE_H = 20.0  # a good result younger than this is reused (at most ~1 grounded call a day)
+RETRY_H = 6.0  # after a failed attempt, wait this long before trying again
+STEP_BUDGET_S = 100.0  # whole step, all models
+CALL_TIMEOUT_S = 60.0  # one grounded call
+MAX_CLAIMS = 25
+MAX_BUY = 15
+STALE_AFTER_H = 48.0
+FENCE = chr(96) * 3
+
+
+def log(msg: str) -> None:
+    print(f"[sentiment] {sanitize(msg)}", file=sys.stderr, flush=True)
+
+
+def sanitize(text, limit: int = 300) -> str:
+    s = str(text)
+    for env_name in ("GEMINI_API_KEY", "BNET_CLIENT_ID", "BNET_CLIENT_SECRET"):
+        val = os.environ.get(env_name, "").strip()
+        if val and len(val) >= 4:
+            s = s.replace(val, "[REDACTED]")
+    s = re.sub(r"AIza[0-9A-Za-z_\-]{20,}", "[REDACTED]", s)
+    s = re.sub(r"key=[^&\s\"']+", "key=[REDACTED]", s)
+    return s.replace("\n", " ")[:limit]
+
+
+def now_utc() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def iso(dt: datetime) -> str:
+    return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def parse_iso(s) -> datetime | None:
+    if not isinstance(s, str) or not s:
+        return None
+    try:
+        dt = datetime.fromisoformat(s.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+
+
+def ct_label(dt: datetime | None) -> str | None:
+    return dt.astimezone(CT).strftime("%Y-%m-%d %H:%M %Z") if dt else None
+
+
+def load_json(path: Path, default=None):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return default
+
+
+def write_json(path: Path, obj) -> None:
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(obj, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    os.replace(tmp, path)
+
+
+# --------------------------------------------------------------------------- market context
+
+
+def _num(v):
+    return v if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+
+
+def norm_name(s) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", str(s or "").lower()).strip()
+
+
+def market_index(latest: dict | None, trends: dict | None) -> dict:
+    """{item_id: {...}} and name lookup from the dashboard's own data. Prices in copper."""
+    by_id: dict[int, dict] = {}
+    latest = latest if isinstance(latest, dict) else {}
+    for row in list(latest.get("expanded_market") or []) + list(latest.get("tracked_items") or []):
+        if not isinstance(row, dict) or not isinstance(row.get("item_id"), int):
+            continue
+        cur = by_id.setdefault(row["item_id"], {"item_id": row["item_id"]})
+        for k in ("name", "category"):
+            if row.get(k) and not cur.get(k):
+                cur[k] = row[k]
+        for k in ("min_unit", "median_unit", "market_value", "sold_per_day", "quantity"):
+            if _num(row.get(k)) is not None and cur.get(k) is None:
+                cur[k] = row[k]
+    tr = (trends or {}).get("items") if isinstance(trends, dict) else None
+    if isinstance(tr, dict):
+        for k, t in tr.items():
+            try:
+                iid = int(k)
+            except (TypeError, ValueError):
+                continue
+            if isinstance(t, dict):
+                by_id.setdefault(iid, {"item_id": iid})["trend"] = t
+    names = {norm_name(r["name"]): iid for iid, r in by_id.items() if r.get("name")}
+    return {"by_id": by_id, "names": names}
+
+
+def price_context(iid: int | None, mkt: dict) -> dict:
+    """Current price vs typical (long-run median, else scan median), room to rise, sold/day, trend."""
+    r = mkt["by_id"].get(iid) if iid else None
+    if not r:
+        return {}
+    t = r.get("trend") or {}
+    now = _num(r.get("min_unit")) or _num(t.get("now"))
+    typical = _num(t.get("med")) or _num(r.get("median_unit")) or _num(r.get("market_value"))
+    out = {
+        "now_c": now,
+        "typical_c": typical,
+        "typical_src": "long-run median" if _num(t.get("med")) else "scan median" if typical else None,
+        "sold_per_day": round(r["sold_per_day"], 1) if _num(r.get("sold_per_day")) is not None else None,
+        "listed_qty": r.get("quantity"),
+        "hi_c": _num(t.get("max")),
+        "pctl": _num(t.get("pctl")),
+        "trend": t.get("trend"),
+        "c7_pct": _num(t.get("c7")),
+        "c30_pct": _num(t.get("c30")),
+    }
+    if now and typical:
+        out["vs_typical_pct"] = round((now / typical - 1) * 100, 1)
+        out["room_pct"] = round((typical / now - 1) * 100, 1)  # rise needed to get back to the typical price
+    if now and _num(t.get("max")):
+        out["room_to_high_pct"] = round((t["max"] / now - 1) * 100, 1)
+    return {k: v for k, v in out.items() if v is not None}
+
+
+def resolve_item(item_id, name, mkt: dict) -> tuple[int | None, str | None]:
+    if isinstance(item_id, str) and item_id.isdigit():
+        item_id = int(item_id)
+    if isinstance(item_id, int) and item_id in mkt["by_id"] and mkt["by_id"][item_id].get("name"):
+        return item_id, mkt["by_id"][item_id].get("name")
+    n = norm_name(name)
+    if n in mkt["names"]:
+        iid = mkt["names"][n]
+        return iid, mkt["by_id"][iid].get("name") or name
+    if len(n) > 5:
+        for nm, iid in mkt["names"].items():
+            if len(nm) > 5 and (n.startswith(nm + " ") or nm.startswith(n + " ")):
+                return iid, mkt["by_id"][iid].get("name") or name
+    return (item_id if isinstance(item_id, int) else None), name
+
+
+# --------------------------------------------------------------------------- Gemini grounded call
+
+
+def http_post(url: str, body: dict, key: str, timeout: float) -> dict:
+    """POST JSON with a hard total wall-clock bound (urlopen's timeout is per socket operation)."""
+    req = urllib.request.Request(url, data=json.dumps(body).encode("utf-8"), method="POST",
+                                 headers={"Content-Type": "application/json", "x-goog-api-key": key})
+    box: dict = {}
+
+    def work():
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                box["data"] = resp.read()
+        except Exception as e:  # noqa: BLE001
+            box["err"] = e
+
+    th = threading.Thread(target=work, daemon=True)
+    th.start()
+    th.join(timeout + 2)
+    if th.is_alive():
+        raise TimeoutError(f"no complete response within {timeout:.0f}s")
+    if "err" in box:
+        raise box["err"]
+    return json.loads(box["data"].decode("utf-8"))
+
+
+def build_prompt(latest: dict | None, today: datetime) -> str:
+    latest = latest if isinstance(latest, dict) else {}
+    names: list[str] = []
+    for row in list(latest.get("tracked_items") or []) + list(latest.get("expanded_market") or []):
+        n = row.get("name") if isinstance(row, dict) else None
+        if n and n not in names:
+            names.append(n)
+    names = names[:260]
+    return (
+        "You are researching the auction house economy of World of Warcraft: Forever (Blizzard's WoW Forever servers, "
+        "launched early November 2026). Today is " + today.strftime("%Y-%m-%d") + ". Use Google Search to find what the "
+        "WoW: Forever COMMUNITY is saying right now (forums, Reddit, news sites, guides, videos, patch notes, official "
+        "posts) about item prices, and what is COMING that could change demand: new raid or dungeon releases, phase "
+        "unlocks, patches, hotfixes, profession changes, holidays / world events.\n\n"
+        "Focus on items the dashboard tracks, plus any item the community is hyping. Tracked items: "
+        + "; ".join(names) + ".\n\n"
+        "Only report claims you actually found in sources from the last ~3 weeks or official announcements about "
+        "future dates. Do not invent dates. If little is found, return fewer claims.\n\n"
+        "Answer with ONLY a JSON object (no markdown fence) of this shape:\n"
+        '{"summary": "2-3 sentences on overall community mood and what is coming", '
+        '"claims": [{"item": "exact item name", "direction": "up" or "down", "strength": "low" or "medium" or "high", '
+        '"reason": "why, one sentence", "catalyst": "event or community driver, or null", '
+        '"catalyst_date": "YYYY-MM-DD or null", "date_confidence": "confirmed" or "rumored" or "unknown", '
+        '"source_urls": ["urls of the pages you used"]}], '
+        '"catalysts": [{"title": "...", "date": "YYYY-MM-DD or null", "date_confidence": "confirmed|rumored|unknown", '
+        '"summary": "...", "source_urls": ["..."], "items": [{"name": "...", "expected": "up|down", "why": "..."}]}]}'
+    )
+
+
+def extract_json(text: str):
+    text = (text or "").strip()
+    if text.startswith(FENCE):
+        text = re.sub(r"^" + FENCE + r"(?:json)?\s*|\s*" + FENCE + r"$", "", text, flags=re.S)
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        pass
+    a, b = text.find("{"), text.rfind("}")
+    if a >= 0 and b > a:
+        try:
+            return json.loads(text[a:b + 1])
+        except json.JSONDecodeError:
+            return None
+    return None
+
+
+def grounding_sources(resp: dict) -> list[dict]:
+    """[{url, title}] from candidates[].groundingMetadata.groundingChunks[].web (deduplicated)."""
+    out, seen = [], set()
+    for cand in resp.get("candidates") or []:
+        gm = (cand or {}).get("groundingMetadata") or {}
+        for ch in gm.get("groundingChunks") or []:
+            web = (ch or {}).get("web") or {}
+            url = web.get("uri")
+            if isinstance(url, str) and url.startswith("http") and url not in seen:
+                seen.add(url)
+                out.append({"url": url, "title": str(web.get("title") or "")[:160]})
+    return out
+
+
+def _host(url: str) -> str:
+    try:
+        h = (urllib.parse.urlparse(url).hostname or "").lower()
+    except ValueError:
+        return ""
+    return h[4:] if h.startswith("www.") else h
+
+
+def match_sources(cited, grounded: list[dict]) -> list[dict]:
+    """Cited URLs that are grounding sources: exact URL, same host, or the site named in a grounding link's title.
+    Returns the grounding entries (their URLs are the real sources)."""
+    if not isinstance(cited, list) or not grounded:
+        return []
+    by_url = {g["url"].rstrip("/"): g for g in grounded}
+    out, seen = [], set()
+    for c in cited:
+        if isinstance(c, dict):
+            c = c.get("url")
+        if not isinstance(c, str) or not c.strip().startswith("http"):
+            continue
+        c = c.strip()
+        g = by_url.get(c.rstrip("/"))
+        h = _host(c)
+        if g is None and h and h != "vertexaisearch.cloud.google.com":
+            same = [x for x in grounded if _host(x["url"]) == h]
+            titled = [x for x in grounded if h in (x.get("title") or "").lower()]
+            g = (same or titled or [None])[0]
+        if g is None and h == "vertexaisearch.cloud.google.com":
+            g = None
+        if g and g["url"] not in seen:
+            seen.add(g["url"])
+            out.append(g)
+    return out
+
+
+def _dir(v):
+    s = str(v or "").strip().lower()
+    if s in ("up", "rise", "rising", "increase", "bullish", "higher"):
+        return "up"
+    if s in ("down", "fall", "falling", "decrease", "bearish", "lower", "drop"):
+        return "down"
+    return None
+
+
+def _conf(v) -> str:
+    s = str(v or "").strip().lower()
+    return s if s in ("confirmed", "rumored", "unknown") else "unknown"
+
+
+def _date(v) -> str | None:
+    m = re.match(r"^(\d{4}-\d{2}-\d{2})", str(v or "").strip())
+    if m:
+        try:
+            datetime.strptime(m.group(1), "%Y-%m-%d")
+            return m.group(1)
+        except ValueError:
+            return None
+    return None
+
+
+def _txt(v, n=300) -> str:
+    if v is None or isinstance(v, bool) or not isinstance(v, (str, int, float)):
+        return ""
+    return re.sub(r"\s+", " ", str(v)).strip()[:n]
+
+
+def _strength(v) -> str:
+    s = str(v or "").strip().lower()
+    if s in ("low", "medium", "high"):
+        return s
+    if isinstance(v, (int, float)) and not isinstance(v, bool):
+        x = v / 3 if v > 1 else v
+        return "high" if x >= 0.67 else "medium" if x >= 0.34 else "low"
+    return "low"
+
+
+def clean_claims(parsed, grounded: list[dict], mkt: dict) -> tuple[list[dict], int]:
+    """Validated sentiment claims; returns (claims, dropped_without_sources)."""
+    claims, dropped = [], 0
+    raw = parsed.get("claims") if isinstance(parsed, dict) else None
+    for c in raw if isinstance(raw, list) else []:
+        if not isinstance(c, dict):
+            continue
+        item = _txt(c.get("item"), 80)
+        direction = _dir(c.get("direction"))
+        if not item or not direction:
+            continue
+        srcs = match_sources(c.get("source_urls") or c.get("sources"), grounded)
+        if not srcs:
+            dropped += 1
+            continue
+        iid, nm = resolve_item(c.get("item_id"), item, mkt)
+        claims.append({
+            "item": nm or item, "item_id": iid, "direction": direction, "strength": _strength(c.get("strength")),
+            "reason": _txt(c.get("reason"), 280), "catalyst": _txt(c.get("catalyst"), 120) or None,
+            "catalyst_date": _date(c.get("catalyst_date") or c.get("date")),
+            "date_confidence": _conf(c.get("date_confidence")), "sources": srcs[:4], "origin": "gemini",
+        })
+        if len(claims) >= MAX_CLAIMS:
+            break
+    return claims, dropped
+
+
+def clean_gemini_catalysts(parsed, grounded: list[dict], mkt: dict) -> list[dict]:
+    out = []
+    raw = parsed.get("catalysts") if isinstance(parsed, dict) else None
+    for i, c in enumerate(raw if isinstance(raw, list) else []):
+        if not isinstance(c, dict) or not _txt(c.get("title"), 120):
+            continue
+        srcs = match_sources(c.get("source_urls"), grounded)
+        if not srcs:
+            continue
+        items = []
+        for it in c.get("items") if isinstance(c.get("items"), list) else []:
+            if not isinstance(it, dict) or not _txt(it.get("name"), 80):
+                continue
+            exp = _dir(it.get("expected"))
+            if not exp:
+                continue
+            iid, nm = resolve_item(it.get("item_id"), it.get("name"), mkt)
+            items.append({"item_id": iid, "name": nm or _txt(it.get("name"), 80), "expected": exp, "why": _txt(it.get("why"), 240)})
+        out.append({"id": f"gemini-{i + 1}", "title": _txt(c.get("title"), 120), "date": _date(c.get("date")),
+                    "date_confidence": _conf(c.get("date_confidence")), "summary": _txt(c.get("summary"), 400),
+                    "sources": srcs[:4], "items": items[:12], "history_check": None, "origin": "gemini"})
+    return out[:12]
+
+
+# --------------------------------------------------------------------------- curated catalysts
+
+
+def validate_catalysts(obj) -> list[str]:
+    """Schema problems in a data/catalysts.json object ([] when fine)."""
+    if not isinstance(obj, dict):
+        return ["catalysts file is not an object"]
+    if not isinstance(obj.get("catalysts"), list):
+        return ["catalysts is not a list"]
+    probs = []
+    for i, c in enumerate(obj["catalysts"]):
+        if not isinstance(c, dict):
+            probs.append(f"catalyst {i} is not an object")
+            continue
+        for k in ("id", "title"):
+            if not isinstance(c.get(k), str) or not c.get(k):
+                probs.append(f"catalyst {i}: missing {k}")
+        if c.get("date") is not None and not _date(c.get("date")):
+            probs.append(f"catalyst {i}: bad date")
+        if c.get("date_confidence") not in (None, "confirmed", "rumored", "unknown"):
+            probs.append(f"catalyst {i}: bad date_confidence")
+        if not isinstance(c.get("source_urls", []), list):
+            probs.append(f"catalyst {i}: source_urls is not a list")
+        for j, it in enumerate(c.get("items") or []):
+            if not isinstance(it, dict) or not it.get("name"):
+                probs.append(f"catalyst {i} item {j}: missing name")
+            elif it.get("expected") not in ("up", "down"):
+                probs.append(f"catalyst {i} item {j}: expected must be up|down")
+        hc = c.get("history_check")
+        if hc is not None and not isinstance(hc, dict):
+            probs.append(f"catalyst {i}: history_check must be object or null")
+    return probs
+
+
+def load_curated(path: Path, mkt: dict) -> tuple[list[dict], dict, str]:
+    """(catalysts, meta, note). Missing or broken file -> ([], {}, note)."""
+    if not path.exists():
+        return [], {}, "no curated catalysts file yet"
+    obj = load_json(path, None)
+    if obj is None:
+        return [], {}, "curated catalysts file unreadable"
+    probs = validate_catalysts(obj)
+    if not (isinstance(obj, dict) and isinstance(obj.get("catalysts"), list)):
+        return [], {}, "curated catalysts file invalid: " + probs[0]
+    src_names = {}
+    for s in obj.get("sources") or []:
+        if isinstance(s, dict) and isinstance(s.get("url"), str):
+            src_names[s["url"]] = _txt(s.get("name"), 120)
+    out = []
+    for i, c in enumerate(obj["catalysts"]):
+        if not isinstance(c, dict) or not c.get("title"):
+            continue
+        srcs = [{"url": u, "title": src_names.get(u, "")} for u in (c.get("source_urls") or [])
+                if isinstance(u, str) and u.startswith("https://")]
+        items = []
+        for it in c.get("items") or []:
+            if not isinstance(it, dict) or not it.get("name") or it.get("expected") not in ("up", "down"):
+                continue
+            iid, nm = resolve_item(it.get("item_id"), it.get("name"), mkt)
+            items.append({"item_id": iid, "name": nm or _txt(it.get("name"), 80), "expected": it["expected"], "why": _txt(it.get("why"), 240)})
+        hc = c.get("history_check") if isinstance(c.get("history_check"), dict) else None
+        if hc:
+            hc = {"analog": _txt(hc.get("analog"), 200), "result": _txt(hc.get("result"), 300), "moved_pct": _num(hc.get("moved_pct"))}
+        out.append({"id": _txt(c.get("id"), 60) or f"curated-{i + 1}", "title": _txt(c.get("title"), 120), "date": _date(c.get("date")),
+                    "date_confidence": _conf(c.get("date_confidence")), "summary": _txt(c.get("summary"), 400),
+                    "sources": srcs[:5], "items": items[:16], "history_check": hc, "origin": "curated"})
+    meta = {"generated": obj.get("generated"), "history_findings": obj.get("history_findings"), "problems": probs}
+    return out, meta, "" if not probs else "curated catalysts file has schema warnings: " + "; ".join(probs[:3])
+
+
+def merge_catalysts(curated: list[dict], gem: list[dict], today: str | None = None) -> list[dict]:
+    """Curated first; a Gemini catalyst with the same title (normalized) or same date + overlapping items is dropped."""
+    out = [dict(c) for c in curated]
+    keys = {norm_name(c["title"]) for c in curated}
+    for g in gem:
+        k = norm_name(g["title"])
+        dup = k in keys
+        if not dup and g.get("date"):
+            gi = {norm_name(i["name"]) for i in g["items"]}
+            dup = any(c.get("date") == g["date"] and gi & {norm_name(i["name"]) for i in c["items"]} for c in curated)
+        if not dup:
+            out.append(dict(g))
+            keys.add(k)
+    today = today or datetime.now(CT).strftime("%Y-%m-%d")
+    out.sort(key=lambda c: (c.get("date") is None, c.get("date") or "", c["origin"] != "curated"))
+    for c in out:
+        c["past"] = bool(c.get("date") and c["date"] < today)
+    return out
+
+
+# --------------------------------------------------------------------------- buy-ahead list
+
+
+STRENGTH_W = {"low": 1, "medium": 2, "high": 3}
+
+
+def build_buy_ahead(claims: list[dict], catalysts: list[dict], mkt: dict) -> tuple[list[dict], list[dict]]:
+    """(buy_ahead, avoid): items the community / catalysts expect to rise (or fall), with price context."""
+    agg: dict[str, dict] = {}
+
+    def slot(iid, name):
+        key = f"id:{iid}" if iid else "nm:" + norm_name(name)
+        return agg.setdefault(key, {"item_id": iid, "name": name, "up": [], "down": [], "sources": [], "catalysts": []})
+
+    def add_src(s, srcs):
+        have = {y["url"] for y in s["sources"]}
+        for x in srcs:
+            if x["url"] not in have:
+                s["sources"].append(x)
+                have.add(x["url"])
+
+    for c in claims:
+        s = slot(c.get("item_id"), c["item"])
+        s[c["direction"]].append({"origin": "gemini", "strength": c["strength"], "why": c["reason"],
+                                  "catalyst": c.get("catalyst"), "date": c.get("catalyst_date"),
+                                  "date_confidence": c.get("date_confidence")})
+        add_src(s, c["sources"])
+    for cat in catalysts:
+        if cat.get("past"):
+            continue
+        for it in cat["items"]:
+            s = slot(it.get("item_id"), it["name"])
+            s[it["expected"]].append({"origin": cat["origin"],
+                                      "strength": "medium" if cat["date_confidence"] != "unknown" else "low",
+                                      "why": it.get("why"), "catalyst": cat["title"], "date": cat.get("date"),
+                                      "date_confidence": cat["date_confidence"]})
+            s["catalysts"].append(cat)
+            add_src(s, cat["sources"])
+
+    buy, avoid = [], []
+    for s in agg.values():
+        pc = price_context(s["item_id"], mkt)
+        base = {"item_id": s["item_id"], "name": s["name"], "sources": s["sources"][:5], **pc}
+        if s["up"] and len(s["up"]) >= len(s["down"]):
+            ups = s["up"]
+            origins = {u["origin"] for u in ups}
+            dated = [u for u in ups if u.get("date")]
+            best = sorted(dated, key=lambda u: ({"confirmed": 0, "rumored": 1}.get(u.get("date_confidence"), 2), u["date"]))
+            pick = best[0] if best else ups[0]
+            hc = next((c["history_check"] for c in s["catalysts"] if c.get("history_check")), None)
+            score = sum(STRENGTH_W.get(u["strength"], 1) for u in ups) + (2 if len(origins) > 1 else 0) + min(len(s["sources"]), 3)
+            if pick.get("date_confidence") == "confirmed":
+                score += 1
+            if hc and _num(hc.get("moved_pct")) is not None and hc["moved_pct"] > 0:
+                score += 1
+            room = pc.get("room_pct")
+            if room is not None and room < -15:
+                score -= 2  # already well above its typical price: less room to rise
+            conf = "high" if score >= 8 else "medium" if score >= 4 else "low"
+            if not s["sources"]:
+                conf = "low"
+            buy.append({**base, "confidence": conf, "score": score,
+                        "why": "; ".join(dict.fromkeys(_txt(u["why"], 200) for u in ups if u.get("why")))[:360],
+                        "catalyst": pick.get("catalyst"), "catalyst_date": pick.get("date"),
+                        "date_confidence": pick.get("date_confidence") or "unknown",
+                        "signals": len(ups), "origins": sorted(origins), "history_check": hc,
+                        "conflict": bool(s["down"])})
+        elif s["down"]:
+            avoid.append({**base, "why": "; ".join(dict.fromkeys(_txt(u["why"], 200) for u in s["down"] if u.get("why")))[:300],
+                          "catalyst": s["down"][0].get("catalyst"), "catalyst_date": s["down"][0].get("date")})
+    rank = {"high": 0, "medium": 1, "low": 2}
+    buy.sort(key=lambda b: (rank[b["confidence"]], -b["score"], -(b.get("sold_per_day") or 0)))
+    return buy[:MAX_BUY], avoid[:10]
+
+
+# --------------------------------------------------------------------------- orchestration
+
+GEM_KEYS = ("gemini_ok_at_utc", "gemini_attempt_at_utc", "model", "summary", "claims", "gemini_catalysts",
+            "grounded_sources", "dropped_unsourced", "search_queries")
+
+
+def due(prev: dict | None, now: datetime, force: bool = False) -> tuple[bool, str]:
+    if force:
+        return True, "forced"
+    if not isinstance(prev, dict):
+        return True, "no previous sentiment"
+    ok = parse_iso(prev.get("gemini_ok_at_utc"))
+    att = parse_iso(prev.get("gemini_attempt_at_utc"))
+    if ok and (now - ok) < timedelta(hours=MIN_AGE_H):
+        return False, f"last good result {(now - ok).total_seconds() / 3600:.1f}h old (< {MIN_AGE_H:.0f}h)"
+    if att and (not ok or att > ok) and (now - att) < timedelta(hours=RETRY_H):
+        return False, f"last attempt {(now - att).total_seconds() / 3600:.1f}h ago failed; retry after {RETRY_H:.0f}h"
+    return True, "due"
+
+
+def call_grounded(prompt: str, key: str, budget_s: float = STEP_BUDGET_S, models=MODELS, post=http_post):
+    """Try models in order inside the budget. Returns (response, model, errors)."""
+    t0 = time.monotonic()
+    errs: list[str] = []
+    for m in models:
+        left = budget_s - (time.monotonic() - t0)
+        if left < 15:
+            errs.append("budget exhausted")
+            break
+        url = f"{GEMINI_API_BASE}/models/{urllib.parse.quote(m, safe='.-_')}:generateContent"
+        body = {"contents": [{"role": "user", "parts": [{"text": prompt}]}], "tools": [{"google_search": {}}]}
+        try:
+            return post(url, body, key, min(CALL_TIMEOUT_S, left)), m, errs
+        except urllib.error.HTTPError as e:
+            try:
+                detail = e.read().decode("utf-8", "replace")[:200]
+            except Exception:  # noqa: BLE001
+                detail = ""
+            errs.append(f"{m}: HTTP {e.code} {detail}")
+            if e.code in (401, 403):
+                break
+        except Exception as e:  # noqa: BLE001
+            errs.append(f"{m}: {type(e).__name__}: {e}")
+    return None, "", errs
+
+
+def response_text(resp: dict) -> str:
+    parts = (((resp.get("candidates") or [{}])[0] or {}).get("content") or {}).get("parts") or []
+    return "".join(p.get("text", "") for p in parts if isinstance(p, dict) and not p.get("thought"))
+
+
+def assemble(prev: dict | None, gem: dict | None, mkt: dict, catalysts_path: Path, now: datetime) -> dict:
+    """Output object: Gemini part (new or kept from prev) + curated catalysts + price context."""
+    prev = prev if isinstance(prev, dict) else {}
+    g = gem if gem is not None else {k: prev.get(k) for k in GEM_KEYS}
+    curated, meta, note = load_curated(catalysts_path, mkt)
+    cats = merge_catalysts(curated, g.get("gemini_catalysts") or [], now.astimezone(CT).strftime("%Y-%m-%d"))
+    claims = g.get("claims") or []
+    buy, avoid = build_buy_ahead(claims, cats, mkt)
+    ok = parse_iso(g.get("gemini_ok_at_utc"))
+    return {
+        "schema": SCHEMA,
+        "label": LABEL,
+        "generated_at_utc": iso(now),
+        "generated_at_ct": ct_label(now),
+        "gemini_ok_at_utc": g.get("gemini_ok_at_utc"),
+        "gemini_ok_at_ct": ct_label(ok),
+        "gemini_attempt_at_utc": g.get("gemini_attempt_at_utc"),
+        "model": g.get("model"),
+        "summary": g.get("summary") or "",
+        "claims": claims,
+        "gemini_catalysts": g.get("gemini_catalysts") or [],
+        "grounded_sources": g.get("grounded_sources") or [],
+        "search_queries": g.get("search_queries") or [],
+        "dropped_unsourced": g.get("dropped_unsourced") or 0,
+        "catalysts": cats,
+        "curated": {"present": catalysts_path.exists(), "generated": meta.get("generated"),
+                    "history_findings": meta.get("history_findings"), "note": note or None},
+        "buy_ahead": buy,
+        "avoid": avoid,
+        "note": "Community and news signals only. Not backtested and not part of Tonight's plan or the proven-setup gate. "
+                "Buying advice only; every purchase is your own click.",
+    }
+
+
+def set_freshness(out: dict, now: datetime, error: str | None) -> None:
+    ok = parse_iso(out.get("gemini_ok_at_utc"))
+    age_h = (now - ok).total_seconds() / 3600 if ok else None
+    if not ok:
+        status = "unavailable"
+    elif error or (age_h is not None and age_h > STALE_AFTER_H):
+        status = "stale"
+    else:
+        status = "ok"
+    out["status"] = status
+    out["stale"] = status != "ok"
+    out["age_h"] = round(age_h, 1) if age_h is not None else None
+    out["last_error"] = sanitize(error, 240) if error else None
+
+
+def run_step(force: bool = False, post=http_post, now: datetime | None = None, out_path: Path = OUT_PATH,
+             catalysts_path: Path = CATALYSTS_PATH, latest_path: Path = LATEST_PATH, trends_path: Path = TRENDS_PATH,
+             key: str | None = None) -> dict:
+    now = now or now_utc()
+    prev = load_json(out_path, None)
+    latest = load_json(latest_path, {})
+    mkt = market_index(latest, load_json(trends_path, {}))
+    key = os.environ.get("GEMINI_API_KEY", "").strip() if key is None else key
+    gem, error = None, None
+    is_due, why = due(prev, now, force or os.environ.get("SENTIMENT_FORCE") == "1")
+    if os.environ.get("SENTIMENT_DISABLE") == "1":
+        is_due, why = False, "disabled by SENTIMENT_DISABLE"
+    if is_due and not key:
+        is_due, error = False, "GEMINI_API_KEY not set"
+    if is_due:
+        log(f"grounded Gemini call ({why})")
+        resp, model, errs = call_grounded(build_prompt(latest, now.astimezone(CT)), key, post=post)
+        attempt = iso(now)
+        if resp is None:
+            error = "Gemini call failed: " + " | ".join(errs[-3:])
+        else:
+            grounded = grounding_sources(resp)
+            parsed = extract_json(response_text(resp))
+            if not isinstance(parsed, dict):
+                error = f"{model}: response was not JSON"
+            elif not grounded:
+                error = f"{model}: no grounding sources returned"
+            else:
+                claims, dropped = clean_claims(parsed, grounded, mkt)
+                gcats = clean_gemini_catalysts(parsed, grounded, mkt)
+                queries: list[str] = []
+                for cand in resp.get("candidates") or []:
+                    queries += [q for q in ((cand or {}).get("groundingMetadata") or {}).get("webSearchQueries") or [] if isinstance(q, str)]
+                gem = {"gemini_ok_at_utc": iso(now), "gemini_attempt_at_utc": attempt, "model": model,
+                       "summary": _txt(parsed.get("summary"), 600), "claims": claims, "gemini_catalysts": gcats,
+                       "grounded_sources": grounded[:30], "dropped_unsourced": dropped, "search_queries": queries[:12]}
+                log(f"{model}: {len(claims)} sourced claims ({dropped} dropped without sources), {len(gcats)} catalysts, "
+                    f"{len(grounded)} grounding sources")
+        if error:
+            gem = {k: (prev or {}).get(k) for k in GEM_KEYS}
+            gem["gemini_attempt_at_utc"] = attempt
+    else:
+        log(f"skip Gemini call: {why}")
+        if isinstance(prev, dict) and prev.get("last_error"):
+            error = prev.get("last_error")  # still inside the retry wait after a failure
+    out = assemble(prev, gem, mkt, catalysts_path, now)
+    set_freshness(out, now, error)
+    if key and key in json.dumps(out, ensure_ascii=False):
+        raise RuntimeError("refusing to write output containing the API key")
+    write_json(out_path, out)
+    log(f"wrote {out_path.name}: status={out['status']} buy_ahead={len(out['buy_ahead'])} catalysts={len(out['catalysts'])}")
+    return out
+
+
+def refresh_merge(out_path: Path = OUT_PATH, catalysts_path: Path = CATALYSTS_PATH, latest_path: Path = LATEST_PATH,
+                  trends_path: Path = TRENDS_PATH, now: datetime | None = None) -> dict | None:
+    """Build-time refresh (no Gemini call): re-merge data/catalysts.json and re-price the lists from the latest scan,
+    so curated catalysts and current prices show without waiting for the next daily Gemini call. Keeps the Gemini
+    part and its freshness. Does nothing when there is no sentiment.json yet."""
+    prev = load_json(out_path, None)
+    if not isinstance(prev, dict):
+        prev = {}  # no Gemini result yet: still show curated catalysts, marked unavailable
+    now = now or now_utc()
+    mkt = market_index(load_json(latest_path, {}), load_json(trends_path, {}))
+    out = assemble(prev, None, mkt, catalysts_path, now)
+    ok = parse_iso(out.get("gemini_ok_at_utc"))
+    err = prev.get("last_error") if prev.get("status") in ("stale", "unavailable") else None
+    set_freshness(out, now, err)
+    key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if key and key in json.dumps(out, ensure_ascii=False):
+        raise RuntimeError("refusing to write output containing the API key")
+    cmp_keys = [k for k in out if k not in ("generated_at_utc", "generated_at_ct", "age_h")]
+    if all(prev.get(k) == out.get(k) for k in cmp_keys) and set(prev) >= set(out):
+        return prev  # unchanged: keep the file (and its generated time) as is
+    write_json(out_path, out)
+    return out
+
+
+def main() -> int:
+    try:
+        if "--merge-only" in sys.argv:
+            refresh_merge()
+        else:
+            run_step(force="--force" in sys.argv)
+    except Exception as e:  # noqa: BLE001
+        log(f"WARN sentiment step failed ({type(e).__name__}: {e}); scan continues")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+
