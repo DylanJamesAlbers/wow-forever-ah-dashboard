@@ -6,7 +6,7 @@
   "two_pass_completed": false,
   "analysis_mode": "single_pass_audit",
   "candidates_screened": 12,
-  "traps_rejected": 5,
+  "traps_rejected": 6,
   "overnight_source": "gemini",
   "generated_at_utc": "2026-12-29T21:09:08Z",
   "generated_at_ct": "2026-12-29 15:09 CST",
@@ -14,55 +14,18 @@
     "headline": "Unproven flip edge; small, liquid overnight dips only",
     "summary": "Honest backtest shows 22.4% win rate (-1.0g avg) with no proven class. Keep sizes small on Trap-Shield-clean liquid items and hold 130g+ cash reserve.",
     "sentiment": "cautious",
-    "top_play_now": "Heart of Fire overnight dip (buy<=0.79g, relist 0.96g, +8.53g est net) with cautious sizing",
+    "top_play_now": "Scroll of Liminal Passage dip: 2.65g",
+    "paper_top_play_now": "Heart of Fire overnight dip (buy<=0.79g, relist 0.96g, +8.53g est net) with cautious sizing",
     "ev": {
-      "n": 33,
+      "n": 34,
       "d": 9,
-      "spd": 1489.2,
-      "med": 11493,
+      "spd": 1443.2,
+      "med": 1400,
       "mw": 7,
       "mn": 7
     }
   },
   "top_actions": [
-    {
-      "title": "Heart of Fire overnight dip",
-      "item_name": "Heart of Fire",
-      "category": "flip",
-      "max_buy": "0.79g",
-      "target_sell": "0.96g",
-      "expected_profit": "8.53g",
-      "batch_size": "69 units (54.49g)",
-      "buy_window": "10:00 PM-2:00 AM CT",
-      "sell_window": "10:00 AM-7:00 PM CT",
-      "hold_time": "12h",
-      "confidence": "low",
-      "roi_note": "now 0.79g vs med14 1.12g(n8), med7 1.15g(n7), sold/d 1489, night -7.0%(n49/64), conf 70, +16% ROI; unproven class",
-      "buy_target": "0.79g",
-      "sell_target": "0.96g",
-      "posting_window": "10:00 AM-7:00 PM CT",
-      "sizing": {
-        "qty": 10,
-        "unit_c": 7900,
-        "max_g": 7.9,
-        "pct": 3.2,
-        "cap_pct": 22.0,
-        "depth": 10,
-        "liq": 372,
-        "cap": null,
-        "lot": null,
-        "bind": "depth",
-        "bankroll_g": 250.0
-      },
-      "ev": {
-        "n": 33,
-        "d": 9,
-        "spd": 1489.2,
-        "med": 11493,
-        "mw": 7,
-        "mn": 7
-      }
-    },
     {
       "title": "Scroll of Liminal Passage dip",
       "item_name": "Scroll of Liminal Passage",
@@ -80,48 +43,23 @@
       "sell_target": "0.11g",
       "posting_window": "10:00 AM-7:00 PM CT",
       "sizing": {
-        "qty": 151,
+        "qty": 73,
         "unit_c": 900,
-        "max_g": 13.59,
-        "pct": 5.4,
+        "max_g": 6.57,
+        "pct": 2.6,
         "cap_pct": 22.0,
-        "depth": 151,
-        "liq": 1498,
+        "depth": 73,
+        "liq": 360,
         "cap": null,
         "lot": null,
         "bind": "depth",
         "bankroll_g": 250.0
       },
       "ev": {
-        "n": 33,
+        "n": 34,
         "d": 9,
-        "spd": 1498.4,
+        "spd": 1443.2,
         "med": 1400,
-        "mw": 7,
-        "mn": 7
-      }
-    },
-    {
-      "title": "Blood of the Mountain rebound",
-      "item_name": "Blood of the Mountain",
-      "category": "timing",
-      "max_buy": "1.08g",
-      "target_sell": "1.45g",
-      "expected_profit": "3.76g",
-      "batch_size": "13 units (14.03g)",
-      "buy_window": "10:00 PM-2:00 AM CT",
-      "sell_window": "10:00 AM-7:00 PM CT",
-      "hold_time": "12h",
-      "confidence": "low",
-      "roi_note": "now 1.08g vs med14 1.47g(n8), med7 1.60g(n7), sold/d 172, reset +21%(wk1), vol 63%, conf 58, +27% ROI",
-      "buy_target": "1.08g",
-      "sell_target": "1.45g",
-      "posting_window": "10:00 AM-7:00 PM CT",
-      "ev": {
-        "n": 33,
-        "d": 9,
-        "spd": 171.7,
-        "med": 15990,
         "mw": 7,
         "mn": 7
       }
@@ -157,6 +95,12 @@
       "candidate_play": "BoE overnight flip",
       "rejection_reason": "Trap Shield HARD-BLOCKED: inflated anchor target 0.68g / median 0.74g vs cheap cluster 0.12g.",
       "risk_flag": "overpriced_entry"
+    },
+    {
+      "item": "Adventurer's Cape",
+      "candidate_play": "Overnight 1.61g → 2.03g",
+      "rejection_reason": "Trap Shield: Inflated anchor: target 4.32g / median 4.50g vs market value 2.04g",
+      "risk_flag": "overpriced_entry"
     }
   ],
   "capital_plan": {
@@ -166,17 +110,18 @@
       {
         "bucket": "Clean overnight core",
         "amount_gold": "90.56g",
-        "play": "Heart of Fire (54.49g) + Scroll of Liminal Passage (22.04g) + Blood of the Mountain (14.03g)",
-        "expected_return": "+14.94g est net",
-        "risk": "medium"
+        "play": "Scroll of Liminal Passage (22.04g)",
+        "expected_return": "see the picks",
+        "risk": "medium",
+        "paper_play": "Heart of Fire (54.49g) + Scroll of Liminal Passage (22.04g) + Blood of the Mountain (14.03g)"
       },
       {
         "bucket": "Soft-warned small flips",
         "amount_gold": "27.75g",
-        "play": "Adventurer's Cape (17.7g",
-        "expected_return": "see the picks",
+        "play": "No pick in this bucket passed the data gate: keep the gold in reserve",
+        "expected_return": "0g",
         "risk": "high",
-        "paper_play": "Waylaid Crate: Expert Parts (10.92g), Adventurer's Cape (17.7g, Dervish Tunic (1.68g)"
+        "paper_play": "Adventurer's Cape (17.7g"
       }
     ],
     "tier_250g": "Max ~55g per overnight item, 130g+ cash reserve, unproven setups sized conservatively.",
@@ -188,8 +133,8 @@
     {
       "window": "10:00 PM-2:00 AM CT",
       "phase": "buy",
-      "targets": "Heart of Fire, Scroll of Liminal Passage",
-      "rationale": "Overnight dip window: Heart of Fire -7.0% night_vs_prime (n49/64), Expert Parts -9.0% (n49/64)."
+      "targets": "Scroll of Liminal Passage",
+      "rationale": "Expert Parts -9.0% (n49/64)."
     },
     {
       "window": "10:00 AM-7:00 PM CT",
@@ -209,7 +154,8 @@
       "item": "Heart of Fire",
       "pattern": "dip_rebound",
       "signal": "now 0.79g vs med14 1.12g(n8), z -2.29, long-run flag cheap (pctl 39)",
-      "action": "Buy<=0.79g overnight, relist 0.96g for 12h AM window."
+      "action": "Not a pick: held back by the data gate (history <5d/8 obs).",
+      "paper_action": "Buy<=0.79g overnight, relist 0.96g for 12h AM window."
     },
     {
       "item": "Waylaid Crate: Expert Parts",
@@ -226,37 +172,6 @@
   ],
   "flip_candidates": [
     {
-      "item": "Heart of Fire",
-      "buy_below": "0.79g",
-      "target_sell": "0.96g",
-      "batch_size": "69 units",
-      "est_margin": "8.53g (+16% ROI)",
-      "posting_window": "10AM-7PM CT",
-      "risk": "medium",
-      "note": "sold/d 1489, med14 1.12g(n8), conf 70, Trap Shield ok; unproven class",
-      "sizing": {
-        "qty": 10,
-        "unit_c": 7900,
-        "max_g": 7.9,
-        "pct": 3.2,
-        "cap_pct": 22.0,
-        "depth": 10,
-        "liq": 372,
-        "cap": null,
-        "lot": null,
-        "bind": "depth",
-        "bankroll_g": 250.0
-      },
-      "ev": {
-        "n": 33,
-        "d": 9,
-        "spd": 1489.2,
-        "med": 11493,
-        "mw": 7,
-        "mn": 7
-      }
-    },
-    {
       "item": "Scroll of Liminal Passage",
       "buy_below": "0.09g",
       "target_sell": "0.11g",
@@ -266,54 +181,23 @@
       "risk": "medium",
       "note": "sold/d 1498, med14 0.14g(n8), conf 51, Trap Shield ok; unproven class",
       "sizing": {
-        "qty": 151,
+        "qty": 73,
         "unit_c": 900,
-        "max_g": 13.59,
-        "pct": 5.4,
+        "max_g": 6.57,
+        "pct": 2.6,
         "cap_pct": 22.0,
-        "depth": 151,
-        "liq": 1498,
+        "depth": 73,
+        "liq": 360,
         "cap": null,
         "lot": null,
         "bind": "depth",
         "bankroll_g": 250.0
       },
       "ev": {
-        "n": 33,
+        "n": 34,
         "d": 9,
-        "spd": 1498.4,
+        "spd": 1443.2,
         "med": 1400,
-        "mw": 7,
-        "mn": 7
-      }
-    },
-    {
-      "item": "Blood of the Mountain",
-      "buy_below": "1.08g",
-      "target_sell": "1.45g",
-      "batch_size": "13 units",
-      "est_margin": "3.76g (+27% ROI)",
-      "posting_window": "10AM-7PM CT",
-      "risk": "medium",
-      "note": "sold/d 172, med14 1.47g(n8), conf 58, vol 63%, Trap Shield ok",
-      "sizing": {
-        "qty": 24,
-        "unit_c": 10800,
-        "max_g": 25.92,
-        "pct": 10.4,
-        "cap_pct": 22.0,
-        "depth": 24,
-        "liq": 42,
-        "cap": null,
-        "lot": null,
-        "bind": "depth",
-        "bankroll_g": 250.0
-      },
-      "ev": {
-        "n": 33,
-        "d": 9,
-        "spd": 171.7,
-        "med": 15990,
         "mw": 7,
         "mn": 7
       }
@@ -327,153 +211,47 @@
   ],
   "overnight_buy_before_bed": [
     {
-      "item_name": "Heart of Fire",
-      "item_id": 7077,
-      "buy_max_g": 0.79,
-      "relist_target_g": 0.96,
-      "suggested_qty": 10,
-      "max_budget_g": 7.9,
-      "est_net_profit_g": 1.21,
-      "relist_duration": "12h",
-      "best_sell_window_ct": "AM 10:00 AM-7:00 PM CT",
-      "confidence": "high",
-      "reason": "Screener ok, now 0.79g vs med14 1.12g(n8), sold/d 1489, night -7.0%(n49/64), conf 70, +16% ROI",
-      "fits_overnight_budget": true,
-      "sizing": {
-        "qty": 10,
-        "unit_c": 7900,
-        "max_g": 7.9,
-        "pct": 3.2,
-        "cap_pct": 22.0,
-        "depth": 10,
-        "liq": 372,
-        "cap": 69,
-        "lot": null,
-        "bind": "depth",
-        "bankroll_g": 250.0
-      },
-      "paper_suggested_qty": 69,
-      "ev": {
-        "n": 33,
-        "d": 9,
-        "spd": 1489.2,
-        "med": 11493,
-        "mw": 7,
-        "mn": 7
-      },
-      "paper_est_net_profit_g": 1.24
-    },
-    {
-      "item_name": "Blood of the Mountain",
-      "item_id": 11382,
-      "buy_max_g": 1.08,
-      "relist_target_g": 1.45,
-      "suggested_qty": 13,
-      "max_budget_g": 14.03,
-      "est_net_profit_g": 3.76,
-      "relist_duration": "12h",
-      "best_sell_window_ct": "AM 10:00 AM-7:00 PM CT",
-      "confidence": "high",
-      "reason": "Screener ok, now 1.08g vs med14 1.47g(n8), sold/d 172, reset +21%(wk1), conf 58, +27% ROI",
-      "fits_overnight_budget": true,
-      "sizing": {
-        "qty": 13,
-        "unit_c": 10800,
-        "max_g": 14.04,
-        "pct": 5.6,
-        "cap_pct": 22.0,
-        "depth": 24,
-        "liq": 42,
-        "cap": 13,
-        "lot": null,
-        "bind": "pick",
-        "bankroll_g": 250.0
-      },
-      "ev": {
-        "n": 33,
-        "d": 9,
-        "spd": 171.7,
-        "med": 15990,
-        "mw": 7,
-        "mn": 7
-      }
-    },
-    {
       "item_name": "Scroll of Liminal Passage",
       "item_id": 213548,
       "buy_max_g": 0.09,
       "relist_target_g": 0.11,
-      "suggested_qty": 151,
-      "max_budget_g": 13.59,
-      "est_net_profit_g": 1.69,
+      "suggested_qty": 73,
+      "max_budget_g": 6.57,
+      "est_net_profit_g": 0.82,
       "relist_duration": "12h",
       "best_sell_window_ct": "AM 10:00 AM-7:00 PM CT",
       "confidence": "high",
       "reason": "Screener ok, now 0.09g vs med14 0.14g(n8), sold/d 1498, conf 51, +12% ROI",
       "fits_overnight_budget": true,
       "sizing": {
-        "qty": 151,
+        "qty": 73,
         "unit_c": 900,
-        "max_g": 13.59,
-        "pct": 5.4,
+        "max_g": 6.57,
+        "pct": 2.6,
         "cap_pct": 22.0,
-        "depth": 151,
-        "liq": 1498,
-        "cap": 237,
+        "depth": 73,
+        "liq": 360,
+        "cap": 151,
         "lot": null,
         "bind": "depth",
         "bankroll_g": 250.0
       },
-      "paper_suggested_qty": 237,
+      "paper_suggested_qty": 151,
       "ev": {
-        "n": 33,
+        "n": 34,
         "d": 9,
-        "spd": 1498.4,
+        "spd": 1443.2,
         "med": 1400,
         "mw": 7,
         "mn": 7
       }
-    },
-    {
-      "item_name": "Adventurer's Cape",
-      "item_id": 10258,
-      "buy_max_g": 1.61,
-      "relist_target_g": 2.03,
-      "suggested_qty": 11,
-      "max_budget_g": 17.7,
-      "est_net_profit_g": 2.05,
-      "relist_duration": "12h",
-      "best_sell_window_ct": "AM 10:00 AM-7:00 PM CT",
-      "confidence": "medium",
-      "reason": "warn:illiquid, now 1.61g vs med14 4.55g(n8), sold/d 95, night -3.4%(n49/63), conf 53, +74% ROI",
-      "fits_overnight_budget": true,
-      "paper_relist_target_g": 3.08,
-      "trap_capped": true,
-      "sizing": {
-        "qty": 11,
-        "unit_c": 16092,
-        "max_g": 17.7,
-        "pct": 7.1,
-        "cap_pct": 22.0,
-        "depth": 12,
-        "liq": 23,
-        "cap": 11,
-        "lot": null,
-        "bind": "pick",
-        "bankroll_g": 250.0
-      },
-      "ev": {
-        "n": 33,
-        "d": 9,
-        "spd": 93.5,
-        "med": 45500,
-        "mw": 7,
-        "mn": 7
-      },
-      "paper_est_net_profit_g": 3.5
     }
   ],
   "overnight_rejected_traps": [
+    {
+      "item_name": "Adventurer's Cape",
+      "reason": "Trap Shield: Inflated anchor: target 4.32g / median 4.50g vs market value 2.04g"
+    },
     {
       "item_name": "Waylaid Crate: Earthly Artisan Herbs",
       "reason": "Penny listing: buy 34c vs target 0.03g (853% paper ROI)."
@@ -495,26 +273,36 @@
       "reason": "Thin margin: 0.25g total net after cut + deposits below 0.50g minimum."
     }
   ],
-  "trap_filtered": [],
+  "trap_filtered": [
+    {
+      "section": "overnight_buy_before_bed",
+      "item": "Adventurer's Cape",
+      "reason": "Inflated anchor: target 4.32g / median 4.50g vs market value 2.04g",
+      "flags": [
+        "inflated_anchor",
+        "no_margin"
+      ]
+    }
+  ],
   "trap_concentration": [
     {
       "scope": "gemini",
       "key": "cat:other",
       "label": "other",
-      "n": 3,
-      "of": 5,
-      "alloc_g": 28.74,
-      "share_pct": 52.9,
+      "n": 2,
+      "of": 3,
+      "alloc_g": 21.93,
+      "share_pct": 76.9,
       "picks": [
-        "Blood of the Mountain",
-        "Scroll of Liminal Passage",
-        "Waylaid Crate: Expert Parts"
+        "Heart of Fire",
+        "Blood of the Mountain"
       ],
-      "detail": "3 of 5 Gemini overnight picks (53% of 54.34g) share other"
+      "detail": "2 of 3 Gemini overnight picks (77% of 28.50g) share other"
     }
   ],
   "pure_flip": {
     "removed": {
+      "history": 6,
       "net": 3
     },
     "items": [
@@ -532,6 +320,36 @@
         "s": "overnight",
         "i": "Waylaid Crate: Expert Parts",
         "r": "net"
+      },
+      {
+        "s": "top_actions",
+        "i": "Heart of Fire",
+        "r": "history"
+      },
+      {
+        "s": "top_actions",
+        "i": "Blood of the Mountain",
+        "r": "history"
+      },
+      {
+        "s": "flip_candidates",
+        "i": "Heart of Fire",
+        "r": "history"
+      },
+      {
+        "s": "flip_candidates",
+        "i": "Blood of the Mountain",
+        "r": "history"
+      },
+      {
+        "s": "overnight",
+        "i": "Heart of Fire",
+        "r": "history"
+      },
+      {
+        "s": "overnight",
+        "i": "Blood of the Mountain",
+        "r": "history"
       }
     ]
   },
@@ -777,6 +595,6 @@
     }
   },
   "cached_note": "Preserved prior Gemini brief; live charts and tables updated.",
-  "checked_at_utc": "2026-12-30T03:26:47Z",
-  "checked_at_ct": "2026-12-29 21:26 CST"
+  "checked_at_utc": "2026-12-30T18:20:25Z",
+  "checked_at_ct": "2026-12-30 12:20 CST"
 }
