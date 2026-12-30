@@ -1,11 +1,11 @@
 {
  "schema": 1,
  "label": "Not backtested: community and news signals",
- "generated_at_utc": "2026-12-30T18:32:40Z",
- "generated_at_ct": "2026-12-30 12:32 CST",
+ "generated_at_utc": "2026-12-30T18:35:36Z",
+ "generated_at_ct": "2026-12-30 12:35 CST",
  "gemini_ok_at_utc": null,
  "gemini_ok_at_ct": null,
- "gemini_attempt_at_utc": null,
+ "gemini_attempt_at_utc": "2026-12-30T18:35:36Z",
  "model": null,
  "summary": "",
  "claims": [],
@@ -744,5 +744,5 @@
  "status": "unavailable",
  "stale": true,
  "age_h": null,
- "last_error": null
+ "last_error": "Gemini call failed: gemini-4-helium: HTTP 429 {   \"error\": {     \"code\": 429,     \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/do | gemini-helium: HTTP 429 {   \"error\": {     \"code\": 429,     \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/do | gemini-3.8-flash: HTTP 429 {   \"error\": {     \"code\": 429,     \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/do | gemini-2.5-flash: HTTP 404 {   \"error\": {     \"code\": 404,     \"message\": \"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3."
 }

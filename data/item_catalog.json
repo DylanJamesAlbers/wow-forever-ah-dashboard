@@ -524,6 +524,13 @@
   "vendor_sell": null,
   "source": "forever_ah"
  },
+ "2126": {
+  "name": "Cracked Leather Pants",
+  "category": "cloth_leather",
+  "quality": "COMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "2140": {
   "name": "Carving Knife",
   "category": "other",
@@ -5046,6 +5053,13 @@
   "vendor_sell": null,
   "source": "forever_ah_craft"
  },
+ "8190": {
+  "name": "Hanzo Sword",
+  "category": "other",
+  "quality": "RARE",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "8191": {
   "name": "Turtle Scale Helm",
   "category": "cloth_leather",
@@ -8126,6 +8140,13 @@
   "vendor_sell": null,
   "source": "forever_ah"
  },
+ "13018": {
+  "name": "Executioner's Cleaver",
+  "category": "other",
+  "quality": "RARE",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "13019": {
   "name": "Harpyclaw Short Bow",
   "category": "other",
@@ -9771,6 +9792,13 @@
   "vendor_sell": null,
   "source": "forever_ah_craft"
  },
+ "15142": {
+  "name": "Ghostwalker Boots",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "15146": {
   "name": "Ghostwalker Crown",
   "category": "other",
@@ -9920,6 +9948,13 @@
  },
  "15345": {
   "name": "Pathfinder Shoulder Pads",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "15347": {
+  "name": "Pathfinder Belt",
   "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": null,
@@ -10513,6 +10548,13 @@
   "vendor_sell": null,
   "source": "forever_ah"
  },
+ "16245": {
+  "name": "Formula: Enchant Boots - Greater Agility",
+  "category": "recipes",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "16247": {
   "name": "Formula: Enchant 2H Weapon - Superior Impact",
   "category": "recipes",
@@ -10522,6 +10564,13 @@
  },
  "16248": {
   "name": "Formula: Enchant Weapon - Unholy Weapon",
+  "category": "recipes",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "16249": {
+  "name": "Formula: Enchant 2H Weapon - Major Intellect",
   "category": "recipes",
   "quality": "UNCOMMON",
   "vendor_sell": null,
