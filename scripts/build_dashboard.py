@@ -54,6 +54,9 @@ FLIP_BACKTEST_PATH = ROOT / "data" / "flip_backtest.json"  # scripts/flip_backte
 EDGE_RESEARCH_PATH = ROOT / "data" / "edge_research.json"  # scripts/edge_research.py (run by hand; optional card)
 DMF_PREFAIRE_PATH = ROOT / "data" / "darkmoon_prefaire.json"  # scripts/darkmoon_prefaire.py (optional card)
 CRAFT_RESEARCH_PATH = ROOT / "data" / "craft_research.json"  # scripts/craft_research.py (run by hand; optional card)
+CLASSIC_PATTERNS_PATH = ROOT / "data" / "classic_patterns.json"  # scripts/classic_patterns.py (run by hand; optional card)
+CLASSIC_CARD_NAME = "classic_patterns_card.html"  # lazy fragment of the "Proven on Classic" card
+CLASSIC_CARD_HTML = ""
 STRATEGY_EXP_PATH = ROOT / "data" / "strategy_experiments.json"  # scripts/strategy_experiments.py (run by hand; optional card)
 # Drawer price series live next to build.json and are fetched on the first drawer open (keeps index.html lean)
 DRAWER_HISTORY_NAME = "drawer_history.json"
@@ -1815,6 +1818,27 @@ def render_dmf_prefaire(res: dict | None = None) -> str:
         return darkmoon_prefaire.render_card(res)
     except Exception:  # noqa: BLE001 -- an optional research card never breaks the build
         return ""
+
+
+def render_classic_patterns(res: dict | None = None) -> str:
+    """Stats tab: "Proven on Classic" card (scripts/classic_patterns.render_card over data/classic_patterns.json)."""
+    if res is None:
+        res = load(CLASSIC_PATTERNS_PATH, None) if CLASSIC_PATTERNS_PATH.exists() else None
+        if res is None:
+            return ""
+    global CLASSIC_CARD_HTML
+    try:
+        import classic_patterns  # noqa: PLC0415
+        card = classic_patterns.render_card(res)
+    except Exception:  # noqa: BLE001 -- an optional research card never breaks the build
+        return ""
+    if not card:
+        return ""
+    # lazy: the full card lives in data/classic_patterns_card.html (written by main) and loads when the Stats tab opens,
+    # so it costs the page ~0.2 KB instead of ~2 KB of the gzip budget
+    CLASSIC_CARD_HTML = card
+    return (f'<div class="card" id="classic-patterns" data-src="data/{CLASSIC_CARD_NAME}?v={_sha10(card.encode("utf-8"))}">'
+            '<h3 class="card-h">Proven on Classic</h3><p class="muted small">Loading…</p></div>')
 
 
 def render_craft_research(cr: dict | None = None) -> str:
@@ -5435,6 +5459,12 @@ JS = r"""
     if (q) { q.focus(); if (q.select) q.select(); }
   }
   if (document.getElementById("flip-body")) whenVisible("flip-tracker", ensureFlips);
+  whenVisible("classic-patterns", () => {
+    // "Proven on Classic" card: a static fragment built by scripts/build_dashboard.py, fetched once when the Stats tab opens
+    const el = document.getElementById("classic-patterns");
+    fetch(el.dataset.src, {cache: "force-cache"}).then(r => r.ok ? r.text() : Promise.reject(new Error("HTTP " + r.status)))
+      .then(t => { el.outerHTML = t; }, () => { el.insertAdjacentHTML("beforeend", '<p class="notice">Could not load this card (offline?). Reload to retry.</p>'); });
+  });
   window.addEventListener("storage", e => {  // another tab changed our data: reload it
     if (e.key === WL_KEY) { const r = loadUserData(WL_KEY, normWl, "watchlist"); wl = r.data; renderWl(); syncStars(null); }
     if (e.key === FL_KEY) { const r = loadUserData(FL_KEY, normFlips, "flip log"); fl = r.data; renderFlips(); }
@@ -6018,7 +6048,7 @@ def build_page(d: dict, a: dict, sc: dict, history: dict | None = None, bt: dict
         render_market(d) + render_flip_list(a, d),
         render_trap_shield(d, a) + render_audit_traps(a),
         render_my_watchlist() + render_flip_tracker() + render_watchlist(d),
-        render_scorecard(sc, a) + render_backtest(bt) + render_flip_backtest(fb, se) + render_edge_research(er) + render_craft_research() + render_dmf_prefaire() + render_cycle_timing(d, a) + render_consumables(d) + render_charts() + render_movers(),
+        render_scorecard(sc, a) + render_backtest(bt) + render_flip_backtest(fb, se) + render_edge_research(er) + render_craft_research() + render_dmf_prefaire() + render_classic_patterns() + render_cycle_timing(d, a) + render_consumables(d) + render_charts() + render_movers(),
         render_my_profits(),
         render_community(),
         render_brief(d, a) + render_highlights(d) + render_crafts(d) + render_patterns(a) + render_capital(a) + render_pipeline(d, a))))
@@ -6170,6 +6200,8 @@ def main() -> int:
     OUT_PATH.write_text(page, encoding="utf-8")
     (BUILD_MARKER_PATH.parent / DRAWER_HISTORY_NAME).write_text(json.dumps(drawer_hist, separators=(",", ":")) + "\n", encoding="utf-8")
     (BUILD_MARKER_PATH.parent / TAB_DATA_NAME).write_text(tab["json"], encoding="utf-8")
+    if CLASSIC_CARD_HTML:
+        (BUILD_MARKER_PATH.parent / CLASSIC_CARD_NAME).write_text(CLASSIC_CARD_HTML + "\n", encoding="utf-8")
     marker = {"generated_at_utc": build_marker(d), "generated_at_ct": d.get("generated_at_ct")}
     BUILD_MARKER_PATH.write_text(json.dumps(marker, indent=2) + "\n", encoding="utf-8")
     print(f"[build] wrote index.html ({OUT_PATH.stat().st_size // 1024} KB)", file=sys.stderr)
