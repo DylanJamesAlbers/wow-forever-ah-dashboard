@@ -1,133 +1,89 @@
 {
   "status": "live",
-  "engine": "gemini-3.6-flash (API)",
-  "pass1_model": "gemini-3.6-flash (API)",
-  "pass2_model": "gemini-3.6-flash (API)",
+  "engine": "gemini-4-helium (API)",
+  "pass1_model": "gemini-4-helium (API)",
+  "pass2_model": "gemini-4-helium (API)",
   "two_pass_completed": false,
   "analysis_mode": "single_pass_audit",
-  "candidates_screened": 12,
+  "candidates_screened": 14,
   "traps_rejected": 5,
   "overnight_source": "gemini",
-  "generated_at_utc": "2026-12-31T13:24:42Z",
-  "generated_at_ct": "2026-12-31 07:24 CST",
+  "generated_at_utc": "2026-12-31T20:52:30Z",
+  "generated_at_ct": "2026-12-31 14:52 CST",
   "market_verdict": {
-    "headline": "Late-Night Liquidity Dips Offer Selective Low-Cap Flips",
-    "summary": "Focus capital strictly on fast-moving consumable and crafting flips like Waylaid Crates, Red Power Crystals, and EZ-Thro Shells while holding a 100g+ liquidity reserve.",
+    "headline": "Cautious small-batch pure flips only; no proven backtest edge tonight",
+    "summary": "Live backtest shows 29.0% win rate (-0.85g avg) with 0 proven setups. Keep positions small, respect Trap Shield blocks, and focus on liquid dips with verified ROI.",
     "sentiment": "cautious",
-    "top_play_now": "Buy Red Power Crystal under 0.07g, relist daytime 0.11g",
+    "top_play_now": "EZ-Thro Shell dip flip (buy<=2.26g -> 3.10g, +30% ROI, conf 66, no trap warning)",
     "ev": {
-      "n": 49,
+      "n": 39,
       "d": 10,
-      "spd": 6769.1,
-      "med": 1124,
+      "spd": 79.8,
+      "med": 32870,
       "mw": 7,
       "mn": 7
     }
   },
   "top_actions": [
     {
-      "title": "Red Power Crystal Overnight Rebound",
-      "item_name": "Red Power Crystal",
-      "category": "flip",
-      "max_buy": "0.07g",
-      "target_sell": "0.10g",
-      "expected_profit": "0.03g/u (+37% ROI at realistic 0.10g)",
-      "batch_size": "787",
-      "buy_window": "10 PM-2 AM CT",
-      "sell_window": "10 AM-7 PM CT",
-      "hold_time": "12 hours",
+      "title": "EZ-Thro Shell Overnight/Reset Flip",
+      "item_name": "EZ-Thro Shell",
+      "category": "timing",
+      "max_buy": "2.26g",
+      "target_sell": "3.10g",
+      "expected_profit": "12.88g",
+      "batch_size": "19",
+      "buy_window": "10 PM-2 AM CT (or current dip)",
+      "sell_window": "Morning/Prime 10 AM-7 PM CT / Tue reset",
+      "hold_time": "24h",
       "confidence": "medium",
-      "roi_note": "now 0.07g vs med14 0.11g(n10), z-2.61, night -12%, sold/d 6769, 44% net ROI",
-      "buy_target": "0.07g",
-      "sell_target": "0.10g",
-      "posting_window": "10 AM-7 PM CT",
-      "paper_target_sell": "0.11g",
-      "paper_expected_profit": "19.83g",
-      "trap_capped": true,
-      "sizing": {
-        "qty": 785,
-        "unit_c": 700,
-        "max_g": 54.95,
-        "pct": 22.0,
-        "cap_pct": 22.0,
-        "depth": 797,
-        "liq": 1692,
-        "cap": null,
-        "lot": null,
-        "bind": "bankroll",
-        "bankroll_g": 250.0
-      },
+      "roi_note": "now 2.26g vs med14 3.14g(n10), med7 3.29g(n7), +30% ROI, sold/d 80, reset +58%(wk1), conf 66, trap ok; Flips 39% win",
+      "buy_target": "2.26g",
+      "sell_target": "3.10g",
+      "posting_window": "Morning/Prime 10 AM-7 PM CT / Tue reset",
       "ev": {
-        "n": 49,
+        "n": 39,
         "d": 10,
-        "spd": 6769.1,
-        "med": 1124,
+        "spd": 79.8,
+        "med": 32870,
         "mw": 7,
         "mn": 7
       }
     },
     {
-      "title": "Waylaid Crate: Apprentice Ore Dip Rebound",
-      "item_name": "Waylaid Crate: Apprentice Ore",
+      "title": "Ivory Band Deep-Dip Flip",
+      "item_name": "Ivory Band",
       "category": "flip",
-      "max_buy": "0.02g",
-      "target_sell": "0.05g",
-      "expected_profit": "0.03g/u (+139% ROI at realistic 0.05g)",
-      "batch_size": "56",
-      "buy_window": "10 PM-2 AM CT",
-      "sell_window": "10 AM-6 PM CT",
-      "hold_time": "12 hours",
-      "confidence": "medium",
-      "roi_note": "now 0.02g vs med14 0.07g(n10), discount 68%, sold/d 1512, night -26%, high volatility warning",
-      "buy_target": "0.02g",
-      "sell_target": "0.05g",
-      "posting_window": "10 AM-6 PM CT",
-      "paper_target_sell": "0.07g",
-      "paper_expected_profit": "1.47g",
-      "trap_capped": true,
+      "max_buy": "0.40g",
+      "target_sell": "0.81g",
+      "expected_profit": "3.70g",
+      "batch_size": "10",
+      "buy_window": "Current dip",
+      "sell_window": "Peak 7 PM-1 AM CT",
+      "hold_time": "24h",
+      "confidence": "low",
+      "roi_note": "now 0.40g vs med14 1.38g(n10), vs_med -71%, z -6.69, slope +2.9%/d, sold/d 101, net/u 0.37g (+93% ROI), conf 65",
+      "buy_target": "0.40g",
+      "sell_target": "0.81g",
+      "posting_window": "Peak 7 PM-1 AM CT",
       "sizing": {
-        "qty": 56,
-        "unit_c": 200,
-        "max_g": 1.12,
-        "pct": 0.4,
+        "qty": 5,
+        "unit_c": 4000,
+        "max_g": 2.0,
+        "pct": 0.8,
         "cap_pct": 22.0,
-        "depth": 56,
-        "liq": 377,
+        "depth": 5,
+        "liq": 100,
         "cap": null,
         "lot": null,
         "bind": "depth",
         "bankroll_g": 250.0
       },
       "ev": {
-        "n": 48,
+        "n": 50,
         "d": 10,
-        "spd": 1511.8,
-        "med": 660,
-        "mw": 7,
-        "mn": 7
-      }
-    },
-    {
-      "title": "EZ-Thro Shell Low-Supply Rebound",
-      "item_name": "EZ-Thro Shell",
-      "category": "timing",
-      "max_buy": "2.00g",
-      "target_sell": "3.14g",
-      "expected_profit": "3.75g",
-      "batch_size": "4",
-      "buy_window": "2 AM-12 PM CT",
-      "sell_window": "7 PM-1 AM CT",
-      "hold_time": "24 hours",
-      "confidence": "medium",
-      "roi_note": "now 2.00g vs med14 3.14g(n10), z-1.74, sold/d 80, wall% 2.7%, +49% ROI",
-      "buy_target": "2.00g",
-      "sell_target": "3.14g",
-      "posting_window": "7 PM-1 AM CT",
-      "ev": {
-        "n": 38,
-        "d": 10,
-        "spd": 79.8,
-        "med": 32870,
+        "spd": 100.9,
+        "med": 14597,
         "mw": 7,
         "mn": 7
       }
@@ -135,163 +91,144 @@
   ],
   "rejected_traps": [
     {
-      "item": "Mooncloth",
-      "candidate_play": "Buy low craft output / supply reset",
-      "rejection_reason": "Supply wall at 83% (162 units near min price) limits upside; pure craft/cooldown output, not a high-velocity flip.",
-      "risk_flag": "fake_wall"
-    },
-    {
-      "item": "Adventurer's Cape",
-      "candidate_play": "Overnight relist",
-      "rejection_reason": "Hard-blocked by Trap Shield: Inflated anchor with target 4.00g / median 4.16g vs cheap cluster 1.92g.",
-      "risk_flag": "overpriced_entry"
-    },
-    {
-      "item": "Waylaid Crate: Journeyman Fabrics",
-      "candidate_play": "Overnight flip",
-      "rejection_reason": "Thin margin after AH cut: realistic target 0.75g yields +3.7% ROI (<8% threshold).",
-      "risk_flag": "margin_after_cut"
-    },
-    {
-      "item": "Scroll of Liminal Passage",
-      "candidate_play": "Dip buy",
-      "rejection_reason": "Falling knife: 7d trend -65.2% with zero 24h rebound momentum.",
+      "item": "Snickerfang Jowl",
+      "candidate_play": "Full-AH dip flip 0.04g -> 0.22g",
+      "rejection_reason": "Falling knife: 7d -74.4% without rebound (24h -77%)",
       "risk_flag": "falling_knife"
     },
     {
+      "item": "Arcanite Bar",
+      "candidate_play": "Core tracked bar flip 24.75g -> 25.16g",
+      "rejection_reason": "Buyout wall: wall% 96% (281/294 units), net/u -0.85g (-3.4% ROI)",
+      "risk_flag": "fake_wall"
+    },
+    {
+      "item": "Flask of Distilled Wisdom",
+      "candidate_play": "Raid-night flask flip 16.99g -> 17.94g",
+      "rejection_reason": "Buyout wall (58% w5), net/u 0.05g (+0.3% ROI), plus recent honest miss",
+      "risk_flag": "margin_after_cut"
+    },
+    {
+      "item": "Mercurial Cloak",
+      "candidate_play": "Overnight BoE flip",
+      "rejection_reason": "Trap Shield blocked: inflated anchor target 3.64g vs book p25x1.08 1.78g",
+      "risk_flag": "overpriced_entry"
+    },
+    {
       "item": "High Councillor's Cloak",
-      "candidate_play": "BoE Flip",
-      "rejection_reason": "Illiquid BoE: unknown sold/day ('-').",
+      "candidate_play": "Overnight BoE flip",
+      "rejection_reason": "Trap Shield blocked: illiquid BoE with unknown sold/day",
       "risk_flag": "thin_liquidity"
     }
   ],
   "capital_plan": {
     "starting_capital": "250g",
-    "reserve_gold": "168.89g",
+    "reserve_gold": "182.00g",
     "allocations": [
       {
-        "bucket": "Overnight Flips",
-        "amount_gold": "54.93g",
-        "play": "Red Power Crystal",
-        "expected_return": "19.83g",
+        "bucket": "Primary Overnight/Timing Flip",
+        "amount_gold": "42.91g",
+        "play": "EZ-Thro Shell (19 units <=2.26g -> 3.10g)",
+        "expected_return": "+12.88g",
         "risk": "medium"
       },
       {
-        "bucket": "Low-Cap Timing Flips",
-        "amount_gold": "18.00g",
-        "play": "EZ-Thro Shell & Apprentice Ore Crates",
-        "expected_return": "5.22g",
-        "risk": "medium"
-      },
-      {
-        "bucket": "High-Velocity Spot Flips",
-        "amount_gold": "8.18g",
-        "play": "Waylaid Crate: Apprentice Ore",
+        "bucket": "Small Liquid Overnight Flips",
+        "amount_gold": "12.95g",
+        "play": "Red Wolf Meat (6.02g), Potion of Beast Slaying (5.50g)",
         "expected_return": "see the picks",
         "risk": "medium",
-        "paper_play": "Ivory Band & Archer's Cap"
+        "paper_play": "Waylaid Crate: Apprentice Ore (1.43g), Red Wolf Meat (6.02g), Potion of Beast Slaying (5.50g)"
+      },
+      {
+        "bucket": "Deep-Dip Ring Flips",
+        "amount_gold": "12.14g",
+        "play": "Ivory Band (10u @0.40g), Scroll of Cat Familiar (10u @0.41g)",
+        "expected_return": "see the picks",
+        "risk": "high",
+        "paper_play": "Ivory Band (10u @0.40g) + Greenstone Circle (6u @0.70g) + Scroll of Cat Familiar (10u @0.41g)"
       }
     ],
-    "tier_250g": "Focus 100% of liquid capital on high-velocity flips (<1g unit cost) and maintain >150g cash reserve.",
-    "tier_500g": "Expand into medium-cap consumable stacks (e.g. Waylaid Crates, Protection Potions) up to 150g per allocation.",
-    "tier_1000g": "Take control of entire low-supply resets (EZ-Thro Shells, high-demand BoEs with verified sold/d > 50).",
-    "scale_up_rule": "Reinvest only realized gold from closed hits; keep strict 55g per-item cap until bankroll reaches 500g."
+    "tier_250g": "Deploy ~68g across small vetted pure flips; keep ~182g liquid reserve due to unproven backtest edge.",
+    "tier_500g": "Scale only if realized flips beat 50% hit rate; cap single overnight items at 55g.",
+    "tier_1000g": "Diversify across 8-10 liquid pure flips with strict Trap Shield gating; avoid buyout walls.",
+    "scale_up_rule": "Never size up after a loss or on unproven setups; require 2+ consecutive positive net fills per item class."
   },
   "cycle_timing_playbook": [
     {
-      "window": "Tue 6 AM-12 PM CT",
+      "window": "Thu-Fri (Now -> Tomorrow)",
+      "phase": "buy",
+      "targets": "EZ-Thro Shell, Ivory Band",
+      "rationale": "Mid-week dip entries below med14/med7 while raid demand cools."
+    },
+    {
+      "window": "10 PM-2 AM CT (Nightly)",
+      "phase": "buy",
+      "targets": "Scroll of Cat Familiar, Red Wolf Meat",
+      "rationale": "Late-night dips: Scroll -14%(n49/67), Apprentice Ore -26%(n49/68)."
+    },
+    {
+      "window": "Morning/Prime 10 AM-7 PM CT",
       "phase": "sell",
-      "targets": "Red Power Crystal, Apprentice Ore Crates, Thorium Bar",
-      "rationale": "Weekly reset causes demand spikes for trade goods and raid supply crates."
+      "targets": "Overnight flips (EZ-Thro Shell, Apprentice Ore, Red Wolf Meat)",
+      "rationale": "Rebound window targeting screener realistic relist prices."
     },
     {
-      "window": "Fri 7 PM-1 AM CT",
-      "phase": "buy",
-      "targets": "Dreamfoil, Flask of Natural Aggression",
-      "rationale": "Raid night oversupply creates weekly low-price entry points."
-    },
-    {
-      "window": "10 PM-2 AM CT",
-      "phase": "buy",
-      "targets": "Red Power Crystal, Blue Power Crystal, EZ-Thro Shell",
-      "rationale": "Late night listing dips average 10-26% discount vs daytime prime hours."
+      "window": "Mon Eve -> Tue 9 AM CT Reset",
+      "phase": "sell",
+      "targets": "EZ-Thro Shell (+58% wk1 reset), Scroll of Cat Familiar (+21% wk1 reset)",
+      "rationale": "Best weekly Americas sell window into Tuesday reset demand."
     }
   ],
   "pattern_calls": [
     {
-      "item": "Red Power Crystal",
+      "item": "EZ-Thro Shell",
       "pattern": "dip_rebound",
-      "signal": "now 0.07g vs med14 0.11g (z -2.61, night -12%)",
-      "action": "Buy up to 787 units at <=0.07g; relist at 0.11g for AM peak."
+      "signal": "now 2.26g vs med14 3.14g(n10), -28%, z -1.35, reset +58%(wk1), conf 66",
+      "action": "Buy <=2.26g, relist 3.10g for AM/Tue reset window."
     },
     {
-      "item": "Archer's Cap",
-      "pattern": "range_bound",
-      "signal": "now 0.40g vs med14 1.74g (z -4.28, cheap 22th pctl)",
-      "action": "Not a pick: held back by the data gate (net <1g).",
-      "paper_action": "Buy under 0.40g; relist target 0.71g."
+      "item": "Ivory Band",
+      "pattern": "dip_rebound",
+      "signal": "now 0.40g vs med14 1.38g(n10), -71%, z -6.69, slope +2.9%/d, sold/d 101",
+      "action": "Small flip buy <=0.40g -> sell 0.81g."
     },
     {
-      "item": "Scroll of Liminal Passage",
+      "item": "Waylaid Crate: Apprentice Ore",
+      "pattern": "dip_rebound",
+      "signal": "now 0.03g vs med14 0.07g(n10), night -26%(n49/68), vol 107%, flag cheap",
+      "action": "Tiny overnight batch (53u, 1.43g budget) <=0.03g -> 0.05g."
+    },
+    {
+      "item": "Snickerfang Jowl",
       "pattern": "falling_knife",
-      "signal": "7d -65.2% without rebound momentum",
-      "action": "DO NOT BUY. Hard-blocked trap."
+      "signal": "7d -74.4% without rebound (24h -77%)",
+      "action": "Avoid completely; do not catch falling knife."
+    },
+    {
+      "item": "Arcanite Bar",
+      "pattern": "range_bound",
+      "signal": "wall% 96% (281/294 units), min 24.75g vs ref 25.16g, -3.4% net ROI",
+      "action": "Skip flip; zero margin after 5% AH cut."
     }
   ],
   "flip_candidates": [
     {
-      "item": "Red Power Crystal",
-      "buy_below": "0.07g",
-      "target_sell": "0.10g",
-      "batch_size": "787",
-      "est_margin": "0.03g/u (+37%)",
-      "posting_window": "10 AM-7 PM CT",
-      "risk": "medium",
-      "note": "High liquidity (6769 sold/d). Night discount -12%.",
-      "paper_target_sell": "0.11g",
-      "paper_est_margin": "0.03g/u",
-      "trap_capped": true,
-      "sizing": {
-        "qty": 785,
-        "unit_c": 700,
-        "max_g": 54.95,
-        "pct": 22.0,
-        "cap_pct": 22.0,
-        "depth": 797,
-        "liq": 1692,
-        "cap": null,
-        "lot": null,
-        "bind": "bankroll",
-        "bankroll_g": 250.0
-      },
-      "ev": {
-        "n": 49,
-        "d": 10,
-        "spd": 6769.1,
-        "med": 1124,
-        "mw": 7,
-        "mn": 7
-      }
-    },
-    {
       "item": "EZ-Thro Shell",
-      "buy_below": "2.00g",
+      "buy_below": "2.26g",
       "target_sell": "3.10g",
-      "batch_size": "4",
-      "est_margin": "0.95g/u (+47%)",
-      "posting_window": "7 PM-1 AM CT",
+      "batch_size": "19",
+      "est_margin": "+30% ROI (12.88g net)",
+      "posting_window": "AM 10 AM-7 PM CT / Tue reset",
       "risk": "medium",
-      "note": "Thin supply (wall 2.7%), high disc (39%).",
-      "paper_target_sell": "3.14g",
-      "paper_est_margin": "0.99g/u",
-      "trap_capped": true,
+      "note": "Trap ok, conf 66, sold/d 80, med14 3.14g(n10).",
       "sizing": {
-        "qty": 4,
-        "unit_c": 20000,
-        "max_g": 8.0,
-        "pct": 3.2,
+        "qty": 19,
+        "unit_c": 22600,
+        "max_g": 42.94,
+        "pct": 17.2,
         "cap_pct": 22.0,
-        "depth": 4,
+        "depth": 19,
         "liq": 19,
         "cap": null,
         "lot": null,
@@ -299,84 +236,82 @@
         "bankroll_g": 250.0
       },
       "ev": {
-        "n": 38,
+        "n": 39,
         "d": 10,
         "spd": 79.8,
         "med": 32870,
+        "mw": 7,
+        "mn": 7
+      }
+    },
+    {
+      "item": "Ivory Band",
+      "buy_below": "0.40g",
+      "target_sell": "0.81g",
+      "batch_size": "10",
+      "est_margin": "+93% ROI (3.70g net)",
+      "posting_window": "Peak 7 PM-1 AM CT",
+      "risk": "medium",
+      "note": "conf 65, sold/d 101, vs_med -71% vs med14 1.38g(n10).",
+      "sizing": {
+        "qty": 5,
+        "unit_c": 4000,
+        "max_g": 2.0,
+        "pct": 0.8,
+        "cap_pct": 22.0,
+        "depth": 5,
+        "liq": 100,
+        "cap": null,
+        "lot": null,
+        "bind": "depth",
+        "bankroll_g": 250.0
+      },
+      "ev": {
+        "n": 50,
+        "d": 10,
+        "spd": 100.9,
+        "med": 14597,
         "mw": 7,
         "mn": 7
       }
     }
   ],
-  "flip_market_note": "Flips on Forever AH have no historical macro edge (29% backtest win rate). Limit trade sizes strictly to verified low-unit-cost high-velocity items with z-scores below -1.5.",
+  "flip_market_note": "Pure flip hit rate in the honest backtest is 29.0% (-0.85g avg). With 0 proven setup classes, prioritize Trap-Shield-clean items like EZ-Thro Shell and keep batch sizes small.",
   "watchouts": [
-    "NEVER invest in items flagged with 'Inflated anchor' (e.g. Adventurer's Cape, Scouting Tunic) as cheap clusters reveal false medians.",
-    "Avoid unlisted sold/day items ('-'); illiquid BoE listings bleed deposit gold rapidly."
+    "No proven setup classes in the honest backtest (29.0% win rate); keep sizing conservative and reserve ~182g.",
+    "Soft-warned items (volatility, thin_margin, falling_knife) can whipsaw; stick strictly to screener relist caps.",
+    "Hard-blocked buyout walls (Arcanite Bar 96%, Flask of Supreme Power 84%, Flask of Distilled Wisdom 58%) trap capital.",
+    "Watch AH deposit fees on 24h BoE relists (Ivory Band, Greenstone Circle) if undercut multiple times."
   ],
   "overnight_buy_before_bed": [
     {
-      "item_name": "Red Power Crystal",
-      "item_id": 11186,
-      "buy_max_g": 0.07,
-      "relist_target_g": 0.1,
-      "suggested_qty": 787,
-      "max_budget_g": 54.93,
-      "est_net_profit_g": 19.83,
-      "relist_duration": "8h",
-      "best_sell_window_ct": "10 AM-7 PM CT",
-      "confidence": "medium",
-      "reason": "disc 38% vs med14, night_vs_day -16%, sold/d 6769, conf 75",
-      "sizing": {
-        "qty": 787,
-        "unit_c": 698,
-        "max_g": 54.93,
-        "pct": 22.0,
-        "cap_pct": 22.0,
-        "depth": 797,
-        "liq": 1692,
-        "cap": 787,
-        "lot": null,
-        "bind": "bankroll",
-        "bankroll_g": 250.0
-      },
-      "fits_overnight_budget": true,
-      "ev": {
-        "n": 49,
-        "d": 10,
-        "spd": 6769.1,
-        "med": 1124,
-        "mw": 7,
-        "mn": 7
-      }
-    },
-    {
       "item_name": "EZ-Thro Shell",
       "item_id": 260815,
-      "buy_max_g": 2.0,
+      "buy_max_g": 2.26,
       "relist_target_g": 3.1,
-      "suggested_qty": 4,
-      "max_budget_g": 8.0,
-      "est_net_profit_g": 3.75,
+      "suggested_qty": 19,
+      "max_budget_g": 42.91,
+      "est_net_profit_g": 12.88,
       "relist_duration": "24h",
-      "best_sell_window_ct": "10 AM-7 PM CT",
+      "best_sell_window_ct": "AM 10 AM-7 PM CT",
       "confidence": "medium",
-      "reason": "disc 39% vs med14, z-1.74, thin supply wall 2.7%, conf 56",
+      "reason": "now 2.26g vs med14 3.14g(n10), +30% ROI, sold/d 80, reset +58%(wk1), conf 66, trap ok",
       "sizing": {
-        "qty": 4,
-        "unit_c": 20002,
-        "max_g": 8.0,
-        "pct": 3.2,
+        "qty": 19,
+        "unit_c": 22586,
+        "max_g": 42.91,
+        "pct": 17.2,
         "cap_pct": 22.0,
-        "depth": 4,
+        "depth": 19,
         "liq": 19,
-        "cap": 4,
+        "cap": 19,
         "lot": null,
         "bind": "depth",
         "bankroll_g": 250.0
       },
       "fits_overnight_budget": true,
       "ev": {
-        "n": 38,
+        "n": 39,
         "d": 10,
         "spd": 79.8,
         "med": 32870,
@@ -385,71 +320,106 @@
       }
     },
     {
-      "item_name": "Waylaid Crate: Apprentice Ore",
-      "item_id": 248683,
-      "buy_max_g": 0.02,
-      "relist_target_g": 0.05,
-      "suggested_qty": 56,
-      "max_budget_g": 1.18,
-      "est_net_profit_g": 1.47,
+      "item_name": "Red Wolf Meat",
+      "item_id": 12203,
+      "buy_max_g": 0.03,
+      "relist_target_g": 0.04,
+      "suggested_qty": 204,
+      "max_budget_g": 6.02,
+      "est_net_profit_g": 1.26,
       "relist_duration": "8h",
-      "best_sell_window_ct": "10 AM-7 PM CT",
+      "best_sell_window_ct": "AM 10 AM-7 PM CT",
       "confidence": "medium",
-      "reason": "disc 68%, night -26%, sold/d 1512, high ROI +125%",
+      "reason": "now 0.03g vs med14 0.04g(n10), +21% ROI, sold/d 13618, conf 51, warn:thin_margin",
       "sizing": {
-        "qty": 56,
-        "unit_c": 210,
-        "max_g": 1.18,
-        "pct": 0.5,
+        "qty": 204,
+        "unit_c": 295,
+        "max_g": 6.02,
+        "pct": 2.4,
         "cap_pct": 22.0,
-        "depth": 56,
-        "liq": 377,
-        "cap": 56,
+        "depth": 204,
+        "liq": 3404,
+        "cap": 204,
         "lot": null,
         "bind": "depth",
         "bankroll_g": 250.0
       },
       "fits_overnight_budget": true,
       "ev": {
-        "n": 48,
+        "n": 50,
         "d": 10,
-        "spd": 1511.8,
-        "med": 660,
+        "spd": 13618.0,
+        "med": 428,
         "mw": 7,
         "mn": 7
       }
     },
     {
-      "item_name": "Blue Power Crystal",
-      "item_id": 11184,
-      "buy_max_g": 0.05,
-      "relist_target_g": 0.06,
-      "suggested_qty": 334,
-      "max_budget_g": 17.03,
-      "est_net_profit_g": 1.94,
-      "relist_duration": "8h",
-      "best_sell_window_ct": "10 AM-7 PM CT",
+      "item_name": "Potion of Beast Slaying",
+      "item_id": 250955,
+      "buy_max_g": 0.11,
+      "relist_target_g": 0.14,
+      "suggested_qty": 50,
+      "max_budget_g": 5.5,
+      "est_net_profit_g": 1.02,
+      "relist_duration": "24h",
+      "best_sell_window_ct": "PEAK 7 PM-1 AM CT",
       "confidence": "medium",
-      "reason": "disc 27%, z-2.21, sold/d 4863, conf 65",
+      "reason": "now 0.11g vs med14 0.50g(n10), +19% ROI, sold/d 2575, conf 57, warn:falling_knife",
       "sizing": {
-        "qty": 334,
-        "unit_c": 510,
-        "max_g": 17.03,
-        "pct": 6.8,
+        "qty": 50,
+        "unit_c": 1099,
+        "max_g": 5.5,
+        "pct": 2.2,
         "cap_pct": 22.0,
-        "depth": 334,
-        "liq": 1215,
-        "cap": 334,
+        "depth": 50,
+        "liq": 643,
+        "cap": 50,
         "lot": null,
         "bind": "depth",
+        "bankroll_g": 250.0
+      },
+      "fits_overnight_budget": true,
+      "ev": {
+        "n": 50,
+        "d": 10,
+        "spd": 2575.1,
+        "med": 5000,
+        "mw": 7,
+        "mn": 7
+      }
+    },
+    {
+      "item_name": "Scroll of Cat Familiar",
+      "item_id": 277493,
+      "buy_max_g": 0.41,
+      "relist_target_g": 0.5,
+      "suggested_qty": 30,
+      "max_budget_g": 12.3,
+      "est_net_profit_g": 1.8,
+      "relist_duration": "24h",
+      "best_sell_window_ct": "AM 10 AM-7 PM CT",
+      "confidence": "medium",
+      "reason": "now 0.41g vs med14 0.50g(n10), night -14%(n49/67), +16% ROI, sold/d 960, conf 68, warn:thin_margin",
+      "sizing": {
+        "qty": 30,
+        "unit_c": 4100,
+        "max_g": 12.3,
+        "pct": 4.9,
+        "cap_pct": 22.0,
+        "depth": 46,
+        "liq": 960,
+        "cap": 30,
+        "lot": null,
+        "bind": "pick",
         "bankroll_g": 250.0
       },
       "fits_overnight_budget": true,
       "ev": {
         "n": 49,
         "d": 10,
-        "spd": 4862.8,
-        "med": 700,
+        "spd": 960.0,
+        "med": 4999,
         "mw": 7,
         "mn": 7
       }
@@ -457,20 +427,24 @@
   ],
   "overnight_rejected_traps": [
     {
-      "item_name": "Scouting Tunic",
-      "reason": "Inflated anchor: target 0.93g vs cheap cluster 0.19g"
+      "item_name": "Snickerfang Jowl",
+      "reason": "Falling knife: 7d -74.4% without rebound (24h -77%)"
     },
     {
-      "item_name": "Snickerfang Jowl",
-      "reason": "Inflated anchor: target 0.24g vs order book p25 0.09g"
+      "item_name": "Superior Cloak",
+      "reason": "Inflated anchor: target 0.48g / median 0.50g vs cheap cluster 0.16g"
+    },
+    {
+      "item_name": "Scouting Tunic",
+      "reason": "Inflated anchor: target 0.86g / median 0.89g vs cheap cluster 0.30g"
     },
     {
       "item_name": "Dervish Spaulders",
       "reason": "Illiquid BoE: sold/day unknown"
     },
     {
-      "item_name": "Superior Boots",
-      "reason": "Inflated anchor: target 0.78g vs market value 0.25g"
+      "item_name": "Sage's Cloak",
+      "reason": "Inflated anchor: target 0.80g / median 0.83g vs cheap cluster 0.15g"
     }
   ],
   "trap_filtered": [],
@@ -480,35 +454,56 @@
       "key": "cat:other",
       "label": "other",
       "n": 3,
-      "of": 4,
-      "alloc_g": 79.96,
-      "share_pct": 98.5,
+      "of": 5,
+      "alloc_g": 61.23,
+      "share_pct": 89.8,
       "picks": [
-        "Red Power Crystal",
         "EZ-Thro Shell",
-        "Blue Power Crystal"
+        "Red Wolf Meat",
+        "Scroll of Cat Familiar"
       ],
-      "detail": "3 of 4 Gemini overnight picks (99% of 81.14g) share other"
+      "detail": "3 of 5 Gemini overnight picks (90% of 68.16g) share other"
     }
   ],
   "pure_flip": {
     "removed": {
-      "net": 3
+      "net": 5,
+      "roi": 2
     },
     "items": [
       {
         "s": "top_actions",
-        "i": "Ivory Band",
+        "i": "Greenstone Circle",
+        "r": "net"
+      },
+      {
+        "s": "top_actions",
+        "i": "Scroll of Cat Familiar",
+        "r": "roi"
+      },
+      {
+        "s": "top_actions",
+        "i": "Waylaid Crate: Apprentice Ore",
         "r": "net"
       },
       {
         "s": "flip_candidates",
-        "i": "Ivory Band",
+        "i": "Greenstone Circle",
         "r": "net"
       },
       {
         "s": "flip_candidates",
-        "i": "Archer's Cap",
+        "i": "Scroll of Cat Familiar",
+        "r": "roi"
+      },
+      {
+        "s": "flip_candidates",
+        "i": "Waylaid Crate: Apprentice Ore",
+        "r": "net"
+      },
+      {
+        "s": "overnight",
+        "i": "Waylaid Crate: Apprentice Ore",
         "r": "net"
       }
     ]
@@ -516,13 +511,14 @@
   "gemini_calls": [
     {
       "stage": "screen+audit",
-      "model": "gemini-3.6-flash",
-      "elapsed_s": 36.5,
+      "model": "gemini-4-helium",
+      "elapsed_s": 23.6,
       "finish_reason": "STOP",
       "usage": {
-        "prompt": 13190,
-        "output": 3868,
-        "total": 17058
+        "prompt": 13265,
+        "output": 5253,
+        "thoughts": 1249,
+        "total": 19767
       },
       "thinking_level": "low",
       "max_output_tokens": 12288,

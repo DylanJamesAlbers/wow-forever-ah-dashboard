@@ -475,6 +475,13 @@
   "vendor_sell": null,
   "source": "forever_ah"
  },
+ "1933": {
+  "name": "Staff of Conjuring",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "1934": {
   "name": "Stonemason Trousers",
   "category": "other",
@@ -1922,7 +1929,7 @@
   "category": "consumables",
   "quality": "COMMON",
   "vendor_sell": 100,
-  "source": "forever_ah"
+  "source": "forever_ah_craft"
  },
  "3824": {
   "name": "Shadow Oil",
@@ -2816,9 +2823,9 @@
  "4561": {
   "name": "Scalping Tomahawk",
   "category": "other",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 309,
-  "source": "bnet_classic1x"
+  "source": "forever_ah"
  },
  "4562": {
   "name": "Severing Axe",
@@ -3942,7 +3949,7 @@
  },
  "6552": {
   "name": "Bard's Tunic",
-  "category": "other",
+  "category": "cloth_leather",
   "quality": "UNCOMMON",
   "vendor_sell": 601,
   "source": "forever_ah"
@@ -4003,6 +4010,13 @@
   "vendor_sell": 393,
   "source": "forever_ah"
  },
+ "6572": {
+  "name": "Defender Shield",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": 1323,
+  "source": "forever_ah"
+ },
  "6573": {
   "name": "Defender Boots",
   "category": "other",
@@ -4020,9 +4034,9 @@
  "6581": {
   "name": "Scouting Belt",
   "category": "cloth_leather",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 422,
-  "source": "bnet_classic1x"
+  "source": "forever_ah"
  },
  "6582": {
   "name": "Scouting Boots",
@@ -4552,9 +4566,9 @@
  "7420": {
   "name": "Phalanx Headguard",
   "category": "other",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 2658,
-  "source": "bnet_classic1x"
+  "source": "forever_ah"
  },
  "7428": {
   "name": "Shadowcat Hide",
@@ -5034,7 +5048,7 @@
  },
  "8150": {
   "name": "Deeprock Salt",
-  "category": "cloth_leather",
+  "category": "other",
   "quality": "COMMON",
   "vendor_sell": 250,
   "source": "forever_ah"
@@ -5230,6 +5244,13 @@
  },
  "8207": {
   "name": "Tough Scorpid Shoulders",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "8209": {
+  "name": "Tough Scorpid Boots",
   "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": null,
@@ -5665,9 +5686,9 @@
  "9287": {
   "name": "Field Plate Gauntlets",
   "category": "other",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 2406,
-  "source": "bnet_classic1x"
+  "source": "forever_ah"
  },
  "9288": {
   "name": "Field Plate Girdle",
@@ -5839,7 +5860,7 @@
  },
  "9776": {
   "name": "Bandit Boots",
-  "category": "cloth_leather",
+  "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": 547,
   "source": "forever_ah"
@@ -5987,9 +6008,9 @@
  "9831": {
   "name": "Scaled Cloak",
   "category": "cloth_leather",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 1233,
-  "source": "bnet_classic1x"
+  "source": "forever_ah"
  },
  "9832": {
   "name": "Scaled Leather Gloves",
@@ -6661,7 +6682,7 @@
   "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": 3478,
-  "source": "forever_ah"
+  "source": "forever_ah_craft"
  },
  "10501": {
   "name": "Catseye Ultra Goggles",
@@ -7794,7 +7815,7 @@
   "name": "Monster Omelet",
   "category": "other",
   "quality": "COMMON",
-  "vendor_sell": null,
+  "vendor_sell": 300,
   "source": "forever_ah_craft"
  },
  "12219": {
@@ -8322,6 +8343,13 @@
   "vendor_sell": null,
   "source": "forever_ah"
  },
+ "13006": {
+  "name": "Mass of McGowan",
+  "category": "other",
+  "quality": "RARE",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "13010": {
   "name": "Dreamsinger Legguards",
   "category": "other",
@@ -8541,6 +8569,13 @@
  },
  "13081": {
   "name": "Skullance Shield",
+  "category": "other",
+  "quality": "RARE",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "13082": {
+  "name": "Mountainside Buckler",
   "category": "other",
   "quality": "RARE",
   "vendor_sell": null,
@@ -10268,6 +10303,13 @@
   "vendor_sell": null,
   "source": "forever_ah"
  },
+ "15353": {
+  "name": "Headhunter's Headdress",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "15357": {
   "name": "Headhunter's Spaulders",
   "category": "other",
@@ -10525,6 +10567,13 @@
   "category": "consumables",
   "quality": "UNCOMMON",
   "vendor_sell": 5642,
+  "source": "forever_ah"
+ },
+ "15600": {
+  "name": "Ancient Vambraces",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
   "source": "forever_ah"
  },
  "15612": {
@@ -11122,6 +11171,13 @@
   "vendor_sell": 175,
   "source": "bnet_forever"
  },
+ "17029": {
+  "name": "Sacred Candle",
+  "category": "other",
+  "quality": "COMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "17033": {
   "name": "Symbol of Divinity",
   "category": "other",
@@ -11561,7 +11617,7 @@
   "category": "consumables",
   "quality": "COMMON",
   "vendor_sell": 200,
-  "source": "forever_ah"
+  "source": "forever_ah_craft"
  },
  "18594": {
   "name": "Powerful Seaforium Charge",
@@ -11877,6 +11933,13 @@
   "quality": "Rare",
   "vendor_sell": 12500,
   "source": "bnet_forever"
+ },
+ "19269": {
+  "name": "Two of Elementals",
+  "category": "other",
+  "quality": "RARE",
+  "vendor_sell": null,
+  "source": "forever_ah"
  },
  "19272": {
   "name": "Five of Elementals",
@@ -12419,7 +12482,7 @@
  },
  "248684": {
   "name": "Waylaid Crate: Apprentice Textiles",
-  "category": "other",
+  "category": "consumables",
   "quality": "COMMON",
   "vendor_sell": 0,
   "source": "forever_ah"
@@ -12517,7 +12580,7 @@
  },
  "248698": {
   "name": "Waylaid Crate: Artisan Textiles",
-  "category": "other",
+  "category": "consumables",
   "quality": "COMMON",
   "vendor_sell": 0,
   "source": "forever_ah"
@@ -14127,7 +14190,7 @@
  },
  "260631": {
   "name": "Arcane Wine",
-  "category": "consumables",
+  "category": "other",
   "quality": "COMMON",
   "vendor_sell": 37,
   "source": "forever_ah"
@@ -14285,6 +14348,13 @@
   "quality": "COMMON",
   "vendor_sell": 2000,
   "source": "forever_ah"
+ },
+ "260818": {
+  "name": "EZ-Thro Mana Bomb",
+  "category": "other",
+  "quality": "COMMON",
+  "vendor_sell": null,
+  "source": "forever_ah_craft"
  },
  "260819": {
   "name": "EZ-Thro Field Transporter: Gadgetzan",
@@ -14808,7 +14878,7 @@
   "name": "Craftsman's Writ: Limited Invulnerability Potion",
   "category": "consumables",
   "quality": "RARE",
-  "vendor_sell": null,
+  "vendor_sell": 1,
   "source": "forever_ah"
  },
  "264123": {
@@ -16126,6 +16196,13 @@
   "quality": "COMMON",
   "vendor_sell": null,
   "source": "forever_ah_craft"
+ },
+ "279960": {
+  "name": "Lodestone",
+  "category": "other",
+  "quality": "COMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
  },
  "279961": {
   "name": "Journeyman Campfire Kit",
