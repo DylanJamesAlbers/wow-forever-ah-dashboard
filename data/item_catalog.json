@@ -4509,7 +4509,7 @@
  },
  "7408": {
   "name": "Infiltrator Shoulders",
-  "category": "cloth_leather",
+  "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": 2281,
   "source": "forever_ah"
@@ -4559,9 +4559,9 @@
  "7436": {
   "name": "Twilight Cape",
   "category": "cloth_leather",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 2111,
-  "source": "bnet_classic1x"
+  "source": "forever_ah"
  },
  "7437": {
   "name": "Twilight Cuffs",
@@ -5977,6 +5977,13 @@
   "vendor_sell": 1248,
   "source": "forever_ah"
  },
+ "9834": {
+  "name": "Scaled Leather Shoulders",
+  "category": "cloth_leather",
+  "quality": "UNCOMMON",
+  "vendor_sell": 2074,
+  "source": "forever_ah"
+ },
  "9837": {
   "name": "Banded Bracers",
   "category": "other",
@@ -5986,7 +5993,7 @@
  },
  "9838": {
   "name": "Banded Cloak",
-  "category": "cloth_leather",
+  "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": 1174,
   "source": "forever_ah"
@@ -6071,9 +6078,9 @@
  "9870": {
   "name": "Renegade Circlet",
   "category": "other",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 3686,
-  "source": "bnet_classic1x"
+  "source": "forever_ah"
  },
  "9872": {
   "name": "Renegade Pauldrons",
@@ -6129,6 +6136,13 @@
   "category": "cloth_leather",
   "quality": "Uncommon",
   "vendor_sell": 3789,
+  "source": "bnet_classic1x"
+ },
+ "9931": {
+  "name": "Brigade Girdle",
+  "category": "other",
+  "quality": "Uncommon",
+  "vendor_sell": 4303,
   "source": "bnet_classic1x"
  },
  "9968": {
@@ -8054,7 +8068,7 @@
   "category": "other",
   "quality": "RARE",
   "vendor_sell": null,
-  "source": "forever_ah"
+  "source": "forever_ah_craft"
  },
  "12781": {
   "name": "Serenity",
@@ -12151,6 +12165,20 @@
   "vendor_sell": 15,
   "source": "forever_ah"
  },
+ "211854": {
+  "name": "Scroll: OMIT KESA",
+  "category": "consumables",
+  "quality": "COMMON",
+  "vendor_sell": 15,
+  "source": "forever_ah"
+ },
+ "211855": {
+  "name": "Scroll: STHENIC LUNATE",
+  "category": "consumables",
+  "quality": "COMMON",
+  "vendor_sell": 15,
+  "source": "forever_ah"
+ },
  "213545": {
   "name": "Scroll: PEATCHY ATTAX",
   "category": "consumables",
@@ -12272,7 +12300,7 @@
  },
  "248682": {
   "name": "Waylaid Crate: Apprentice Herbs",
-  "category": "other",
+  "category": "consumables",
   "quality": "COMMON",
   "vendor_sell": 0,
   "source": "forever_ah"
@@ -12286,7 +12314,7 @@
  },
  "248684": {
   "name": "Waylaid Crate: Apprentice Textiles",
-  "category": "consumables",
+  "category": "other",
   "quality": "COMMON",
   "vendor_sell": 0,
   "source": "forever_ah"
@@ -14144,7 +14172,7 @@
   "category": "other",
   "quality": "COMMON",
   "vendor_sell": null,
-  "source": "forever_ah"
+  "source": "forever_ah_craft"
  },
  "260819": {
   "name": "EZ-Thro Field Transporter: Gadgetzan",

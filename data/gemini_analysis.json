@@ -7,63 +7,25 @@
   "analysis_mode": "single_pass_audit",
   "candidates_screened": 12,
   "traps_rejected": 6,
-  "overnight_source": "gemini",
+  "overnight_source": "heuristic",
   "generated_at_utc": "2026-12-31T00:49:04Z",
   "generated_at_ct": "2026-12-30 18:49 CST",
   "market_verdict": {
     "headline": "Cautious flip tape: no proven edge in backtest; keep sizes small",
     "summary": "Live rules cap unproven setups (backtest 27.2% win, -1.0g avg on 103 flips). Only small, liquid pure flips with deep discounts and Trap Shield clearance.",
     "sentiment": "cautious",
-    "top_play_now": "Flip Wastewander Water Pouch: 4.86g net (615u, +19% ROI)",
-    "paper_top_play_now": "Flip Blackmaw Pouch: 4.37g net (44u, +25% ROI)",
+    "top_play_now": "Flip Essence of Water: 5.99g net (12u, +17% ROI)",
+    "paper_top_play_now": "Flip Wastewander Water Pouch: 4.86g net (615u, +19% ROI)",
     "ev": {
-      "n": 46,
+      "n": 48,
       "d": 10,
-      "spd": 3966.1,
-      "med": 612,
+      "spd": 1791.2,
+      "med": 40500,
       "mw": 7,
       "mn": 7
     }
   },
   "top_actions": [
-    {
-      "title": "Flip Wastewander Water Pouch",
-      "item_name": "Wastewander Water Pouch",
-      "category": "flip",
-      "max_buy": "0.04g",
-      "target_sell": "0.05g",
-      "expected_profit": "4.86g net (615u, +19% ROI)",
-      "batch_size": "615 units",
-      "buy_window": "10 PM–2 AM CT",
-      "sell_window": "Morning/Prime 10 AM–7 PM CT (Tue 9:00 AM CT reset)",
-      "hold_time": "8h",
-      "confidence": "medium",
-      "roi_note": "Deterministic data-gated flip: n45 · 10d · 3,966 sold/d · ≤ 7d med 0.07g (n7).",
-      "buy_target": "0.04g",
-      "sell_target": "0.05g",
-      "posting_window": "Morning/Prime 10 AM–7 PM CT (Tue 9:00 AM CT reset)",
-      "sizing": {
-        "qty": 587,
-        "unit_c": 400,
-        "max_g": 23.48,
-        "pct": 9.4,
-        "cap_pct": 22.0,
-        "depth": 587,
-        "liq": 991,
-        "cap": null,
-        "lot": null,
-        "bind": "depth",
-        "bankroll_g": 250.0
-      },
-      "ev": {
-        "n": 46,
-        "d": 10,
-        "spd": 3966.1,
-        "med": 612,
-        "mw": 7,
-        "mn": 7
-      }
-    },
     {
       "title": "Flip Essence of Water",
       "item_name": "Essence of Water",
@@ -80,8 +42,21 @@
       "buy_target": "3.01g",
       "sell_target": "3.69g",
       "posting_window": "Morning/Prime 10 AM–7 PM CT (Tue 9:00 AM CT reset)",
+      "sizing": {
+        "qty": 18,
+        "unit_c": 30100,
+        "max_g": 54.18,
+        "pct": 21.7,
+        "cap_pct": 22.0,
+        "depth": 35,
+        "liq": 1791,
+        "cap": null,
+        "lot": null,
+        "bind": "bankroll",
+        "bankroll_g": 250.0
+      },
       "ev": {
-        "n": 47,
+        "n": 48,
         "d": 10,
         "spd": 1791.2,
         "med": 40500,
@@ -135,26 +110,25 @@
       {
         "bucket": "Liquid Dip Flips",
         "amount_gold": "10.00g",
-        "play": "Wastewander Water Pouch, Essence of Water",
+        "play": "Essence of Water",
         "expected_return": "see the picks",
         "risk": "low",
-        "paper_play": "Wastewander Water Pouch, Essence of Water, Bracers of Valor"
+        "paper_play": "Wastewander Water Pouch, Essence of Water"
       },
       {
         "bucket": "Overnight Crate Timing",
         "amount_gold": "23.50g",
-        "play": "Waylaid Crate: Apprentice Herbs, Waylaid Crate: Journeyman Ingots, Waylaid Crate: Expert Parts, Waylaid Crate: Journeyman Fabrics",
+        "play": "Blackmaw Pouch, Fused Wiring, Waylaid Crate: Expert Fabrics",
         "expected_return": "see the picks",
         "risk": "medium",
-        "paper_play": "Waylaid Crate: Journeyman Herb"
+        "paper_play": "Waylaid Crate: Apprentice Herbs, Waylaid Crate: Journeyman Ingots, Waylaid Crate: Expert Parts, Waylaid Crate: Journeyman Fabrics"
       },
       {
         "bucket": "Small Screener Ring/Pouch",
         "amount_gold": "21.50g",
         "play": "No pick in this bucket passed the data gate: keep the gold in reserve",
         "expected_return": "0g",
-        "risk": "medium",
-        "paper_play": "Aquamarine Ring & Blackmaw Pouch (sized down)"
+        "risk": "medium"
       }
     ],
     "tier_250g": "Keep 195g+ cash reserve; deploy <=55g total across small pure flips until a setup class is proven.",
@@ -227,7 +201,116 @@
     "Blackmaw Pouch has soft warning falling_knife; Wastewander Water Pouch has thin_margin; size down both.",
     "Long-run data is thin (1-2 days) on Journeyman Herb, Journeyman Ingo, Blackmaw Pouch, and Aquamarine Ring."
   ],
-  "overnight_buy_before_bed": [],
+  "overnight_buy_before_bed": [
+    {
+      "item_name": "Blackmaw Pouch",
+      "item_id": 273050,
+      "buy_max_g": 0.4,
+      "relist_target_g": 0.52,
+      "suggested_qty": 65,
+      "max_budget_g": 25.99,
+      "est_net_profit_g": 5.77,
+      "relist_duration": "8h",
+      "best_sell_window_ct": "Morning/Prime 10 AM–7 PM CT",
+      "confidence": "high",
+      "reason": "43% below 14d med · 2051/d · night -9.7% vs day · thin 65u dip · target capped to realistic 0.52g",
+      "est_net_roi_pct": 22.2,
+      "fits_overnight_budget": true,
+      "sizing": {
+        "qty": 65,
+        "unit_c": 3998,
+        "max_g": 25.99,
+        "pct": 10.4,
+        "cap_pct": 22.0,
+        "depth": 65,
+        "liq": 512,
+        "cap": 65,
+        "lot": null,
+        "bind": "depth",
+        "bankroll_g": 250.0
+      },
+      "ev": {
+        "n": 48,
+        "d": 10,
+        "spd": 2051.1,
+        "med": 6944,
+        "mw": 7,
+        "mn": 7
+      }
+    },
+    {
+      "item_name": "Fused Wiring",
+      "item_id": 7191,
+      "buy_max_g": 1.99,
+      "relist_target_g": 2.64,
+      "suggested_qty": 27,
+      "max_budget_g": 53.73,
+      "est_net_profit_g": 13.21,
+      "relist_duration": "8h",
+      "best_sell_window_ct": "Morning/Prime 10 AM–7 PM CT",
+      "confidence": "high",
+      "reason": "26% below 14d med · 613/d · night -2.3% vs day · thin 61u dip",
+      "est_net_roi_pct": 24.6,
+      "fits_overnight_budget": true,
+      "sizing": {
+        "qty": 27,
+        "unit_c": 19900,
+        "max_g": 53.73,
+        "pct": 21.5,
+        "cap_pct": 22.0,
+        "depth": 61,
+        "liq": 153,
+        "cap": 27,
+        "lot": null,
+        "bind": "bankroll",
+        "bankroll_g": 250.0
+      },
+      "ev": {
+        "n": 47,
+        "d": 10,
+        "spd": 613.5,
+        "med": 29593,
+        "mw": 7,
+        "mn": 7
+      }
+    },
+    {
+      "item_name": "Waylaid Crate: Expert Fabrics",
+      "item_id": 248708,
+      "buy_max_g": 0.89,
+      "relist_target_g": 1.07,
+      "suggested_qty": 10,
+      "max_budget_g": 8.9,
+      "est_net_profit_g": 1.22,
+      "relist_duration": "8h",
+      "best_sell_window_ct": "Morning/Prime 10 AM–7 PM CT",
+      "confidence": "high",
+      "reason": "30% below 14d med · 660/d · night -8.4% vs day · thin 10u dip · target capped to realistic 1.07g",
+      "est_net_roi_pct": 13.7,
+      "fits_overnight_budget": true,
+      "sizing": {
+        "qty": 10,
+        "unit_c": 8899,
+        "max_g": 8.9,
+        "pct": 3.6,
+        "cap_pct": 22.0,
+        "depth": 10,
+        "liq": 165,
+        "cap": 10,
+        "lot": null,
+        "bind": "depth",
+        "bankroll_g": 250.0
+      },
+      "ev": {
+        "n": 48,
+        "d": 10,
+        "spd": 660.0,
+        "med": 12999,
+        "mw": 7,
+        "mn": 7
+      }
+    }
+  ],
   "overnight_rejected_traps": [
     {
       "item_name": "Blackmaw Pouch",
@@ -278,19 +361,19 @@
       "key": "cat:other",
       "label": "other",
       "n": 2,
-      "of": 2,
-      "alloc_g": 15.03,
-      "share_pct": 100.0,
+      "of": 3,
+      "alloc_g": 79.72,
+      "share_pct": 90.0,
       "picks": [
-        "Waylaid Crate: Journeyman Herb",
-        "Aquamarine Ring"
+        "Blackmaw Pouch",
+        "Fused Wiring"
       ],
-      "detail": "2 of 2 Gemini overnight picks (100% of 15.03g) share other"
+      "detail": "2 of 3 Gemini overnight picks (90% of 88.62g) share other"
     }
   ],
   "pure_flip": {
     "removed": {
-      "history": 8,
+      "history": 9,
       "net": 7
     },
     "items": [
@@ -367,6 +450,11 @@
       {
         "s": "overnight",
         "i": "Aquamarine Ring",
+        "r": "history"
+      },
+      {
+        "s": "top_actions",
+        "i": "Wastewander Water Pouch",
         "r": "history"
       }
     ]
@@ -614,6 +702,6 @@
     }
   },
   "cached_note": "Preserved prior Gemini brief; live charts and tables updated.",
-  "checked_at_utc": "2026-12-31T02:29:47Z",
-  "checked_at_ct": "2026-12-30 20:29 CST"
+  "checked_at_utc": "2026-12-31T03:35:57Z",
+  "checked_at_ct": "2026-12-30 21:35 CST"
 }
