@@ -83,6 +83,13 @@
   "vendor_sell": null,
   "source": "forever_ah_craft"
  },
+ "754": {
+  "name": "Shortsword of Vengeance",
+  "category": "other",
+  "quality": "RARE",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "765": {
   "name": "Silverleaf",
   "category": "herbs",
@@ -407,6 +414,13 @@
  },
  "1602": {
   "name": "Sickle Axe",
+  "category": "other",
+  "quality": "RARE",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "1607": {
+  "name": "Soulkeeper",
   "category": "other",
   "quality": "RARE",
   "vendor_sell": null,
@@ -1382,7 +1396,7 @@
   "name": "Spider's Silk",
   "category": "cloth_leather",
   "quality": "COMMON",
-  "vendor_sell": null,
+  "vendor_sell": 387,
   "source": "forever_ah"
  },
  "3184": {
@@ -2376,7 +2390,7 @@
   "name": "Mageweave Cloth",
   "category": "cloth_leather",
   "quality": "COMMON",
-  "vendor_sell": null,
+  "vendor_sell": 250,
   "source": "forever_ah"
  },
  "4339": {
@@ -3891,6 +3905,13 @@
   "vendor_sell": 675,
   "source": "bnet_classic1x"
  },
+ "6547": {
+  "name": "Soldier's Gauntlets",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": 267,
+  "source": "forever_ah"
+ },
  "6552": {
   "name": "Bard's Tunic",
   "category": "cloth_leather",
@@ -4301,7 +4322,7 @@
   "name": "Essence of Water",
   "category": "elementals",
   "quality": "UNCOMMON",
-  "vendor_sell": null,
+  "vendor_sell": 400,
   "source": "forever_ah_craft"
  },
  "7081": {
@@ -4633,6 +4654,13 @@
   "vendor_sell": 3073,
   "source": "bnet_classic1x"
  },
+ "7494": {
+  "name": "Captain's Waistguard",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": 3543,
+  "source": "forever_ah"
+ },
  "7506": {
   "name": "Gnomish Universal Remote",
   "category": "other",
@@ -4806,7 +4834,7 @@
   "category": "metals",
   "quality": "UNCOMMON",
   "vendor_sell": 6739,
-  "source": "forever_ah"
+  "source": "forever_ah_craft"
  },
  "7937": {
   "name": "Ornate Mithril Helm",
@@ -5550,6 +5578,13 @@
   "vendor_sell": 700,
   "source": "forever_ah_craft"
  },
+ "9251": {
+  "name": "Upper Map Fragment",
+  "category": "other",
+  "quality": "COMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "9252": {
   "name": "Lower Map Fragment",
   "category": "other",
@@ -5749,9 +5784,9 @@
  "9770": {
   "name": "Greenweave Cloak",
   "category": "cloth_leather",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 416,
-  "source": "bnet_classic1x"
+  "source": "forever_ah"
  },
  "9772": {
   "name": "Greenweave Leggings",
@@ -6011,6 +6046,13 @@
   "quality": "Uncommon",
   "vendor_sell": 3686,
   "source": "bnet_classic1x"
+ },
+ "9872": {
+  "name": "Renegade Pauldrons",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": 4101,
+  "source": "forever_ah"
  },
  "9880": {
   "name": "Sorcerer Gloves",
@@ -6645,9 +6687,9 @@
  "10559": {
   "name": "Mithril Tube",
   "category": "metals",
-  "quality": null,
-  "vendor_sell": null,
-  "source": "forever_ah_reagent"
+  "quality": "COMMON",
+  "vendor_sell": 750,
+  "source": "forever_ah"
  },
  "10560": {
   "name": "Unstable Trigger",
@@ -6665,9 +6707,9 @@
  },
  "10562": {
   "name": "Hi-Explosive Bomb",
-  "category": "other",
+  "category": "consumables",
   "quality": "COMMON",
-  "vendor_sell": null,
+  "vendor_sell": 750,
   "source": "forever_ah"
  },
  "10576": {
@@ -8294,6 +8336,13 @@
   "vendor_sell": null,
   "source": "forever_ah"
  },
+ "13042": {
+  "name": "Sword of the Magistrate",
+  "category": "other",
+  "quality": "RARE",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "13043": {
   "name": "Blade of the Titans",
   "category": "other",
@@ -8303,6 +8352,13 @@
  },
  "13044": {
   "name": "Demonslayer",
+  "category": "other",
+  "quality": "RARE",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "13046": {
+  "name": "Blanchard's Stout",
   "category": "other",
   "quality": "RARE",
   "vendor_sell": null,
@@ -9316,6 +9372,13 @@
   "vendor_sell": null,
   "source": "forever_ah"
  },
+ "14506": {
+  "name": "Pattern: Felcloth Robe",
+  "category": "recipes",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "14507": {
   "name": "Pattern: Mooncloth Shoulders",
   "category": "recipes",
@@ -9563,6 +9626,13 @@
  },
  "14952": {
   "name": "Bloodforged Helmet",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "14961": {
+  "name": "High Chief's Crown",
   "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": null,
@@ -9843,6 +9913,13 @@
  },
  "15129": {
   "name": "Robust Helm",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "15130": {
+  "name": "Cutthroat's Vest",
   "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": null,
@@ -10146,7 +10223,7 @@
   "name": "Warbear Leather",
   "category": "cloth_leather",
   "quality": "COMMON",
-  "vendor_sell": null,
+  "vendor_sell": 600,
   "source": "forever_ah"
  },
  "15420": {
@@ -11969,6 +12046,13 @@
   "vendor_sell": null,
   "source": "forever_ah"
  },
+ "24222": {
+  "name": "The Shadowfoot Stabber",
+  "category": "other",
+  "quality": "RARE",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "34085": {
   "name": "Red Winter Clothes",
   "category": "cloth_leather",
@@ -12118,7 +12202,7 @@
  },
  "248682": {
   "name": "Waylaid Crate: Apprentice Herbs",
-  "category": "other",
+  "category": "consumables",
   "quality": "COMMON",
   "vendor_sell": 0,
   "source": "forever_ah"
@@ -12722,7 +12806,7 @@
   "name": "Recipe: Bear Bruscitti",
   "category": "recipes",
   "quality": "COMMON",
-  "vendor_sell": null,
+  "vendor_sell": 500,
   "source": "forever_ah"
  },
  "250180": {
@@ -12902,6 +12986,13 @@
  },
  "250382": {
   "name": "Recipe: Elixir of Spirit",
+  "category": "recipes",
+  "quality": "COMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "250389": {
+  "name": "Recipe: Elixir of Intellect",
   "category": "recipes",
   "quality": "COMMON",
   "vendor_sell": null,
@@ -13114,8 +13205,8 @@
   "name": "Charged Mithril Battleaxe",
   "category": "metals",
   "quality": "UNCOMMON",
-  "vendor_sell": null,
-  "source": "forever_ah_craft"
+  "vendor_sell": 10273,
+  "source": "forever_ah"
  },
  "250615": {
   "name": "Thorium Poleaxe",
@@ -14876,6 +14967,13 @@
  },
  "273117": {
   "name": "Blueprint: Anarchist's Workbench",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "273119": {
+  "name": "Blueprint: Fishing Hut",
   "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": null,
