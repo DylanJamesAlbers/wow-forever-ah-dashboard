@@ -1,0 +1,209 @@
+{
+ "version": 1,
+ "rule": "buy one of each Darkmoon card 2 days before the faire opens; list from the day after deck turn-ins go live until the faire ends",
+ "buy_offset": 2,
+ "cards": 32,
+ "data_through": "2026-12-30",
+ "faires": [
+  {
+   "label": "December faire",
+   "role": "train",
+   "start": "2026-12-07",
+   "end": "2026-12-13",
+   "turnins": "2026-12-09",
+   "status": "graded",
+   "buy_day": "2026-12-05",
+   "worst": {
+    "n": 31,
+    "skipped": 0,
+    "missing": 1,
+    "stats": {
+     "n": 31,
+     "wins": 21,
+     "wr": 0.677,
+     "lb": 0.501,
+     "lb_adj": 0.417,
+     "mean_g": 2.42,
+     "mean_ex_best_g": 1.49,
+     "avg_win_g": 4.39,
+     "avg_loss_g": 1.73,
+     "breakeven": 0.282
+    },
+    "proven": true
+   },
+   "median": {
+    "n": 31,
+    "stats": {
+     "n": 31,
+     "wins": 27,
+     "wr": 0.871,
+     "lb": 0.711,
+     "lb_adj": 0.614,
+     "mean_g": 6.74,
+     "mean_ex_best_g": 3.58,
+     "avg_win_g": 7.84,
+     "avg_loss_g": 0.71,
+     "breakeven": 0.083
+    },
+    "proven": true
+   }
+  },
+  {
+   "label": "January faire",
+   "role": "validate",
+   "start": "2027-01-04",
+   "end": "2027-01-10",
+   "turnins": "2027-01-06",
+   "status": "pending"
+  }
+ ],
+ "timing": [
+  {
+   "offset": 7,
+   "buy_day": "2026-11-30",
+   "worst": {
+    "n": 31,
+    "wins": 23,
+    "wr": 0.742,
+    "lb": 0.568,
+    "lb_adj": 0.479,
+    "mean_g": 3.43,
+    "mean_ex_best_g": 2.18,
+    "avg_win_g": 5.89,
+    "avg_loss_g": 3.66,
+    "breakeven": 0.383
+   },
+   "median": {
+    "n": 31,
+    "wins": 24,
+    "wr": 0.774,
+    "lb": 0.602,
+    "lb_adj": 0.511,
+    "mean_g": 7.74,
+    "mean_ex_best_g": 4.37,
+    "avg_win_g": 10.82,
+    "avg_loss_g": 2.82,
+    "breakeven": 0.207
+   }
+  },
+  {
+   "offset": 4,
+   "buy_day": "2026-12-03",
+   "worst": {
+    "n": 31,
+    "wins": 23,
+    "wr": 0.742,
+    "lb": 0.568,
+    "lb_adj": 0.479,
+    "mean_g": 3.33,
+    "mean_ex_best_g": 2.2,
+    "avg_win_g": 4.83,
+    "avg_loss_g": 1.0,
+    "breakeven": 0.172
+   },
+   "median": {
+    "n": 31,
+    "wins": 31,
+    "wr": 1.0,
+    "lb": 0.89,
+    "lb_adj": 0.783,
+    "mean_g": 7.64,
+    "mean_ex_best_g": 4.29,
+    "avg_win_g": 7.64,
+    "avg_loss_g": null,
+    "breakeven": null
+   }
+  },
+  {
+   "offset": 2,
+   "buy_day": "2026-12-05",
+   "worst": {
+    "n": 31,
+    "wins": 21,
+    "wr": 0.677,
+    "lb": 0.501,
+    "lb_adj": 0.417,
+    "mean_g": 2.42,
+    "mean_ex_best_g": 1.49,
+    "avg_win_g": 4.39,
+    "avg_loss_g": 1.73,
+    "breakeven": 0.282
+   },
+   "median": {
+    "n": 31,
+    "wins": 27,
+    "wr": 0.871,
+    "lb": 0.711,
+    "lb_adj": 0.614,
+    "mean_g": 6.74,
+    "mean_ex_best_g": 3.58,
+    "avg_win_g": 7.84,
+    "avg_loss_g": 0.71,
+    "breakeven": 0.083
+   }
+  },
+  {
+   "offset": 0,
+   "buy_day": "2026-12-07",
+   "worst": {
+    "n": 31,
+    "wins": 20,
+    "wr": 0.645,
+    "lb": 0.469,
+    "lb_adj": 0.388,
+    "mean_g": 1.12,
+    "mean_ex_best_g": -0.02,
+    "avg_win_g": 3.38,
+    "avg_loss_g": 2.99,
+    "breakeven": 0.469
+   },
+   "median": {
+    "n": 31,
+    "wins": 28,
+    "wr": 0.903,
+    "lb": 0.751,
+    "lb_adj": 0.652,
+    "mean_g": 5.44,
+    "mean_ex_best_g": 2.07,
+    "avg_win_g": 6.71,
+    "avg_loss_g": 6.46,
+    "breakeven": 0.49
+   }
+  },
+  {
+   "offset": -2,
+   "buy_day": "2026-12-09",
+   "worst": {
+    "n": 31,
+    "wins": 12,
+    "wr": 0.387,
+    "lb": 0.237,
+    "lb_adj": 0.183,
+    "mean_g": -0.7,
+    "mean_ex_best_g": -1.66,
+    "avg_win_g": 3.52,
+    "avg_loss_g": 3.37,
+    "breakeven": 0.489
+   },
+   "median": {
+    "n": 31,
+    "wins": 18,
+    "wr": 0.581,
+    "lb": 0.408,
+    "lb_adj": 0.332,
+    "mean_g": 3.62,
+    "mean_ex_best_g": 0.43,
+    "avg_win_g": 8.34,
+    "avg_loss_g": 2.93,
+    "breakeven": 0.26
+   }
+  }
+ ],
+ "gate": {
+  "train_proven": true,
+  "validate_status": "pending",
+  "validate_proven": false,
+  "proven": false
+ },
+ "verdict": "held in December, not proven yet: one faire only. The January 4-10 faire is the out-of-sample check"
+}

@@ -1,8 +1,8 @@
 {
  "schema": 1,
  "label": "Not backtested: community and news signals",
- "generated_at_utc": "2026-12-30T23:07:06Z",
- "generated_at_ct": "2026-12-30 17:07 CST",
+ "generated_at_utc": "2026-12-31T00:45:09Z",
+ "generated_at_ct": "2026-12-30 18:45 CST",
  "gemini_ok_at_utc": "2026-12-30T18:45:35Z",
  "gemini_ok_at_ct": "2026-12-30 12:45 CST",
  "gemini_attempt_at_utc": "2026-12-30T18:45:35Z",
@@ -3719,6 +3719,6 @@
  "note": "Community and news signals only. Not backtested and not part of Tonight's plan or the proven-setup gate. Buying advice only; every purchase is your own click.",
  "status": "ok",
  "stale": false,
- "age_h": 4.4,
+ "age_h": 6.0,
  "last_error": null
 }

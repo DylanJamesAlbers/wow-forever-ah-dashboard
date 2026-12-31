@@ -300,7 +300,7 @@
       t.estSales += s.xn || 0; t.estSold += s.xq || 0; t.estProfit += s.xp || 0;
       t.flipProfit = t.profit - t.craftProfit;
     }
-    var items = {}, sales = {}, crafts = {}, names = {}, lots = {};
+    var items = {}, sales = {}, crafts = {}, names = {}, lots = {}, flipSegs = [];
     var carryCutoff = now - CARRY_MAX_AGE_DAYS * DAY;
 
     function item(key, name, id) {
@@ -509,7 +509,11 @@
             } else if (u !== null && perUnit !== undefined) {
               sale.known += nq; sale.cost += nq * u;
               if (src) { sale.crafted = (sale.crafted || 0) + nq; sale.craftCost = (sale.craftCost || 0) + nq * u; }
-              else { sale.flipKnown += nq; sale.flipCost += nq * u; }
+              else {
+                sale.flipKnown += nq; sale.flipCost += nq * u;
+                var bRow = g && entriesAll[g];
+                flipSegs.push({ key: key, sid: row[1], q: nq, p: nq * (perUnit - u), bt: bRow && isNum(bRow[2]) ? bRow[2] : null, st: row[2] });
+              }
             } else sale.unknown += nq;
           });
           sale.unknown += rest;
@@ -617,7 +621,47 @@
         if (typeof k === "string" && items[k] && !items[k].name) items[k].name = nm.replace(/\b\w/g, function (m) { return m.toUpperCase(); });
       });
     }
-    return { totals: totals, items: items, sales: sales, crafts: crafts, entries: entries, craftList: cl, craftIds: craftIds, tz: tz };
+    return { totals: totals, items: items, sales: sales, crafts: crafts, entries: entries, craftList: cl, craftIds: craftIds, tz: tz, flipSegs: flipSegs };
+  }
+
+  /* ------------------------------------------------------------------ track record (aggregates of the user's own flips) */
+  // Per resale of bought units (a sale): profit = net after the AH cut minus what was paid (oldest purchase first), as in
+  // the Ledger's "Bought and resold". Hold = sale time minus the earliest matched purchase. Deposits are not per trade
+  // (expiries are listed separately), so the card shows them beside the totals. Computed in the browser only.
+  function median(xs) {
+    if (!xs.length) return null;
+    var a = xs.slice().sort(function (x, y) { return x - y; }), m = Math.floor(a.length / 2);
+    return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+  }
+  function trackRecord(a) {
+    var segs = (a && a.flipSegs) || [], bySale = {}, order = [];
+    segs.forEach(function (sg) {
+      var x = bySale[sg.sid];
+      if (!x) { x = bySale[sg.sid] = { key: sg.key, p: 0, q: 0, bt: null, st: sg.st }; order.push(sg.sid); }
+      x.p += sg.p; x.q += sg.q;
+      if (isNum(sg.bt) && (x.bt === null || sg.bt < x.bt)) x.bt = sg.bt;
+    });
+    var list = order.map(function (k) { return bySale[k]; });
+    function agg(xs) {
+      var net = 0, wins = 0;
+      xs.forEach(function (x) { net += x.p; if (x.p > 0) wins++; });
+      return { n: xs.length, wins: wins, winRate: xs.length ? wins / xs.length : null, net: net };
+    }
+    var all = agg(list);
+    var holds = list.filter(function (x) { return x.bt !== null; }).map(function (x) { return (x.st - x.bt) / 3600; });
+    var byItem = {};
+    list.forEach(function (x) { var it = byItem[x.key] || (byItem[x.key] = { key: x.key, net: 0, n: 0 }); it.net += x.p; it.n++; });
+    var items = Object.keys(byItem).map(function (k) { var it = byItem[k]; it.name = (a.items[k] && a.items[k].name) || ("Item " + k); return it; })
+      .sort(function (x, y) { return y.net - x.net; });
+    var top = items[0] || null;
+    var rest = top ? agg(list.filter(function (x) { return x.key !== top.key; })) : null;
+    var fast = agg(list.filter(function (x) { return x.bt !== null && x.st - x.bt < DAY; }));
+    var slow = agg(list.filter(function (x) { return x.bt !== null && x.st - x.bt >= DAY; }));
+    var t = a.totals.all;
+    return { all: all, medianHoldH: median(holds), items: items.length, best: items.slice(0, 3).filter(function (x) { return x.net > 0; }),
+      worst: items.slice(-3).reverse().filter(function (x) { return x.net < 0; }), top: top,
+      topShare: top && all.net > 0 && top.net > 0 ? top.net / all.net : null, rest: rest, fast: fast, slow: slow,
+      deposits: (t.deposits || 0) + (t.depositsEst || 0), depositsEst: t.depositsEst || 0 };
   }
 
   /* ------------------------------------------------------------------ view model */
@@ -690,7 +734,7 @@
       return it.crafts > 0 || it.craftSold > 0 || it.estSold > 0;
     });
     var stock = Object.keys(a.items).map(function (k) { return a.items[k]; }).filter(function (it) { return it.openCrafted > 0; });
-    return { analysis: a, rows: rows, craftItems: craftItems, stock: stock };
+    return { analysis: a, rows: rows, craftItems: craftItems, stock: stock, track: trackRecord(a) };
   }
 
   /* ------------------------------------------------------------------ formatting */
@@ -708,7 +752,7 @@
   }
 
   var api = { parseSavedVariables: parseSavedVariables, extractLedger: extractLedger, analyzeRealm: analyzeRealm, viewModel: viewModel,
-    buildSummary: buildSummary, fmtMoney: fmtMoney, dayNumber: dayNumber, LuaError: LuaError };
+    buildSummary: buildSummary, fmtMoney: fmtMoney, dayNumber: dayNumber, LuaError: LuaError, trackRecord: trackRecord };
 
   root.FahdProfits = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
@@ -912,6 +956,26 @@
       '<p class="muted small">Craft rows show the reagents\' cost. Craft sale rows show the net after the AH cut and the profit over the crafted units\' cost. "*" means some units had no known cost.</p>';
   }
 
+  function pct(x) { return x === null || x === undefined ? "?" : Math.round(x * 100) + "%"; }
+  function hoursText(h) { return h === null ? "?" : h < 48 ? Math.round(h) + " h" : (Math.round(h / 2.4) / 10) + " days"; }
+  function trackCard(tr) {
+    if (!tr || !tr.all.n) return "";
+    var a = tr.all, names = function (xs) { return xs.map(function (x) { return esc(x.name) + " " + fmtMoney(x.net, { signed: true }); }).join(", "); };
+    var h = '<div class="mp-track" id="mp-track"><h4 class="card-h">Your track record</h4><div class="mp-cards">' +
+      '<div class="mp-card"><div class="mp-k">Resales that made money</div><div class="mp-v">' + pct(a.winRate) + '</div><div class="mp-sub">' + a.wins + " of " + a.n + " resales · " + tr.items + " items</div></div>" +
+      '<div class="mp-card"><div class="mp-k">Net before deposits</div><div class="mp-v ' + cls(a.net) + '">' + fmtMoney(a.net, { signed: true }) + '</div><div class="mp-sub">Lost deposits, all listings: ~' + fmtMoney(tr.deposits) + "</div></div>" +
+      '<div class="mp-card"><div class="mp-k">Median hold</div><div class="mp-v">' + hoursText(tr.medianHoldH) + '</div><div class="mp-sub">Sold within a day: ' + tr.fast.n + " (" + fmtMoney(tr.fast.net, { signed: true }) + ") · longer: " + tr.slow.n + " (" + fmtMoney(tr.slow.net, { signed: true }) + ")</div></div></div>";
+    var lines = [];
+    if (tr.top && tr.topShare !== null && tr.topShare >= 0.5) {
+      lines.push("<b>Concentrated:</b> " + esc(tr.top.name) + " made " + fmtMoney(tr.top.net, { signed: true }) + (tr.topShare > 1 ? ", more than your whole flip net" : " (" + pct(tr.topShare) + " of the net)") + ". Everything else: " +
+        tr.rest.wins + " of " + tr.rest.n + " won, " + '<span class="' + cls(tr.rest.net) + '">' + fmtMoney(tr.rest.net, { signed: true }) + "</span>.");
+    }
+    if (tr.best.length) lines.push("<b>Best:</b> " + names(tr.best) + ".");
+    if (tr.worst.length) lines.push("<b>Worst:</b> " + names(tr.worst) + ".");
+    h += lines.length ? '<p class="small">' + lines.join(" ") + "</p>" : "";
+    return h + '<p class="muted small">Worked out in this browser from your file; nothing is uploaded or saved on the site. A resale is one sale of units you bought, net after the 5% cut minus what you paid (oldest purchase first). Expired listings cost deposits, which are shown as a total because they are not tied to one trade.</p></div>';
+  }
+
   function flipsBlock(vm) {
     var t = vm.analysis.totals;
     var periods = [["today", "Today"], ["7d", "Last 7 days"], ["all", "All time"]];
@@ -920,6 +984,7 @@
       return '<div class="mp-card"><div class="mp-k">' + p[1] + '</div><div class="mp-v ' + cls(x.flipProfit) + '">' + fmtMoney(x.flipProfit, { signed: true }) + '</div>' +
         '<div class="mp-sub">Lost deposits, all listings (crafted and bought): ' + fmtMoney(x.deposits) + (x.depositsEst ? " + ~" + fmtMoney(x.depositsEst) + " estimated" : "") + "</div></div>";
     }).join("") + "</div>";
+    cards += trackCard(vm.track);
     var rows = vm.rows.filter(function (r) { return r.kind === "sale" && r.flipKnown > 0; }).slice(0, 15);
     var tbl = rows.length ? '<div class="tbl-wrap"><table class="data mp-table mp-recent"><thead><tr><th>When</th><th>Item</th><th>Qty</th><th>Net</th><th>Flip profit</th></tr></thead><tbody>' +
       rows.map(function (r) {
@@ -958,6 +1023,9 @@
     var t = vm.analysis.totals, g = function (c) { return Math.round(c / 100) / 100; };
     var per = function (x) { return { crafting_profit_g: g(x.craftProfit), crafting_estimated_g: g(x.estProfit), flip_profit_g: g(x.flipProfit), deposits_lost_g: g(x.deposits) }; };
     return { realm: rk, source: "AuctionTrends ledger loaded by the user in this browser", today: per(t.today), last_7_days: per(t["7d"]), all_time: per(t.all),
+      flip_track_record: (function (tr) { return tr && tr.all.n ? { resales: tr.all.n, won: tr.all.wins, net_before_deposits_g: g(tr.all.net), deposits_lost_all_listings_g: g(tr.deposits),
+        median_hold_hours: tr.medianHoldH === null ? null : Math.round(tr.medianHoldH), top_item: tr.top ? tr.top.name : null, top_item_share: tr.topShare === null ? null : Math.round(tr.topShare * 100) / 100,
+        rest_net_g: tr.rest ? g(tr.rest.net) : null, rest_won: tr.rest ? tr.rest.wins + "/" + tr.rest.n : null } : null; })(vm.track),
       crafted_items: itemRows(vm).slice(0, 25).map(function (r) { return { item: r.name, crafted: r.made, sold: r.soldCraft, profit_g: g(r.profit), estimated_profit_g: g(r.estProfit) }; }) };
   }
   function saveAiSummary() {
@@ -1028,7 +1096,7 @@
   var CSS = ".mp-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.mp-actions .btn{font-size:13px;padding:8px 16px;min-height:40px}" +
     ".mp-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px}.mp-card{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}" +
     ".mp-k{font-size:12px;color:var(--muted)}.mp-v{font-size:20px;font-weight:700;margin:2px 0;overflow-wrap:anywhere}.mp-sub{font-size:12px;color:var(--muted)}" +
-    ".mp-pos{color:var(--pos)}.mp-neg{color:var(--neg)}.mp-err{color:var(--neg)}.mp-help p{margin:6px 0}.mp code{font-size:.92em}" +
+    ".mp-track{margin-top:12px}.mp-track h4{margin:0}.mp-pos{color:var(--pos)}.mp-neg{color:var(--neg)}.mp-err{color:var(--neg)}.mp-help p{margin:6px 0}.mp code{font-size:.92em}" +
     ".mp-realm,.mp-ai{display:flex;gap:6px;align-items:center;margin-top:8px;font-size:13px;flex-wrap:wrap}.mp-ai input{width:18px;height:18px}" +
     ".mp-table td.mp-name{overflow-wrap:anywhere}.mp-sort{all:unset;cursor:pointer;font:inherit;color:inherit}.mp-sort:focus-visible{outline:2px solid var(--ring)}" +
     ".mp-tag{font-size:11px;padding:1px 6px;border-radius:6px;border:1px solid var(--line);white-space:nowrap}.mp-craft{color:var(--gold)}.mp-sale{color:var(--good)}" +

@@ -2932,6 +2932,11 @@ def main() -> int:
         f"items={len(expanded_market)} cycles={len(cycle_metrics)} ({hourly_count} hourly) "
         f"duration={fetch_duration_s:.1f}s"
     )
+    try:  # Darkmoon pre-faire rule: grade the out-of-sample faire once it has ended (scripts/darkmoon_prefaire.py)
+        import darkmoon_prefaire  # noqa: PLC0415
+        log(f"darkmoon pre-faire: {darkmoon_prefaire.auto_update()}")
+    except Exception as e:  # noqa: BLE001 -- optional research never breaks the run
+        log(f"WARN darkmoon pre-faire skipped ({e})")
     return 0
 
 

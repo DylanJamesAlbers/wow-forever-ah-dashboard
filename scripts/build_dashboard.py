@@ -52,6 +52,7 @@ BUILD_MARKER_PATH = ROOT / "data" / "build.json"
 BACKTEST_PATH = ROOT / "data" / "backtest.json"
 FLIP_BACKTEST_PATH = ROOT / "data" / "flip_backtest.json"  # scripts/flip_backtest.py (run by hand; the panel is skipped without it)
 EDGE_RESEARCH_PATH = ROOT / "data" / "edge_research.json"  # scripts/edge_research.py (run by hand; optional card)
+DMF_PREFAIRE_PATH = ROOT / "data" / "darkmoon_prefaire.json"  # scripts/darkmoon_prefaire.py (optional card)
 CRAFT_RESEARCH_PATH = ROOT / "data" / "craft_research.json"  # scripts/craft_research.py (run by hand; optional card)
 STRATEGY_EXP_PATH = ROOT / "data" / "strategy_experiments.json"  # scripts/strategy_experiments.py (run by hand; optional card)
 # Drawer price series live next to build.json and are fetched on the first drawer open (keeps index.html lean)
@@ -1801,6 +1802,19 @@ def render_vendor_flips(d: dict) -> str:
         body = '<p class="muted small">None worth a click in this scan (usually a few gold at a time when they appear).</p>'
     return (f'<section id="vendor-flips" class="on-card" aria-labelledby="vf-h"><div class="sec-head"><h2 id="vf-h">Vendor flips right now</h2>'
             f'<span class="on-src"><span class="badge">● risk-free</span></span></div>{body}</section>')
+
+
+def render_dmf_prefaire(res: dict | None = None) -> str:
+    """Stats tab: "Darkmoon cards before the faire" card (scripts/darkmoon_prefaire.render_card)."""
+    if res is None:
+        res = load(DMF_PREFAIRE_PATH, None) if DMF_PREFAIRE_PATH.exists() else None
+        if res is None:
+            return ""
+    try:
+        import darkmoon_prefaire  # noqa: PLC0415
+        return darkmoon_prefaire.render_card(res)
+    except Exception:  # noqa: BLE001 -- an optional research card never breaks the build
+        return ""
 
 
 def render_craft_research(cr: dict | None = None) -> str:
@@ -6004,7 +6018,7 @@ def build_page(d: dict, a: dict, sc: dict, history: dict | None = None, bt: dict
         render_market(d) + render_flip_list(a, d),
         render_trap_shield(d, a) + render_audit_traps(a),
         render_my_watchlist() + render_flip_tracker() + render_watchlist(d),
-        render_scorecard(sc, a) + render_backtest(bt) + render_flip_backtest(fb, se) + render_edge_research(er) + render_craft_research() + render_cycle_timing(d, a) + render_consumables(d) + render_charts() + render_movers(),
+        render_scorecard(sc, a) + render_backtest(bt) + render_flip_backtest(fb, se) + render_edge_research(er) + render_craft_research() + render_dmf_prefaire() + render_cycle_timing(d, a) + render_consumables(d) + render_charts() + render_movers(),
         render_my_profits(),
         render_community(),
         render_brief(d, a) + render_highlights(d) + render_crafts(d) + render_patterns(a) + render_capital(a) + render_pipeline(d, a))))
