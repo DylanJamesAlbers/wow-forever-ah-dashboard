@@ -1,42 +1,21 @@
 {
  "schema": 1,
  "label": "Not backtested: community and news signals",
- "generated_at_utc": "2027-01-01T13:53:53Z",
- "generated_at_ct": "2027-01-01 07:53 CST",
- "gemini_ok_at_utc": "2026-12-31T20:52:30Z",
- "gemini_ok_at_ct": "2026-12-31 14:52 CST",
- "gemini_attempt_at_utc": "2026-12-31T20:52:30Z",
- "model": "gemini-3.8-flash",
- "summary": "With Winter Veil wrapping up on January 2 and the Darkmoon Faire opening on January 4, market attention is shifting from holiday goods toward Darkmoon card turn-ins and deck preparation. Meanwhile, raiders are enjoying heavily nerfed raid content, leading to softening prices on raid consumables like Black Lotus, while previous hotfixes removing spell power scaling continue to dampen demand for combat oils.",
+ "generated_at_utc": "2027-01-01T21:16:13Z",
+ "generated_at_ct": "2027-01-01 15:16 CST",
+ "gemini_ok_at_utc": "2027-01-01T21:14:46Z",
+ "gemini_ok_at_ct": "2027-01-01 15:14 CST",
+ "gemini_attempt_at_utc": "2027-01-01T21:14:46Z",
+ "model": "gemini-4-helium",
+ "summary": "Community sentiment is focused on depressed crafting material prices, solo gold farm crackdowns, and frustration over Blizzard's quiet stretch since December 21 while players await promised January class tuning. Near-term catalysts are immediate: Winter Veil ends January 2, the Darkmoon Faire opens January 4, and raiding participation continues climbing following December's Hyjal Summit and Barrow Deeps nerfs. Going into the weekend and Monday raid-prep cycle, discounted raid consumables and Darkmoon goods have modest upside, while nerfed spell-power items like Frost Oil and ending holiday wea",
  "claims": [
   {
    "item": "Two of Elementals",
    "item_id": 19269,
    "direction": "up",
    "strength": "medium",
-   "reason": "Trading 57% below typical price, demand for Darkmoon cards is expected to rise as players prepare decks for the Darkmoon Faire opening.",
-   "catalyst": "Darkmoon Faire Opens",
-   "catalyst_date": "2027-01-04",
-   "date_confidence": "confirmed",
-   "sources": [
-    {
-     "url": "https://warcraftmaps.com/news/this-week-december-30-january-5-winter-veil-ends-darkmoon-bag-price",
-     "title": "This week: Winter Veil ends Saturday, and the Darkmoon bag is cheap to prepare"
-    },
-    {
-     "url": "https://foreverdb.net/article/nohitjerome-winter-veil-gifts-blueprint-farming-checked",
-     "title": "Winter Veil gifts, blueprint farming and Darkmoon decks: NOHITJEROME's gold tips checked"
-    }
-   ],
-   "origin": "feeds"
-  },
-  {
-   "item": "Five of Warlords",
-   "item_id": 19262,
-   "direction": "up",
-   "strength": "medium",
-   "reason": "Currently priced 49% below typical value, Darkmoon card interest will increase with the Faire arriving on January 4.",
-   "catalyst": "Darkmoon Faire Opens",
+   "reason": "Sitting right at its typical price (35.99g vs 36.00g), this Darkmoon card has room to climb as players prepare turn-ins for the Darkmoon Faire opening on January 4.",
+   "catalyst": "Darkmoon Faire opening",
    "catalyst_date": "2027-01-04",
    "date_confidence": "confirmed",
    "sources": [
@@ -55,36 +34,15 @@
    "item": "Green Winter Clothes",
    "item_id": 34087,
    "direction": "down",
-   "strength": "high",
-   "reason": "Seasonal demand for festive garments will evaporate once Winter Veil concludes on January 2.",
-   "catalyst": "Winter Veil Ends",
-   "catalyst_date": "2027-01-02",
-   "date_confidence": "confirmed",
-   "sources": [
-    {
-     "url": "https://warcraftmaps.com/news/this-week-december-30-january-5-winter-veil-ends-darkmoon-bag-price",
-     "title": "This week: Winter Veil ends Saturday, and the Darkmoon bag is cheap to prepare"
-    }
-   ],
-   "origin": "feeds"
-  },
-  {
-   "item": "Preserved Holly",
-   "item_id": 21213,
-   "direction": "down",
    "strength": "medium",
-   "reason": "The conclusion of Winter Veil coupled with community reports that Preserved Holly slows mount speed will keep demand depressed.",
-   "catalyst": "Winter Veil Ends",
+   "reason": "After a +33% climb over the past 7 days (still 24% below typical), seasonal demand fades once Winter Veil ends at 06:00 realm time tomorrow.",
+   "catalyst": "Winter Veil ends",
    "catalyst_date": "2027-01-02",
    "date_confidence": "confirmed",
    "sources": [
     {
      "url": "https://warcraftmaps.com/news/this-week-december-30-january-5-winter-veil-ends-darkmoon-bag-price",
      "title": "This week: Winter Veil ends Saturday, and the Darkmoon bag is cheap to prepare"
-    },
-    {
-     "url": "https://foreverdb.net/article/vezyrpg-fishing-failure-hut-blueprint-turtle-holly",
-     "title": "VezyRPG's fishing failure: the Fishing Hut blueprint, a black market turtle and slow Preserved Holly, checked"
     }
    ],
    "origin": "feeds"
@@ -94,9 +52,9 @@
    "item_id": 3829,
    "direction": "down",
    "strength": "medium",
-   "reason": "The removal of spell power scaling from Frost Oil significantly reduces its utility and ongoing demand for casters.",
-   "catalyst": "Spell Power Scaling Nerf",
-   "catalyst_date": null,
+   "reason": "Frost Oil no longer scales with spell power in the live game files, eroding ongoing caster demand even though it is already 32% below typical and down 15% over the past week.",
+   "catalyst": "Spell power scaling removed from Frost Oil and 12 other item effects",
+   "catalyst_date": "2026-12-22",
    "date_confidence": "confirmed",
    "sources": [
     {
@@ -109,6 +67,102 @@
     }
    ],
    "origin": "feeds"
+  },
+  {
+   "item": "Libram of Rapidity",
+   "item_id": 18332,
+   "direction": "up",
+   "strength": "low",
+   "reason": "Confirmed spell haste on Arcanum of Rapidity widens demand to casters and the 27% 7-day dip leaves modest room to recover, though sitting 67% above typical (3.15g vs 1.88g) caps upside.",
+   "catalyst": "Arcanum of Rapidity spell haste buff",
+   "catalyst_date": "2026-12-22",
+   "date_confidence": "confirmed",
+   "sources": [
+    {
+     "url": "https://foreverdb.net/article/december-22-hotfixes-dragonbreath-chili-oils-arcanum-of-rapidity-solo-farms",
+     "title": "December 22 changes: Dragonbreath Chili and oils nerfed, Arcanum of Rapidity gets spell haste, two solo gold farms shut down, Hyjal moose renamed"
+    },
+    {
+     "url": "https://foreverdb.net/article/nohitjerome-winter-veil-gifts-blueprint-farming-checked",
+     "title": "Winter Veil gifts, blueprint farming and Darkmoon decks: NOHITJEROME's gold tips checked"
+    }
+   ],
+   "origin": "feeds"
+  },
+  {
+   "item": "Black Lotus",
+   "item_id": 13468,
+   "direction": "up",
+   "strength": "medium",
+   "reason": "Trading 25% below typical after a sharp mid-week drop, Black Lotus is well-positioned for a rebound during the recurring Monday raid-prep rise alongside expanding Hyjal Summit clears.",
+   "catalyst": "Recurring Monday raid-material price rise and growing raid participation",
+   "catalyst_date": null,
+   "date_confidence": "unknown",
+   "sources": [
+    {
+     "url": "https://warcraftmaps.com/news/auction-house-december-30-europe-raid-reset-consumables-cheaper",
+     "title": "Auction house, 30 December: potions cheaper for Europe's raid reset, Black Lotus falls"
+    },
+    {
+     "url": "https://warcraftmaps.com/news/auction-house-december-28-monday-price-rise-buy-later-in-week",
+     "title": "Auction house, 28 December: a fourth dear Monday, and Thursday has been the cheaper day"
+    },
+    {
+     "url": "https://warcraftmaps.com/news/raids-three-weeks-how-many-guilds-cleared-hyjal-barrow-onyxia",
+     "title": "Three weeks of raiding: three in four Hyjal guilds are done, and Onyxia dies in 3:24"
+    }
+   ],
+   "origin": "feeds"
+  },
+  {
+   "item": "Flask of Supreme Power",
+   "item_id": 13512,
+   "direction": "up",
+   "strength": "low",
+   "reason": "Priced 32% below typical (15.90g vs 23.46g) with a +12% 7-day lift, it has room for modest upside into Monday raid prep as guild clears continue climbing.",
+   "catalyst": "Recurring Monday consumable price rise and expanding Hyjal clears",
+   "catalyst_date": null,
+   "date_confidence": "unknown",
+   "sources": [
+    {
+     "url": "https://warcraftmaps.com/news/auction-house-december-28-monday-price-rise-buy-later-in-week",
+     "title": "Auction house, 28 December: a fourth dear Monday, and Thursday has been the cheaper day"
+    },
+    {
+     "url": "https://warcraftmaps.com/news/auction-house-december-30-europe-raid-reset-consumables-cheaper",
+     "title": "Auction house, 30 December: potions cheaper for Europe's raid reset, Black Lotus falls"
+    },
+    {
+     "url": "https://warcraftmaps.com/news/raids-three-weeks-how-many-guilds-cleared-hyjal-barrow-onyxia",
+     "title": "Three weeks of raiding: three in four Hyjal guilds are done, and Onyxia dies in 3:24"
+    }
+   ],
+   "origin": "feeds"
+  },
+  {
+   "item": "Flask of Distilled Wisdom",
+   "item_id": 13511,
+   "direction": "up",
+   "strength": "low",
+   "reason": "At 32% below typical (16.00g vs 23.40g) and up 11% over 7 days, post-reset discounting leaves room for a modest Monday raid-prep recovery.",
+   "catalyst": "Recurring Monday consumable price rise and expanding Hyjal clears",
+   "catalyst_date": null,
+   "date_confidence": "unknown",
+   "sources": [
+    {
+     "url": "https://warcraftmaps.com/news/auction-house-december-28-monday-price-rise-buy-later-in-week",
+     "title": "Auction house, 28 December: a fourth dear Monday, and Thursday has been the cheaper day"
+    },
+    {
+     "url": "https://warcraftmaps.com/news/auction-house-december-30-europe-raid-reset-consumables-cheaper",
+     "title": "Auction house, 30 December: potions cheaper for Europe's raid reset, Black Lotus falls"
+    },
+    {
+     "url": "https://warcraftmaps.com/news/raids-three-weeks-how-many-guilds-cleared-hyjal-barrow-onyxia",
+     "title": "Three weeks of raiding: three in four Hyjal guilds are done, and Onyxia dies in 3:24"
+    }
+   ],
+   "origin": "feeds"
   }
  ],
  "gemini_catalysts": [
@@ -117,7 +171,7 @@
    "title": "Winter Veil Ends",
    "date": "2027-01-02",
    "date_confidence": "confirmed",
-   "summary": "Winter Veil ends at 06:00 realm time on January 2, bringing an end to the winter holiday events, seasonal crafts, and holiday presents.",
+   "summary": "Winter Veil ends at 06:00 realm time on January 2, winding down seasonal demand for holiday clothing and gifts.",
    "sources": [
     {
      "url": "https://warcraftmaps.com/news/this-week-december-30-january-5-winter-veil-ends-darkmoon-bag-price",
@@ -129,13 +183,7 @@
      "item_id": 34087,
      "name": "Green Winter Clothes",
      "expected": "down",
-     "why": "Seasonal necessity disappears once the holiday finishes on January 2."
-    },
-    {
-     "item_id": 21213,
-     "name": "Preserved Holly",
-     "expected": "down",
-     "why": "Holiday activity stops and player reports cite an active mount-slowing bug."
+     "why": "Seasonal demand tapers off after the holiday ends, following a +33% 7-day rise."
     }
    ],
    "history_check": null,
@@ -146,7 +194,7 @@
    "title": "Darkmoon Faire Opens",
    "date": "2027-01-04",
    "date_confidence": "confirmed",
-   "summary": "The Darkmoon Faire opens on January 4, allowing players to turn in completed decks and trade goods for bags and rewards.",
+   "summary": "The Darkmoon Faire opens on January 4, driving interest in Darkmoon cards and the 14-slot Darkmoon bag, whose crafting materials scan at 1g 66s to 2g 37s versus 6g to 34g for the bag itself.",
    "sources": [
     {
      "url": "https://warcraftmaps.com/news/this-week-december-30-january-5-winter-veil-ends-darkmoon-bag-price",
@@ -162,20 +210,223 @@
      "item_id": 19269,
      "name": "Two of Elementals",
      "expected": "up",
-     "why": "Demand rises as players finish assembling Elemental decks for the Faire."
-    },
-    {
-     "item_id": 19262,
-     "name": "Five of Warlords",
-     "expected": "up",
-     "why": "Players actively buy missing Warlords cards to complete decks prior to Faire turn-in."
+     "why": "Darkmoon card currently priced at typical (35.99g), leaving room for Faire-week demand."
     }
    ],
+   "history_check": null,
+   "origin": "feeds"
+  },
+  {
+   "id": "gemini-3",
+   "title": "Spell Power Scaling Removed from 13 Item Effects",
+   "date": "2026-12-22",
+   "date_confidence": "confirmed",
+   "summary": "Live game files confirm Dragonbreath Chili, Shadow Oil, Frost Oil, and ten other item/weapon effects no longer scale with spell power, keeping base damage only.",
+   "sources": [
+    {
+     "url": "https://foreverdb.net/article/item-effects-no-longer-scale-with-spell-power-full-list",
+     "title": "Thirteen item effects no longer grow with spell power: the full list"
+    },
+    {
+     "url": "https://foreverdb.net/article/december-22-hotfixes-dragonbreath-chili-oils-arcanum-of-rapidity-solo-farms",
+     "title": "December 22 changes: Dragonbreath Chili and oils nerfed, Arcanum of Rapidity gets spell haste, two solo gold farms shut down, Hyjal moose renamed"
+    }
+   ],
+   "items": [
+    {
+     "item_id": 3829,
+     "name": "Frost Oil",
+     "expected": "down",
+     "why": "Losing spell power scaling reduces ongoing caster demand."
+    }
+   ],
+   "history_check": null,
+   "origin": "feeds"
+  },
+  {
+   "id": "gemini-4",
+   "title": "Arcanum of Rapidity Spell Haste Buff",
+   "date": "2026-12-22",
+   "date_confidence": "confirmed",
+   "summary": "Confirmed in game files, Arcanum of Rapidity now grants spell haste as well, while loot lists clarify Libram of Rapidity drops in Dire Maul West rather than East.",
+   "sources": [
+    {
+     "url": "https://foreverdb.net/article/december-22-hotfixes-dragonbreath-chili-oils-arcanum-of-rapidity-solo-farms",
+     "title": "December 22 changes: Dragonbreath Chili and oils nerfed, Arcanum of Rapidity gets spell haste, two solo gold farms shut down, Hyjal moose renamed"
+    },
+    {
+     "url": "https://foreverdb.net/article/nohitjerome-winter-veil-gifts-blueprint-farming-checked",
+     "title": "Winter Veil gifts, blueprint farming and Darkmoon decks: NOHITJEROME's gold tips checked"
+    }
+   ],
+   "items": [
+    {
+     "item_id": 18332,
+     "name": "Libram of Rapidity",
+     "expected": "up",
+     "why": "Caster demand expands with spell haste; a -27% 7-day pullback tempers the +67% premium vs typical."
+    }
+   ],
+   "history_check": null,
+   "origin": "feeds"
+  },
+  {
+   "id": "gemini-5",
+   "title": "Weekly Raid Reset Pricing Cycle and Growing Hyjal Clears",
+   "date": null,
+   "date_confidence": "unknown",
+   "summary": "Over the past two weeks raid materials and consumables rose into Mondays and fell back by Thursday; meanwhile Hyjal Summit clears rose from 2,090 to 2,634 guilds since December 24 following mid-December raid nerfs.",
+   "sources": [
+    {
+     "url": "https://warcraftmaps.com/news/auction-house-december-28-monday-price-rise-buy-later-in-week",
+     "title": "Auction house, 28 December: a fourth dear Monday, and Thursday has been the cheaper day"
+    },
+    {
+     "url": "https://warcraftmaps.com/news/auction-house-december-30-europe-raid-reset-consumables-cheaper",
+     "title": "Auction house, 30 December: potions cheaper for Europe's raid reset, Black Lotus falls"
+    },
+    {
+     "url": "https://warcraftmaps.com/news/raids-three-weeks-how-many-guilds-cleared-hyjal-barrow-onyxia",
+     "title": "Three weeks of raiding: three in four Hyjal guilds are done, and Onyxia dies in 3:24"
+    },
+    {
+     "url": "https://foreverdb.net/article/december-16-hotfixes-barrow-deeps-hyjal-summit-big-nerfs-wild-king-fury-enrage",
+     "title": "December 16 hotfixes: big nerfs to every boss in The Barrow Deeps and Hyjal Summit, Wild King health down 60%"
+    }
+   ],
+   "items": [
+    {
+     "item_id": 13468,
+     "name": "Black Lotus",
+     "expected": "up",
+     "why": "25% below typical after a mid-week drop, positioned for Monday raid prep."
+    },
+    {
+     "item_id": 13512,
+     "name": "Flask of Supreme Power",
+     "expected": "up",
+     "why": "32% below typical with room to bounce into Monday raid resets."
+    },
+    {
+     "item_id": 13511,
+     "name": "Flask of Distilled Wisdom",
+     "expected": "up",
+     "why": "32% below typical with room to bounce into Monday raid resets."
+    }
+   ],
+   "history_check": null,
+   "origin": "feeds"
+  },
+  {
+   "id": "gemini-6",
+   "title": "Expected January Class Tuning",
+   "date": null,
+   "date_confidence": "rumored",
+   "summary": "No class changes shipped with the December 29 reset and Blizzard has not posted on US Forever forums since December 21 while pointing to January, leaving players expecting potential Rogue and Shadow Priest PvP adjustments.",
+   "sources": [
+    {
+     "url": "https://warcraftmaps.com/news/no-class-changes-december-29-reset-last-blizzard-post",
+     "title": "No class changes this reset, and no Forever post from Blizzard since 21 December"
+    },
+    {
+     "url": "https://warcraftmaps.com/news/shadow-priest-pvp-nerf-threads-every-change-since-launch",
+     "title": "Players want Shadow Priests nerfed in PvP: every change the spec has had since launch"
+    }
+   ],
+   "items": [],
+   "history_check": null,
+   "origin": "feeds"
+  },
+  {
+   "id": "gemini-7",
+   "title": "Dungeon Material Vendor Cuts and Solo Gold Farm Nerfs",
+   "date": null,
+   "date_confidence": "unknown",
+   "summary": "Game files cut vendor prices for Lich's Index Finger (2g 50s to 50s), five other dungeon alchemy mats, and Golem Heart, while Rogue Dire Maul Tribute and Mage Shaper's Terrace solo farms were shut down; creators note cheap crafting materials and speculate further Dire Maul and Zul'Farrak farm nerfs could follow.",
+   "sources": [
+    {
+     "url": "https://foreverdb.net/article/lichs-index-finger-vendor-price-50-silver",
+     "title": "Lich's Index Finger now sells to vendors for 50 silver, down from 2 gold 50 silver"
+    },
+    {
+     "url": "https://foreverdb.net/article/wille-state-of-gold-wow-forever-checked",
+     "title": "WillE on the state of gold in WoW Forever: cheap materials, nerfed farms and Zul'Farrak, checked"
+    },
+    {
+     "url": "https://foreverdb.net/article/sodapoppin-gold-farm-nerfs-warlock-summons-checked",
+     "title": "Sodapoppin expects more gold farm nerfs in WoW Forever: the Dire Maul, Zul'Farrak and Warlock summon claims, checked"
+    },
+    {
+     "url": "https://foreverdb.net/article/december-22-hotfixes-dragonbreath-chili-oils-arcanum-of-rapidity-solo-farms",
+     "title": "December 22 changes: Dragonbreath Chili and oils nerfed, Arcanum of Rapidity gets spell haste, two solo gold farms shut down, Hyjal moose renamed"
+    }
+   ],
+   "items": [],
+   "history_check": null,
+   "origin": "feeds"
+  },
+  {
+   "id": "gemini-8",
+   "title": "Crafted Tier 1 Helms and Cloth Chests Close to Raid Gear",
+   "date": null,
+   "date_confidence": "unknown",
+   "summary": "Game files now show higher item levels for all 18 Tier 1 helms and the last four cloth chests, leaving only a 2 to 4 main stat gap between crafted and raid pieces per slot.",
+   "sources": [
+    {
+     "url": "https://warcraftmaps.com/news/tier-1-raid-pieces-vs-crafted-helm-chest-item-level-game-files",
+     "title": "Crafted Tier 1 next to the raid version: the real gap is only 2 to 4 main stat per slot"
+    }
+   ],
+   "items": [],
+   "history_check": null,
+   "origin": "feeds"
+  },
+  {
+   "id": "gemini-9",
+   "title": "Hardcore Servers Opening in Five Weeks",
+   "date": null,
+   "date_confidence": "unknown",
+   "summary": "A December 27 report discussing mob-dumping aggro notes that Hardcore servers open in five weeks with no Blizzard response yet on the reported behavior.",
+   "sources": [
+    {
+     "url": "https://warcraftmaps.com/news/mob-dumping-aggro-jumps-to-nearby-players-bug-or-not",
+     "title": "Someone else's mobs keep turning on you: players argue whether it is a bug"
+    }
+   ],
+   "items": [],
    "history_check": null,
    "origin": "feeds"
   }
  ],
  "grounded_sources": [
+  {
+   "url": "https://foreverdb.net/article/this-week-in-forever-2027-01-01",
+   "title": "This week in WoW Forever: December 26 to January 1"
+  },
+  {
+   "url": "https://foreverdb.net/article/willix-the-importer-monkey-ring-reward-choice-back",
+   "title": "Willix the Importer: players' addons see the Monkey Ring back as a reward"
+  },
+  {
+   "url": "https://foreverdb.net/article/nohitjerome-best-legacy-talents-90k-xp-checked",
+   "title": "NOHITJEROME's best Legacy talents and 90,000 XP an hour spot, checked"
+  },
+  {
+   "url": "https://foreverdb.net/article/ragegamingvideos-8-gold-farms-checked",
+   "title": "RageGamingVideos tests 8 gold farms in WoW Forever: the claims, checked"
+  },
+  {
+   "url": "https://foreverdb.net/article/venruki-selling-water-portals-mage-gold-per-hour-checked",
+   "title": "Venruki sold water and portals as a Mage: roughly 57 gold an hour, and what the client confirms"
+  },
+  {
+   "url": "https://foreverdb.net/article/wille-state-of-gold-wow-forever-checked",
+   "title": "WillE on the state of gold in WoW Forever: cheap materials, nerfed farms and Zul'Farrak, checked"
+  },
+  {
+   "url": "https://foreverdb.net/article/whats-selling-wow-forever-auction-house-2026-12-31",
+   "title": "What's selling on the WoW Forever auction house: December 31, 2026"
+  },
   {
    "url": "https://foreverdb.net/article/jinzils-forest-magic-voodoo-mantle-reward-choice-back",
    "title": "Jin'Zil's Forest Magic: players' addons see the cloth shoulders back as a reward choice"
@@ -547,22 +798,6 @@
   {
    "url": "https://foreverdb.net/article/december-22-hotfixes-dragonbreath-chili-oils-arcanum-of-rapidity-solo-farms",
    "title": "December 22 changes: Dragonbreath Chili and oils nerfed, Arcanum of Rapidity gets spell haste, two solo gold farms shut down, Hyjal moose renamed"
-  },
-  {
-   "url": "https://foreverdb.net/article/mage-buffs-december-22-fire-arcane-wow-forever",
-   "title": "WoW Forever buffs seven Mage spells on December 22 and 23, led by Arcane Wrath at 19%"
-  },
-  {
-   "url": "https://foreverdb.net/article/wow-token-in-forever-since-september",
-   "title": "WoW Token in WoW Forever? Both items were in our September 26 beta files"
-  },
-  {
-   "url": "https://foreverdb.net/article/whats-selling-wow-forever-auction-house-2026-12-21",
-   "title": "What's selling on the WoW Forever auction house: December 21, 2026"
-  },
-  {
-   "url": "https://foreverdb.net/article/shaman-call-of-the-elements-totem-bar-stacking",
-   "title": "Call of the Elements in WoW Forever: Shaman Totem Bar setup and what stacks"
   }
  ],
  "search_queries": [],
@@ -570,6 +805,55 @@
  "route": "news_feeds",
  "route_label": "Forever news feeds (WarcraftMaps, ForeverDB) read by Gemini without Google Search",
  "feed_items": [
+  {
+   "feed": "ForeverDB news",
+   "title": "This week in WoW Forever: December 26 to January 1",
+   "url": "https://foreverdb.net/article/this-week-in-forever-2027-01-01",
+   "date": "2027-01-01",
+   "cited": false
+  },
+  {
+   "feed": "ForeverDB news",
+   "title": "Willix the Importer: players' addons see the Monkey Ring back as a reward",
+   "url": "https://foreverdb.net/article/willix-the-importer-monkey-ring-reward-choice-back",
+   "date": "2027-01-01",
+   "cited": false
+  },
+  {
+   "feed": "ForeverDB news",
+   "title": "NOHITJEROME's best Legacy talents and 90,000 XP an hour spot, checked",
+   "url": "https://foreverdb.net/article/nohitjerome-best-legacy-talents-90k-xp-checked",
+   "date": "2027-01-01",
+   "cited": false
+  },
+  {
+   "feed": "ForeverDB news",
+   "title": "RageGamingVideos tests 8 gold farms in WoW Forever: the claims, checked",
+   "url": "https://foreverdb.net/article/ragegamingvideos-8-gold-farms-checked",
+   "date": "2027-01-01",
+   "cited": false
+  },
+  {
+   "feed": "ForeverDB news",
+   "title": "Venruki sold water and portals as a Mage: roughly 57 gold an hour, and what the client confirms",
+   "url": "https://foreverdb.net/article/venruki-selling-water-portals-mage-gold-per-hour-checked",
+   "date": "2026-12-31",
+   "cited": false
+  },
+  {
+   "feed": "ForeverDB news",
+   "title": "WillE on the state of gold in WoW Forever: cheap materials, nerfed farms and Zul'Farrak, checked",
+   "url": "https://foreverdb.net/article/wille-state-of-gold-wow-forever-checked",
+   "date": "2026-12-31",
+   "cited": true
+  },
+  {
+   "feed": "ForeverDB news",
+   "title": "What's selling on the WoW Forever auction house: December 31, 2026",
+   "url": "https://foreverdb.net/article/whats-selling-wow-forever-auction-house-2026-12-31",
+   "date": "2026-12-31",
+   "cited": false
+  },
   {
    "feed": "ForeverDB news",
    "title": "Jin'Zil's Forest Magic: players' addons see the cloth shoulders back as a reward choice",
@@ -596,7 +880,7 @@
    "title": "December 16 hotfixes: big nerfs to every boss in The Barrow Deeps and Hyjal Summit, Wild King health down 60%",
    "url": "https://foreverdb.net/article/december-16-hotfixes-barrow-deeps-hyjal-summit-big-nerfs-wild-king-fury-enrage",
    "date": "2026-12-30",
-   "cited": false
+   "cited": true
   },
   {
    "feed": "ForeverDB news",
@@ -624,7 +908,7 @@
    "title": "VezyRPG's fishing failure: the Fishing Hut blueprint, a black market turtle and slow Preserved Holly, checked",
    "url": "https://foreverdb.net/article/vezyrpg-fishing-failure-hut-blueprint-turtle-holly",
    "date": "2026-12-30",
-   "cited": true
+   "cited": false
   },
   {
    "feed": "ForeverDB news",
@@ -638,7 +922,7 @@
    "title": "Crafted Tier 1 next to the raid version: the real gap is only 2 to 4 main stat per slot",
    "url": "https://warcraftmaps.com/news/tier-1-raid-pieces-vs-crafted-helm-chest-item-level-game-files",
    "date": "2026-12-30",
-   "cited": false
+   "cited": true
   },
   {
    "feed": "WarcraftMaps news",
@@ -687,7 +971,7 @@
    "title": "Three weeks of raiding: three in four Hyjal guilds are done, and Onyxia dies in 3:24",
    "url": "https://warcraftmaps.com/news/raids-three-weeks-how-many-guilds-cleared-hyjal-barrow-onyxia",
    "date": "2026-12-30",
-   "cited": false
+   "cited": true
   },
   {
    "feed": "ForeverDB news",
@@ -715,7 +999,7 @@
    "title": "No class changes this reset, and no Forever post from Blizzard since 21 December",
    "url": "https://warcraftmaps.com/news/no-class-changes-december-29-reset-last-blizzard-post",
    "date": "2026-12-30",
-   "cited": false
+   "cited": true
   },
   {
    "feed": "WarcraftMaps news",
@@ -729,7 +1013,7 @@
    "title": "Auction house, 30 December: potions cheaper for Europe's raid reset, Black Lotus falls",
    "url": "https://warcraftmaps.com/news/auction-house-december-30-europe-raid-reset-consumables-cheaper",
    "date": "2026-12-30",
-   "cited": false
+   "cited": true
   },
   {
    "feed": "WarcraftMaps news",
@@ -778,7 +1062,7 @@
    "title": "Players want Shadow Priests nerfed in PvP: every change the spec has had since launch",
    "url": "https://warcraftmaps.com/news/shadow-priest-pvp-nerf-threads-every-change-since-launch",
    "date": "2026-12-29",
-   "cited": false
+   "cited": true
   },
   {
    "feed": "WarcraftMaps news",
@@ -932,7 +1216,7 @@
    "title": "Sodapoppin expects more gold farm nerfs in WoW Forever: the Dire Maul, Zul'Farrak and Warlock summon claims, checked",
    "url": "https://foreverdb.net/article/sodapoppin-gold-farm-nerfs-warlock-summons-checked",
    "date": "2026-12-28",
-   "cited": false
+   "cited": true
   },
   {
    "feed": "ForeverDB news",
@@ -946,7 +1230,7 @@
    "title": "Lich's Index Finger now sells to vendors for 50 silver, down from 2 gold 50 silver",
    "url": "https://foreverdb.net/article/lichs-index-finger-vendor-price-50-silver",
    "date": "2026-12-28",
-   "cited": false
+   "cited": true
   },
   {
    "feed": "ForeverDB news",
@@ -1002,7 +1286,7 @@
    "title": "Auction house, 28 December: a fourth dear Monday, and Thursday has been the cheaper day",
    "url": "https://warcraftmaps.com/news/auction-house-december-28-monday-price-rise-buy-later-in-week",
    "date": "2026-12-28",
-   "cited": false
+   "cited": true
   },
   {
    "feed": "WarcraftMaps news",
@@ -1072,7 +1356,7 @@
    "title": "Someone else's mobs keep turning on you: players argue whether it is a bug",
    "url": "https://warcraftmaps.com/news/mob-dumping-aggro-jumps-to-nearby-players-bug-or-not",
    "date": "2026-12-27",
-   "cited": false
+   "cited": true
   },
   {
    "feed": "WarcraftMaps news",
@@ -1220,34 +1504,6 @@
    "url": "https://foreverdb.net/article/december-22-hotfixes-dragonbreath-chili-oils-arcanum-of-rapidity-solo-farms",
    "date": "2026-12-22",
    "cited": true
-  },
-  {
-   "feed": "ForeverDB news",
-   "title": "WoW Forever buffs seven Mage spells on December 22 and 23, led by Arcane Wrath at 19%",
-   "url": "https://foreverdb.net/article/mage-buffs-december-22-fire-arcane-wow-forever",
-   "date": "2026-12-21",
-   "cited": false
-  },
-  {
-   "feed": "ForeverDB news",
-   "title": "WoW Token in WoW Forever? Both items were in our September 26 beta files",
-   "url": "https://foreverdb.net/article/wow-token-in-forever-since-september",
-   "date": "2026-12-21",
-   "cited": false
-  },
-  {
-   "feed": "ForeverDB news",
-   "title": "What's selling on the WoW Forever auction house: December 21, 2026",
-   "url": "https://foreverdb.net/article/whats-selling-wow-forever-auction-house-2026-12-21",
-   "date": "2026-12-21",
-   "cited": false
-  },
-  {
-   "feed": "ForeverDB news",
-   "title": "Call of the Elements in WoW Forever: Shaman Totem Bar setup and what stacks",
-   "url": "https://foreverdb.net/article/shaman-call-of-the-elements-totem-bar-stacking",
-   "date": "2026-12-21",
-   "cited": false
   }
  ],
  "feeds": [
@@ -1267,7 +1523,7 @@
    "feed": "ForeverDB news",
    "url": "https://foreverdb.net/feed/news.xml",
    "ok": true,
-   "items": 46
+   "items": 49
   }
  ],
  "catalysts": [
@@ -1424,6 +1680,62 @@
    "past": true
   },
   {
+   "id": "gemini-3",
+   "title": "Spell Power Scaling Removed from 13 Item Effects",
+   "date": "2026-12-22",
+   "date_confidence": "confirmed",
+   "summary": "Live game files confirm Dragonbreath Chili, Shadow Oil, Frost Oil, and ten other item/weapon effects no longer scale with spell power, keeping base damage only.",
+   "sources": [
+    {
+     "url": "https://foreverdb.net/article/item-effects-no-longer-scale-with-spell-power-full-list",
+     "title": "Thirteen item effects no longer grow with spell power: the full list"
+    },
+    {
+     "url": "https://foreverdb.net/article/december-22-hotfixes-dragonbreath-chili-oils-arcanum-of-rapidity-solo-farms",
+     "title": "December 22 changes: Dragonbreath Chili and oils nerfed, Arcanum of Rapidity gets spell haste, two solo gold farms shut down, Hyjal moose renamed"
+    }
+   ],
+   "items": [
+    {
+     "item_id": 3829,
+     "name": "Frost Oil",
+     "expected": "down",
+     "why": "Losing spell power scaling reduces ongoing caster demand."
+    }
+   ],
+   "history_check": null,
+   "origin": "feeds",
+   "past": true
+  },
+  {
+   "id": "gemini-4",
+   "title": "Arcanum of Rapidity Spell Haste Buff",
+   "date": "2026-12-22",
+   "date_confidence": "confirmed",
+   "summary": "Confirmed in game files, Arcanum of Rapidity now grants spell haste as well, while loot lists clarify Libram of Rapidity drops in Dire Maul West rather than East.",
+   "sources": [
+    {
+     "url": "https://foreverdb.net/article/december-22-hotfixes-dragonbreath-chili-oils-arcanum-of-rapidity-solo-farms",
+     "title": "December 22 changes: Dragonbreath Chili and oils nerfed, Arcanum of Rapidity gets spell haste, two solo gold farms shut down, Hyjal moose renamed"
+    },
+    {
+     "url": "https://foreverdb.net/article/nohitjerome-winter-veil-gifts-blueprint-farming-checked",
+     "title": "Winter Veil gifts, blueprint farming and Darkmoon decks: NOHITJEROME's gold tips checked"
+    }
+   ],
+   "items": [
+    {
+     "item_id": 18332,
+     "name": "Libram of Rapidity",
+     "expected": "up",
+     "why": "Caster demand expands with spell haste; a -27% 7-day pullback tempers the +67% premium vs typical."
+    }
+   ],
+   "history_check": null,
+   "origin": "feeds",
+   "past": true
+  },
+  {
    "id": "winter-veil-ends-2027",
    "title": "Feast of Winter Veil ends Jan 2 2027 (06:00 realm time)",
    "date": "2027-01-02",
@@ -1514,7 +1826,7 @@
    "title": "Darkmoon Faire Opens",
    "date": "2027-01-04",
    "date_confidence": "confirmed",
-   "summary": "The Darkmoon Faire opens on January 4, allowing players to turn in completed decks and trade goods for bags and rewards.",
+   "summary": "The Darkmoon Faire opens on January 4, driving interest in Darkmoon cards and the 14-slot Darkmoon bag, whose crafting materials scan at 1g 66s to 2g 37s versus 6g to 34g for the bag itself.",
    "sources": [
     {
      "url": "https://warcraftmaps.com/news/this-week-december-30-january-5-winter-veil-ends-darkmoon-bag-price",
@@ -1530,13 +1842,7 @@
      "item_id": 19269,
      "name": "Two of Elementals",
      "expected": "up",
-     "why": "Demand rises as players finish assembling Elemental decks for the Faire."
-    },
-    {
-     "item_id": 19262,
-     "name": "Five of Warlords",
-     "expected": "up",
-     "why": "Players actively buy missing Warlords cards to complete decks prior to Faire turn-in."
+     "why": "Darkmoon card currently priced at typical (35.99g), leaving room for Faire-week demand."
     }
    ],
    "history_check": null,
@@ -1708,6 +2014,138 @@
    },
    "origin": "curated",
    "past": false
+  },
+  {
+   "id": "gemini-5",
+   "title": "Weekly Raid Reset Pricing Cycle and Growing Hyjal Clears",
+   "date": null,
+   "date_confidence": "unknown",
+   "summary": "Over the past two weeks raid materials and consumables rose into Mondays and fell back by Thursday; meanwhile Hyjal Summit clears rose from 2,090 to 2,634 guilds since December 24 following mid-December raid nerfs.",
+   "sources": [
+    {
+     "url": "https://warcraftmaps.com/news/auction-house-december-28-monday-price-rise-buy-later-in-week",
+     "title": "Auction house, 28 December: a fourth dear Monday, and Thursday has been the cheaper day"
+    },
+    {
+     "url": "https://warcraftmaps.com/news/auction-house-december-30-europe-raid-reset-consumables-cheaper",
+     "title": "Auction house, 30 December: potions cheaper for Europe's raid reset, Black Lotus falls"
+    },
+    {
+     "url": "https://warcraftmaps.com/news/raids-three-weeks-how-many-guilds-cleared-hyjal-barrow-onyxia",
+     "title": "Three weeks of raiding: three in four Hyjal guilds are done, and Onyxia dies in 3:24"
+    },
+    {
+     "url": "https://foreverdb.net/article/december-16-hotfixes-barrow-deeps-hyjal-summit-big-nerfs-wild-king-fury-enrage",
+     "title": "December 16 hotfixes: big nerfs to every boss in The Barrow Deeps and Hyjal Summit, Wild King health down 60%"
+    }
+   ],
+   "items": [
+    {
+     "item_id": 13468,
+     "name": "Black Lotus",
+     "expected": "up",
+     "why": "25% below typical after a mid-week drop, positioned for Monday raid prep."
+    },
+    {
+     "item_id": 13512,
+     "name": "Flask of Supreme Power",
+     "expected": "up",
+     "why": "32% below typical with room to bounce into Monday raid resets."
+    },
+    {
+     "item_id": 13511,
+     "name": "Flask of Distilled Wisdom",
+     "expected": "up",
+     "why": "32% below typical with room to bounce into Monday raid resets."
+    }
+   ],
+   "history_check": null,
+   "origin": "feeds",
+   "past": false
+  },
+  {
+   "id": "gemini-6",
+   "title": "Expected January Class Tuning",
+   "date": null,
+   "date_confidence": "rumored",
+   "summary": "No class changes shipped with the December 29 reset and Blizzard has not posted on US Forever forums since December 21 while pointing to January, leaving players expecting potential Rogue and Shadow Priest PvP adjustments.",
+   "sources": [
+    {
+     "url": "https://warcraftmaps.com/news/no-class-changes-december-29-reset-last-blizzard-post",
+     "title": "No class changes this reset, and no Forever post from Blizzard since 21 December"
+    },
+    {
+     "url": "https://warcraftmaps.com/news/shadow-priest-pvp-nerf-threads-every-change-since-launch",
+     "title": "Players want Shadow Priests nerfed in PvP: every change the spec has had since launch"
+    }
+   ],
+   "items": [],
+   "history_check": null,
+   "origin": "feeds",
+   "past": false
+  },
+  {
+   "id": "gemini-7",
+   "title": "Dungeon Material Vendor Cuts and Solo Gold Farm Nerfs",
+   "date": null,
+   "date_confidence": "unknown",
+   "summary": "Game files cut vendor prices for Lich's Index Finger (2g 50s to 50s), five other dungeon alchemy mats, and Golem Heart, while Rogue Dire Maul Tribute and Mage Shaper's Terrace solo farms were shut down; creators note cheap crafting materials and speculate further Dire Maul and Zul'Farrak farm nerfs could follow.",
+   "sources": [
+    {
+     "url": "https://foreverdb.net/article/lichs-index-finger-vendor-price-50-silver",
+     "title": "Lich's Index Finger now sells to vendors for 50 silver, down from 2 gold 50 silver"
+    },
+    {
+     "url": "https://foreverdb.net/article/wille-state-of-gold-wow-forever-checked",
+     "title": "WillE on the state of gold in WoW Forever: cheap materials, nerfed farms and Zul'Farrak, checked"
+    },
+    {
+     "url": "https://foreverdb.net/article/sodapoppin-gold-farm-nerfs-warlock-summons-checked",
+     "title": "Sodapoppin expects more gold farm nerfs in WoW Forever: the Dire Maul, Zul'Farrak and Warlock summon claims, checked"
+    },
+    {
+     "url": "https://foreverdb.net/article/december-22-hotfixes-dragonbreath-chili-oils-arcanum-of-rapidity-solo-farms",
+     "title": "December 22 changes: Dragonbreath Chili and oils nerfed, Arcanum of Rapidity gets spell haste, two solo gold farms shut down, Hyjal moose renamed"
+    }
+   ],
+   "items": [],
+   "history_check": null,
+   "origin": "feeds",
+   "past": false
+  },
+  {
+   "id": "gemini-8",
+   "title": "Crafted Tier 1 Helms and Cloth Chests Close to Raid Gear",
+   "date": null,
+   "date_confidence": "unknown",
+   "summary": "Game files now show higher item levels for all 18 Tier 1 helms and the last four cloth chests, leaving only a 2 to 4 main stat gap between crafted and raid pieces per slot.",
+   "sources": [
+    {
+     "url": "https://warcraftmaps.com/news/tier-1-raid-pieces-vs-crafted-helm-chest-item-level-game-files",
+     "title": "Crafted Tier 1 next to the raid version: the real gap is only 2 to 4 main stat per slot"
+    }
+   ],
+   "items": [],
+   "history_check": null,
+   "origin": "feeds",
+   "past": false
+  },
+  {
+   "id": "gemini-9",
+   "title": "Hardcore Servers Opening in Five Weeks",
+   "date": null,
+   "date_confidence": "unknown",
+   "summary": "A December 27 report discussing mob-dumping aggro notes that Hardcore servers open in five weeks with no Blizzard response yet on the reported behavior.",
+   "sources": [
+    {
+     "url": "https://warcraftmaps.com/news/mob-dumping-aggro-jumps-to-nearby-players-bug-or-not",
+     "title": "Someone else's mobs keep turning on you: players argue whether it is a bug"
+    }
+   ],
+   "items": [],
+   "history_check": null,
+   "origin": "feeds",
+   "past": false
   }
  ],
  "curated": {
@@ -1734,14 +2172,14 @@
      "title": ""
     }
    ],
-   "now_c": 1909699,
+   "now_c": 1900000,
    "typical_c": 2585196,
    "typical_src": "11-day median (full AH)",
-   "sold_strict": 3.1,
+   "sold_strict": 2.6,
    "sold_strict_src": "bnet",
-   "vs_typical_pct": -26.1,
-   "room_pct": 35.4,
-   "room_net_pct": 28.6,
+   "vs_typical_pct": -26.5,
+   "room_pct": 36.1,
+   "room_net_pct": 29.3,
    "room_net_deposit": false,
    "note": "Bankroll: one Beasts Deck costs about 155g, most of a ~250g bankroll, and only a few are listed, so one deck ties up most of your gold and may be slow to resell.",
    "confidence": "medium",
@@ -1775,58 +2213,22 @@
      "title": "Winter Veil gifts, blueprint farming and Darkmoon decks: NOHITJEROME's gold tips checked"
     }
    ],
-   "now_c": 469998,
-   "typical_c": 477676,
+   "now_c": 359869,
+   "typical_c": 360000,
    "typical_src": "scan median",
    "sold_per_day": 48.0,
-   "sold_strict": 35.0,
+   "sold_strict": 13.0,
    "sold_strict_src": "turnover",
-   "listed_qty": 13,
-   "vs_typical_pct": -1.6,
-   "room_pct": 1.6,
-   "room_net_pct": -3.4,
+   "listed_qty": 35,
+   "vs_typical_pct": -0.0,
+   "room_pct": 0.0,
+   "room_net_pct": -5.0,
    "room_net_deposit": false,
    "confidence": "medium",
    "score": 5,
    "trap": false,
-   "why": "Trading 57% below typical price, demand for Darkmoon cards is expected to rise as players prepare decks for the Darkmoon Faire opening.",
-   "catalyst": "Darkmoon Faire Opens",
-   "catalyst_date": "2027-01-04",
-   "date_confidence": "confirmed",
-   "signals": 1,
-   "origins": [
-    "feeds"
-   ],
-   "history_check": null,
-   "conflict": false
-  },
-  {
-   "item_id": 19262,
-   "name": "Five of Warlords",
-   "sources": [
-    {
-     "url": "https://warcraftmaps.com/news/this-week-december-30-january-5-winter-veil-ends-darkmoon-bag-price",
-     "title": "This week: Winter Veil ends Saturday, and the Darkmoon bag is cheap to prepare"
-    },
-    {
-     "url": "https://foreverdb.net/article/nohitjerome-winter-veil-gifts-blueprint-farming-checked",
-     "title": "Winter Veil gifts, blueprint farming and Darkmoon decks: NOHITJEROME's gold tips checked"
-    }
-   ],
-   "now_c": 84900,
-   "typical_c": 182999,
-   "typical_src": "11-day median (full AH)",
-   "sold_strict": 9.1,
-   "sold_strict_src": "bnet",
-   "vs_typical_pct": -53.6,
-   "room_pct": 115.5,
-   "room_net_pct": 104.8,
-   "room_net_deposit": false,
-   "confidence": "medium",
-   "score": 5,
-   "trap": false,
-   "why": "Currently priced 49% below typical value, Darkmoon card interest will increase with the Faire arriving on January 4.",
-   "catalyst": "Darkmoon Faire Opens",
+   "why": "Sitting right at its typical price (35.99g vs 36.00g), this Darkmoon card has room to climb as players prepare turn-ins for the Darkmoon Faire opening on January 4.",
+   "catalyst": "Darkmoon Faire opening",
    "catalyst_date": "2027-01-04",
    "date_confidence": "confirmed",
    "signals": 1,
@@ -1841,25 +2243,33 @@
    "name": "Flask of Supreme Power",
    "sources": [
     {
+     "url": "https://warcraftmaps.com/news/auction-house-december-28-monday-price-rise-buy-later-in-week",
+     "title": "Auction house, 28 December: a fourth dear Monday, and Thursday has been the cheaper day"
+    },
+    {
+     "url": "https://warcraftmaps.com/news/auction-house-december-30-europe-raid-reset-consumables-cheaper",
+     "title": "Auction house, 30 December: potions cheaper for Europe's raid reset, Black Lotus falls"
+    },
+    {
+     "url": "https://warcraftmaps.com/news/raids-three-weeks-how-many-guilds-cleared-hyjal-barrow-onyxia",
+     "title": "Three weeks of raiding: three in four Hyjal guilds are done, and Onyxia dies in 3:24"
+    },
+    {
      "url": "https://warcraftmaps.com/news/major-forever-update-reveal-after-eclipse-february",
      "title": ""
     },
     {
      "url": "https://warcraftmaps.com/roadmap",
      "title": "WarcraftMaps roadmap"
-    },
-    {
-     "url": "https://warcraftmaps.com/news/new-level-60-outdoor-zone-druid-shaman-patch",
-     "title": ""
     }
    ],
-   "now_c": 159994,
+   "now_c": 158955,
    "typical_c": 234589,
    "typical_src": "long-run median",
-   "sold_per_day": 993.5,
-   "sold_strict": 908.5,
+   "sold_per_day": 972.9,
+   "sold_strict": 508.9,
    "sold_strict_src": "turnover",
-   "listed_qty": 85,
+   "listed_qty": 464,
    "hi_c": 602632,
    "pctl": 5.2,
    "trend": "down",
@@ -1868,28 +2278,141 @@
    "trend_flag": "structural_downtrend",
    "crash_pct": -75,
    "crash_date": "2026-11-19",
-   "vs_typical_pct": -31.8,
-   "room_pct": 46.6,
-   "room_net_pct": 37.4,
+   "vs_typical_pct": -32.2,
+   "room_pct": 47.6,
+   "room_net_pct": 38.3,
    "room_net_deposit": true,
-   "room_to_high_pct": 276.7,
+   "room_to_high_pct": 279.1,
    "note": "Low confidence: tied to an undated reveal (after mid-February 2027), and the history edge came from buying a week or more before an announced raid opening, not from a reveal with no date.",
    "confidence": "low",
-   "score": 5,
+   "score": 8,
    "trap": false,
-   "why": "Same raid-release analog; flasks rose ~50-68% in the week before Dec 9.",
+   "why": "Priced 32% below typical (15.90g vs 23.46g) with a +12% 7-day lift, it has room for modest upside into Monday raid prep as guild clears continue climbing.; Same raid-release analog; flasks rose ~50-68% in the week before Dec 9.",
    "catalyst": "Reveal of the next major Forever update, after mid-February 2027",
    "catalyst_date": null,
    "date_confidence": "unknown",
-   "signals": 1,
+   "signals": 2,
    "origins": [
-    "curated"
+    "curated",
+    "feeds"
    ],
    "history_check": {
     "analog": "Dec 9 2026 raid opening (Barrow Deeps, Hyjal Summit, Onyxia)",
     "result": "Raid consumables basket on us-111: +53% by Dec 7-8 and +86% on Dec 9-11 versus Nov 27-Dec 1. Buying at the median Nov 27-Dec 1 and selling at the median Dec 9-11 gave a median +76% net after the 5% cut (18 of 20 items profitable). Buying on the eve (Dec 7-8) gave only +15%. Then the Dec 11 recipe cu",
     "moved_pct": 85.5
    },
+   "conflict": false
+  },
+  {
+   "item_id": 13468,
+   "name": "Black Lotus",
+   "sources": [
+    {
+     "url": "https://warcraftmaps.com/news/auction-house-december-30-europe-raid-reset-consumables-cheaper",
+     "title": "Auction house, 30 December: potions cheaper for Europe's raid reset, Black Lotus falls"
+    },
+    {
+     "url": "https://warcraftmaps.com/news/auction-house-december-28-monday-price-rise-buy-later-in-week",
+     "title": "Auction house, 28 December: a fourth dear Monday, and Thursday has been the cheaper day"
+    },
+    {
+     "url": "https://warcraftmaps.com/news/raids-three-weeks-how-many-guilds-cleared-hyjal-barrow-onyxia",
+     "title": "Three weeks of raiding: three in four Hyjal guilds are done, and Onyxia dies in 3:24"
+    },
+    {
+     "url": "https://foreverdb.net/article/december-16-hotfixes-barrow-deeps-hyjal-summit-big-nerfs-wild-king-fury-enrage",
+     "title": "December 16 hotfixes: big nerfs to every boss in The Barrow Deeps and Hyjal Summit, Wild King health down 60%"
+    }
+   ],
+   "now_c": 75390,
+   "typical_c": 100071,
+   "typical_src": "long-run median",
+   "sold_per_day": 2082.3,
+   "sold_strict": 951.3,
+   "sold_strict_src": "turnover",
+   "listed_qty": 1131,
+   "hi_c": 184764,
+   "pctl": 9.0,
+   "trend": "down",
+   "c7_pct": 2.3,
+   "c30_pct": -41.1,
+   "trend_flag": "downtrend",
+   "crash_pct": -62,
+   "crash_date": "2026-12-19",
+   "vs_typical_pct": -24.7,
+   "room_pct": 32.7,
+   "room_net_pct": 25.3,
+   "room_net_deposit": true,
+   "room_to_high_pct": 145.1,
+   "note": "Trap check: long-run downtrend (fell 62% from 2026-12-19 and has not recovered); its typical price still includes pre-crash prices, so the room to rise is overstated.",
+   "confidence": "low",
+   "score": 5,
+   "trap": true,
+   "why": "Trading 25% below typical after a sharp mid-week drop, Black Lotus is well-positioned for a rebound during the recurring Monday raid-prep rise alongside expanding Hyjal Summit clears.",
+   "catalyst": "Recurring Monday raid-material price rise and growing raid participation",
+   "catalyst_date": null,
+   "date_confidence": "unknown",
+   "signals": 1,
+   "origins": [
+    "feeds"
+   ],
+   "history_check": null,
+   "conflict": false
+  },
+  {
+   "item_id": 13511,
+   "name": "Flask of Distilled Wisdom",
+   "sources": [
+    {
+     "url": "https://warcraftmaps.com/news/auction-house-december-28-monday-price-rise-buy-later-in-week",
+     "title": "Auction house, 28 December: a fourth dear Monday, and Thursday has been the cheaper day"
+    },
+    {
+     "url": "https://warcraftmaps.com/news/auction-house-december-30-europe-raid-reset-consumables-cheaper",
+     "title": "Auction house, 30 December: potions cheaper for Europe's raid reset, Black Lotus falls"
+    },
+    {
+     "url": "https://warcraftmaps.com/news/raids-three-weeks-how-many-guilds-cleared-hyjal-barrow-onyxia",
+     "title": "Three weeks of raiding: three in four Hyjal guilds are done, and Onyxia dies in 3:24"
+    },
+    {
+     "url": "https://foreverdb.net/article/december-16-hotfixes-barrow-deeps-hyjal-summit-big-nerfs-wild-king-fury-enrage",
+     "title": "December 16 hotfixes: big nerfs to every boss in The Barrow Deeps and Hyjal Summit, Wild King health down 60%"
+    }
+   ],
+   "now_c": 160000,
+   "typical_c": 233958,
+   "typical_src": "long-run median",
+   "sold_per_day": 651.9,
+   "sold_strict": 311.9,
+   "sold_strict_src": "turnover",
+   "listed_qty": 340,
+   "hi_c": 387764,
+   "pctl": 5.7,
+   "trend": "down",
+   "c7_pct": 11.3,
+   "c30_pct": -40.1,
+   "trend_flag": "downtrend",
+   "crash_pct": -59,
+   "crash_date": "2026-12-19",
+   "vs_typical_pct": -31.6,
+   "room_pct": 46.2,
+   "room_net_pct": 37.0,
+   "room_net_deposit": true,
+   "room_to_high_pct": 142.4,
+   "note": "Trap check: long-run downtrend (fell 59% from 2026-12-19 and has not recovered); its typical price still includes pre-crash prices, so the room to rise is overstated.",
+   "confidence": "low",
+   "score": 4,
+   "trap": true,
+   "why": "At 32% below typical (16.00g vs 23.40g) and up 11% over 7 days, post-reset discounting leaves room for a modest Monday raid-prep recovery.",
+   "catalyst": "Recurring Monday consumable price rise and expanding Hyjal clears",
+   "catalyst_date": null,
+   "date_confidence": "unknown",
+   "signals": 1,
+   "origins": [
+    "feeds"
+   ],
+   "history_check": null,
    "conflict": false
   }
  ],
@@ -1914,6 +2437,7 @@
    "now_c": 28497,
    "typical_c": 37759,
    "typical_src": "long-run median",
+   "sold_per_day": 142.1,
    "sold_strict": 31.9,
    "sold_strict_src": "fah",
    "hi_c": 129712,
@@ -1927,76 +2451,9 @@
    "room_net_pct": 25.9,
    "room_net_deposit": true,
    "room_to_high_pct": 355.2,
-   "why": "Seasonal demand for festive garments will evaporate once Winter Veil concludes on January 2.; Cosmetic holiday item; demand ends with the event.",
-   "catalyst": "Winter Veil Ends",
+   "why": "After a +33% climb over the past 7 days (still 24% below typical), seasonal demand fades once Winter Veil ends at 06:00 realm time tomorrow.; Cosmetic holiday item; demand ends with the event.",
+   "catalyst": "Winter Veil ends",
    "catalyst_date": "2027-01-02",
-   "history_check": null
-  },
-  {
-   "item_id": 21213,
-   "name": "Preserved Holly",
-   "sources": [
-    {
-     "url": "https://warcraftmaps.com/news/this-week-december-30-january-5-winter-veil-ends-darkmoon-bag-price",
-     "title": "This week: Winter Veil ends Saturday, and the Darkmoon bag is cheap to prepare"
-    },
-    {
-     "url": "https://foreverdb.net/article/vezyrpg-fishing-failure-hut-blueprint-turtle-holly",
-     "title": "VezyRPG's fishing failure: the Fishing Hut blueprint, a black market turtle and slow Preserved Holly, checked"
-    }
-   ],
-   "now_c": 275,
-   "typical_c": 257,
-   "typical_src": "long-run median",
-   "sold_strict": 901.1,
-   "sold_strict_src": "bnet",
-   "hi_c": 275,
-   "pctl": 75.0,
-   "trend": "thin",
-   "vs_typical_pct": 7.0,
-   "room_pct": -6.5,
-   "room_net_pct": -11.2,
-   "room_net_deposit": false,
-   "room_to_high_pct": 0.0,
-   "why": "The conclusion of Winter Veil coupled with community reports that Preserved Holly slows mount speed will keep demand depressed.",
-   "catalyst": "Winter Veil Ends",
-   "catalyst_date": "2027-01-02",
-   "history_check": null
-  },
-  {
-   "item_id": 3829,
-   "name": "Frost Oil",
-   "sources": [
-    {
-     "url": "https://foreverdb.net/article/item-effects-no-longer-scale-with-spell-power-full-list",
-     "title": "Thirteen item effects no longer grow with spell power: the full list"
-    },
-    {
-     "url": "https://foreverdb.net/article/december-22-hotfixes-dragonbreath-chili-oils-arcanum-of-rapidity-solo-farms",
-     "title": "December 22 changes: Dragonbreath Chili and oils nerfed, Arcanum of Rapidity gets spell haste, two solo gold farms shut down, Hyjal moose renamed"
-    }
-   ],
-   "now_c": 1893,
-   "typical_c": 2763,
-   "typical_src": "long-run median",
-   "sold_strict": 104.6,
-   "sold_strict_src": "fah",
-   "hi_c": 5736,
-   "pctl": 9.6,
-   "trend": "down",
-   "c7_pct": -15.2,
-   "c30_pct": -29.5,
-   "trend_flag": "structural_downtrend",
-   "crash_pct": -71,
-   "crash_date": "2026-11-15",
-   "vs_typical_pct": -31.5,
-   "room_pct": 46.0,
-   "room_net_pct": 38.7,
-   "room_net_deposit": false,
-   "room_to_high_pct": 203.0,
-   "why": "The removal of spell power scaling from Frost Oil significantly reduces its utility and ongoing demand for casters.",
-   "catalyst": "Spell Power Scaling Nerf",
-   "catalyst_date": null,
    "history_check": null
   },
   {
@@ -2055,14 +2512,14 @@
      "title": ""
     }
    ],
-   "now_c": 1514,
+   "now_c": 1450,
    "typical_c": 2318,
    "typical_src": "11-day median (full AH)",
-   "sold_strict": 180.0,
+   "sold_strict": 194.4,
    "sold_strict_src": "bnet",
-   "vs_typical_pct": -34.7,
-   "room_pct": 53.1,
-   "room_net_pct": 45.4,
+   "vs_typical_pct": -37.4,
+   "room_pct": 59.9,
+   "room_net_pct": 51.9,
    "room_net_deposit": false,
    "why": "Darkmoon ticket turn-in good. In the December faire, turn-in goods fell while the faire was open (Vibrant Plume median -36% from the week before to the faire week), so expect it lower around the Jan 4",
    "catalyst": "Darkmoon Faire, Elwynn Forest, Jan 4-10 2027",
@@ -2090,24 +2547,24 @@
      "title": ""
     }
    ],
-   "now_c": 339000,
+   "now_c": 344978,
    "typical_c": 406315,
    "typical_src": "long-run median",
-   "sold_per_day": 685.5,
-   "sold_strict": 472.5,
+   "sold_per_day": 678.7,
+   "sold_strict": 416.7,
    "sold_strict_src": "turnover",
-   "listed_qty": 213,
+   "listed_qty": 262,
    "hi_c": 564466,
    "pctl": 13.0,
    "trend": "down",
-   "c7_pct": -9.7,
-   "c30_pct": -36.4,
+   "c7_pct": -9.1,
+   "c30_pct": -36.0,
    "trend_flag": "downtrend",
-   "vs_typical_pct": -16.6,
-   "room_pct": 19.9,
-   "room_net_pct": 13.2,
+   "vs_typical_pct": -15.1,
+   "room_pct": 17.8,
+   "room_net_pct": 11.2,
    "room_net_deposit": true,
-   "room_to_high_pct": 66.5,
+   "room_to_high_pct": 63.6,
    "why": "Datamined Taldramir change lowers Mooncloth needed from 12 to 8; WarcraftMaps notes few players build the staff, so the effect may be small. Tailoring cooldown item.",
    "catalyst": "Patch 1.60.2 (on PTR since Dec 16, no live date)",
    "catalyst_date": null,
@@ -2130,12 +2587,12 @@
      "title": ""
     }
    ],
-   "now_c": 492000,
+   "now_c": 520000,
    "typical_c": 485026,
    "typical_src": "long-run median",
    "sold_strict": 21.2,
    "sold_strict_src": "fah",
-   "listed_qty": 109,
+   "listed_qty": 25,
    "hi_c": 1666666,
    "pctl": 58.0,
    "trend": "down",
@@ -2144,11 +2601,11 @@
    "trend_flag": "downtrend",
    "crash_pct": -80,
    "crash_date": "2026-11-17",
-   "vs_typical_pct": 1.4,
-   "room_pct": -1.4,
-   "room_net_pct": -6.3,
+   "vs_typical_pct": 7.2,
+   "room_pct": -6.7,
+   "room_net_pct": -11.4,
    "room_net_deposit": false,
-   "room_to_high_pct": 238.8,
+   "room_to_high_pct": 220.5,
    "why": "Same datamined Taldramir change, 12 to 8.",
    "catalyst": "Patch 1.60.2 (on PTR since Dec 16, no live date)",
    "catalyst_date": null,
@@ -2175,292 +2632,292 @@
     "name": "Ace of Beasts",
     "kind": "card",
     "suit": "Beasts",
-    "now_c": 166399,
+    "now_c": 159999,
     "faire_low_c": 59990,
     "faire_median_c": 109929,
     "faire_units": 53,
-    "listed_now": 34,
+    "listed_now": 39,
     "deposit_c": 7500,
     "dec28_low_c": 99999,
-    "sold_strict": 4.0,
+    "sold_strict": 3.6,
     "sold_strict_src": "bnet",
-    "net_low_c": -116908,
-    "net_low_pct": -70.3,
-    "net_median_c": -69466,
-    "net_median_pct": -41.7
+    "net_low_c": -110508,
+    "net_low_pct": -69.1,
+    "net_median_c": -63066,
+    "net_median_pct": -39.4
    },
    {
     "item_id": 19230,
     "name": "Two of Beasts",
     "kind": "card",
     "suit": "Beasts",
-    "now_c": 248888,
+    "now_c": 200000,
     "faire_low_c": 30000,
     "faire_median_c": 62880,
     "faire_units": 32,
-    "listed_now": 38,
+    "listed_now": 53,
     "deposit_c": 7500,
     "dec28_low_c": 100000,
-    "sold_strict": 3.5,
+    "sold_strict": 3.2,
     "sold_strict_src": "bnet",
-    "net_low_c": -227888,
-    "net_low_pct": -91.6,
-    "net_median_c": -196652,
-    "net_median_pct": -79.0
+    "net_low_c": -179000,
+    "net_low_pct": -89.5,
+    "net_median_c": -147764,
+    "net_median_pct": -73.9
    },
    {
     "item_id": 19231,
     "name": "Three of Beasts",
     "kind": "card",
     "suit": "Beasts",
-    "now_c": 148999,
+    "now_c": 199800,
     "faire_low_c": 45000,
     "faire_median_c": 99140,
     "faire_units": 29,
-    "listed_now": 15,
+    "listed_now": 28,
     "deposit_c": 7500,
     "dec28_low_c": 97500,
-    "sold_strict": 4.9,
+    "sold_strict": 3.6,
     "sold_strict_src": "bnet",
-    "net_low_c": -113749,
-    "net_low_pct": -76.3,
-    "net_median_c": -62316,
-    "net_median_pct": -41.8
+    "net_low_c": -164550,
+    "net_low_pct": -82.4,
+    "net_median_c": -113117,
+    "net_median_pct": -56.6
    },
    {
     "item_id": 19232,
     "name": "Four of Beasts",
     "kind": "card",
     "suit": "Beasts",
-    "now_c": 144900,
+    "now_c": 198590,
     "faire_low_c": 65545,
     "faire_median_c": 130200,
     "faire_units": 34,
-    "listed_now": 13,
+    "listed_now": 43,
     "deposit_c": 7500,
     "dec28_low_c": 80000,
-    "sold_strict": 6.2,
+    "sold_strict": 3.2,
     "sold_strict_src": "bnet",
-    "net_low_c": -90132,
-    "net_low_pct": -62.2,
-    "net_median_c": -28710,
-    "net_median_pct": -19.8
+    "net_low_c": -143822,
+    "net_low_pct": -72.4,
+    "net_median_c": -82400,
+    "net_median_pct": -41.5
    },
    {
     "item_id": 19233,
     "name": "Five of Beasts",
     "kind": "card",
     "suit": "Beasts",
-    "now_c": 200098,
+    "now_c": 250099,
     "faire_low_c": 82050,
     "faire_median_c": 169630,
     "faire_units": 22,
-    "listed_now": 10,
+    "listed_now": 19,
     "deposit_c": 7500,
     "dec28_low_c": 79999,
-    "sold_strict": 6.0,
+    "sold_strict": 5.3,
     "sold_strict_src": "bnet",
-    "net_low_c": -129650,
-    "net_low_pct": -64.8,
-    "net_median_c": -46450,
-    "net_median_pct": -23.2
+    "net_low_c": -179652,
+    "net_low_pct": -71.8,
+    "net_median_c": -96450,
+    "net_median_pct": -38.6
    },
    {
     "item_id": 19234,
     "name": "Six of Beasts",
     "kind": "card",
     "suit": "Beasts",
-    "now_c": 229900,
+    "now_c": 189997,
     "faire_low_c": 94595,
     "faire_median_c": 148791,
     "faire_units": 27,
-    "listed_now": 11,
+    "listed_now": 29,
     "deposit_c": 7500,
     "dec28_low_c": 70000,
-    "sold_strict": 6.9,
+    "sold_strict": 5.1,
     "sold_strict_src": "bnet",
-    "net_low_c": -147535,
-    "net_low_pct": -64.2,
-    "net_median_c": -96049,
-    "net_median_pct": -41.8
+    "net_low_c": -107632,
+    "net_low_pct": -56.6,
+    "net_median_c": -56146,
+    "net_median_pct": -29.6
    },
    {
     "item_id": 19235,
     "name": "Seven of Beasts",
     "kind": "card",
     "suit": "Beasts",
-    "now_c": 329997,
+    "now_c": 249999,
     "faire_low_c": 73555,
     "faire_median_c": 128341,
     "faire_units": 24,
-    "listed_now": 8,
+    "listed_now": 15,
     "deposit_c": 7500,
     "dec28_low_c": 134900,
-    "sold_strict": 7.9,
+    "sold_strict": 7.2,
     "sold_strict_src": "bnet",
-    "net_low_c": -267620,
-    "net_low_pct": -81.1,
-    "net_median_c": -215573,
-    "net_median_pct": -65.3
+    "net_low_c": -187622,
+    "net_low_pct": -75.0,
+    "net_median_c": -135575,
+    "net_median_pct": -54.2
    },
    {
     "item_id": 19236,
     "name": "Eight of Beasts",
     "kind": "card",
     "suit": "Beasts",
-    "now_c": 300000,
+    "now_c": 319300,
     "faire_low_c": 65099,
     "faire_median_c": 127994,
     "faire_units": 30,
-    "listed_now": 17,
+    "listed_now": 33,
     "deposit_c": 7500,
     "dec28_low_c": 99098,
-    "sold_strict": 5.1,
+    "sold_strict": 3.7,
     "sold_strict_src": "bnet",
-    "net_low_c": -245656,
-    "net_low_pct": -81.9,
-    "net_median_c": -185906,
-    "net_median_pct": -62.0
+    "net_low_c": -264956,
+    "net_low_pct": -83.0,
+    "net_median_c": -205206,
+    "net_median_pct": -64.3
    },
    {
     "item_id": 19276,
     "name": "Ace of Portals",
     "kind": "card",
     "suit": "Portals",
-    "now_c": 29500,
+    "now_c": 27400,
     "faire_low_c": 16000,
     "faire_median_c": 43843,
     "faire_units": 54,
-    "listed_now": 32,
+    "listed_now": 60,
     "deposit_c": 7500,
     "dec28_low_c": 13500,
-    "sold_strict": 8.9,
+    "sold_strict": 6.4,
     "sold_strict_src": "bnet",
-    "net_low_c": -21800,
-    "net_low_pct": -73.9,
-    "net_median_c": 4651,
-    "net_median_pct": 15.8
+    "net_low_c": -19700,
+    "net_low_pct": -71.9,
+    "net_median_c": 6751,
+    "net_median_pct": 24.6
    },
    {
     "item_id": 19278,
     "name": "Two of Portals",
     "kind": "card",
     "suit": "Portals",
-    "now_c": 34998,
+    "now_c": 29000,
     "faire_low_c": 19000,
     "faire_median_c": 51605,
     "faire_units": 38,
-    "listed_now": 15,
+    "listed_now": 14,
     "deposit_c": 7500,
     "dec28_low_c": 18000,
-    "sold_strict": 6.6,
+    "sold_strict": 6.7,
     "sold_strict_src": "bnet",
-    "net_low_c": -24448,
-    "net_low_pct": -69.9,
-    "net_median_c": 6527,
-    "net_median_pct": 18.6
+    "net_low_c": -18450,
+    "net_low_pct": -63.6,
+    "net_median_c": 12525,
+    "net_median_pct": 43.2
    },
    {
     "item_id": 19279,
     "name": "Three of Portals",
     "kind": "card",
     "suit": "Portals",
-    "now_c": 40000,
+    "now_c": 40098,
     "faire_low_c": 19999,
     "faire_median_c": 55356,
     "faire_units": 44,
-    "listed_now": 18,
+    "listed_now": 27,
     "deposit_c": 7500,
     "dec28_low_c": 17500,
-    "sold_strict": 4.5,
+    "sold_strict": 3.6,
     "sold_strict_src": "bnet",
-    "net_low_c": -28501,
+    "net_low_c": -28599,
     "net_low_pct": -71.3,
-    "net_median_c": 5088,
-    "net_median_pct": 12.7
+    "net_median_c": 4990,
+    "net_median_pct": 12.4
    },
    {
     "item_id": 19280,
     "name": "Four of Portals",
     "kind": "card",
     "suit": "Portals",
-    "now_c": 55488,
+    "now_c": 39900,
     "faire_low_c": 29800,
     "faire_median_c": 45209,
     "faire_units": 33,
-    "listed_now": 13,
+    "listed_now": 29,
     "deposit_c": 7500,
     "dec28_low_c": 23900,
     "sold_strict": 8.5,
     "sold_strict_src": "bnet",
-    "net_low_c": -34678,
-    "net_low_pct": -62.5,
-    "net_median_c": -20039,
-    "net_median_pct": -36.1
+    "net_low_c": -19090,
+    "net_low_pct": -47.8,
+    "net_median_c": -4451,
+    "net_median_pct": -11.2
    },
    {
     "item_id": 19281,
     "name": "Five of Portals",
     "kind": "card",
     "suit": "Portals",
-    "now_c": 38900,
+    "now_c": 37499,
     "faire_low_c": 23094,
     "faire_median_c": 49692,
     "faire_units": 38,
-    "listed_now": 8,
+    "listed_now": 21,
     "deposit_c": 7500,
     "dec28_low_c": 18800,
-    "sold_strict": 7.1,
+    "sold_strict": 5.8,
     "sold_strict_src": "bnet",
-    "net_low_c": -24461,
-    "net_low_pct": -62.9,
-    "net_median_c": 807,
-    "net_median_pct": 2.1
+    "net_low_c": -23060,
+    "net_low_pct": -61.5,
+    "net_median_c": 2208,
+    "net_median_pct": 5.9
    },
    {
     "item_id": 19282,
     "name": "Six of Portals",
     "kind": "card",
     "suit": "Portals",
-    "now_c": 31200,
+    "now_c": 31100,
     "faire_low_c": 22000,
     "faire_median_c": 48847,
     "faire_units": 32,
-    "listed_now": 14,
+    "listed_now": 34,
     "deposit_c": 7500,
     "dec28_low_c": 19900,
-    "sold_strict": 5.3,
+    "sold_strict": 4.5,
     "sold_strict_src": "bnet",
-    "net_low_c": -17800,
-    "net_low_pct": -57.1,
-    "net_median_c": 7705,
-    "net_median_pct": 24.7
+    "net_low_c": -17700,
+    "net_low_pct": -56.9,
+    "net_median_c": 7805,
+    "net_median_pct": 25.1
    },
    {
     "item_id": 19283,
     "name": "Seven of Portals",
     "kind": "card",
     "suit": "Portals",
-    "now_c": 29099,
+    "now_c": 29000,
     "faire_low_c": 26598,
     "faire_median_c": 70229,
     "faire_units": 31,
-    "listed_now": 13,
+    "listed_now": 22,
     "deposit_c": 7500,
     "dec28_low_c": 24998,
-    "sold_strict": 5.6,
+    "sold_strict": 4.7,
     "sold_strict_src": "bnet",
-    "net_low_c": -11331,
-    "net_low_pct": -38.9,
-    "net_median_c": 30119,
-    "net_median_pct": 103.5
+    "net_low_c": -11232,
+    "net_low_pct": -38.7,
+    "net_median_c": 30218,
+    "net_median_pct": 104.2
    },
    {
     "item_id": 19284,
     "name": "Eight of Portals",
     "kind": "card",
     "suit": "Portals",
-    "now_c": 39990,
+    "now_c": 58700,
     "faire_low_c": 32000,
     "faire_median_c": 49520,
     "faire_units": 33,
@@ -2469,313 +2926,313 @@
     "dec28_low_c": 19900,
     "sold_strict": 5.9,
     "sold_strict_src": "bnet",
-    "net_low_c": -17090,
-    "net_low_pct": -42.7,
-    "net_median_c": -446,
-    "net_median_pct": -1.1
+    "net_low_c": -35800,
+    "net_low_pct": -61.0,
+    "net_median_c": -19156,
+    "net_median_pct": -32.6
    },
    {
     "item_id": 19258,
     "name": "Ace of Warlords",
     "kind": "card",
     "suit": "Warlords",
-    "now_c": 1999999,
+    "now_c": 2750000,
     "faire_low_c": 350000,
     "faire_median_c": 596203,
     "faire_units": 13,
-    "listed_now": 1,
+    "listed_now": 35,
     "deposit_c": 7500,
     "dec28_low_c": 1290000,
-    "sold_strict": 5.5,
+    "sold_strict": 4.6,
     "sold_strict_src": "bnet",
-    "net_low_c": -1674999,
-    "net_low_pct": -83.7,
-    "net_median_c": -1441106,
-    "net_median_pct": -72.1
+    "net_low_c": -2425000,
+    "net_low_pct": -88.2,
+    "net_median_c": -2191107,
+    "net_median_pct": -79.7
    },
    {
     "item_id": 19259,
     "name": "Two of Warlords",
     "kind": "card",
     "suit": "Warlords",
-    "now_c": 79000,
+    "now_c": 70000,
     "faire_low_c": 20000,
     "faire_median_c": 62373,
     "faire_units": 40,
-    "listed_now": 49,
+    "listed_now": 29,
     "deposit_c": 7500,
     "dec28_low_c": 90000,
-    "sold_strict": 7.8,
+    "sold_strict": 9.8,
     "sold_strict_src": "bnet",
-    "net_low_c": -67500,
-    "net_low_pct": -85.4,
-    "net_median_c": -27246,
-    "net_median_pct": -34.5
+    "net_low_c": -58500,
+    "net_low_pct": -83.6,
+    "net_median_c": -18246,
+    "net_median_pct": -26.1
    },
    {
     "item_id": 19260,
     "name": "Three of Warlords",
     "kind": "card",
     "suit": "Warlords",
-    "now_c": 300000,
+    "now_c": 189990,
     "faire_low_c": 39900,
     "faire_median_c": 96064,
     "faire_units": 37,
-    "listed_now": 43,
+    "listed_now": 66,
     "deposit_c": 7500,
     "dec28_low_c": 49999,
-    "sold_strict": 8.2,
+    "sold_strict": 7.5,
     "sold_strict_src": "bnet",
-    "net_low_c": -269595,
-    "net_low_pct": -89.9,
-    "net_median_c": -216239,
-    "net_median_pct": -72.1
+    "net_low_c": -159585,
+    "net_low_pct": -84.0,
+    "net_median_c": -106229,
+    "net_median_pct": -55.9
    },
    {
     "item_id": 19261,
     "name": "Four of Warlords",
     "kind": "card",
     "suit": "Warlords",
-    "now_c": 87033,
+    "now_c": 80000,
     "faire_low_c": 20000,
     "faire_median_c": 65447,
     "faire_units": 45,
-    "listed_now": 45,
+    "listed_now": 49,
     "deposit_c": 7500,
     "dec28_low_c": 50000,
-    "sold_strict": 9.1,
+    "sold_strict": 8.7,
     "sold_strict_src": "bnet",
-    "net_low_c": -75533,
-    "net_low_pct": -86.8,
-    "net_median_c": -32358,
-    "net_median_pct": -37.2
+    "net_low_c": -68500,
+    "net_low_pct": -85.6,
+    "net_median_c": -25325,
+    "net_median_pct": -31.7
    },
    {
     "item_id": 19262,
     "name": "Five of Warlords",
     "kind": "card",
     "suit": "Warlords",
-    "now_c": 84900,
+    "now_c": 98599,
     "faire_low_c": 35000,
     "faire_median_c": 77717,
     "faire_units": 27,
-    "listed_now": 17,
+    "listed_now": 32,
     "deposit_c": 7500,
     "dec28_low_c": 84092,
-    "sold_strict": 9.1,
+    "sold_strict": 7.6,
     "sold_strict_src": "bnet",
-    "net_low_c": -59150,
-    "net_low_pct": -69.7,
-    "net_median_c": -18569,
-    "net_median_pct": -21.9
+    "net_low_c": -72849,
+    "net_low_pct": -73.9,
+    "net_median_c": -32268,
+    "net_median_pct": -32.7
    },
    {
     "item_id": 19263,
     "name": "Six of Warlords",
     "kind": "card",
     "suit": "Warlords",
-    "now_c": 86960,
+    "now_c": 79050,
     "faire_low_c": 40098,
     "faire_median_c": 88657,
     "faire_units": 40,
-    "listed_now": 35,
+    "listed_now": 26,
     "deposit_c": 7500,
     "dec28_low_c": 59099,
-    "sold_strict": 5.3,
+    "sold_strict": 6.2,
     "sold_strict_src": "bnet",
-    "net_low_c": -56367,
-    "net_low_pct": -64.8,
-    "net_median_c": -10236,
-    "net_median_pct": -11.8
+    "net_low_c": -48457,
+    "net_low_pct": -61.3,
+    "net_median_c": -2326,
+    "net_median_pct": -2.9
    },
    {
     "item_id": 19264,
     "name": "Seven of Warlords",
     "kind": "card",
     "suit": "Warlords",
-    "now_c": 196994,
+    "now_c": 160000,
     "faire_low_c": 44900,
     "faire_median_c": 79707,
     "faire_units": 29,
-    "listed_now": 21,
+    "listed_now": 38,
     "deposit_c": 7500,
     "dec28_low_c": 49000,
-    "sold_strict": 5.4,
+    "sold_strict": 3.7,
     "sold_strict_src": "bnet",
-    "net_low_c": -161839,
-    "net_low_pct": -82.2,
-    "net_median_c": -128772,
-    "net_median_pct": -65.4
+    "net_low_c": -124845,
+    "net_low_pct": -78.0,
+    "net_median_c": -91778,
+    "net_median_pct": -57.4
    },
    {
     "item_id": 19265,
     "name": "Eight of Warlords",
     "kind": "card",
     "suit": "Warlords",
-    "now_c": 99009,
+    "now_c": 80000,
     "faire_low_c": 23599,
     "faire_median_c": 116595,
     "faire_units": 36,
-    "listed_now": 22,
+    "listed_now": 35,
     "deposit_c": 7500,
     "dec28_low_c": 43030,
-    "sold_strict": 9.3,
+    "sold_strict": 8.0,
     "sold_strict_src": "bnet",
-    "net_low_c": -84090,
-    "net_low_pct": -84.9,
-    "net_median_c": 4256,
-    "net_median_pct": 4.3
+    "net_low_c": -65081,
+    "net_low_pct": -81.4,
+    "net_median_c": 23265,
+    "net_median_pct": 29.1
    },
    {
     "item_id": 19268,
     "name": "Ace of Elementals",
     "kind": "card",
     "suit": "Elementals",
-    "now_c": 848888,
+    "now_c": 1199899,
     "faire_low_c": 603300,
     "faire_median_c": 796420,
     "faire_units": 21,
-    "listed_now": 16,
+    "listed_now": 35,
     "deposit_c": 7500,
     "dec28_low_c": 690000,
-    "sold_strict": 6.8,
+    "sold_strict": 4.9,
     "sold_strict_src": "bnet",
-    "net_low_c": -283253,
-    "net_low_pct": -33.4,
-    "net_median_c": -99789,
-    "net_median_pct": -11.8
+    "net_low_c": -634264,
+    "net_low_pct": -52.9,
+    "net_median_c": -450800,
+    "net_median_pct": -37.6
    },
    {
     "item_id": 19269,
     "name": "Two of Elementals",
     "kind": "card",
     "suit": "Elementals",
-    "now_c": 469998,
+    "now_c": 359869,
     "faire_low_c": 45097,
     "faire_median_c": 104240,
     "faire_units": 37,
-    "listed_now": 13,
+    "listed_now": 35,
     "deposit_c": 7500,
     "dec28_low_c": 187999,
-    "sold_strict": 35.0,
+    "sold_strict": 13.0,
     "sold_strict_src": "turnover",
-    "net_low_c": -434656,
-    "net_low_pct": -92.5,
-    "net_median_c": -378470,
-    "net_median_pct": -80.5
+    "net_low_c": -324527,
+    "net_low_pct": -90.2,
+    "net_median_c": -268341,
+    "net_median_pct": -74.6
    },
    {
     "item_id": 19270,
     "name": "Three of Elementals",
     "kind": "card",
     "suit": "Elementals",
-    "now_c": 319998,
+    "now_c": 287096,
     "faire_low_c": 30000,
     "faire_median_c": 108498,
     "faire_units": 46,
-    "listed_now": 18,
+    "listed_now": 33,
     "deposit_c": 7500,
     "dec28_low_c": 190000,
     "sold_strict": 9.0,
     "sold_strict_src": "bnet",
-    "net_low_c": -298998,
-    "net_low_pct": -93.4,
-    "net_median_c": -224425,
-    "net_median_pct": -70.1
+    "net_low_c": -266096,
+    "net_low_pct": -92.7,
+    "net_median_c": -191523,
+    "net_median_pct": -66.7
    },
    {
     "item_id": 19271,
     "name": "Four of Elementals",
     "kind": "card",
     "suit": "Elementals",
-    "now_c": 281200,
+    "now_c": 315000,
     "faire_low_c": 38499,
     "faire_median_c": 79575,
     "faire_units": 51,
-    "listed_now": 24,
+    "listed_now": 40,
     "deposit_c": 7500,
     "dec28_low_c": 150000,
     "sold_strict": 7.5,
     "sold_strict_src": "bnet",
-    "net_low_c": -252126,
-    "net_low_pct": -89.7,
-    "net_median_c": -213104,
-    "net_median_pct": -75.8
+    "net_low_c": -285926,
+    "net_low_pct": -90.8,
+    "net_median_c": -246904,
+    "net_median_pct": -78.4
    },
    {
     "item_id": 19272,
     "name": "Five of Elementals",
     "kind": "card",
     "suit": "Elementals",
-    "now_c": 399800,
+    "now_c": 389750,
     "faire_low_c": 58591,
     "faire_median_c": 119952,
     "faire_units": 38,
-    "listed_now": 20,
+    "listed_now": 40,
     "deposit_c": 7500,
     "dec28_low_c": 169999,
     "sold_strict": 5.7,
     "sold_strict_src": "bnet",
-    "net_low_c": -351639,
-    "net_low_pct": -88.0,
-    "net_median_c": -293346,
-    "net_median_pct": -73.4
+    "net_low_c": -341589,
+    "net_low_pct": -87.6,
+    "net_median_c": -283296,
+    "net_median_pct": -72.7
    },
    {
     "item_id": 19273,
     "name": "Six of Elementals",
     "kind": "card",
     "suit": "Elementals",
-    "now_c": 380000,
+    "now_c": 364999,
     "faire_low_c": 55099,
     "faire_median_c": 106194,
     "faire_units": 35,
-    "listed_now": 16,
+    "listed_now": 30,
     "deposit_c": 7500,
     "dec28_low_c": 184814,
     "sold_strict": 7.7,
     "sold_strict_src": "bnet",
-    "net_low_c": -335156,
-    "net_low_pct": -88.2,
-    "net_median_c": -286616,
-    "net_median_pct": -75.4
+    "net_low_c": -320155,
+    "net_low_pct": -87.7,
+    "net_median_c": -271615,
+    "net_median_pct": -74.4
    },
    {
     "item_id": 19274,
     "name": "Seven of Elementals",
     "kind": "card",
     "suit": "Elementals",
-    "now_c": 1139999,
+    "now_c": 834498,
     "faire_low_c": 80000,
     "faire_median_c": 145188,
     "faire_units": 31,
-    "listed_now": 10,
+    "listed_now": 40,
     "deposit_c": 7500,
     "dec28_low_c": 200000,
-    "sold_strict": 5.9,
+    "sold_strict": 5.6,
     "sold_strict_src": "bnet",
-    "net_low_c": -1071499,
-    "net_low_pct": -94.0,
-    "net_median_c": -1009570,
-    "net_median_pct": -88.6
+    "net_low_c": -765998,
+    "net_low_pct": -91.8,
+    "net_median_c": -704069,
+    "net_median_pct": -84.4
    },
    {
     "item_id": 19275,
     "name": "Eight of Elementals",
     "kind": "card",
     "suit": "Elementals",
-    "now_c": 390000,
+    "now_c": 389998,
     "faire_low_c": 100000,
     "faire_median_c": 142421,
     "faire_units": 32,
-    "listed_now": 19,
+    "listed_now": 15,
     "deposit_c": 7500,
     "dec28_low_c": 199999,
-    "sold_strict": 3.7,
+    "sold_strict": 4.1,
     "sold_strict_src": "bnet",
-    "net_low_c": -302500,
+    "net_low_c": -302498,
     "net_low_pct": -77.6,
-    "net_median_c": -262200,
+    "net_median_c": -262198,
     "net_median_pct": -67.2
    },
    {
@@ -2783,76 +3240,76 @@
     "name": "Beasts Deck",
     "kind": "deck",
     "suit": "Beasts",
-    "now_c": 1909699,
+    "now_c": 1900000,
     "faire_low_c": 850000,
     "faire_median_c": 1149435,
     "faire_units": 15,
-    "listed_now": 4,
+    "listed_now": 9,
     "deposit_c": 60000,
     "dec28_low_c": 989998,
-    "sold_strict": 3.1,
+    "sold_strict": 2.6,
     "sold_strict_src": "bnet",
-    "net_low_c": -1162199,
-    "net_low_pct": -60.9,
-    "net_median_c": -877736,
-    "net_median_pct": -46.0
+    "net_low_c": -1152500,
+    "net_low_pct": -60.7,
+    "net_median_c": -868037,
+    "net_median_pct": -45.7
    },
    {
     "item_id": 19277,
     "name": "Portals Deck",
     "kind": "deck",
     "suit": "Portals",
-    "now_c": 349999,
+    "now_c": 500100,
     "faire_low_c": 350000,
     "faire_median_c": 500453,
     "faire_units": 9,
-    "listed_now": 3,
+    "listed_now": 9,
     "deposit_c": 60000,
     "dec28_low_c": 150100,
-    "sold_strict": 1.1,
+    "sold_strict": 0.9,
     "sold_strict_src": "bnet",
-    "net_low_c": -77499,
-    "net_low_pct": -22.1,
-    "net_median_c": 65431,
-    "net_median_pct": 18.7
+    "net_low_c": -227600,
+    "net_low_pct": -45.5,
+    "net_median_c": -84670,
+    "net_median_pct": -16.9
    },
    {
     "item_id": 19257,
     "name": "Warlords Deck",
     "kind": "deck",
     "suit": "Warlords",
-    "now_c": 2830199,
+    "now_c": 3597598,
     "faire_low_c": 900000,
     "faire_median_c": 1137391,
     "faire_units": 10,
-    "listed_now": 6,
+    "listed_now": 19,
     "deposit_c": 60000,
     "dec28_low_c": 2200000,
-    "sold_strict": 2.1,
+    "sold_strict": 2.0,
     "sold_strict_src": "bnet",
-    "net_low_c": -2035199,
-    "net_low_pct": -71.9,
-    "net_median_c": -1809678,
-    "net_median_pct": -63.9
+    "net_low_c": -2802598,
+    "net_low_pct": -77.9,
+    "net_median_c": -2577077,
+    "net_median_pct": -71.6
    },
    {
     "item_id": 19267,
     "name": "Elementals Deck",
     "kind": "deck",
     "suit": "Elementals",
-    "now_c": 4554999,
+    "now_c": 4199999,
     "faire_low_c": 1500000,
     "faire_median_c": 1783704,
     "faire_units": 13,
-    "listed_now": 13,
+    "listed_now": 11,
     "deposit_c": 60000,
     "dec28_low_c": 2369300,
     "sold_strict": 3.5,
     "sold_strict_src": "bnet",
-    "net_low_c": -3189999,
-    "net_low_pct": -70.0,
-    "net_median_c": -2920480,
-    "net_median_pct": -64.1
+    "net_low_c": -2834999,
+    "net_low_pct": -67.5,
+    "net_median_c": -2565480,
+    "net_median_pct": -61.1
    }
   ],
   "rise_since_dec28": {
@@ -2876,6 +3333,6 @@
  "note": "Community and news signals only. Not backtested and not part of Tonight's plan or the proven-setup gate. Buying advice only; every purchase is your own click.",
  "status": "ok",
  "stale": false,
- "age_h": 17.0,
+ "age_h": 0.0,
  "last_error": null
 }

@@ -1964,7 +1964,7 @@
   "category": "consumables",
   "quality": "COMMON",
   "vendor_sell": 100,
-  "source": "forever_ah"
+  "source": "forever_ah_craft"
  },
  "3824": {
   "name": "Shadow Oil",
@@ -3676,7 +3676,7 @@
  },
  "6269": {
   "name": "Pioneer Trousers",
-  "category": "other",
+  "category": "cloth_leather",
   "quality": "UNCOMMON",
   "vendor_sell": 193,
   "source": "forever_ah"
@@ -3960,6 +3960,13 @@
   "quality": "COMMON",
   "vendor_sell": null,
   "source": "forever_ah_craft"
+ },
+ "6537": {
+  "name": "Willow Boots",
+  "category": "cloth_leather",
+  "quality": "UNCOMMON",
+  "vendor_sell": 210,
+  "source": "forever_ah"
  },
  "6539": {
   "name": "Willow Belt",
@@ -4591,6 +4598,13 @@
   "vendor_sell": null,
   "source": "forever_ah_craft"
  },
+ "7406": {
+  "name": "Infiltrator Cord",
+  "category": "cloth_leather",
+  "quality": "UNCOMMON",
+  "vendor_sell": 1372,
+  "source": "forever_ah"
+ },
  "7408": {
   "name": "Infiltrator Shoulders",
   "category": "other",
@@ -4600,7 +4614,7 @@
  },
  "7413": {
   "name": "Infiltrator Cap",
-  "category": "cloth_leather",
+  "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": 2157,
   "source": "forever_ah"
@@ -4758,6 +4772,13 @@
   "quality": "Uncommon",
   "vendor_sell": 3073,
   "source": "bnet_classic1x"
+ },
+ "7488": {
+  "name": "Captain's Circlet",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": 6038,
+  "source": "forever_ah"
  },
  "7494": {
   "name": "Captain's Waistguard",
@@ -5158,6 +5179,13 @@
   "vendor_sell": 250,
   "source": "forever_ah"
  },
+ "8159": {
+  "name": "Jouster's Girdle",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "8165": {
   "name": "Worn Dragonscale",
   "category": "cloth_leather",
@@ -5352,7 +5380,7 @@
   "category": "cloth_leather",
   "quality": "UNCOMMON",
   "vendor_sell": 6230,
-  "source": "forever_ah"
+  "source": "forever_ah_craft"
  },
  "8215": {
   "name": "Wild Leather Cloak",
@@ -5547,7 +5575,7 @@
   "name": "Blindweed",
   "category": "herbs",
   "quality": "COMMON",
-  "vendor_sell": null,
+  "vendor_sell": 375,
   "source": "forever_ah"
  },
  "8845": {
@@ -5710,6 +5738,13 @@
   "quality": "COMMON",
   "vendor_sell": 700,
   "source": "forever_ah_craft"
+ },
+ "9233": {
+  "name": "Draught of Detect Demon",
+  "category": "other",
+  "quality": "COMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
  },
  "9251": {
   "name": "Upper Map Fragment",
@@ -5958,7 +5993,7 @@
  },
  "9780": {
   "name": "Bandit Gloves",
-  "category": "cloth_leather",
+  "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": 369,
   "source": "forever_ah"
@@ -5980,9 +6015,9 @@
  "9795": {
   "name": "Ivycloth Gloves",
   "category": "cloth_leather",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 626,
-  "source": "bnet_classic1x"
+  "source": "forever_ah"
  },
  "9796": {
   "name": "Ivycloth Mantle",
@@ -6021,7 +6056,7 @@
  },
  "9803": {
   "name": "Superior Bracers",
-  "category": "other",
+  "category": "cloth_leather",
   "quality": "UNCOMMON",
   "vendor_sell": 729,
   "source": "forever_ah"
@@ -6274,9 +6309,9 @@
  "9908": {
   "name": "Royal Cape",
   "category": "cloth_leather",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 4257,
-  "source": "bnet_classic1x"
+  "source": "forever_ah"
  },
  "9920": {
   "name": "Tracker's Gloves",
@@ -6864,7 +6899,7 @@
   "category": "metals",
   "quality": "COMMON",
   "vendor_sell": null,
-  "source": "forever_ah_craft"
+  "source": "forever_ah"
  },
  "10518": {
   "name": "Parachute Cloak",
@@ -7678,6 +7713,13 @@
   "vendor_sell": 2469,
   "source": "forever_ah"
  },
+ "12011": {
+  "name": "Forest Hoop",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": 4649,
+  "source": "forever_ah"
+ },
  "12012": {
   "name": "Marsh Ring",
   "category": "other",
@@ -7871,7 +7913,7 @@
   "name": "Giant Egg",
   "category": "other",
   "quality": "COMMON",
-  "vendor_sell": null,
+  "vendor_sell": 150,
   "source": "forever_ah"
  },
  "12208": {
@@ -8303,6 +8345,13 @@
  },
  "12794": {
   "name": "Masterwork Stormhammer",
+  "category": "other",
+  "quality": "RARE",
+  "vendor_sell": null,
+  "source": "forever_ah_craft"
+ },
+ "12798": {
+  "name": "Annihilator",
   "category": "other",
   "quality": "RARE",
   "vendor_sell": null,
@@ -8756,6 +8805,13 @@
   "vendor_sell": null,
   "source": "forever_ah"
  },
+ "13101": {
+  "name": "Wolfrunner Shoes",
+  "category": "other",
+  "quality": "RARE",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "13102": {
   "name": "Cassandra's Grace",
   "category": "other",
@@ -9155,6 +9211,13 @@
   "vendor_sell": null,
   "source": "forever_ah"
  },
+ "13506": {
+  "name": "Flask of Petrification",
+  "category": "consumables",
+  "quality": "COMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "13510": {
   "name": "Flask of the Titans",
   "category": "consumables",
@@ -9342,7 +9405,7 @@
   "category": "consumables",
   "quality": "COMMON",
   "vendor_sell": 18,
-  "source": "forever_ah"
+  "source": "forever_ah_craft"
  },
  "13935": {
   "name": "Baked Salmon",
@@ -9960,6 +10023,13 @@
   "vendor_sell": null,
   "source": "forever_ah"
  },
+ "14948": {
+  "name": "Bloodforged Chestpiece",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "14952": {
   "name": "Bloodforged Helmet",
   "category": "other",
@@ -9997,6 +10067,13 @@
  },
  "14969": {
   "name": "Glorious Headdress",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "14974": {
+  "name": "Glorious Bindings",
   "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": null,
@@ -10240,6 +10317,13 @@
   "vendor_sell": null,
   "source": "forever_ah"
  },
+ "15120": {
+  "name": "Robust Girdle",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
  "15126": {
   "name": "Robust Leggings",
   "category": "other",
@@ -10291,6 +10375,13 @@
  },
  "15134": {
   "name": "Cutthroat's Hat",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
+ },
+ "15136": {
+  "name": "Cutthroat's Belt",
   "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": null,
@@ -10807,6 +10898,13 @@
   "vendor_sell": null,
   "source": "forever_ah"
  },
+ "15624": {
+  "name": "Gryphon Cloak",
+  "category": "cloth_leather",
+  "quality": "UNCOMMON",
+  "vendor_sell": 4971,
+  "source": "forever_ah"
+ },
  "15696": {
   "name": "Ruined Tome",
   "category": "other",
@@ -11278,7 +11376,7 @@
  },
  "16692": {
   "name": "Devout Gloves",
-  "category": "other",
+  "category": "cloth_leather",
   "quality": "RARE",
   "vendor_sell": 9372,
   "source": "forever_ah"
@@ -12471,7 +12569,7 @@
   "category": "consumables",
   "quality": "COMMON",
   "vendor_sell": 35,
-  "source": "forever_ah_craft"
+  "source": "forever_ah"
  },
  "21547": {
   "name": "Recipe: Elixir of Holy Power",
@@ -12804,7 +12902,7 @@
  },
  "248698": {
   "name": "Waylaid Crate: Artisan Textiles",
-  "category": "consumables",
+  "category": "other",
   "quality": "COMMON",
   "vendor_sell": 0,
   "source": "forever_ah"
@@ -13367,7 +13465,7 @@
   "category": "consumables",
   "quality": "COMMON",
   "vendor_sell": 75,
-  "source": "forever_ah"
+  "source": "forever_ah_craft"
  },
  "250333": {
   "name": "Greater Cleric's Elixir",
@@ -13571,6 +13669,13 @@
   "quality": "UNCOMMON",
   "vendor_sell": null,
   "source": "forever_ah_craft"
+ },
+ "250539": {
+  "name": "Hard Gold Pauldrons",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah"
  },
  "250540": {
   "name": "Shining Mithril Breastplate",
@@ -15639,10 +15744,10 @@
  },
  "274971": {
   "name": "Briny Seafood Stew",
-  "category": "other",
+  "category": "consumables",
   "quality": "COMMON",
-  "vendor_sell": null,
-  "source": "forever_ah_craft"
+  "vendor_sell": 12,
+  "source": "forever_ah"
  },
  "274976": {
   "name": "Plain Ol' Paletusk",
@@ -15667,6 +15772,13 @@
  },
  "275610": {
   "name": "Bileblister Claws",
+  "category": "other",
+  "quality": "RARE",
+  "vendor_sell": null,
+  "source": "forever_ah_craft"
+ },
+ "275613": {
+  "name": "Hivethrasher's Claws",
   "category": "other",
   "quality": "RARE",
   "vendor_sell": null,
@@ -16612,7 +16724,7 @@
  },
  "281016": {
   "name": "Scroll: FORGOT HOOF THUD",
-  "category": "consumables",
+  "category": "other",
   "quality": "COMMON",
   "vendor_sell": 15,
   "source": "forever_ah"

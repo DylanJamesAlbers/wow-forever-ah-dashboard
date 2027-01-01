@@ -1,140 +1,143 @@
 {
   "status": "live",
-  "engine": "gemini-3.8-flash (API)",
-  "pass1_model": "gemini-3.8-flash (API)",
-  "pass2_model": "gemini-3.8-flash (API)",
+  "engine": "gemini-4-helium (API)",
+  "pass1_model": "gemini-4-helium (API)",
+  "pass2_model": "gemini-4-helium (API)",
   "two_pass_completed": false,
   "analysis_mode": "single_pass_audit",
-  "candidates_screened": 14,
-  "traps_rejected": 4,
+  "candidates_screened": 13,
+  "traps_rejected": 5,
   "overnight_source": "gemini",
-  "generated_at_utc": "2027-01-01T13:53:51Z",
-  "generated_at_ct": "2027-01-01 07:53 CST",
+  "generated_at_utc": "2027-01-01T21:14:46Z",
+  "generated_at_ct": "2027-01-01 15:14 CST",
   "market_verdict": {
-    "headline": "Selective pure flips viable, but overall flip edge unproven",
-    "summary": "Backtests show unproven overall flip edge (29.1% win rate). Strict adherence to Trap Shield blocks illiquid BoEs and penny crates. Capital directed to high-velocity consumables and elements.",
+    "headline": "Selective dips only; no proven flip edge in backtest",
+    "summary": "Honest backtest won 29.1% of 103 flips (-0.86g avg), Flips 42% (25/60) ROI +3.1%, Overnight 27% (6/22) ROI -15%. Keep sizes modest and stick to liquid dips.",
     "sentiment": "cautious",
-    "top_play_now": "Heart of Fire dip flip: buy <=0.75g, relist 0.97g-1.00g in AM prime window.",
+    "top_play_now": "Scroll of Cat Familiar (buy<=0.38g, sell 0.45g-0.49g, conf 76, 976 sold/d)",
     "ev": {
       "n": 52,
       "d": 11,
-      "spd": 1801.6,
-      "med": 10700,
+      "spd": 976.3,
+      "med": 5098,
       "mw": 7,
       "mn": 7
     }
   },
   "top_actions": [
     {
-      "title": "Heart of Fire Overnight Rebound",
-      "item_name": "Heart of Fire",
+      "title": "Overnight/peak flip on Scroll of Cat Familiar",
+      "item_name": "Scroll of Cat Familiar",
       "category": "flip",
-      "max_buy": "0.75g",
-      "target_sell": "0.97g",
-      "expected_profit": "5.86g",
-      "batch_size": "41",
-      "buy_window": "10 PM-2 AM CT",
-      "sell_window": "10 AM-7 PM CT",
-      "hold_time": "8-12h",
-      "confidence": "high",
-      "roi_note": "now 0.75g vs med14 1.08g(n11), night -14%, sold/d 1802, conf 75, net 5.86g on 30.75g budget",
-      "buy_target": "0.75g",
-      "sell_target": "0.97g",
-      "posting_window": "10 AM-7 PM CT",
+      "max_buy": "0.38g",
+      "target_sell": "0.45g",
+      "expected_profit": "5.73g",
+      "batch_size": "144",
+      "buy_window": "10 PM - 2 AM CT",
+      "sell_window": "7 PM - 1 AM CT",
+      "hold_time": "24h",
+      "confidence": "medium",
+      "roi_note": "now 0.38g vs med14 0.50g(n11), night -15%(n49/68), conf 76, +10% net ROI at 0.45g (976 sold/d)",
+      "buy_target": "0.38g",
+      "sell_target": "0.45g",
+      "posting_window": "7 PM - 1 AM CT",
       "sizing": {
-        "qty": 41,
-        "unit_c": 7500,
-        "max_g": 30.75,
-        "pct": 12.3,
+        "qty": 144,
+        "unit_c": 3800,
+        "max_g": 54.72,
+        "pct": 21.9,
         "cap_pct": 22.0,
-        "depth": 41,
-        "liq": 450,
+        "depth": 253,
+        "liq": 244,
         "cap": null,
         "lot": null,
-        "bind": "depth",
+        "bind": "bankroll",
         "bankroll_g": 250.0
       },
       "ev": {
         "n": 52,
         "d": 11,
-        "spd": 1801.6,
-        "med": 10700,
+        "spd": 976.3,
+        "med": 5098,
         "mw": 7,
         "mn": 7
       }
     },
     {
-      "title": "Fused Wiring Prime Resale",
-      "item_name": "Fused Wiring",
+      "title": "Deep dip rebound on Blindweed",
+      "item_name": "Blindweed",
       "category": "flip",
-      "max_buy": "1.29g",
-      "target_sell": "1.66g",
-      "expected_profit": "4.92g",
-      "batch_size": "17",
-      "buy_window": "10 PM-2 AM CT",
-      "sell_window": "10 AM-7 PM CT",
-      "hold_time": "8-16h",
+      "max_buy": "0.17g",
+      "target_sell": "0.20g",
+      "expected_profit": "0.02g/u (+13% ROI at realistic 0.20g)",
+      "batch_size": "200",
+      "buy_window": "10 PM - 2 AM CT",
+      "sell_window": "10 AM - 7 PM CT",
+      "hold_time": "24h",
       "confidence": "medium",
-      "roi_note": "now 1.29g vs med14 2.42g(n11), discount 47%, sold/d 710, conf 54, soft warn: inflated anchor capped target",
-      "buy_target": "1.29g",
-      "sell_target": "1.66g",
-      "posting_window": "10 AM-7 PM CT",
+      "roi_note": "now 0.17g vs med14 0.22g(n11), night -5.4%(n5/13), conf 74, 16665 sold/d, long-run cheap (pctl 34)",
+      "buy_target": "0.17g",
+      "sell_target": "0.20g",
+      "posting_window": "10 AM - 7 PM CT",
+      "paper_target_sell": "0.21g",
+      "paper_expected_profit": "5.90g",
+      "trap_capped": true,
       "sizing": {
-        "qty": 17,
-        "unit_c": 12900,
-        "max_g": 21.93,
-        "pct": 8.8,
+        "qty": 53,
+        "unit_c": 1700,
+        "max_g": 9.01,
+        "pct": 3.6,
         "cap_pct": 22.0,
-        "depth": 17,
-        "liq": 177,
+        "depth": 53,
+        "liq": 16664,
         "cap": null,
         "lot": null,
         "bind": "depth",
         "bankroll_g": 250.0
       },
       "ev": {
-        "n": 51,
+        "n": 53,
         "d": 11,
-        "spd": 709.8,
-        "med": 24204,
+        "spd": 16664.8,
+        "med": 2243,
         "mw": 7,
         "mn": 7
       }
     },
     {
-      "title": "Elixir of Sages Prime Flip",
-      "item_name": "Elixir of Sages",
+      "title": "Liquid dip flip on Blackmaw Pouch",
+      "item_name": "Blackmaw Pouch",
       "category": "flip",
-      "max_buy": "1.00g",
-      "target_sell": "1.23g",
-      "expected_profit": "1.36g",
-      "batch_size": "8",
-      "buy_window": "Off-peak",
-      "sell_window": "10 AM-7 PM CT",
-      "hold_time": "8-12h",
+      "max_buy": "0.40g",
+      "target_sell": "0.48g",
+      "expected_profit": "4.25g",
+      "batch_size": "98",
+      "buy_window": "10 PM - 2 AM CT",
+      "sell_window": "10 AM - 7 PM CT",
+      "hold_time": "8h",
       "confidence": "medium",
-      "roi_note": "now 1.00g vs med14 1.46g(n11), sold/d 850, conf 62, net 1.36g on 7.99g budget",
-      "buy_target": "1.00g",
-      "sell_target": "1.23g",
-      "posting_window": "10 AM-7 PM CT",
+      "roi_note": "now 0.40g vs med14 0.70g(n11), night -5.2%(n49/69), conf 60, +11% net ROI at 0.48g (2501 sold/d)",
+      "buy_target": "0.40g",
+      "sell_target": "0.48g",
+      "posting_window": "10 AM - 7 PM CT",
       "sizing": {
-        "qty": 8,
-        "unit_c": 10000,
-        "max_g": 8.0,
-        "pct": 3.2,
+        "qty": 98,
+        "unit_c": 4000,
+        "max_g": 39.2,
+        "pct": 15.7,
         "cap_pct": 22.0,
-        "depth": 8,
-        "liq": 212,
+        "depth": 98,
+        "liq": 625,
         "cap": null,
         "lot": null,
         "bind": "depth",
         "bankroll_g": 250.0
       },
       "ev": {
-        "n": 50,
+        "n": 53,
         "d": 11,
-        "spd": 849.8,
-        "med": 15500,
+        "spd": 2500.7,
+        "med": 6944,
         "mw": 7,
         "mn": 7
       }
@@ -142,128 +145,254 @@
   ],
   "rejected_traps": [
     {
-      "item": "Essence of Air",
-      "candidate_play": "Overnight pure flip at 0.35g to relist at 0.46g-0.54g",
-      "rejection_reason": "Trap Shield blocked: realistic clearing target 0.37g leaves 64c/u net (+1.9% ROI), below 8% screener threshold after cuts and fees.",
-      "risk_flag": "margin_after_cut"
-    },
-    {
-      "item": "Arcanite Bar",
-      "candidate_play": "Buy low at 24.59g for quick flip",
-      "rejection_reason": "Trap Shield buy wall: 278 of 282 units (99%) clustered within 5% of min price; negative ROI (-3.1%) after 5% cut.",
-      "risk_flag": "fake_wall"
-    },
-    {
-      "item": "Waylaid Crate: Earthly Artisan Herbs",
-      "candidate_play": "Overnight snipe at 0.36g for 0.05g paper target",
-      "rejection_reason": "Trap Shield blocked: penny listing with deceptive paper ROI (1,193%), lack of genuine market support.",
+      "item": "Waylaid Crate: Earthly Expert Herbs",
+      "candidate_play": "Full-AH snipe 0.40g -> 1.00g",
+      "rejection_reason": "HARD-BLOCKED by Trap Shield: inflated anchor (target 0.96g / med 1.00g vs market value 0.45g)",
       "risk_flag": "overpriced_entry"
     },
     {
-      "item": "Renegade Circlet",
-      "candidate_play": "Thin-supply reset from 0.38g to 0.79g",
-      "rejection_reason": "Illiquid BoE with only 63 sold/d, 2 days of history, and crash -40% on 01-01.",
+      "item": "Mooncloth",
+      "candidate_play": "Buy 34.50g -> 37.87g",
+      "rejection_reason": "Buyout-wall trap (wall% 68, 178/262 units) and only +4.3% net ROI; also exclude CD crafts",
+      "risk_flag": "fake_wall"
+    },
+    {
+      "item": "Black Lotus",
+      "candidate_play": "Buy 7.54g -> 8.13g",
+      "rejection_reason": "Buyout-wall trap (wall% 68, 764/1131 units) leaving only +2.5% net ROI after 5% cut",
+      "risk_flag": "margin_after_cut"
+    },
+    {
+      "item": "Elixir of Holy Power",
+      "candidate_play": "Overnight 0.29g -> 0.36g",
+      "rejection_reason": "Long-run flag 'down' (30d% -40, all% -21, shift-32%@12-24, sup7d% +36)",
+      "risk_flag": "falling_knife"
+    },
+    {
+      "item": "Mercurial Cloak",
+      "candidate_play": "Overnight BoE flip",
+      "rejection_reason": "HARD-BLOCKED by Trap Shield: illiquid BoE, sold/day unknown",
       "risk_flag": "thin_liquidity"
     }
   ],
   "capital_plan": {
     "starting_capital": "250g",
-    "reserve_gold": "100.0g",
+    "reserve_gold": "100.00g",
     "allocations": [
       {
-        "bucket": "Overnight Liquid Flips",
-        "amount_gold": "30.75g",
-        "play": "Heart of Fire overnight batch (41 units)",
-        "expected_return": "+5.86g",
+        "bucket": "Overnight & peak flip #1",
+        "amount_gold": "54.94g",
+        "play": "Scroll of Cat Familiar (144x <=0.38g -> 0.45g)",
+        "expected_return": "5.73g net (+10%)",
         "risk": "medium"
       },
       {
-        "bucket": "Overnight Supply Timing",
-        "amount_gold": "43.58g",
-        "play": "Blue Power Crystal",
+        "bucket": "Liquid dip flip #2",
+        "amount_gold": "39.20g",
+        "play": "Blackmaw Pouch (98x <=0.40g -> 0.48g)",
+        "expected_return": "4.25g net (+11%)",
+        "risk": "medium"
+      },
+      {
+        "bucket": "Liquid herb dip #3",
+        "amount_gold": "34.00g",
+        "play": "Blindweed (200x <=0.17g -> 0.21g)",
+        "expected_return": "5.90g net (+17%)",
+        "risk": "medium"
+      },
+      {
+        "bucket": "Small high-ROI test #4",
+        "amount_gold": "21.81g",
+        "play": "Wastewander Water Pouch (221x <=0.04g)",
         "expected_return": "see the picks",
-        "risk": "medium",
-        "paper_play": "Rumsey Rum Black Label batch (341 units)"
-      },
-      {
-        "bucket": "High-Velocity Reagents",
-        "amount_gold": "21.90g",
-        "play": "Fused Wiring capped snipe (17 units)",
-        "expected_return": "+4.92g",
-        "risk": "medium"
-      },
-      {
-        "bucket": "Consumables & Turn-ins",
-        "amount_gold": "22.99g",
-        "play": "Waylaid Crate: Expert Parts & Elixir of Sages",
-        "expected_return": "+3.91g",
-        "risk": "low"
+        "risk": "high",
+        "paper_play": "Briny Seafood Stew (200x <=0.06g) + Wastewander Water Pouch (221x <=0.04g)"
       }
     ],
-    "tier_250g": "Deploy max 150g across 4-5 liquid items; strictly enforce per-item cap 55g and reserve 100g.",
-    "tier_500g": "Scale batch sizes on Heart of Fire and consumables; introduce high-velocity elemental stacks.",
-    "tier_1000g": "Expand into raid consumable reset flips (Flasks, Dreamfoil, Mountain Silversage bulk holding).",
-    "scale_up_rule": "Reinvest profits only after realized win rate exceeds 45% across 20 graded flips."
+    "tier_250g": "Deploy up to 150g across 4-5 liquid dips <=1g/unit; hold 100g cash reserve.",
+    "tier_500g": "Keep 200g reserve; add moderate-volume flips only if fair-grade win rate improves.",
+    "tier_1000g": "Cap single unproven flip at 55g; prioritize high-sold/d consumables over BoEs.",
+    "scale_up_rule": "Only raise per-item cap after a setup class achieves positive fair-grade net ROI."
   },
   "cycle_timing_playbook": [
     {
-      "window": "Friday Off-Peak (2 AM-12 PM CT)",
+      "window": "10 PM - 2 AM CT",
       "phase": "buy",
-      "targets": "Dreamfoil",
-      "rationale": "Weekly structural supply lows occur Friday daytime before raid weekend demand spikes."
+      "targets": "Scroll of Cat Familiar, Blackmaw Pouch, Blindweed",
+      "rationale": "Late-night dips: night_vs_prime -15%, -5.2%, and -5.4% in quant signals."
     },
     {
-      "window": "Tuesday Raid Peak (7 PM-1 AM CT)",
+      "window": "10 AM - 7 PM CT",
       "phase": "sell",
-      "targets": "Dreamfoil, Thorium Bar, Arcane Crystal",
-      "rationale": "Weekly reset spike drives maximum velocity and premium pricing (+6.9% on Dreamfoil)."
+      "targets": "Blackmaw Pouch, Blindweed, Wastewander Water Pouch",
+      "rationale": "Morning/prime recovery window for overnight pouch and herb flips."
     },
     {
-      "window": "Wednesday Off-Peak",
-      "phase": "hold",
-      "targets": "Core raid mats",
-      "rationale": "Mid-week lull after primary reset raids; hold stock rather than dumping at depressed bids."
+      "window": "7 PM - 1 AM CT",
+      "phase": "sell",
+      "targets": "Scroll of Cat Familiar, Briny Seafood Stew",
+      "rationale": "Raid peak window; Scroll of Cat Familiar shows +28% peak_prem%."
+    },
+    {
+      "window": "Wed - Fri (off-peak)",
+      "phase": "buy",
+      "targets": "Flask of Supreme Power, Dreamfoil, Mountain Silversage",
+      "rationale": "Mid-week restock dips before Mon/Tue reset demand; avoid chasing buyout walls."
+    },
+    {
+      "window": "Mon evening - Tue 9 AM CT",
+      "phase": "sell",
+      "targets": "Consumables & Scroll of Cat Familiar",
+      "rationale": "Pre-reset peak; Scroll of Cat Familiar +21%(wk1) reset momentum."
     }
   ],
   "pattern_calls": [
     {
-      "item": "Heart of Fire",
+      "item": "Scroll of Cat Familiar",
       "pattern": "dip_rebound",
-      "signal": "now 0.75g vs med14 1.08g, night_vs_prime -6.7%, 1802 sold/d",
-      "action": "Buy up to 41 units under 0.75g, list at 0.97g 8h duration."
+      "signal": "now 0.38g vs med14 0.50g(n11), -24%, slope +3.8%/d, conf 76",
+      "action": "Buy <=0.38g overnight, relist 0.45g-0.49g for peak."
     },
     {
-      "item": "Fused Wiring",
-      "pattern": "steady_floor",
-      "signal": "now 1.29g vs med14 2.42g, sold/d 710, wall 3.4%",
-      "action": "Buy up to 17 units under 1.29g, relist cautiously at 1.66g."
+      "item": "Blindweed",
+      "pattern": "dip_rebound",
+      "signal": "now 0.17g vs med14 0.22g(n11), z -2.15, long-run cheap (pctl 34)",
+      "action": "Buy <=0.17g, relist 0.21g (16665 sold/d)."
     },
     {
-      "item": "Waylaid Crate: Expert Parts",
-      "pattern": "range_bound",
-      "signal": "now 0.30g vs med14 0.45g, z -6.23, sold/d 1128",
+      "item": "Blackmaw Pouch",
+      "pattern": "dip_rebound",
+      "signal": "now 0.40g vs med14 0.70g(n11), z -2.17, night -5.2%",
+      "action": "Buy <=0.40g, relist 0.48g AM (2501 sold/d)."
+    },
+    {
+      "item": "Elixir of Holy Power",
+      "pattern": "falling_knife",
+      "signal": "long-run down: 30d% -40, all% -21, sup7d% +36",
+      "action": "Skip dip buy despite conf 56."
+    },
+    {
+      "item": "Briny Seafood Stew",
+      "pattern": "dip_rebound",
+      "signal": "now 0.06g vs med14 0.17g(n11), z -2.55, slope +3.7%/d",
       "action": "Not a pick: held back by the data gate (net <1g).",
-      "paper_action": "Accumulate at 0.30g, list for daytime clear at 0.37g."
+      "paper_action": "Small flip <=0.06g -> 0.16g (4881 sold/d)."
     }
   ],
   "flip_candidates": [
     {
-      "item": "Heart of Fire",
-      "buy_below": "0.75g",
-      "target_sell": "0.97g",
-      "batch_size": "41",
-      "est_margin": "+19%",
-      "posting_window": "Morning/Prime 10 AM-7 PM CT",
+      "item": "Scroll of Cat Familiar",
+      "buy_below": "0.38g",
+      "target_sell": "0.45g",
+      "batch_size": "144",
+      "est_margin": "+10% (5.73g)",
+      "posting_window": "7 PM - 1 AM CT",
       "risk": "medium",
-      "note": "Liquidity 1802 sold/d absorbs batch easily; long-run history 49d cheap flag.",
+      "note": "conf 76, 976 sold/d, med14 0.50g(n11), 5/5 agree",
       "sizing": {
-        "qty": 41,
-        "unit_c": 7500,
-        "max_g": 30.75,
-        "pct": 12.3,
+        "qty": 144,
+        "unit_c": 3800,
+        "max_g": 54.72,
+        "pct": 21.9,
         "cap_pct": 22.0,
-        "depth": 41,
-        "liq": 450,
+        "depth": 253,
+        "liq": 244,
+        "cap": null,
+        "lot": null,
+        "bind": "bankroll",
+        "bankroll_g": 250.0
+      },
+      "ev": {
+        "n": 52,
+        "d": 11,
+        "spd": 976.3,
+        "med": 5098,
+        "mw": 7,
+        "mn": 7
+      }
+    },
+    {
+      "item": "Blindweed",
+      "buy_below": "0.17g",
+      "target_sell": "0.20g",
+      "batch_size": "200",
+      "est_margin": "0.02g/u (+13%)",
+      "posting_window": "10 AM - 7 PM CT",
+      "risk": "medium",
+      "note": "conf 74, 16665 sold/d, med14 0.22g(n11), long-run cheap",
+      "paper_target_sell": "0.21g",
+      "paper_est_margin": "+17% (5.90g)",
+      "trap_capped": true,
+      "sizing": {
+        "qty": 53,
+        "unit_c": 1700,
+        "max_g": 9.01,
+        "pct": 3.6,
+        "cap_pct": 22.0,
+        "depth": 53,
+        "liq": 16664,
+        "cap": null,
+        "lot": null,
+        "bind": "depth",
+        "bankroll_g": 250.0
+      },
+      "ev": {
+        "n": 53,
+        "d": 11,
+        "spd": 16664.8,
+        "med": 2243,
+        "mw": 7,
+        "mn": 7
+      }
+    },
+    {
+      "item": "Blackmaw Pouch",
+      "buy_below": "0.40g",
+      "target_sell": "0.48g",
+      "batch_size": "98",
+      "est_margin": "+11% (4.25g)",
+      "posting_window": "10 AM - 7 PM CT",
+      "risk": "medium",
+      "note": "conf 60, 2501 sold/d, med14 0.70g(n11), night -5.2%",
+      "sizing": {
+        "qty": 98,
+        "unit_c": 4000,
+        "max_g": 39.2,
+        "pct": 15.7,
+        "cap_pct": 22.0,
+        "depth": 98,
+        "liq": 625,
+        "cap": null,
+        "lot": null,
+        "bind": "depth",
+        "bankroll_g": 250.0
+      },
+      "ev": {
+        "n": 53,
+        "d": 11,
+        "spd": 2500.7,
+        "med": 6944,
+        "mw": 7,
+        "mn": 7
+      }
+    },
+    {
+      "item": "Wastewander Water Pouch",
+      "buy_below": "0.04g",
+      "target_sell": "0.06g",
+      "batch_size": "221",
+      "est_margin": "+23% (2.25g)",
+      "posting_window": "10 AM - 7 PM CT",
+      "risk": "high",
+      "note": "soft warn: cycle_noise+inflated_anchor, vol 69%, 4047 sold/d",
+      "sizing": {
+        "qty": 221,
+        "unit_c": 400,
+        "max_g": 8.84,
+        "pct": 3.5,
+        "cap_pct": 22.0,
+        "depth": 221,
+        "liq": 1011,
         "cap": null,
         "lot": null,
         "bind": "depth",
@@ -272,173 +401,148 @@
       "ev": {
         "n": 52,
         "d": 11,
-        "spd": 1801.6,
-        "med": 10700,
-        "mw": 7,
-        "mn": 7
-      }
-    },
-    {
-      "item": "Fused Wiring",
-      "buy_below": "1.29g",
-      "target_sell": "1.66g",
-      "batch_size": "17",
-      "est_margin": "+22%",
-      "posting_window": "Morning/Prime 10 AM-7 PM CT",
-      "risk": "medium",
-      "note": "High velocity 710 sold/d; cap target well below inflated 2.42g median.",
-      "sizing": {
-        "qty": 17,
-        "unit_c": 12900,
-        "max_g": 21.93,
-        "pct": 8.8,
-        "cap_pct": 22.0,
-        "depth": 17,
-        "liq": 177,
-        "cap": null,
-        "lot": null,
-        "bind": "depth",
-        "bankroll_g": 250.0
-      },
-      "ev": {
-        "n": 51,
-        "d": 11,
-        "spd": 709.8,
-        "med": 24204,
-        "mw": 7,
-        "mn": 7
-      }
-    },
-    {
-      "item": "Elixir of Sages",
-      "buy_below": "1.00g",
-      "target_sell": "1.23g",
-      "batch_size": "8",
-      "est_margin": "+17%",
-      "posting_window": "Morning/Prime 10 AM-7 PM CT",
-      "risk": "medium",
-      "note": "850 sold/d, 14d base, tight batch fitting well within bankroll limits.",
-      "sizing": {
-        "qty": 8,
-        "unit_c": 10000,
-        "max_g": 8.0,
-        "pct": 3.2,
-        "cap_pct": 22.0,
-        "depth": 8,
-        "liq": 212,
-        "cap": null,
-        "lot": null,
-        "bind": "depth",
-        "bankroll_g": 250.0
-      },
-      "ev": {
-        "n": 50,
-        "d": 11,
-        "spd": 849.8,
-        "med": 15500,
+        "spd": 4046.6,
+        "med": 608,
         "mw": 7,
         "mn": 7
       }
     }
   ],
-  "flip_market_note": "Scorecard win rate is 37.8% (Flips 42%, Overnight 27%). Avoid all BoE gear and unproven crate penny traps. Trade only liquid mats with verified sold/d > 500.",
+  "flip_market_note": "No proven setup class exists in the honest backtest (29.1% win rate, avg -0.86g). Treat all flips as low-to-medium conviction and enforce max_buy_g<=1.0g.",
   "watchouts": [
-    "Never purchase items with unknown sold/d ('-') such as BoE greens or cloaks.",
-    "Watch out for inflated median anchors (e.g. Fused Wiring, Crate: Artisan Textiles); cap targets to realistic clusters.",
-    "Do not chase buy walls: Arcanite Bar has 99% supply wall clustered within 5% of min price."
+    "Honest backtest shows 29.1% win rate (-0.86g avg); Overnight scorecard is 27% win (-15% ROI).",
+    "Avoid Trap Shield hard-blocks (106 of 219 checked): illiquid BoEs, inflated anchors, and buyout walls.",
+    "Long-run 'down' flag on Elixir of Holy Power (-40% 30d) makes it a falling knife despite quant conf 56.",
+    "Short long-run history (1-4 days) on pouches, Scroll of Cat Familiar, and Briny Seafood Stew increases variance."
   ],
   "overnight_buy_before_bed": [
     {
-      "item_name": "Heart of Fire",
-      "item_id": 7077,
-      "buy_max_g": 0.75,
-      "relist_target_g": 0.97,
-      "suggested_qty": 41,
-      "max_budget_g": 30.75,
-      "est_net_profit_g": 5.86,
-      "relist_duration": "8h",
-      "best_sell_window_ct": "Morning/Prime 10 AM-7 PM CT",
-      "confidence": "high",
-      "reason": "now 0.75g vs med14 1.08g(n11), night -14%, sold/d 1802, net 0.20g/u, fits budget",
+      "item_name": "Scroll of Cat Familiar",
+      "item_id": 277493,
+      "buy_max_g": 0.38,
+      "relist_target_g": 0.45,
+      "suggested_qty": 144,
+      "max_budget_g": 54.94,
+      "est_net_profit_g": 5.73,
+      "relist_duration": "24h",
+      "best_sell_window_ct": "7 PM - 1 AM CT",
+      "confidence": "medium",
+      "reason": "now 0.38g vs med14 0.50g(n11), night -15%(n49/68), conf 76, 976 sold/d, trap ok",
       "sizing": {
-        "qty": 41,
-        "unit_c": 7500,
-        "max_g": 30.75,
-        "pct": 12.3,
+        "qty": 144,
+        "unit_c": 3815,
+        "max_g": 54.94,
+        "pct": 22.0,
         "cap_pct": 22.0,
-        "depth": 41,
-        "liq": 450,
-        "cap": 41,
+        "depth": 253,
+        "liq": 244,
+        "cap": 144,
         "lot": null,
-        "bind": "depth",
+        "bind": "bankroll",
         "bankroll_g": 250.0
       },
       "fits_overnight_budget": true,
       "ev": {
         "n": 52,
         "d": 11,
-        "spd": 1801.6,
-        "med": 10700,
+        "spd": 976.3,
+        "med": 5098,
         "mw": 7,
         "mn": 7
       }
     },
     {
-      "item_name": "Fused Wiring",
-      "item_id": 7191,
-      "buy_max_g": 1.29,
-      "relist_target_g": 1.66,
-      "suggested_qty": 17,
-      "max_budget_g": 21.9,
-      "est_net_profit_g": 4.92,
+      "item_name": "Blackmaw Pouch",
+      "item_id": 273050,
+      "buy_max_g": 0.4,
+      "relist_target_g": 0.48,
+      "suggested_qty": 98,
+      "max_budget_g": 39.2,
+      "est_net_profit_g": 4.25,
       "relist_duration": "8h",
-      "best_sell_window_ct": "Morning/Prime 10 AM-7 PM CT",
+      "best_sell_window_ct": "10 AM - 7 PM CT",
       "confidence": "medium",
-      "reason": "now 1.29g vs med14 2.42g(n11), disc 47%, sold/d 710, soft warn: inflated anchor capped to 1.66g",
+      "reason": "now 0.40g vs med14 0.70g(n11), night -5.2%(n49/69), conf 60, 2501 sold/d, trap ok",
       "sizing": {
-        "qty": 17,
-        "unit_c": 12880,
-        "max_g": 21.9,
-        "pct": 8.8,
+        "qty": 98,
+        "unit_c": 4000,
+        "max_g": 39.2,
+        "pct": 15.7,
         "cap_pct": 22.0,
-        "depth": 17,
-        "liq": 177,
-        "cap": 17,
+        "depth": 98,
+        "liq": 625,
+        "cap": 98,
         "lot": null,
         "bind": "depth",
         "bankroll_g": 250.0
       },
       "fits_overnight_budget": true,
       "ev": {
-        "n": 51,
+        "n": 53,
         "d": 11,
-        "spd": 709.8,
-        "med": 24204,
+        "spd": 2500.7,
+        "med": 6944,
         "mw": 7,
         "mn": 7
       }
     },
     {
-      "item_name": "Blue Power Crystal",
-      "item_id": 11184,
-      "buy_max_g": 0.05,
+      "item_name": "Blindweed",
+      "item_id": 8839,
+      "buy_max_g": 0.17,
+      "relist_target_g": 0.21,
+      "suggested_qty": 53,
+      "max_budget_g": 9.01,
+      "est_net_profit_g": 1.56,
+      "relist_duration": "24h",
+      "best_sell_window_ct": "10 AM - 7 PM CT",
+      "confidence": "medium",
+      "reason": "now 0.17g vs med14 0.22g(n11), night -5.4%(n5/13), conf 74, 16665 sold/d, cheap (pctl 34)",
+      "sizing": {
+        "qty": 53,
+        "unit_c": 1700,
+        "max_g": 9.01,
+        "pct": 3.6,
+        "cap_pct": 22.0,
+        "depth": 53,
+        "liq": 16664,
+        "cap": 200,
+        "lot": null,
+        "bind": "depth",
+        "bankroll_g": 250.0
+      },
+      "paper_suggested_qty": 200,
+      "fits_overnight_budget": true,
+      "ev": {
+        "n": 53,
+        "d": 11,
+        "spd": 16664.8,
+        "med": 2243,
+        "mw": 7,
+        "mn": 7
+      }
+    },
+    {
+      "item_name": "Wastewander Water Pouch",
+      "item_id": 8483,
+      "buy_max_g": 0.04,
       "relist_target_g": 0.06,
-      "suggested_qty": 680,
-      "max_budget_g": 34.0,
-      "est_net_profit_g": 5.71,
+      "suggested_qty": 221,
+      "max_budget_g": 9.81,
+      "est_net_profit_g": 2.25,
       "relist_duration": "8h",
-      "best_sell_window_ct": "Morning/Prime 10 AM-7 PM CT",
+      "best_sell_window_ct": "10 AM - 7 PM CT",
       "confidence": "medium",
-      "reason": "now 0.05g vs med14 0.07g(n11), sold/d 5602, night -5.2%, thin margin warning sized down",
+      "reason": "now 0.04g vs med14 0.06g(n11), conf 49, 4047 sold/d; soft warn cycle_noise+inflated_anchor",
       "sizing": {
-        "qty": 680,
-        "unit_c": 500,
-        "max_g": 34.0,
-        "pct": 13.6,
+        "qty": 221,
+        "unit_c": 444,
+        "max_g": 9.81,
+        "pct": 3.9,
         "cap_pct": 22.0,
-        "depth": 680,
-        "liq": 1400,
-        "cap": 680,
+        "depth": 221,
+        "liq": 1011,
+        "cap": 221,
         "lot": null,
         "bind": "depth",
         "bankroll_g": 250.0
@@ -447,43 +551,8 @@
       "ev": {
         "n": 52,
         "d": 11,
-        "spd": 5601.9,
-        "med": 700,
-        "mw": 7,
-        "mn": 7
-      }
-    },
-    {
-      "item_name": "Elixir of Sages",
-      "item_id": 250338,
-      "buy_max_g": 1.0,
-      "relist_target_g": 1.23,
-      "suggested_qty": 8,
-      "max_budget_g": 7.99,
-      "est_net_profit_g": 1.36,
-      "relist_duration": "8h",
-      "best_sell_window_ct": "Morning/Prime 10 AM-7 PM CT",
-      "confidence": "high",
-      "reason": "now 1.00g vs med14 1.46g(n11), sold/d 850, disc 26%, safe small batch",
-      "sizing": {
-        "qty": 8,
-        "unit_c": 9985,
-        "max_g": 7.99,
-        "pct": 3.2,
-        "cap_pct": 22.0,
-        "depth": 8,
-        "liq": 212,
-        "cap": 8,
-        "lot": null,
-        "bind": "depth",
-        "bankroll_g": 250.0
-      },
-      "fits_overnight_budget": true,
-      "ev": {
-        "n": 50,
-        "d": 11,
-        "spd": 849.8,
-        "med": 15500,
+        "spd": 4046.6,
+        "med": 608,
         "mw": 7,
         "mn": 7
       }
@@ -491,24 +560,24 @@
   ],
   "overnight_rejected_traps": [
     {
-      "item_name": "Waylaid Crate: Earthly Artisan Herbs",
-      "reason": "Trap Shield blocked penny listing: buy 36c vs target 0.05g (1,193% paper ROI)."
-    },
-    {
-      "item_name": "Waylaid Crate: Flowering Expert Herbs",
-      "reason": "Trap Shield blocked penny listing: buy 1c vs target 0.03g (32,485% paper ROI)."
-    },
-    {
       "item_name": "Waylaid Crate: Journeyman Curiosities",
-      "reason": "Trap Shield blocked penny listing: buy 3c vs target 0.07g (21,623% paper ROI)."
-    },
-    {
-      "item_name": "Waylaid Crate: Artisan Textiles",
-      "reason": "Trap Shield blocked inflated anchor: target 0.08g vs market value 0.02g."
+      "reason": "Penny listing: buy 1c vs target 0.07g (65,070% paper ROI)"
     },
     {
       "item_name": "Waylaid Crate: Expert Curiosities",
-      "reason": "Trap Shield blocked penny listing: buy 1c vs target 0.02g (18,045% paper ROI)."
+      "reason": "Penny listing: buy 1c vs target 0.02g (18,045% paper ROI)"
+    },
+    {
+      "item_name": "Renegade Cloak",
+      "reason": "Inflated anchor: target 0.86g / median 0.89g vs cheap cluster 0.20g"
+    },
+    {
+      "item_name": "Elder's Cloak",
+      "reason": "Inflated anchor: target 0.71g / median 0.74g vs cheap cluster 0.16g"
+    },
+    {
+      "item_name": "Waylaid Crate: Journeyman Ore",
+      "reason": "Penny listing: buy 1c vs target 0.03g (25,740% paper ROI)"
     }
   ],
   "trap_filtered": [],
@@ -517,60 +586,45 @@
       "scope": "gemini",
       "key": "cat:other",
       "label": "other",
-      "n": 2,
-      "of": 5,
-      "alloc_g": 55.9,
-      "share_pct": 40.4,
+      "n": 3,
+      "of": 4,
+      "alloc_g": 58.02,
+      "share_pct": 51.4,
       "picks": [
-        "Fused Wiring",
-        "Blue Power Crystal"
+        "Blackmaw Pouch",
+        "Blindweed",
+        "Wastewander Water Pouch"
       ],
-      "detail": "2 of 5 Gemini overnight picks (40% of 138.22g) share other"
+      "detail": "3 of 4 Gemini overnight picks (51% of 112.96g) share other"
     }
   ],
   "pure_flip": {
     "removed": {
-      "roi": 3,
       "net": 2
     },
     "items": [
       {
         "s": "top_actions",
-        "i": "Waylaid Crate: Expert Parts",
-        "r": "net"
-      },
-      {
-        "s": "top_actions",
-        "i": "Rumsey Rum Black Label",
-        "r": "roi"
-      },
-      {
-        "s": "flip_candidates",
-        "i": "Waylaid Crate: Expert Parts",
+        "i": "Briny Seafood Stew",
         "r": "net"
       },
       {
         "s": "flip_candidates",
-        "i": "Rumsey Rum Black Label",
-        "r": "roi"
-      },
-      {
-        "s": "overnight",
-        "i": "Rumsey Rum Black Label",
-        "r": "roi"
+        "i": "Briny Seafood Stew",
+        "r": "net"
       }
     ]
   },
   "gemini_calls": [
     {
       "stage": "screen+audit",
-      "model": "gemini-3.8-flash",
-      "elapsed_s": 52.5,
+      "model": "gemini-4-helium",
+      "elapsed_s": 22.9,
       "finish_reason": "STOP",
       "usage": {
-        "prompt": 13261,
-        "output": 4765,
-        "total": 18026
+        "prompt": 13190,
+        "output": 4999,
+        "total": 18189
       },
       "thinking_level": "low",
       "max_output_tokens": 12288,
@@ -578,11 +632,11 @@
     }
   ],
   "scorecard_snapshot": {
-    "total_calls": 198,
+    "total_calls": 199,
     "graded_calls": 141,
     "hits": 31,
     "misses": 51,
-    "open_calls": 57,
+    "open_calls": 58,
     "win_rate_pct": 37.8,
     "avg_net_roi_pct": -2.0
   }
