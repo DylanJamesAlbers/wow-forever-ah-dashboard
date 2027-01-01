@@ -1,130 +1,92 @@
 {
   "status": "live",
-  "engine": "gemini-4-helium (API)",
-  "pass1_model": "gemini-4-helium (API)",
-  "pass2_model": "gemini-4-helium (API)",
+  "engine": "gemini-3.8-flash (API)",
+  "pass1_model": "gemini-3.8-flash (API)",
+  "pass2_model": "gemini-3.8-flash (API)",
   "two_pass_completed": false,
   "analysis_mode": "single_pass_audit",
-  "candidates_screened": 13,
-  "traps_rejected": 5,
+  "candidates_screened": 14,
+  "traps_rejected": 4,
   "overnight_source": "gemini",
-  "generated_at_utc": "2027-01-01T03:41:13Z",
-  "generated_at_ct": "2026-12-31 21:41 CST",
+  "generated_at_utc": "2027-01-01T13:53:51Z",
+  "generated_at_ct": "2027-01-01 07:53 CST",
   "market_verdict": {
-    "headline": "Thin edge overnight; keep sizes small on liquid Waylaid Crates and Rugged Leather",
-    "summary": "2026-12-31 21:17 CST snapshot: 7598 items scanned, 111/228 blocked by Trap Shield. Backtest has NO proven setup class (29.0% win, avg -0.85g). Stick to small, liquid pure flips only.",
+    "headline": "Selective pure flips viable, but overall flip edge unproven",
+    "summary": "Backtests show unproven overall flip edge (29.1% win rate). Strict adherence to Trap Shield blocks illiquid BoEs and penny crates. Capital directed to high-velocity consumables and elements.",
     "sentiment": "cautious",
-    "top_play_now": "Rugged Leather overnight flip (buy<=0.05g -> relist 0.11g, 74 qty, +3.81g net)",
+    "top_play_now": "Heart of Fire dip flip: buy <=0.75g, relist 0.97g-1.00g in AM prime window.",
     "ev": {
-      "n": 51,
+      "n": 52,
       "d": 11,
-      "spd": 27984.3,
-      "med": 1200,
+      "spd": 1801.6,
+      "med": 10700,
       "mw": 7,
       "mn": 7
     }
   },
   "top_actions": [
     {
-      "title": "Overnight: Rugged Leather",
-      "item_name": "Rugged Leather",
+      "title": "Heart of Fire Overnight Rebound",
+      "item_name": "Heart of Fire",
       "category": "flip",
-      "max_buy": "0.05g",
-      "target_sell": "0.11g",
-      "expected_profit": "3.81g",
-      "batch_size": "74",
-      "buy_window": "10:00 PM-2:00 AM CT",
-      "sell_window": "10:00 AM-7:00 PM CT",
-      "hold_time": "8h",
-      "confidence": "medium",
-      "roi_note": "now 0.05g vs med14 0.12g(n11), night -2.0%(n49/69), sold/d 27984, conf 68, +97% net",
-      "buy_target": "0.05g",
-      "sell_target": "0.11g",
-      "posting_window": "10:00 AM-7:00 PM CT",
+      "max_buy": "0.75g",
+      "target_sell": "0.97g",
+      "expected_profit": "5.86g",
+      "batch_size": "41",
+      "buy_window": "10 PM-2 AM CT",
+      "sell_window": "10 AM-7 PM CT",
+      "hold_time": "8-12h",
+      "confidence": "high",
+      "roi_note": "now 0.75g vs med14 1.08g(n11), night -14%, sold/d 1802, conf 75, net 5.86g on 30.75g budget",
+      "buy_target": "0.75g",
+      "sell_target": "0.97g",
+      "posting_window": "10 AM-7 PM CT",
       "sizing": {
-        "qty": 74,
-        "unit_c": 500,
-        "max_g": 3.7,
-        "pct": 1.5,
+        "qty": 41,
+        "unit_c": 7500,
+        "max_g": 30.75,
+        "pct": 12.3,
         "cap_pct": 22.0,
-        "depth": 74,
-        "liq": 6996,
+        "depth": 41,
+        "liq": 450,
         "cap": null,
         "lot": null,
         "bind": "depth",
         "bankroll_g": 250.0
       },
       "ev": {
-        "n": 51,
+        "n": 52,
         "d": 11,
-        "spd": 27984.3,
-        "med": 1200,
+        "spd": 1801.6,
+        "med": 10700,
         "mw": 7,
         "mn": 7
       }
     },
     {
-      "title": "Overnight: Waylaid Crate: Journeyman Herbs",
-      "item_name": "Waylaid Crate: Journeyman Herbs",
+      "title": "Fused Wiring Prime Resale",
+      "item_name": "Fused Wiring",
       "category": "flip",
-      "max_buy": "0.33g",
-      "target_sell": "0.39g",
-      "expected_profit": "1.69g",
-      "batch_size": "43",
-      "buy_window": "10:00 PM-2:00 AM CT",
-      "sell_window": "10:00 AM-7:00 PM CT",
-      "hold_time": "8h",
-      "confidence": "medium",
-      "roi_note": "now 0.33g vs med7 0.45g(n7), night -16%(n5/13), sold/d 920, conf 64, +12% net",
-      "buy_target": "0.33g",
-      "sell_target": "0.39g",
-      "posting_window": "10:00 AM-7:00 PM CT",
-      "sizing": {
-        "qty": 43,
-        "unit_c": 3300,
-        "max_g": 14.19,
-        "pct": 5.7,
-        "cap_pct": 22.0,
-        "depth": 43,
-        "liq": 229,
-        "cap": null,
-        "lot": null,
-        "bind": "depth",
-        "bankroll_g": 250.0
-      },
-      "ev": {
-        "n": 51,
-        "d": 11,
-        "spd": 919.6,
-        "med": 4500,
-        "mw": 7,
-        "mn": 7
-      }
-    },
-    {
-      "title": "Overnight: Waylaid Crate: Journeyman Fabrics",
-      "item_name": "Waylaid Crate: Journeyman Fabrics",
-      "category": "flip",
-      "max_buy": "0.62g",
-      "target_sell": "0.75g",
-      "expected_profit": "1.55g",
+      "max_buy": "1.29g",
+      "target_sell": "1.66g",
+      "expected_profit": "4.92g",
       "batch_size": "17",
-      "buy_window": "10:00 PM-2:00 AM CT",
-      "sell_window": "10:00 AM-7:00 PM CT",
-      "hold_time": "8h",
+      "buy_window": "10 PM-2 AM CT",
+      "sell_window": "10 AM-7 PM CT",
+      "hold_time": "8-16h",
       "confidence": "medium",
-      "roi_note": "now 0.62g vs med14 0.82g(n11), night -4.7%(n49/69), sold/d 434, conf 64, +15% net",
-      "buy_target": "0.62g",
-      "sell_target": "0.75g",
-      "posting_window": "10:00 AM-7:00 PM CT",
+      "roi_note": "now 1.29g vs med14 2.42g(n11), discount 47%, sold/d 710, conf 54, soft warn: inflated anchor capped target",
+      "buy_target": "1.29g",
+      "sell_target": "1.66g",
+      "posting_window": "10 AM-7 PM CT",
       "sizing": {
         "qty": 17,
-        "unit_c": 6200,
-        "max_g": 10.54,
-        "pct": 4.2,
+        "unit_c": 12900,
+        "max_g": 21.93,
+        "pct": 8.8,
         "cap_pct": 22.0,
         "depth": 17,
-        "liq": 108,
+        "liq": 177,
         "cap": null,
         "lot": null,
         "bind": "depth",
@@ -133,84 +95,46 @@
       "ev": {
         "n": 51,
         "d": 11,
-        "spd": 433.7,
-        "med": 8164,
+        "spd": 709.8,
+        "med": 24204,
         "mw": 7,
         "mn": 7
       }
     },
     {
-      "title": "Overnight: Waylaid Crate: Journeyman Textiles",
-      "item_name": "Waylaid Crate: Journeyman Textiles",
+      "title": "Elixir of Sages Prime Flip",
+      "item_name": "Elixir of Sages",
       "category": "flip",
-      "max_buy": "0.18g",
-      "target_sell": "0.24g",
-      "expected_profit": "1.16g",
-      "batch_size": "28",
-      "buy_window": "10:00 PM-2:00 AM CT",
-      "sell_window": "10:00 AM-7:00 PM CT",
-      "hold_time": "8h",
+      "max_buy": "1.00g",
+      "target_sell": "1.23g",
+      "expected_profit": "1.36g",
+      "batch_size": "8",
+      "buy_window": "Off-peak",
+      "sell_window": "10 AM-7 PM CT",
+      "hold_time": "8-12h",
       "confidence": "medium",
-      "roi_note": "now 0.18g vs med14 0.27g(n11), night -18%(n49/69), sold/d 724, conf 66, +23% net",
-      "buy_target": "0.18g",
-      "sell_target": "0.24g",
-      "posting_window": "10:00 AM-7:00 PM CT",
+      "roi_note": "now 1.00g vs med14 1.46g(n11), sold/d 850, conf 62, net 1.36g on 7.99g budget",
+      "buy_target": "1.00g",
+      "sell_target": "1.23g",
+      "posting_window": "10 AM-7 PM CT",
       "sizing": {
-        "qty": 28,
-        "unit_c": 1800,
-        "max_g": 5.04,
-        "pct": 2.0,
+        "qty": 8,
+        "unit_c": 10000,
+        "max_g": 8.0,
+        "pct": 3.2,
         "cap_pct": 22.0,
-        "depth": 28,
-        "liq": 180,
+        "depth": 8,
+        "liq": 212,
         "cap": null,
         "lot": null,
         "bind": "depth",
         "bankroll_g": 250.0
       },
       "ev": {
-        "n": 51,
+        "n": 50,
         "d": 11,
-        "spd": 723.7,
-        "med": 2699,
-        "mw": 7,
-        "mn": 7
-      }
-    },
-    {
-      "title": "Flip: Upper Map Fragment",
-      "item_name": "Upper Map Fragment",
-      "category": "flip",
-      "max_buy": "0.35g",
-      "target_sell": "0.73g",
-      "expected_profit": "1.02g",
-      "batch_size": "3",
-      "buy_window": "Any dip <=0.35g",
-      "sell_window": "10:00 AM-1:00 AM CT",
-      "hold_time": "24h",
-      "confidence": "low",
-      "roi_note": "now 0.35g vs med7 0.76g(n7), w5=3(2.6%), sold/d 292, conf 75, +97% net",
-      "buy_target": "0.35g",
-      "sell_target": "0.73g",
-      "posting_window": "10:00 AM-1:00 AM CT",
-      "sizing": {
-        "qty": 3,
-        "unit_c": 3500,
-        "max_g": 1.05,
-        "pct": 0.4,
-        "cap_pct": 22.0,
-        "depth": 3,
-        "liq": 292,
-        "cap": null,
-        "lot": null,
-        "bind": "depth",
-        "bankroll_g": 250.0
-      },
-      "ev": {
-        "n": 48,
-        "d": 11,
-        "spd": 292.2,
-        "med": 7628,
+        "spd": 849.8,
+        "med": 15500,
         "mw": 7,
         "mn": 7
       }
@@ -218,187 +142,159 @@
   ],
   "rejected_traps": [
     {
-      "item": "Fused Wiring",
-      "candidate_play": "Overnight buy-low flip",
-      "rejection_reason": "Trap Shield BLOCKED: Realistic price 1.68g (market value) <= buy 1.74g",
+      "item": "Essence of Air",
+      "candidate_play": "Overnight pure flip at 0.35g to relist at 0.46g-0.54g",
+      "rejection_reason": "Trap Shield blocked: realistic clearing target 0.37g leaves 64c/u net (+1.9% ROI), below 8% screener threshold after cuts and fees.",
       "risk_flag": "margin_after_cut"
-    },
-    {
-      "item": "Elixir of Sages",
-      "candidate_play": "Overnight buy-low flip",
-      "rejection_reason": "Trap Shield BLOCKED: Thin margin +6.2% ROI after cut + deposits (<8% min)",
-      "risk_flag": "margin_after_cut"
-    },
-    {
-      "item": "Mooncloth",
-      "candidate_play": "Full-AH buyout-wall flip",
-      "rejection_reason": "Buyout wall: 313/471 units (66%) within 5% of min; net -0.20g/u (-0.5% ROI)",
-      "risk_flag": "fake_wall"
     },
     {
       "item": "Arcanite Bar",
-      "candidate_play": "Full-AH buyout-wall flip",
-      "rejection_reason": "Buyout wall: 353/359 units (98%) within 5% of min; net -0.92g/u (-3.7% ROI)",
+      "candidate_play": "Buy low at 24.59g for quick flip",
+      "rejection_reason": "Trap Shield buy wall: 278 of 282 units (99%) clustered within 5% of min price; negative ROI (-3.1%) after 5% cut.",
       "risk_flag": "fake_wall"
     },
     {
-      "item": "Amber Hoop",
-      "candidate_play": "Thin-supply reset flip",
-      "rejection_reason": "Prior scorecard MISS (buy<=0.45g target 0.74g); unproven high-risk BoE ring",
+      "item": "Waylaid Crate: Earthly Artisan Herbs",
+      "candidate_play": "Overnight snipe at 0.36g for 0.05g paper target",
+      "rejection_reason": "Trap Shield blocked: penny listing with deceptive paper ROI (1,193%), lack of genuine market support.",
       "risk_flag": "overpriced_entry"
+    },
+    {
+      "item": "Renegade Circlet",
+      "candidate_play": "Thin-supply reset from 0.38g to 0.79g",
+      "rejection_reason": "Illiquid BoE with only 63 sold/d, 2 days of history, and crash -40% on 01-01.",
+      "risk_flag": "thin_liquidity"
     }
   ],
   "capital_plan": {
     "starting_capital": "250g",
-    "reserve_gold": "207.99g",
+    "reserve_gold": "100.0g",
     "allocations": [
       {
-        "bucket": "Overnight Screener Survivors",
-        "amount_gold": "40.96g",
-        "play": "Rugged Leather, Frostsaber E'ko",
-        "expected_return": "see the picks",
-        "risk": "medium",
-        "paper_play": "Rugged Leather, Waylaid Crates (Journeyman Herbs/Fabrics/Textiles), Scroll: DOST OREM, Frostsaber E'ko"
+        "bucket": "Overnight Liquid Flips",
+        "amount_gold": "30.75g",
+        "play": "Heart of Fire overnight batch (41 units)",
+        "expected_return": "+5.86g",
+        "risk": "medium"
       },
       {
-        "bucket": "Snipe Flip",
-        "amount_gold": "1.05g",
-        "play": "Upper Map Fragment (3x at <=0.35g)",
-        "expected_return": "+1.02g",
+        "bucket": "Overnight Supply Timing",
+        "amount_gold": "43.58g",
+        "play": "Blue Power Crystal",
+        "expected_return": "see the picks",
+        "risk": "medium",
+        "paper_play": "Rumsey Rum Black Label batch (341 units)"
+      },
+      {
+        "bucket": "High-Velocity Reagents",
+        "amount_gold": "21.90g",
+        "play": "Fused Wiring capped snipe (17 units)",
+        "expected_return": "+4.92g",
+        "risk": "medium"
+      },
+      {
+        "bucket": "Consumables & Turn-ins",
+        "amount_gold": "22.99g",
+        "play": "Waylaid Crate: Expert Parts & Elixir of Sages",
+        "expected_return": "+3.91g",
         "risk": "low"
       }
     ],
-    "tier_250g": "Deploy ~42g into liquid overnight flips and snipes; hold ~208g cash reserve.",
-    "tier_500g": "Cap unproven setups small; expand only if live fair-grade win rate clears 50%.",
-    "tier_1000g": "Scale into proven classes only once backtest validates an edge; avoid buyout walls.",
-    "scale_up_rule": "Only increase batch size after 2+ profitable fair-grade cycles on the same category."
+    "tier_250g": "Deploy max 150g across 4-5 liquid items; strictly enforce per-item cap 55g and reserve 100g.",
+    "tier_500g": "Scale batch sizes on Heart of Fire and consumables; introduce high-velocity elemental stacks.",
+    "tier_1000g": "Expand into raid consumable reset flips (Flasks, Dreamfoil, Mountain Silversage bulk holding).",
+    "scale_up_rule": "Reinvest profits only after realized win rate exceeds 45% across 20 graded flips."
   },
   "cycle_timing_playbook": [
     {
-      "window": "10:00 PM-2:00 AM CT",
+      "window": "Friday Off-Peak (2 AM-12 PM CT)",
       "phase": "buy",
-      "targets": "Rugged Leather, Waylaid Crate: Journeyman Textiles/Fabrics/Herbs",
-      "rationale": "Late-night dips observed: night_vs_prime -2.0% to -18% across these items."
+      "targets": "Dreamfoil",
+      "rationale": "Weekly structural supply lows occur Friday daytime before raid weekend demand spikes."
     },
     {
-      "window": "10:00 AM-7:00 PM CT",
+      "window": "Tuesday Raid Peak (7 PM-1 AM CT)",
       "phase": "sell",
-      "targets": "Overnight Waylaid Crates & Rugged Leather",
-      "rationale": "Daytime recovery window targeted by overnight screener (8h relist)."
+      "targets": "Dreamfoil, Thorium Bar, Arcane Crystal",
+      "rationale": "Weekly reset spike drives maximum velocity and premium pricing (+6.9% on Dreamfoil)."
     },
     {
-      "window": "Mon evening - Tue 9:00 AM CT",
-      "phase": "sell",
-      "targets": "Reset-sensitive flips (if holding)",
-      "rationale": "NA weekly raid reset Tuesday 9:00 AM CT drives peak demand."
+      "window": "Wednesday Off-Peak",
+      "phase": "hold",
+      "targets": "Core raid mats",
+      "rationale": "Mid-week lull after primary reset raids; hold stock rather than dumping at depressed bids."
     }
   ],
   "pattern_calls": [
     {
-      "item": "Rugged Leather",
+      "item": "Heart of Fire",
       "pattern": "dip_rebound",
-      "signal": "now 0.05g vs med14 0.12g(n11), z -5.72, sold/d 27984",
-      "action": "Buy <=0.05g (74 qty), relist 0.11g for 8h AM window."
+      "signal": "now 0.75g vs med14 1.08g, night_vs_prime -6.7%, 1802 sold/d",
+      "action": "Buy up to 41 units under 0.75g, list at 0.97g 8h duration."
     },
     {
-      "item": "Waylaid Crate: Journeyman Textiles",
-      "pattern": "dip_rebound",
-      "signal": "now 0.18g vs med14 0.27g(n11), night -18%(n49/69), sold/d 724",
-      "action": "Buy <=0.18g (28 qty), relist 0.24g for 8h AM window."
+      "item": "Fused Wiring",
+      "pattern": "steady_floor",
+      "signal": "now 1.29g vs med14 2.42g, sold/d 710, wall 3.4%",
+      "action": "Buy up to 17 units under 1.29g, relist cautiously at 1.66g."
     },
     {
-      "item": "Frostsaber E'ko",
-      "pattern": "falling_knife",
-      "signal": "long-run flag=down, 30d -23%, all -96%, soft trap warn",
-      "action": "Size down or skip; cycle_noise + inflated_anchor warning."
-    },
-    {
-      "item": "Black Lotus",
+      "item": "Waylaid Crate: Expert Parts",
       "pattern": "range_bound",
-      "signal": "now 7.11g vs ref 8.13g, wall 64% (585/916 within 5%)",
-      "action": "Avoid chasing buyout wall; wait for real dip."
+      "signal": "now 0.30g vs med14 0.45g, z -6.23, sold/d 1128",
+      "action": "Not a pick: held back by the data gate (net <1g).",
+      "paper_action": "Accumulate at 0.30g, list for daytime clear at 0.37g."
     }
   ],
   "flip_candidates": [
     {
-      "item": "Rugged Leather",
-      "buy_below": "0.05g",
-      "target_sell": "0.11g",
-      "batch_size": "74",
-      "est_margin": "+3.81g (+97%)",
-      "posting_window": "8h AM (10 AM-7 PM CT)",
-      "risk": "low",
-      "note": "w5=74 (0.9% wall), sold/d 27984, conf 68",
-      "sizing": {
-        "qty": 74,
-        "unit_c": 500,
-        "max_g": 3.7,
-        "pct": 1.5,
-        "cap_pct": 22.0,
-        "depth": 74,
-        "liq": 6996,
-        "cap": null,
-        "lot": null,
-        "bind": "depth",
-        "bankroll_g": 250.0
-      },
-      "ev": {
-        "n": 51,
-        "d": 11,
-        "spd": 27984.3,
-        "med": 1200,
-        "mw": 7,
-        "mn": 7
-      }
-    },
-    {
-      "item": "Upper Map Fragment",
-      "buy_below": "0.35g",
-      "target_sell": "0.73g",
-      "batch_size": "3",
-      "est_margin": "+1.02g (+97%)",
-      "posting_window": "24h",
+      "item": "Heart of Fire",
+      "buy_below": "0.75g",
+      "target_sell": "0.97g",
+      "batch_size": "41",
+      "est_margin": "+19%",
+      "posting_window": "Morning/Prime 10 AM-7 PM CT",
       "risk": "medium",
-      "note": "w5=3 (2.6% wall), sold/d 292, conf 75",
+      "note": "Liquidity 1802 sold/d absorbs batch easily; long-run history 49d cheap flag.",
       "sizing": {
-        "qty": 3,
-        "unit_c": 3500,
-        "max_g": 1.05,
-        "pct": 0.4,
+        "qty": 41,
+        "unit_c": 7500,
+        "max_g": 30.75,
+        "pct": 12.3,
         "cap_pct": 22.0,
-        "depth": 3,
-        "liq": 292,
+        "depth": 41,
+        "liq": 450,
         "cap": null,
         "lot": null,
         "bind": "depth",
         "bankroll_g": 250.0
       },
       "ev": {
-        "n": 48,
+        "n": 52,
         "d": 11,
-        "spd": 292.2,
-        "med": 7628,
+        "spd": 1801.6,
+        "med": 10700,
         "mw": 7,
         "mn": 7
       }
     },
     {
-      "item": "Waylaid Crate: Journeyman Fabrics",
-      "buy_below": "0.62g",
-      "target_sell": "0.75g",
+      "item": "Fused Wiring",
+      "buy_below": "1.29g",
+      "target_sell": "1.66g",
       "batch_size": "17",
-      "est_margin": "+1.55g (+15%)",
-      "posting_window": "8h AM (10 AM-7 PM CT)",
+      "est_margin": "+22%",
+      "posting_window": "Morning/Prime 10 AM-7 PM CT",
       "risk": "medium",
-      "note": "sold/d 434, disc 26%, conf 64",
+      "note": "High velocity 710 sold/d; cap target well below inflated 2.42g median.",
       "sizing": {
         "qty": 17,
-        "unit_c": 6200,
-        "max_g": 10.54,
-        "pct": 4.2,
+        "unit_c": 12900,
+        "max_g": 21.93,
+        "pct": 8.8,
         "cap_pct": 22.0,
         "depth": 17,
-        "liq": 108,
+        "liq": 177,
         "cap": null,
         "lot": null,
         "bind": "depth",
@@ -407,173 +303,106 @@
       "ev": {
         "n": 51,
         "d": 11,
-        "spd": 433.7,
-        "med": 8164,
+        "spd": 709.8,
+        "med": 24204,
         "mw": 7,
         "mn": 7
       }
     },
     {
-      "item": "Waylaid Crate: Journeyman Herbs",
-      "buy_below": "0.33g",
-      "target_sell": "0.39g",
-      "batch_size": "43",
-      "est_margin": "+1.69g (+12%)",
-      "posting_window": "8h AM (10 AM-7 PM CT)",
+      "item": "Elixir of Sages",
+      "buy_below": "1.00g",
+      "target_sell": "1.23g",
+      "batch_size": "8",
+      "est_margin": "+17%",
+      "posting_window": "Morning/Prime 10 AM-7 PM CT",
       "risk": "medium",
-      "note": "sold/d 920, disc 31%, conf 64",
+      "note": "850 sold/d, 14d base, tight batch fitting well within bankroll limits.",
       "sizing": {
-        "qty": 43,
-        "unit_c": 3300,
-        "max_g": 14.19,
-        "pct": 5.7,
+        "qty": 8,
+        "unit_c": 10000,
+        "max_g": 8.0,
+        "pct": 3.2,
         "cap_pct": 22.0,
-        "depth": 43,
-        "liq": 229,
+        "depth": 8,
+        "liq": 212,
         "cap": null,
         "lot": null,
         "bind": "depth",
         "bankroll_g": 250.0
       },
       "ev": {
-        "n": 51,
+        "n": 50,
         "d": 11,
-        "spd": 919.6,
-        "med": 4500,
-        "mw": 7,
-        "mn": 7
-      }
-    },
-    {
-      "item": "Waylaid Crate: Journeyman Textiles",
-      "buy_below": "0.18g",
-      "target_sell": "0.24g",
-      "batch_size": "28",
-      "est_margin": "+1.16g (+23%)",
-      "posting_window": "8h AM (10 AM-7 PM CT)",
-      "risk": "medium",
-      "note": "sold/d 724, disc 37%, conf 66",
-      "sizing": {
-        "qty": 28,
-        "unit_c": 1800,
-        "max_g": 5.04,
-        "pct": 2.0,
-        "cap_pct": 22.0,
-        "depth": 28,
-        "liq": 180,
-        "cap": null,
-        "lot": null,
-        "bind": "depth",
-        "bankroll_g": 250.0
-      },
-      "ev": {
-        "n": 51,
-        "d": 11,
-        "spd": 723.7,
-        "med": 2699,
+        "spd": 849.8,
+        "med": 15500,
         "mw": 7,
         "mn": 7
       }
     }
   ],
-  "flip_market_note": "Scorecard fair-grade track record: Flips 42% win (25/60, +3.1% ROI), Overnight 27% win (6/22, -15% ROI). Backtest shows 0 proven setup classes; keep positions small.",
+  "flip_market_note": "Scorecard win rate is 37.8% (Flips 42%, Overnight 27%). Avoid all BoE gear and unproven crate penny traps. Trade only liquid mats with verified sold/d > 500.",
   "watchouts": [
-    "No proven setup class in fair-grade backtest (29.0% win, avg -0.85g); treat all flips as unproven.",
-    "Frostsaber E'ko carries soft warnings (inflated_anchor, cycle_noise) and long-run 'down' flag.",
-    "Major consumables (Mooncloth, Arcanite Bar, Black Lotus, Flask of Supreme Power) have 64%-98% buyout walls.",
-    "Avoid prior miss patterns: illiquid BoE armor/rings and overpaying on flasks before raid dips."
+    "Never purchase items with unknown sold/d ('-') such as BoE greens or cloaks.",
+    "Watch out for inflated median anchors (e.g. Fused Wiring, Crate: Artisan Textiles); cap targets to realistic clusters.",
+    "Do not chase buy walls: Arcanite Bar has 99% supply wall clustered within 5% of min price."
   ],
   "overnight_buy_before_bed": [
     {
-      "item_name": "Rugged Leather",
-      "item_id": 8170,
-      "buy_max_g": 0.05,
-      "relist_target_g": 0.11,
-      "suggested_qty": 74,
-      "max_budget_g": 3.94,
-      "est_net_profit_g": 3.81,
+      "item_name": "Heart of Fire",
+      "item_id": 7077,
+      "buy_max_g": 0.75,
+      "relist_target_g": 0.97,
+      "suggested_qty": 41,
+      "max_budget_g": 30.75,
+      "est_net_profit_g": 5.86,
       "relist_duration": "8h",
-      "best_sell_window_ct": "10 AM-7 PM CT",
+      "best_sell_window_ct": "Morning/Prime 10 AM-7 PM CT",
       "confidence": "high",
-      "reason": "now 0.05g vs med14 0.12g(n11), night -6.2%, sold/d 27984, +97% ROI",
+      "reason": "now 0.75g vs med14 1.08g(n11), night -14%, sold/d 1802, net 0.20g/u, fits budget",
       "sizing": {
-        "qty": 74,
-        "unit_c": 533,
-        "max_g": 3.94,
-        "pct": 1.6,
+        "qty": 41,
+        "unit_c": 7500,
+        "max_g": 30.75,
+        "pct": 12.3,
         "cap_pct": 22.0,
-        "depth": 74,
-        "liq": 6996,
-        "cap": 74,
+        "depth": 41,
+        "liq": 450,
+        "cap": 41,
         "lot": null,
         "bind": "depth",
         "bankroll_g": 250.0
       },
       "fits_overnight_budget": true,
       "ev": {
-        "n": 51,
+        "n": 52,
         "d": 11,
-        "spd": 27984.3,
-        "med": 1200,
+        "spd": 1801.6,
+        "med": 10700,
         "mw": 7,
         "mn": 7
       }
     },
     {
-      "item_name": "Waylaid Crate: Journeyman Textiles",
-      "item_id": 248688,
-      "buy_max_g": 0.18,
-      "relist_target_g": 0.24,
-      "suggested_qty": 28,
-      "max_budget_g": 5.04,
-      "est_net_profit_g": 1.16,
-      "relist_duration": "8h",
-      "best_sell_window_ct": "10 AM-7 PM CT",
-      "confidence": "high",
-      "reason": "now 0.18g vs med14 0.27g(n11), night -14%, sold/d 724, +23% ROI",
-      "sizing": {
-        "qty": 28,
-        "unit_c": 1800,
-        "max_g": 5.04,
-        "pct": 2.0,
-        "cap_pct": 22.0,
-        "depth": 28,
-        "liq": 180,
-        "cap": 28,
-        "lot": null,
-        "bind": "depth",
-        "bankroll_g": 250.0
-      },
-      "fits_overnight_budget": true,
-      "ev": {
-        "n": 51,
-        "d": 11,
-        "spd": 723.7,
-        "med": 2699,
-        "mw": 7,
-        "mn": 7
-      }
-    },
-    {
-      "item_name": "Waylaid Crate: Journeyman Fabrics",
-      "item_id": 248705,
-      "buy_max_g": 0.62,
-      "relist_target_g": 0.75,
+      "item_name": "Fused Wiring",
+      "item_id": 7191,
+      "buy_max_g": 1.29,
+      "relist_target_g": 1.66,
       "suggested_qty": 17,
-      "max_budget_g": 10.55,
-      "est_net_profit_g": 1.55,
+      "max_budget_g": 21.9,
+      "est_net_profit_g": 4.92,
       "relist_duration": "8h",
-      "best_sell_window_ct": "10 AM-7 PM CT",
-      "confidence": "high",
-      "reason": "now 0.62g vs med14 0.82g(n11), night -5.6%, sold/d 434, +15% ROI",
+      "best_sell_window_ct": "Morning/Prime 10 AM-7 PM CT",
+      "confidence": "medium",
+      "reason": "now 1.29g vs med14 2.42g(n11), disc 47%, sold/d 710, soft warn: inflated anchor capped to 1.66g",
       "sizing": {
         "qty": 17,
-        "unit_c": 6205,
-        "max_g": 10.55,
-        "pct": 4.2,
+        "unit_c": 12880,
+        "max_g": 21.9,
+        "pct": 8.8,
         "cap_pct": 22.0,
         "depth": 17,
-        "liq": 108,
+        "liq": 177,
         "cap": 17,
         "lot": null,
         "bind": "depth",
@@ -583,43 +412,78 @@
       "ev": {
         "n": 51,
         "d": 11,
-        "spd": 433.7,
-        "med": 8164,
+        "spd": 709.8,
+        "med": 24204,
         "mw": 7,
         "mn": 7
       }
     },
     {
-      "item_name": "Waylaid Crate: Journeyman Herbs",
-      "item_id": 248686,
-      "buy_max_g": 0.33,
-      "relist_target_g": 0.39,
-      "suggested_qty": 43,
-      "max_budget_g": 14.15,
-      "est_net_profit_g": 1.69,
+      "item_name": "Blue Power Crystal",
+      "item_id": 11184,
+      "buy_max_g": 0.05,
+      "relist_target_g": 0.06,
+      "suggested_qty": 680,
+      "max_budget_g": 34.0,
+      "est_net_profit_g": 5.71,
       "relist_duration": "8h",
-      "best_sell_window_ct": "10 AM-7 PM CT",
+      "best_sell_window_ct": "Morning/Prime 10 AM-7 PM CT",
       "confidence": "medium",
-      "reason": "now 0.33g vs med7 0.45g(n7), disc 31%, sold/d 920, +12% ROI",
+      "reason": "now 0.05g vs med14 0.07g(n11), sold/d 5602, night -5.2%, thin margin warning sized down",
       "sizing": {
-        "qty": 43,
-        "unit_c": 3290,
-        "max_g": 14.15,
-        "pct": 5.7,
+        "qty": 680,
+        "unit_c": 500,
+        "max_g": 34.0,
+        "pct": 13.6,
         "cap_pct": 22.0,
-        "depth": 43,
-        "liq": 229,
-        "cap": 43,
+        "depth": 680,
+        "liq": 1400,
+        "cap": 680,
         "lot": null,
         "bind": "depth",
         "bankroll_g": 250.0
       },
       "fits_overnight_budget": true,
       "ev": {
-        "n": 51,
+        "n": 52,
         "d": 11,
-        "spd": 919.6,
-        "med": 4500,
+        "spd": 5601.9,
+        "med": 700,
+        "mw": 7,
+        "mn": 7
+      }
+    },
+    {
+      "item_name": "Elixir of Sages",
+      "item_id": 250338,
+      "buy_max_g": 1.0,
+      "relist_target_g": 1.23,
+      "suggested_qty": 8,
+      "max_budget_g": 7.99,
+      "est_net_profit_g": 1.36,
+      "relist_duration": "8h",
+      "best_sell_window_ct": "Morning/Prime 10 AM-7 PM CT",
+      "confidence": "high",
+      "reason": "now 1.00g vs med14 1.46g(n11), sold/d 850, disc 26%, safe small batch",
+      "sizing": {
+        "qty": 8,
+        "unit_c": 9985,
+        "max_g": 7.99,
+        "pct": 3.2,
+        "cap_pct": 22.0,
+        "depth": 8,
+        "liq": 212,
+        "cap": 8,
+        "lot": null,
+        "bind": "depth",
+        "bankroll_g": 250.0
+      },
+      "fits_overnight_budget": true,
+      "ev": {
+        "n": 50,
+        "d": 11,
+        "spd": 849.8,
+        "med": 15500,
         "mw": 7,
         "mn": 7
       }
@@ -627,66 +491,86 @@
   ],
   "overnight_rejected_traps": [
     {
-      "item_name": "Superior Cloak",
-      "reason": "Realistic price 0.07g (cheap cluster) <= buy 0.07g"
+      "item_name": "Waylaid Crate: Earthly Artisan Herbs",
+      "reason": "Trap Shield blocked penny listing: buy 36c vs target 0.05g (1,193% paper ROI)."
     },
     {
       "item_name": "Waylaid Crate: Flowering Expert Herbs",
-      "reason": "Penny listing: buy 3c vs target 0.03g (10,762% paper ROI)"
+      "reason": "Trap Shield blocked penny listing: buy 1c vs target 0.03g (32,485% paper ROI)."
     },
     {
-      "item_name": "Scouting Trousers",
-      "reason": "Inflated anchor: target 0.66g / median 0.69g vs cheap cluster 0.25g"
+      "item_name": "Waylaid Crate: Journeyman Curiosities",
+      "reason": "Trap Shield blocked penny listing: buy 3c vs target 0.07g (21,623% paper ROI)."
     },
     {
-      "item_name": "Sage's Cloak",
-      "reason": "Illiquid BoE: sold/day unknown"
+      "item_name": "Waylaid Crate: Artisan Textiles",
+      "reason": "Trap Shield blocked inflated anchor: target 0.08g vs market value 0.02g."
     },
     {
-      "item_name": "Superior Tunic",
-      "reason": "Inflated anchor: target 0.96g / median 1.00g vs cheap cluster 0.24g"
+      "item_name": "Waylaid Crate: Expert Curiosities",
+      "reason": "Trap Shield blocked penny listing: buy 1c vs target 0.02g (18,045% paper ROI)."
     }
   ],
   "trap_filtered": [],
   "trap_concentration": [
     {
       "scope": "gemini",
-      "key": "cat:consumables",
-      "label": "consumables",
-      "n": 3,
+      "key": "cat:other",
+      "label": "other",
+      "n": 2,
       "of": 5,
-      "alloc_g": 29.74,
-      "share_pct": 87.6,
+      "alloc_g": 55.9,
+      "share_pct": 40.4,
       "picks": [
-        "Waylaid Crate: Journeyman Textiles",
-        "Waylaid Crate: Journeyman Fabrics",
-        "Waylaid Crate: Journeyman Herbs"
+        "Fused Wiring",
+        "Blue Power Crystal"
       ],
-      "detail": "3 of 5 Gemini overnight picks (88% of 33.95g) share consumables"
+      "detail": "2 of 5 Gemini overnight picks (40% of 138.22g) share other"
     }
   ],
   "pure_flip": {
     "removed": {
-      "target": 1
+      "roi": 3,
+      "net": 2
     },
     "items": [
       {
+        "s": "top_actions",
+        "i": "Waylaid Crate: Expert Parts",
+        "r": "net"
+      },
+      {
+        "s": "top_actions",
+        "i": "Rumsey Rum Black Label",
+        "r": "roi"
+      },
+      {
+        "s": "flip_candidates",
+        "i": "Waylaid Crate: Expert Parts",
+        "r": "net"
+      },
+      {
+        "s": "flip_candidates",
+        "i": "Rumsey Rum Black Label",
+        "r": "roi"
+      },
+      {
         "s": "overnight",
-        "i": "Scroll: DOST OREM",
-        "r": "target"
+        "i": "Rumsey Rum Black Label",
+        "r": "roi"
       }
     ]
   },
   "gemini_calls": [
     {
       "stage": "screen+audit",
-      "model": "gemini-4-helium",
-      "elapsed_s": 18.2,
+      "model": "gemini-3.8-flash",
+      "elapsed_s": 52.5,
       "finish_reason": "STOP",
       "usage": {
-        "prompt": 13213,
-        "output": 4798,
-        "total": 18011
+        "prompt": 13261,
+        "output": 4765,
+        "total": 18026
       },
       "thinking_level": "low",
       "max_output_tokens": 12288,
@@ -694,11 +578,11 @@
     }
   ],
   "scorecard_snapshot": {
-    "total_calls": 196,
+    "total_calls": 198,
     "graded_calls": 141,
     "hits": 31,
     "misses": 51,
-    "open_calls": 55,
+    "open_calls": 57,
     "win_rate_pct": 37.8,
     "avg_net_roi_pct": -2.0
   }
