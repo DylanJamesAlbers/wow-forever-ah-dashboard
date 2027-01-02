@@ -4150,6 +4150,13 @@
   "vendor_sell": 1146,
   "source": "forever_ah"
  },
+ "6590": {
+  "name": "Battleforge Boots",
+  "category": "other",
+  "quality": "Uncommon",
+  "vendor_sell": 1830,
+  "source": "bnet_classic1x"
+ },
  "6591": {
   "name": "Battleforge Wristguards",
   "category": "other",
@@ -4811,9 +4818,9 @@
  "7485": {
   "name": "Ranger Cord",
   "category": "cloth_leather",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 3073,
-  "source": "bnet_classic1x"
+  "source": "forever_ah"
  },
  "7488": {
   "name": "Captain's Circlet",
@@ -5107,7 +5114,7 @@
   "category": "metals",
   "quality": "UNCOMMON",
   "vendor_sell": 250,
-  "source": "forever_ah_craft"
+  "source": "forever_ah"
  },
  "7969": {
   "name": "Mithril Spurs",
@@ -6063,7 +6070,7 @@
  },
  "9780": {
   "name": "Bandit Gloves",
-  "category": "other",
+  "category": "cloth_leather",
   "quality": "UNCOMMON",
   "vendor_sell": 369,
   "source": "forever_ah"
@@ -6271,6 +6278,13 @@
   "vendor_sell": 2839,
   "source": "bnet_classic1x"
  },
+ "9857": {
+  "name": "Archer's Bracers",
+  "category": "cloth_leather",
+  "quality": "UNCOMMON",
+  "vendor_sell": 1570,
+  "source": "forever_ah"
+ },
  "9859": {
   "name": "Archer's Cap",
   "category": "cloth_leather",
@@ -6319,6 +6333,13 @@
   "quality": "Uncommon",
   "vendor_sell": 1778,
   "source": "bnet_classic1x"
+ },
+ "9868": {
+  "name": "Renegade Gauntlets",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": 2160,
+  "source": "forever_ah"
  },
  "9870": {
   "name": "Renegade Circlet",
@@ -6729,9 +6750,9 @@
  "10275": {
   "name": "Emerald Breastplate",
   "category": "other",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 16204,
-  "source": "bnet_classic1x"
+  "source": "forever_ah"
  },
  "10284": {
   "name": "Simple Flour",
@@ -8341,7 +8362,7 @@
   "category": "metals",
   "quality": "UNCOMMON",
   "vendor_sell": null,
-  "source": "forever_ah"
+  "source": "forever_ah_craft"
  },
  "12655": {
   "name": "Enchanted Thorium Bar",
@@ -9645,6 +9666,13 @@
   "vendor_sell": null,
   "source": "forever_ah_craft"
  },
+ "14143": {
+  "name": "Ghostweave Belt",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": null,
+  "source": "forever_ah_craft"
+ },
  "14144": {
   "name": "Ghostweave Pants",
   "category": "other",
@@ -10697,7 +10725,7 @@
  },
  "15350": {
   "name": "Headhunter's Slippers",
-  "category": "cloth_leather",
+  "category": "consumables",
   "quality": "UNCOMMON",
   "vendor_sell": 2384,
   "source": "forever_ah"
@@ -12965,7 +12993,7 @@
  },
  "248682": {
   "name": "Waylaid Crate: Apprentice Herbs",
-  "category": "consumables",
+  "category": "other",
   "quality": "COMMON",
   "vendor_sell": 0,
   "source": "forever_ah"
@@ -13098,7 +13126,7 @@
  },
  "248704": {
   "name": "Waylaid Crate: Apprentice Parts",
-  "category": "consumables",
+  "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": 0,
   "source": "forever_ah"
@@ -13126,7 +13154,7 @@
  },
  "248708": {
   "name": "Waylaid Crate: Expert Fabrics",
-  "category": "consumables",
+  "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": 0,
   "source": "forever_ah"
@@ -15901,7 +15929,7 @@
   "category": "consumables",
   "quality": "UNCOMMON",
   "vendor_sell": 5000,
-  "source": "forever_ah_craft"
+  "source": "forever_ah"
  },
  "274387": {
   "name": "Swiftfeather Arrow",
@@ -16482,6 +16510,13 @@
   "category": "consumables",
   "quality": "COMMON",
   "vendor_sell": 200,
+  "source": "forever_ah"
+ },
+ "277502": {
+  "name": "Scroll of Imbue Precision",
+  "category": "consumables",
+  "quality": "UNCOMMON",
+  "vendor_sell": 75,
   "source": "forever_ah"
  },
  "277672": {
