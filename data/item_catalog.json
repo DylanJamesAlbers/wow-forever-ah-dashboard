@@ -2048,7 +2048,7 @@
   "category": "cloth_leather",
   "quality": "UNCOMMON",
   "vendor_sell": 3084,
-  "source": "forever_ah"
+  "source": "forever_ah_craft"
  },
  "3841": {
   "name": "Golden Scale Shoulders",
@@ -4145,7 +4145,7 @@
  },
  "6587": {
   "name": "Scouting Trousers",
-  "category": "cloth_leather",
+  "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": 1146,
   "source": "forever_ah"
@@ -4378,7 +4378,7 @@
   "name": "Elemental Earth",
   "category": "elementals",
   "quality": "COMMON",
-  "vendor_sell": null,
+  "vendor_sell": 400,
   "source": "forever_ah"
  },
  "7068": {
@@ -4538,9 +4538,9 @@
  "7287": {
   "name": "Red Whelp Scale",
   "category": "cloth_leather",
-  "quality": null,
-  "vendor_sell": null,
-  "source": "forever_ah_reagent"
+  "quality": "COMMON",
+  "vendor_sell": 100,
+  "source": "forever_ah"
  },
  "7290": {
   "name": "Pattern: Red Whelp Gloves",
@@ -4677,7 +4677,7 @@
  },
  "7434": {
   "name": "Twilight Boots",
-  "category": "cloth_leather",
+  "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": 2536,
   "source": "forever_ah"
@@ -4743,6 +4743,13 @@
   "category": "cloth_leather",
   "quality": "UNCOMMON",
   "vendor_sell": 2076,
+  "source": "forever_ah"
+ },
+ "7456": {
+  "name": "Knight's Headguard",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": 4139,
   "source": "forever_ah"
  },
  "7457": {
@@ -4813,6 +4820,13 @@
   "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": 6038,
+  "source": "forever_ah"
+ },
+ "7489": {
+  "name": "Captain's Gauntlets",
+  "category": "other",
+  "quality": "UNCOMMON",
+  "vendor_sell": 3740,
   "source": "forever_ah"
  },
  "7494": {
@@ -4995,7 +5009,7 @@
   "category": "metals",
   "quality": "UNCOMMON",
   "vendor_sell": 8368,
-  "source": "forever_ah_craft"
+  "source": "forever_ah"
  },
  "7936": {
   "name": "Ornate Mithril Boots",
@@ -6040,6 +6054,13 @@
   "vendor_sell": 318,
   "source": "forever_ah"
  },
+ "9778": {
+  "name": "Bandit Buckler",
+  "category": "other",
+  "quality": "Uncommon",
+  "vendor_sell": 940,
+  "source": "bnet_classic1x"
+ },
  "9780": {
   "name": "Bandit Gloves",
   "category": "other",
@@ -6126,7 +6147,7 @@
  },
  "9807": {
   "name": "Superior Shoulders",
-  "category": "other",
+  "category": "cloth_leather",
   "quality": "UNCOMMON",
   "vendor_sell": 1255,
   "source": "forever_ah"
@@ -6323,9 +6344,9 @@
  "9889": {
   "name": "Huntsman's Cap",
   "category": "cloth_leather",
-  "quality": "Uncommon",
+  "quality": "UNCOMMON",
   "vendor_sell": 4240,
-  "source": "bnet_classic1x"
+  "source": "forever_ah"
  },
  "9890": {
   "name": "Huntsman's Cape",
@@ -6364,7 +6385,7 @@
  },
  "9920": {
   "name": "Tracker's Gloves",
-  "category": "other",
+  "category": "cloth_leather",
   "quality": "UNCOMMON",
   "vendor_sell": 3721,
   "source": "forever_ah"
@@ -6520,8 +6541,8 @@
   "name": "Tuxedo Shirt",
   "category": "other",
   "quality": "COMMON",
-  "vendor_sell": null,
-  "source": "forever_ah_craft"
+  "vendor_sell": 2000,
+  "source": "forever_ah"
  },
  "10036": {
   "name": "Tuxedo Jacket",
@@ -7158,7 +7179,7 @@
   "category": "enchanting",
   "quality": "Rare",
   "vendor_sell": 1,
-  "source": "bnet_forever"
+  "source": "forever_ah"
  },
  "10998": {
   "name": "Lesser Astral Essence",
@@ -7783,6 +7804,13 @@
   "vendor_sell": 4649,
   "source": "bnet_classic1x"
  },
+ "12016": {
+  "name": "Jungle Ring",
+  "category": "other",
+  "quality": "Uncommon",
+  "vendor_sell": 7781,
+  "source": "bnet_classic1x"
+ },
  "12019": {
   "name": "Cerulean Talisman",
   "category": "other",
@@ -7969,7 +7997,7 @@
   "name": "Tender Wolf Meat",
   "category": "other",
   "quality": "COMMON",
-  "vendor_sell": null,
+  "vendor_sell": 150,
   "source": "forever_ah"
  },
  "12209": {
@@ -8361,8 +8389,8 @@
   "name": "Huge Thorium Battleaxe",
   "category": "metals",
   "quality": "UNCOMMON",
-  "vendor_sell": null,
-  "source": "forever_ah_craft"
+  "vendor_sell": 39949,
+  "source": "forever_ah"
  },
  "12776": {
   "name": "Enchanted Battlehammer",
@@ -10205,6 +10233,13 @@
   "vendor_sell": null,
   "source": "forever_ah_craft"
  },
+ "15046": {
+  "name": "Green Dragonscale Leggings",
+  "category": "cloth_leather",
+  "quality": "RARE",
+  "vendor_sell": null,
+  "source": "forever_ah_craft"
+ },
  "15047": {
   "name": "Red Dragonscale Breastplate",
   "category": "cloth_leather",
@@ -10662,9 +10697,9 @@
  },
  "15350": {
   "name": "Headhunter's Slippers",
-  "category": "consumables",
+  "category": "cloth_leather",
   "quality": "UNCOMMON",
-  "vendor_sell": null,
+  "vendor_sell": 2384,
   "source": "forever_ah"
  },
  "15351": {
@@ -10789,8 +10824,8 @@
  "15417": {
   "name": "Devilsaur Leather",
   "category": "cloth_leather",
-  "quality": null,
-  "vendor_sell": null,
+  "quality": "COMMON",
+  "vendor_sell": 500,
   "source": "forever_ah"
  },
  "15419": {
@@ -11190,7 +11225,7 @@
   "category": "metals",
   "quality": "COMMON",
   "vendor_sell": null,
-  "source": "forever_ah"
+  "source": "forever_ah_craft"
  },
  "16004": {
   "name": "Dark Iron Rifle",
@@ -11703,12 +11738,26 @@
   "vendor_sell": null,
   "source": "forever_ah_craft"
  },
+ "17303": {
+  "name": "Blue Ribboned Wrapping Paper",
+  "category": "consumables",
+  "quality": "Common",
+  "vendor_sell": 2,
+  "source": "bnet_forever"
+ },
  "17304": {
   "name": "Green Ribboned Wrapping Paper",
   "category": "other",
   "quality": "COMMON",
   "vendor_sell": null,
   "source": "forever_ah_deal"
+ },
+ "17307": {
+  "name": "Purple Ribboned Wrapping Paper",
+  "category": "consumables",
+  "quality": "Common",
+  "vendor_sell": 2,
+  "source": "bnet_forever"
  },
  "17402": {
   "name": "Greatfather's Winter Ale",
@@ -12746,6 +12795,13 @@
   "vendor_sell": 7,
   "source": "forever_ah_craft"
  },
+ "34086": {
+  "name": "Winter Boots",
+  "category": "other",
+  "quality": "COMMON",
+  "vendor_sell": null,
+  "source": "forever_ah_craft"
+ },
  "34087": {
   "name": "Green Winter Clothes",
   "category": "cloth_leather",
@@ -12783,7 +12839,7 @@
  },
  "213543": {
   "name": "Scroll: UPDOG",
-  "category": "consumables",
+  "category": "other",
   "quality": "COMMON",
   "vendor_sell": 15,
   "source": "forever_ah"
@@ -12804,7 +12860,7 @@
  },
  "213547": {
   "name": "Scroll: THAW WORDS",
-  "category": "consumables",
+  "category": "other",
   "quality": "COMMON",
   "vendor_sell": 15,
   "source": "forever_ah"
@@ -12909,7 +12965,7 @@
  },
  "248682": {
   "name": "Waylaid Crate: Apprentice Herbs",
-  "category": "other",
+  "category": "consumables",
   "quality": "COMMON",
   "vendor_sell": 0,
   "source": "forever_ah"
@@ -12923,7 +12979,7 @@
  },
  "248684": {
   "name": "Waylaid Crate: Apprentice Textiles",
-  "category": "consumables",
+  "category": "other",
   "quality": "COMMON",
   "vendor_sell": 0,
   "source": "forever_ah"
@@ -13007,7 +13063,7 @@
  },
  "248696": {
   "name": "Waylaid Crate: Flowering Artisan Herbs",
-  "category": "consumables",
+  "category": "other",
   "quality": "COMMON",
   "vendor_sell": 0,
   "source": "forever_ah"
@@ -13042,14 +13098,14 @@
  },
  "248704": {
   "name": "Waylaid Crate: Apprentice Parts",
-  "category": "other",
+  "category": "consumables",
   "quality": "UNCOMMON",
   "vendor_sell": 0,
   "source": "forever_ah"
  },
  "248705": {
   "name": "Waylaid Crate: Journeyman Fabrics",
-  "category": "consumables",
+  "category": "other",
   "quality": "UNCOMMON",
   "vendor_sell": 0,
   "source": "forever_ah"
@@ -15093,7 +15149,7 @@
  },
  "264064": {
   "name": "Craftsman's Writ: Shadow Oil",
-  "category": "consumables",
+  "category": "other",
   "quality": "RARE",
   "vendor_sell": 1,
   "source": "forever_ah"
